@@ -108,6 +108,15 @@ POP_P_TO_PTR = RAM_READ[:-1] + [MEM_TO_PTR_SET_UP[-1]]
 POP_P_TO_PTR_150 = [ADDR_VALID[0], ("245 OE->address bus (ten) @150 pF", 67, "sn74hc245")] + POP_P_TO_PTR[2:]
 # LD XL..YH,[IO:k] (0x6C-0x6F) from a port, address set up one step earlier.
 PORT_TO_PTR = IO_READ[:-1] + [MEM_TO_PTR_SET_UP[-1]]
+# Port write select vs the 2nd-half write strobe (R3-S3: a phase-qualified strobe needs its decoded select settled
+# before the phase starts, i.e. by HALF = 125 ns).
+# [IO:k] stores (setup step): address and I/O-hole decode settled in the previous step; only the pipeline -> 138 path.
+IO_WRITE_SELECT = [("574 CLK->Q (pipeline)", 45, "sn74hc574"), ("138 port write select A->Y", 45, "sn74hc138")]
+# Pointer stores (0x52/0x53, 0x58/0x59) and SP pushes (0x19 0x1A 0x60 0x62 0x64 0x66 0xFE, interrupt entry) switch
+# the address source in the write step itself: the I/O-hole decode settles inside the strobe window. REPORT ONLY:
+# no program stores into 0xFF00-0xFF1F through a pointer, but the hole decode can also glitch during the address
+# change of any such store (hazards on multi-bit changes), which a phase-qualified port strobe would pass.
+PTR_WRITE_SELECT = ADDR_VALID + IO_HOLE_DECODE + [("138 enable->Y (port write select)", 39, "sn74hc138")]
 WRITE_DATA = [("574 CLK->Q (pipeline)", 45, "sn74hc574"), ("138 BUS decode A->Y", 45, "sn74hc138"),
               ("245 OE->bus (A drives data)", 58, "sn74hc245"),
               ("CS18LV02565-70 tDW data to end of write", 30, "cs18lv02565")]
@@ -187,6 +196,10 @@ def main():
     hold = BUDGET
     print(f"  PASS  tWR address hold after WE end: {hold} ns (hold step), 0 required")
     res["io_read"] = show("I/O read (address set up one step earlier)", IO_READ, BUDGET)
+    res["io_write_select"] = show("[IO:k] store: port write select settled before 2nd-half strobe",
+                                  IO_WRITE_SELECT, HALF)
+    print("REPORT ONLY (open item, not a required pass): store that switches the address source in the write step")
+    show("  pointer store / SP push: port write select settled before 2nd-half strobe", PTR_WRITE_SELECT, HALF)
     print("\n-- DL-011 ALU A,[p] / [p+] (0x22/0x23): memory -> 86 -> B latch --")
     res["alu_mem_to_B"] = show("RAM -> 86 -> B latch, address already set up (5-step form, used)",
                                ALU_MEM_5STEP, BUDGET)
