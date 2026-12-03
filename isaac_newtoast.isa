@@ -46,11 +46,6 @@
 ;     the assembler warns.
 ;  7. Frozen with the ISA: memory map (ROM 0x0000-0x7FFF, RAM 0x8000-0xFEFF,
 ;     ports 0xFF00-0xFF1F, fast page 0xFF20-0xFFFF), IO_BASE 0xFF00,
-; 12. JMP p, CALL p and RET to an odd address are undefined (instructions
-;     are fetched as misaligned pairs). Pointers used as code addresses must
-;     be even; the emulator reports the first odd fetch (CPU.odd_fetch).
-; 11. Pointer post-increment ([p+], INC p) runs past 0xFEFF into the I/O
-;     window: no buffer may end at 0xFEFF (stack top is there anyway).
 ;     CALLP page 0x80 (RAM 0x8000-0x80FF: hot helpers, the loader or monitor
 ;     fills it; ROM services use BRK #k), vectors RESET 0x0000 / IRQ 0x0008 / NMI 0x0010,
 ;     X caller-saved / Y callee-saved.
@@ -63,6 +58,11 @@
 ;  9. INC p carries into the high byte (no 256-byte wrap).
 ; 10. The monitor fills unused RAM with 0xFF (HLT) at boot, so a crash
 ;     halts instead of sliding into the I/O page.
+; 11. Pointer post-increment ([p+], INC p) runs past 0xFEFF into the I/O
+;     window: no buffer may end at 0xFEFF (stack top is there anyway).
+; 12. JMP p, CALL p and RET to an odd address are undefined (instructions
+;     are fetched as misaligned pairs). Pointers used as code addresses must
+;     be even; the emulator reports the first odd fetch (CPU.odd_fetch).
 ;
 ; Opcode map (high nibble = group, fixed bits high, variable bits low)
 ;   0x00-0x07  control (WAI 0x07)        0x08-0x0F  LDI r,#imm

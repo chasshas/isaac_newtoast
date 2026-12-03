@@ -99,7 +99,7 @@ Test count: checked by tests/doccheck.py against `python3 tests/test_cpu.py`. Ru
 | 0x0000-0x0007 | RESET vector area | RESET = 0x0000 |
 | 0x0008 | IRQ vector | level IRQ, ack via port 0x0F |
 | 0x0010 | NMI vector | edge |
-| 0x0100-0x01FF | CALLP page 0x01 | CALLP entries are low byte only (Q4) |
+| 0x8000-0x80FF | CALLP page 0x80 (first RAM page; part of RAM) | CALLP entries are low byte only. Moved from 0x01 (Q4) to 0x80 in round 3 so programs loaded into RAM can CALLP hot helpers; the monitor/loader fills it |
 | 0x0000-0x7FFF | ROM | boot/monitor, system font source |
 | 0x8000-0xFEFF | RAM | stack grows down from SP=0xFEFF |
 | 0xFF00-0xFF1F | I/O ports (device hooks) | `[IO:k]`, k=0x00-0x1F |
@@ -128,7 +128,7 @@ Ports used by the emulator: +0x00-+0x1F (device hooks). Fast variables: +0x20-+0
 | S5 SP/regs at power-up | Emulator does not hide it: `uninit_sp_uses` counts any push/pop/call/interrupt before `MOV SP,X`. Tests check it. Real code must init SP first. |
 | S7 ROM budget | Computed in rules_check from named parts: superseded by the microcode design (R3-B2): irq_row 1 + opcode 8 + step 4 = 13 of 17 (condition is a load gate, IRQ sync is a flip-flop, neither is a ROM address bit). Header comments fixed (WAI at 0x07). |
 | U1 MOV field order | MOV d,s is `--sss ddd`: d in b2-b0 (write select), s in b5-b3 (read select). ALU_RR keeps its own layout. |
-| U2 IRQ vector stub | Vector 0x0008 = `CALLP irq_dispatch` / `RTI`. Dispatcher lives in the call page (0x0100-0x01FF). Test: irq_dispatch acks and returns. |
+| U2 IRQ vector stub | Vector 0x0008 = `CALLP irq_dispatch` / `RTI`. Dispatcher lives in the call page (0x0100-0x01FF; superseded in round 3: the call page is now 0x8000-0x80FF, see item A below). Test: irq_dispatch acks and returns. |
 | U3 register convention | X = caller-saved (scratch, also clobbered by JMPF). Y = callee-saved. Software convention only, no hardware. |
 | U6 0xFE prefix | Not used. BRK stays at 0xFE. Reserved for a later prefix only if microcode state allows. |
 | U4 NMI wakes HLT | Implemented (already). |
