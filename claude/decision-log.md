@@ -620,11 +620,48 @@ Rejected: (b) keep 3 steps with a rule "ports only through `[IO:k]`": cannot be 
 
 ---
 
+## DL-015 — 2026-12-04 — Isaac Newtoast: only [IO:k] stores write a port (port write strobe qualified with ADDR=IO)
+
+**Components:** Isaac Newtoast (ISA), CPU board (port write strobe logic, alias TBD), assembler/emulator (alias TBD), microcode model, NTF Fortran-subset compiler (working name, alias TBD), first machine (alias TBD)
+
+### Context
+The DL-014 review found an existing issue (open item "Port write strobe vs address change", 2026-12-03). Some stores switch the address source in the write step itself: the pointer stores `ST [p]` / `[p+]`, `ST r,[p]` / `[p+]` (0x52, 0x53, 0x58, 0x59), and the SP pushes (0x19 CALL p, 0x1A CALLP, 0x60 PUSH r, 0x62 PUSH A, 0x64 PUSHF, 0x66 PUSH p, 0xFE BRK, interrupt entry). For these stores the port write select settles at 211 ns, but the second-half strobe starts at 125 ns (R3-S3). That causes two problems:
+- A pointer store into 0xFF00–0xFF1F gets a late, short strobe.
+- The I/O-hole decode can glitch during the address change of *any* such store, and a phase-qualified strobe passes the glitch to a port.
+
+The owner chose option **w2** on 2026-12-04.
+
+### Decided
+
+| Item | Decision |
+|---|---|
+| Hardware requirement | Every port write strobe is the decoded port select AND the second half of the step AND the **`ADDR=IO` address-source enable**. The enable comes from the pre-decoded ADDR enables in the pipeline register (R3-B1). It is valid 45 ns after the edge, before the strobe starts at 125 ns (+80 ns; +35 ns if it were decoded after the register with one 74HC138), and it is stable for the whole step. Port read enables are unchanged |
+| ISA behaviour | Only `[IO:k]` stores write a port: `ST [IO:k]`, `ST F,[IO:k]`. A store through a pointer or SP into 0xFF00–0xFF1F has **no effect**: no port strobe, and RAM is off in the I/O hole. Reads through a pointer still read the port (DL-014 setup step). Freeze note 11 says so |
+| Emulator | `CPU.wr(a, v, io=False)`. Only the `[IO:k]` store paths pass `io=True`. Any other store into the port range is dropped and the first one is recorded in `CPU.dropped_store` (pc, address). `tests/game_sim.py` and `tests/ntf_check.py` fail on it. The microcode model writes a port only in a step with `ADDR=IO` |
+| NTF | No change in code generation. Port variables, `OUTP` and `POKE` with a constant address already use `[IO:k]`, and `AT` cannot place an object in the port range. `POKE` with a variable address into 0xFF00–0xFF1F has no effect (`FORTRAN.md`) |
+| Revision | Added to rev 4 before the owner's sign-off. Steps and encodings are unchanged, and so are the ROM images |
+
+### Rationale
+- **No step cost**, and it removes the glitch risk for pushes and interrupt entry too. w1 (an address-setup step for the four pointer stores) would cost +1.42 % clock steps in doom8 and +1.21 % in doom8v3, and still leave the push glitch.
+- **One extra AND input per strobe**, on a signal the pipeline register already provides; there are no schematics yet, so nothing has to be reworked.
+- **No program is affected:** no pointer or stack store into the port range in doom8, doom8v3, the snake loop or the NTF test programs (measured, see below).
+
+### Rejected alternatives
+- **w1** (setup step for the pointer stores, 4 -> 5 steps): costs steps and leaves the glitch risk on pushes and interrupt entry.
+- **w3** (w1 and w2): w2 alone already blocks every non-`[IO:k]` store from a port, so the step cost of w1 buys nothing for the ports.
+
+### Consequences / follow-ups
+- Schematics: add the ADDR=IO term to the port write strobe gating (CPU board).
+- Updated: `isaac_newtoast.isa` (freeze note 11), `isaac_newtoast.py`, `microcode.py` (model only; ROM images unchanged), `tools/disasm.py` (debugger write hook), `tests/test_cpu.py` (`test_dl015_port_writes_need_io_address`), `tests/game_sim.py`, `tests/ntf_check.py`, `tests/timing_b2.py` (required row "ADDR=IO enable", the 211 ns row is now informational), `ASSEMBLER.md`, `FORTRAN.md`, `SEQUENCER.md`, `isaac_newtoast_isa_rev3_decisions.md`, registry, README, hand-over.
+- Verified (software, 2026-12-04, Linux): no pointer or stack store into the port range (`CPU.dropped_store` stays empty) in doom8 (2 CPU instances), doom8v3 (5, including the lockstep snapshots), `tests/game_sim.py` and every `tests/ntf_check.py` program; both games `PROBLEMS: 0`. `test_dl015_port_writes_need_io_address` fails if either the emulator or the microcode model lets a pointer store or push reach a port (checked by mutation). Full `tools/loop.sh`: 15/15 stages pass (73 unit tests), microcode ROM images unchanged.
+
+---
+
 ## Open items (not yet decided)
 
 - Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).
 - Palette entry format for the full card (phase-1 card: RGB332, DL-006).
-- **Port write strobe vs address change (found 2026-12-03, owner decision needed).** Stores that switch the address source in the write step: pointer stores `ST [p]` / `[p+]`, `ST r,[p]` / `[p+]` (0x52, 0x53, 0x58, 0x59) and SP pushes (0x19 CALL p, 0x1A CALLP, 0x60 PUSH r, 0x62 PUSH A, 0x64 PUSHF, 0x66 PUSH p, 0xFE BRK, interrupt entry). The second-half write strobe (R3-S3) needs the port write select settled by 125 ns; with the address valid at 103 ns, the modelled I/O-hole decode (3 gate levels, 69 ns) and the port 138 (39 ns) it settles at 211 ns (`tests/timing_b2.py`, report-only row, −86 ns). Two consequences: a pointer store into 0xFF00–0xFF1F gets a late, short strobe; and during the address change of *any* such store the hole decode can glitch (several address bits change at once, e.g. code at 0x7Fxx storing to 0xFF20), and a phase-qualified strobe passes the glitch, so a port (e.g. VDATA with auto-increment) could see a spurious write. `[IO:k]` stores have a setup step and pass (90/125 ns). Measured: no pointer store into the port range in doom8, doom8v3 or the snake loop. Options: (w1) address-setup step for the four pointer stores (4 -> 5 steps; +1.42 % clock steps in doom8, +1.21 % in doom8v3), which leaves the push glitch risk; (w2) hardware requirement: qualify port write strobes also with the pre-decoded `ADDR=IO` enable (valid 45 ns after the edge, stable for the step), so only `[IO:k]` stores can write a port; no step cost, removes the glitch risk for pushes too, but pointer stores into 0xFF00–0xFF1F no longer reach a port (spec change: freeze note 11, emulator, `ST [X]` behaviour); (w3) both. Not caused by DL-014.
+- ~~**Port write strobe vs address change (found 2026-12-03, owner decision needed).** Stores that switch the address source in the write step: pointer stores `ST [p]` / `[p+]`, `ST r,[p]` / `[p+]` (0x52, 0x53, 0x58, 0x59) and SP pushes (0x19 CALL p, 0x1A CALLP, 0x60 PUSH r, 0x62 PUSH A, 0x64 PUSHF, 0x66 PUSH p, 0xFE BRK, interrupt entry). The second-half write strobe (R3-S3) needs the port write select settled by 125 ns; with the address valid at 103 ns, the modelled I/O-hole decode (3 gate levels, 69 ns) and the port 138 (39 ns) it settles at 211 ns (`tests/timing_b2.py`, report-only row, −86 ns). Two consequences: a pointer store into 0xFF00–0xFF1F gets a late, short strobe; and during the address change of *any* such store the hole decode can glitch (several address bits change at once, e.g. code at 0x7Fxx storing to 0xFF20), and a phase-qualified strobe passes the glitch, so a port (e.g. VDATA with auto-increment) could see a spurious write. `[IO:k]` stores have a setup step and pass (90/125 ns). Measured: no pointer store into the port range in doom8, doom8v3 or the snake loop. Options: (w1) address-setup step for the four pointer stores (4 -> 5 steps; +1.42 % clock steps in doom8, +1.21 % in doom8v3), which leaves the push glitch risk; (w2) hardware requirement: qualify port write strobes also with the pre-decoded `ADDR=IO` enable (valid 45 ns after the edge, stable for the step), so only `[IO:k]` stores can write a port; no step cost, removes the glitch risk for pushes too, but pointer stores into 0xFF00–0xFF1F no longer reach a port (spec change: freeze note 11, emulator, `ST [X]` behaviour); (w3) both. Not caused by DL-014.~~ **Resolved by DL-015 (option w2).**
 - ISA: Isaac Newtoast rev 4 is a freeze candidate (alignment, opcode map, addressing modes, instruction-start bit all specified; register shifts added by DL-010, memory ALU forms, TFA/TAF, ST r,[p], LD r,[IO:k] added by DL-011; ALU A,[IO:k], ST F / LD F added by DL-012; LD r,[p] / [p+], TSTV [IO:k] and the 0x50/0x51 setup step by DL-014); owner sign-off and DL-007 pending (DL-009). Changes after the freeze follow DL-010.
 - Memory map, including vector locations and IO_BASE (proposed in Isaac Newtoast rev 4; logged with DL-007).
 - Interrupt sources, IRQ acknowledge format and bus pins for phase 2 (DL-008 reserves them).

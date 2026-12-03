@@ -260,8 +260,12 @@ class MicroCPU:
             return self.port_read(a - 0xFF00) & 0xFF
         return self.mem[a]
 
-    def mwrite(self, a, v):
+    def mwrite(self, a, v, io):
+        # DL-015 (w2): the port write strobe is qualified with the ADDR=IO decode; RAM is off in the
+        # port range, so a store into it through any other address source has no effect.
         if 0xFF00 <= a < 0xFF00 + d.IO_PORT_COUNT:
+            if not io:
+                return
             if a - 0xFF00 == d.IRQ_ACK_PORT:
                 self.irq_sources &= ~v & 0xFF
             self.port_write(a - 0xFF00, v)
@@ -338,7 +342,7 @@ class MicroCPU:
             self.Z, self.C, self.N, self.I = bus & 1, (bus >> 1) & 1, (bus >> 2) & 1, (bus >> 3) & 1
         elif dst == "SPL": self.SP = (self.SP & 0xFF00) | bus
         elif dst == "SPH": self.SP = (bus << 8) | (self.SP & 0xFF)
-        elif dst == "MEM_W": self.mwrite(addr, bus)
+        elif dst == "MEM_W": self.mwrite(addr, bus, st.get("ADDR", "PC") == "IO")
         pc_page = st.get("PCHC", "NONE")
         if pc_page != "NONE":
             self.pc = ({"PAGE00": 0x00, "PAGECALL": d.DEFAULT_CALL_PAGE}[pc_page] << 8) | (self.pc & 0xFF)

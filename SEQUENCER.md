@@ -69,7 +69,7 @@ phase, or a synchronous enable:
 | Input | Rule |
 |---|---|
 | Data-bus source enables (BUS decode, register read select -> 245 /OE) | NOT phase-gated: full step. Half-clock gating fails the register -> B latch path (259 ns / 250). Risk: brief overlap of two drivers while the decoders settle after the edge (no damage expected at HC drive levels; check on the bench) |
-| SRAM /WE, port write strobes | decoded line AND second half of the step |
+| SRAM /WE, port write strobes | decoded line AND second half of the step. Port write strobes also AND the pre-decoded `ADDR=IO` enable (DL-015), so only `[IO:k]` stores write a port and a hole-decode glitch during a pointer store or push cannot strobe one |
 | 74HC193 UP/DOWN (SP+, SP-) | decoded line AND clock phase |
 | 74HC74 /PRE, /CLR (EI, DI, CLC, SEC) | do not use; load the flag D input through a mux and clock it |
 | PCH constant page (PCHC) | D-input mux on PCH (2 x 74HC157: bus / constant page), never 74HC161 /CLR |

@@ -15,6 +15,7 @@
 ;          before sign-off (DL-014, accepted 2026-12-04): new ROM rows only.
 ;          LD A,[p] / [p+] (0x50/0x51) get an address-setup step, 3 -> 4 steps
 ;          (owner decision 2026-12-03, DL-014 option a): same semantics.
+;          Only [IO:k] stores write a port (DL-015, 2026-12-04): note 11.
 ; Basis:   decision log DL-001..DL-006, drafts DL-007/DL-008, requirements
 ;          document "1호기 ISA 요구사항" (2026-12-02). Reasoning and review
 ;          history: isaac_newtoast_isa_rev3_decisions.md.
@@ -80,6 +81,10 @@
 ;     halts instead of sliding into the I/O page.
 ; 11. Pointer post-increment ([p+], INC p) runs past 0xFEFF into the I/O
 ;     window: no buffer may end at 0xFEFF (stack top is there anyway).
+;     DL-015: only [IO:k] stores (ST [IO:k], ST F,[IO:k]) write a port. A
+;     store through a pointer or SP into 0xFF00-0xFF1F has no effect (port
+;     write strobes are qualified with ADDR=IO; RAM is off in the I/O hole).
+;     Reads through a pointer still read the port.
 ; 12. JMP p, CALL p and RET to an odd address are undefined (instructions
 ;     are fetched as misaligned pairs). Pointers used as code addresses must
 ;     be even; the emulator reports the first odd fetch (CPU.odd_fetch).
