@@ -14,7 +14,7 @@ keyboard, two joysticks and TUI games.
 
 1. Read [`claude/handover-2026-11-30.md`](claude/handover-2026-11-30.md): current state, constraints, what is
    open. Despite the file name it is kept up to date (last update: 2026-12-03).
-2. Read [`claude/decision-log.md`](claude/decision-log.md) (DL-001 to DL-012). **The decision log wins** when it
+2. Read [`claude/decision-log.md`](claude/decision-log.md) (DL-001 to DL-013). **The decision log wins** when it
    disagrees with any other document. DL-007 is reserved for the ISA freeze sign-off; its draft is
    [`decision-log-with-dl007.md`](decision-log-with-dl007.md).
 3. Read [`claude/component-registry.md`](claude/component-registry.md): names, revisions, status.
@@ -30,6 +30,7 @@ keyboard, two joysticks and TUI games.
 | Isaac Newtoast rev 4 | Freeze candidate, **owner sign-off pending** (then DL-007). May still change after the freeze (DL-010) |
 | Last change | DL-012: `ADD ADC SUB SBC AND OR XOR CMP A,[IO:k]` at 0x70-0x77, `ST F,[IO:k]` / `LD F,[IO:k]` at 0x46-0x47. New microcode ROM rows only; all four ROM images changed |
 | Software checks | All stages of `tools/loop.sh` passed at the DL-012 commit (69 unit tests, 111 instruction lines, 98/256 opcodes) |
+| Video card contract | DL-013 fixes the exhibition-1 port contract: VADDR_L/H, VDATA (auto-increment), VCTRL b0-b2, VBUSY polling, DL-006 address layout. TONE, JOY, JOY2, SOUND stay PROPOSED |
 | Hardware | **No schematics or netlists in this repo yet.** Hardware design lives in the decision log (DL-002 to DL-008) and `SEQUENCER.md`. Circuit design is open work |
 | Parts | 76-line order planned for 2026-12-01 (462,671 KRW incl. VAT); outcome of the order is not recorded here yet |
 

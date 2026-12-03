@@ -7,7 +7,7 @@
 ; Convention: arguments in A / R0-R3 / X as listed. A and the flags are
 ; always clobbered. X is caller-saved, Y is callee-saved (never touched).
 ; Fast page 0xF0-0xFF is reserved for the library.
-; Video: VADDR_L/H = ports 0x00/0x01, VDATA = 0x02, address = y*64 + x.
+; Video (port contract DL-013): VADDR_L/H = ports 0x00/0x01, VDATA = 0x02, address = y*64 + x.
 ; STATUS (0x07) b7 = BUSY (TXBUSY | VBUSY): wait before every video write.
 ; =====================================================================
 SL_STATUS  EQU 0x07

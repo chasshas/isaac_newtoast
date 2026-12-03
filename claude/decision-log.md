@@ -513,6 +513,42 @@ DL-011 added `LD r,[IO:k]` and left two profiling proposals open: ALU with an I/
 
 ---
 
+## DL-013 — 2026-12-03 — Exhibition 1: video card port contract
+
+**Components:** video board (discrete text-mode VGA card, alias TBD), I/O coprocessor (ESP32-S3, alias TBD), Pico 2 W display renderer (spare), assembler/emulator device models (alias TBD), first machine (alias TBD)
+
+### Context
+DL-002 (port map), DL-004 (write path, VBUSY) and DL-006 (palette, font RAM, scroll, address layout) left several video items PROPOSED, and the open-items list named "VBUSY bit and the DL-006 video address layout as interface contract" and "VCTRL b2" as undecided. Software (stdlib, games, NTF checks) already uses ports +0x0..+0x3 and polls STATUS. The owner delegated the choice ("너가 알아서해"); the recommended option was adopted. No ISA change.
+
+### Decided: exhibition-1 video interface contract
+
+| Item | Decision |
+|---|---|
+| Transfer method | **Single pending-write latch.** A CPU write to VDATA fills the latch and sets VBUSY; the card performs the VRAM write **during blanking only**, so display reads and CPU writes never share a slot. The CPU **polls STATUS b4 VBUSY before each write to +0x0..+0x3** (VADDR_L, VADDR_H, VDATA, VCTRL). Wait loop: `LD A,[IO:STATUS]` / `BMI wait`, using **b7 BUSY = TXBUSY OR VBUSY** (b7 BUSY is already used for port waits in DL-008); b0 TXBUSY and b4 VBUSY stay readable separately |
+| Throughput | About one write per scan line: line time is about 32 µs (DL-004), 1 / 32 µs = 31,250, so **about 31,000 writes/s** with **up to about 32 µs latency** per write. Figure derived from the DL-004 line time, not from a datasheet |
+| Ports | **+0x0 VADDR_L** (W), **+0x1 VADDR_H** (W), **+0x2 VDATA** (W, VADDR auto-increments after the write), **+0x3 VCTRL** (W): **b0 display enable, b1 text/tile mode, b2 palette mode (0 = bank register, 1 = per-scanline)**, b3-b7 reserved (write 0) |
+| Video address layout (VADDR/VDATA, from DL-006) | 0x0000-0x07FF characters (row x 64 + col) · 0x0800-0x0FFF attributes · 0x1000 ROWOFF · 0x1001 COLOFF · 0x1002 FONTPAGE · 0x1003 PALBANK · 0x2000-0x2FFF palette (RGB332) · 0x8000-0xFFFF font (page x 2048 + char x 8 + line). Other addresses are reserved |
+| Unchanged | **+0xC TONE, +0xD JOY2, +0xA JOY, +0xB SOUND stay as proposed in DL-005/DL-006 and remain PROPOSED**; this entry does not decide them |
+| Scope | The contract is the interface of the discrete card and of the Pico/ESP32 interim display alike (ESP32 snoops +0x0..+0x3 as in DL-004). Exhibition 1 only; a later machine or card version may differ (separate configuration) |
+
+### Rationale
+- **Latch + blanking-only write:** the simplest write path that cannot corrupt the picture: one 74HC574 data latch and one 74HC74 pending flag, no arbitration, no extra RAM port. It needs no chips beyond those DL-004 already counts.
+- **Throughput is enough for text mode:** a 40x30 screen is 1,200 character writes plus 1,200 attribute writes, about 80 ms of line slots; the games rewrite only changed cells.
+- **Poll before each write, b7 BUSY:** one wait loop covers both the ESP32 link and the video card; F1 makes `LD A,[IO:STATUS]` set N, so `BMI` needs no extra instruction.
+
+### Rejected alternatives
+- **FIFO written once per H-blank:** more chips (FIFO memory, pointers, full/empty logic) on a card that is already about 60 ICs.
+- **VBLANK-only burst:** software timing against VBLANK, and only the short blanking interval of each frame is available; game and screen-copy code would have to be scheduled around it.
+- **Interleaved CPU/display VRAM slots:** needs a second phase and address-mux timing; the risk for the 2026-12-07/08 build is not acceptable.
+
+### Consequences / follow-ups
+- Registry: video board contract added (PROPOSED registry format, no alias assigned). Open items: the VBUSY / address-layout item and the VCTRL b2 item are **resolved by DL-013**; the JOY, SOUND, TONE, JOY2 address item stays open.
+- Software that differs from this contract (found by grep, **not changed**, recorded in each file's own ASSUMED notes): `games/doom8` and `games/doom8v3` (and their device models) assume VADDR does not auto-increment; `games/doom8v3` uses **VCTRL b3 = font RAM select** and font address glyph x 8 + row, whereas the contract keeps b3 reserved and puts the font at 0x8000-0xFFFF (page x 2048 + char x 8 + line). Code that loads VADDR before every VDATA write behaves the same under auto-increment; the font upload in doom8v3 must be ported to the contract before it runs on the real card. `lib/stdlib.asm`, `tests/game_sim.asm`, `tests/examples_1isa.asm`, `tools/screenshot.py` use only +0x0..+0x2, STATUS b7 and the character plane, and match.
+- Card firmware/boot code must load the font (0x8000..) and a palette (0x2000..) before setting VCTRL b0.
+- Verified (software): the doc-only change touched no tool behaviour; `tools/loop.sh` and `tests/doccheck.py` results are in the commit report.
+
+---
+
 ## Open items (not yet decided)
 
 - Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).
@@ -524,8 +560,8 @@ DL-011 added `LD r,[IO:k]` and left two profiling proposals open: ALU with an I/
 - ALU implementation (adder + logic recommended over ROM ALU; 74181 is obsolete).
 - Storage command set and block size (DL-002).
 - ESP32 → Pico 2 W link protocol (DL-003).
-- VBUSY bit and the DL-006 video address layout as interface contract (DL-004, DL-006).
-- JOY, SOUND, TONE, JOY2 port addresses and VCTRL b2 (DL-005, DL-006).
+- ~~VBUSY bit and the DL-006 video address layout as interface contract (DL-004, DL-006).~~ **Resolved by DL-013.**
+- JOY, SOUND, TONE, JOY2 port addresses (DL-005, DL-006). ~~VCTRL b2~~ resolved by DL-013 (palette mode: 0 bank, 1 per-scanline).
 - Fuse rating and SMPS terminal hardware for the AC input (DL-006).
 - Simulation/EDA tools, repo layout, registry format (first entry in `claude/component-registry.md`, format PROPOSED).
 - Component aliases: machine, CPU board/modules, video board, I/O coprocessor, display renderer, keyboard, joystick panels, beeper, tone generator, control panel, AC power input, inter-board bus/connector, clock module, PSU, power distribution board, PLCC ROM adapter, microcode image, font image, boot ROM/monitor.

@@ -5,6 +5,7 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | Alias | Code | Function | Revision | Status | Machines |
 |---|---|---|---|---|---|
 | Isaac Newtoast | — | Instruction set architecture of the first machine | rev 4 (+ DL-010 register shifts, DL-011 and DL-012 instructions) | design (freeze candidate) | first machine (alias TBD) |
+| Video board (function name, no alias) | — | Discrete text-mode VGA card, port contract for exhibition 1 | contract DL-013 | design (contract fixed, hardware not built) | first machine (alias TBD) |
 
 ---
 
@@ -23,3 +24,22 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | Used by | microcode generator `microcode.py`, assembler/emulator `isaac_newtoast.py`, NTF compiler `compiler/ntf.py`, stdlib `lib/stdlib.asm`, games |
 | Compatibility | The ISA may change after the freeze, incompatibly too (DL-010): each change gets a review, a DL entry and a new revision number; an incompatible change lists every affected program, tool and component and updates them in the same change. DL-010's register shifts and the instructions of DL-011 and DL-012 are additive (their opcodes used to run HLT), so existing programs are unaffected. Reserved for planned features: 0x17, 0x1C–0x1E, 0x57 |
 | Notes | Earlier working name "daeseong" (a nickname, never an alias). Reviews: `claude/isa-review-daeseong-*.md`, `claude/isa-analysis-rev4-2026-12-03.md`, `claude/ntf-review-2026-12-03.md` (not in the repository as of 2026-12-03; ask the owner). Doc fixes done 2026-12-03: freeze notes 7 and 11–12 are in order in `isaac_newtoast.isa`; the memory-map table in `isaac_newtoast_isa_rev3_decisions.md` now says CALLP page 0x80. DL-010 (2026-12-03): SHR/ROR/SWAP r at 0x3D–0x3F, SHL r / ROL r = assembler aliases of ADD r,r / ADC r,r. DL-011 (2026-12-03): ALU A,[p] / [p+] at 0x22–0x23, TFA / TAF at 0x44–0x45 (TAF loads I too), ST r,[p] / [p+] at 0x58–0x59, LD r,[IO:k] at 0x68–0x6F; ROM rows only. DL-012 (2026-12-03): ALU A,[IO:k] at 0x70–0x77, ST F,[IO:k] / LD F,[IO:k] at 0x46–0x47 (LD F loads I too); ROM rows only |
+
+---
+
+## Video board (function name; no alias assigned)
+
+| Field | Value |
+|---|---|
+| Alias | — (assigned by the owner only) |
+| Code | — |
+| Function | Discrete text-mode VGA card, 40x30 cells of 8x8, RGB332 palette, font RAM, coarse scroll (DL-004, DL-006); the ESP32/Pico interim display uses the same ports |
+| Revision | Port contract fixed by DL-013 (2026-12-03) for exhibition 1. Registry format PROPOSED |
+| Status | design; contract decided, hardware not built |
+| Machines | first machine (alias TBD), exhibition 1 only; another machine or card version is its own configuration |
+| Interfaces (contracts) | I/O page offsets: **+0x0 VADDR_L, +0x1 VADDR_H, +0x2 VDATA (VADDR auto-increments after the write), +0x3 VCTRL (b0 display enable, b1 text/tile mode, b2 palette mode 0 = bank / 1 = per-scanline, others reserved)**. Transfer: single pending-write latch, VRAM write during blanking only, CPU polls STATUS b4 VBUSY before each write to +0x0..+0x3 (wait loop on b7 BUSY = TXBUSY OR VBUSY); about 31,000 writes/s, up to about 32 µs latency. Video address layout: 0x0000-0x07FF characters (row x 64 + col), 0x0800-0x0FFF attributes, 0x1000 ROWOFF, 0x1001 COLOFF, 0x1002 FONTPAGE, 0x1003 PALBANK, 0x2000-0x2FFF palette (RGB332), 0x8000-0xFFFF font (page x 2048 + char x 8 + line). +0xA JOY, +0xB SOUND, +0xC TONE, +0xD JOY2 remain PROPOSED |
+| Dependencies | DL-002, DL-004, DL-006 (origin of the items), DL-008 (STATUS b7 BUSY); STATUS register of the I/O coprocessor |
+| Used by | `lib/stdlib.asm`, `games/doom8`, `games/doom8v3` (differs: see DL-013), `tests/game_sim.asm`, `tools/screenshot.py`, NTF `PORT` variables |
+| Compatibility | Games that assume no auto-increment or a VCTRL b3 font select (`games/doom8*`) differ from the contract; listed in DL-013 |
+| Notes | Rejected write paths: FIFO per H-blank, VBLANK-only burst, interleaved CPU/display slots (DL-013) |
+
