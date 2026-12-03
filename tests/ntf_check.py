@@ -7,6 +7,9 @@ Header directives (Fortran comments):
   ! SCREEN: 0,0 "HI 5"         text found in VRAM at row,col (VADDR ports 0/1, VDATA port 2)
   ! ERROR: substring           compile must fail; message must contain substring and have line:col
   ! MAXSTEPS: n                emulator instruction limit (default 2,000,000)
+  ! ASM: text                  generated assembly must contain this instruction text (DL-011 codegen patterns);
+                              " ; " in the text stands for a line break (consecutive instructions)
+  ! NOASM: text                generated assembly must NOT contain this text (several lines allowed for both)
 Then the random expression fuzz (>= 300 cases) against a Python reference model.
 Exit code = number of failures.
 """
@@ -49,11 +52,11 @@ def screen_of(writes):
 
 def check_file(path):
     src = path.read_text()
-    exp = {"EXPECT": None, "IN": "", "SCREEN": [], "ERROR": None, "MAXSTEPS": 2_000_000}
-    for m in re.finditer(r"^\s*!\s*(EXPECT|IN|SCREEN|ERROR|MAXSTEPS):\s*(.*)$", src, re.M):
+    exp = {"EXPECT": None, "IN": "", "SCREEN": [], "ERROR": None, "MAXSTEPS": 2_000_000, "ASM": [], "NOASM": []}
+    for m in re.finditer(r"^\s*!\s*(EXPECT|IN|SCREEN|ERROR|MAXSTEPS|NOASM|ASM):\s*(.*)$", src, re.M):
         k, v = m.group(1), m.group(2).strip()
-        if k == "SCREEN":
-            exp["SCREEN"].append(v)
+        if k in ("SCREEN", "ASM", "NOASM"):
+            exp[k].append(v)
         elif k == "MAXSTEPS":
             exp[k] = int(v)
         else:
@@ -96,6 +99,13 @@ def check_file(path):
             return f"{name}: screen row {r} col {c}: got {got!r}, want {text!r}"
     if info["warnings"]:
         return f"{name}: assembler warnings: {info['warnings'][:3]}"
+    body = "\n".join(re.sub(r";.*", "", ln).strip() for ln in info["text"].splitlines())
+    for want in exp["ASM"]:
+        if want.replace(" ; ", "\n") not in body:
+            return f"{name}: generated assembly lacks {want!r}"
+    for bad in exp["NOASM"]:
+        if bad.replace(" ; ", "\n") in body:
+            return f"{name}: generated assembly contains {bad!r}"
     return None
 
 
@@ -267,7 +277,9 @@ def run_cmp_fuzz(n_cases, seed=77):
 
 
 LOCKSTEP = ["examples/snake.f90", "tests/ntf/04_muldiv.f90", "tests/ntf/11_array_arg.f90", "tests/ntf/17_print.f90",
-            "tests/ntf/21_bits.f90", "tests/ntf/30_shifts.f90", "tests/ntf/12_pointer.f90"]
+            "tests/ntf/21_bits.f90", "tests/ntf/30_shifts.f90", "tests/ntf/12_pointer.f90",
+            "tests/ntf/60_dl011_alu_mem.f90", "tests/ntf/61_dl011_reg_load.f90", "tests/ntf/62_dl011_store.f90",
+            "tests/ntf/63_dl011_step16.f90"]
 
 
 def run_lockstep():

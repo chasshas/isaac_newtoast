@@ -128,7 +128,16 @@ The cursor is the stdlib cursor (`0xF0/0xF1`); use `CALL GOTOXY` to position it.
 * Branches are emitted symbolically; if the assembler reports a page crossing the compiler rewrites that branch into the long form
   (`BxxF`, clobbers X; the compiler never keeps X live across a branch) and assembles again. A long branch that would itself
   straddle a page boundary is moved with `ALIGN 256`.
-* Peephole clean-ups (adjacent `TRA/TAR` pairs, `ST/LD` of the same cell, `PUSH/POP`, branch to the next label, redundant `TST`)
+* DL-011 instructions in generated code (measured in compiler/REPORT.md and the job report): an 8-bit `+ - AND OR XOR` or comparison whose right
+  operand is a memory byte (RAM scalar, array element with a fast-page `INTEGER*2` or `BYTE` index, or a by-reference/pointer scalar whose slot is in the
+  fast page) is emitted as `ALU A,[X]`; a fast-page or PORT scalar of the operand's own type goes straight into R1 (and R2) with `LD r,[IO:k]`, so the
+  left operand never needs PUSH/POP; 16-bit fast values load as `LD R3,[IO:k+1]` + `LD [IO:k]`; pointers in the fast page load as `LD XL/XH,[IO:k]`;
+  a fast-page `INTEGER*2` index (+/- constant) becomes `LD / ADD / TAR XL / LD / ADC / TAR XH` with the constant folded into the base (the carry survives LD and TAR);
+  stores to an element/pointee whose address code uses only A, XL, XH park the value in R1 (R3) and use `ST R1,[X]` / `ST R1,[X+]` + `ST R3,[X]`;
+  a constant or fast-page value is stored after the address is built (no PUSH/POP at all); `v = v +/- constant` on a fast-page `INTEGER*2` is `LD / ADD / ST` per byte.
+  Not used: `ALU A,[X+]` / `[Y+]` and `ST r,[p+]` for ALU operands (no walking-pointer pattern outside the existing `LD/ST [Y+]` loop), `TFA` / `TAF`
+  (generated code never saves or restores the flag byte; no real use found). `ALU A,[X]` does not apply to 16-bit operands (the high byte would need `ADC R3,[X]`, which does not exist).
+* Peephole clean-ups (adjacent `TRA/TAR` pairs, `ST/LD` of the same cell, `PUSH/POP`, branch to the next label, redundant `TST`, `LD [IO:k]; TAR r` followed by an instruction that overwrites A becomes `LD r,[IO:k]`)
   run before assembling. Constant powers of two are shifts; a `BYTE` widened and multiplied by a power of two uses SWAP/AND.
 * Runtime routines (all in `lib/ntf_rt.asm`, called with `CALLF`, scratch bytes 0xFFE8-0xFFEF): `ntf_mul16` (R3:A * R2:R1, three `mul8`
   calls), `ntf_divs16` (signed divide/mod), `ntf_divmod10`, `ntf_putdec`, `ntf_newline`, `ntf_ishft`, `ntf_copy`. 8-bit `*` is `mul8` from the stdlib.

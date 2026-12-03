@@ -1518,8 +1518,7 @@ class Gen:
             if size == 1:
                 self.i(f"LD [IO:{hx(v)}]")
             else:
-                self.i(f"LD [IO:{hx(v + 1)}]")
-                self.i("TAR R3")
+                self.i(f"LD R3,[IO:{hx(v + 1)}]")          # DL-011: LD r,[IO:k], flags untouched
                 self.i(f"LD [IO:{hx(v)}]")
             return
         if kind == "abs":
@@ -1550,8 +1549,7 @@ class Gen:
             self.i("ST [X]")
         else:
             self.i("ST [X+]")
-            self.i("TRA R3")
-            self.i("ST [X]")
+            self.i("ST R3,[X]")                        # DL-011: ST r,[p]
 
     def conv(self, src, dst):
         """Convert the value in A (R3) from type src to type dst."""
@@ -1704,20 +1702,155 @@ class Gen:
             self.i("ADC A,#0")
             self.i("TAR XH")
             return ("x", 0)
+        if static and s.dims and len(idx) == 1 and len(s.dims) == 1 and SIZE[s.ty] == 1:
+            fi = self.i2_fast_index(idx[0])
+            if fi is not None:
+                # 16-bit fast-page index (+ constant): the constant folds into the base address;
+                # the carry survives LD/TAR, so no register traffic is needed
+                k, add = fi
+                base = (s.storage.addr + s.off - s.dims[0][0] + add) & 0xFFFF
+                self.touch(s.storage)
+                self.i(f"LD [IO:{hx(k)}]")
+                self.i(f"ADD A,#{hx(base & 0xFF)}")
+                self.i("TAR XL")
+                self.i(f"LD [IO:{hx(k + 1)}]")
+                self.i(f"ADC A,#{hx(base >> 8)}")
+                self.i("TAR XH")
+                return ("x", 0)
         if (s.dummy or s.ptr is not None) and not idx and s.dims is None:
             ps = self.ptr_sym(s)
             self.touch(ps.storage)
             loc = self.loc_of(ps.storage)
             if loc[0] == "fast":
-                self.i(f"LD [IO:{hx(loc[1])}]")
-                self.i("TAR XL")
-                self.i(f"LD [IO:{hx(loc[1] + 1)}]")
-                self.i("TAR XH")
+                self.i(f"LD XL,[IO:{hx(loc[1])}]")         # DL-011: LD r,[IO:k]
+                self.i(f"LD XH,[IO:{hx(loc[1] + 1)}]")
                 return ("x", 0)
         self.gen_addr(s, idx, node)
         self.i("TAR XL")
         self.i("MOV XH,R3")
         return ("x", 0)
+
+    # ---- DL-011 helpers: operands that need no register traffic
+    def strip_paren(self, e):
+        while e.k == "paren":
+            e = e.a
+        return e
+
+    def fast_scalar(self, e):
+        """Fast-page address k of a plain static scalar variable node, else None (never in the counting pass)."""
+        e = self.strip_paren(e)
+        if e.k != "var":
+            return None
+        s = self.getsym(e)
+        if s.kind != "var" or s.dims or s.dummy or s.ptr is not None or s.storage is None:
+            return None
+        if self.ywalk is not None and s is self.ywalk:
+            return None
+        loc = self.loc_of(s.storage, s.off)
+        return loc[1] if loc[0] == "fast" else None
+
+    def x_safe(self, e):
+        """Evaluating e touches only A (and R3) and no port: constants and fast-page scalars."""
+        e = self.strip_paren(e)
+        if cval(e, self.syms) is not None:
+            return True
+        if e.k == "conv":
+            return self.x_safe(e.a)
+        return self.fast_scalar(e) is not None
+
+    def i2_fast_index(self, e):
+        """(k, add) when e is an INTEGER*2 fast-page scalar [+/- constant]: value = [k+1:k] + add (mod 65536)."""
+        e = self.strip_paren(e)
+        if self.typeof(e) != "I2":
+            return None
+        if e.k == "conv" and e.ty == "I2":
+            return self.i2_fast_index(e.a)
+        k = self.fast_scalar(e)
+        if k is not None:
+            return (k, 0) if self.typeof(e) == "I2" else None
+        if e.k == "bin" and e.op in ("+", "-"):
+            ca, cb = cval(e.a, self.syms), cval(e.b, self.syms)
+            if cb is not None and ca is None:
+                r = self.i2_fast_index(e.a)
+                if r is not None:
+                    return (r[0], r[1] + (cb if e.op == "+" else -cb))
+            if ca is not None and cb is None and e.op == "+":
+                r = self.i2_fast_index(e.b)
+                if r is not None:
+                    return (r[0], r[1] + ca)
+        return None
+
+    def fast_operand(self, e, OT):
+        """(lo address, is_port) when e is a scalar whose bytes can be loaded straight into registers
+        with LD r,[IO:k] (fast-page variable or PORT variable of exactly type OT), else None."""
+        e = self.strip_paren(e)
+        while e.k == "conv" and self.typeof(e.a) == e.ty and e.ty != "L":
+            e = self.strip_paren(e.a)
+        if e.k != "var":
+            return None
+        s = self.getsym(e)
+        if s.kind == "port" and SIZE[OT] == 1 and self.typeof(e) == OT:
+            return (s.port, True)
+        if self.typeof(e) != OT:
+            return None
+        k = self.fast_scalar(e)
+        return (k, False) if k is not None else None
+
+    def mem_operand_ok(self, e, OT):
+        """True when the 8-bit operand e can be addressed through X by pure address code that uses no
+        register but A, XL, XH (so it can feed ALU A,[X])."""
+        e = self.strip_paren(e)
+        if e.k not in ("var", "ref") or SIZE[OT] != 1:
+            return False
+        if e.k == "ref":
+            s = self.syms.get(e.name)
+            idx = e.args
+            if s is None or not s.dims:
+                return False
+        else:
+            s = self.getsym(e)
+            idx = []
+            if s.dims:
+                return False
+        t = self.typeof(e)
+        if SIZE[t] != 1 or (t == "L") != (OT == "L"):
+            return False
+        return self.addr_rfree(s, idx, e)
+
+    def addr_rfree(self, s, idx, e):
+        """True when elem_loc(s, idx) is pure address code using only A, XL, XH (no R0-R3, no stack) and
+        ends in X (or in an absolute RAM address that setx can load)."""
+        if s.kind != "var" or (self.ywalk is not None and s is self.ywalk) or s.storage is None and not s.dummy:
+            return False
+        if s.dims is None and idx or s.dims is not None and len(idx) != len(s.dims):
+            return False
+        static = not s.dummy and s.ptr is None
+        cvs = [cval(x, self.syms) for x in idx]
+        if static and None not in cvs:
+            off = elem_index(s, cvs, e) * SIZE[s.ty] if idx else 0
+            return self.loc_of(s.storage, s.off + off)[0] == "abs"
+        if static and s.dims and len(idx) == 1 and len(s.dims) == 1 and SIZE[s.ty] == 1:
+            if self.typeof(idx[0]) == "U1" and self.x_safe(idx[0]):
+                return True
+            return self.i2_fast_index(idx[0]) is not None
+        if (s.dummy or s.ptr is not None) and not idx and s.dims is None:
+            return self.loc_of(self.ptr_sym(s).storage)[0] == "fast"
+        return False
+
+    def emit_mem_addr(self, e):
+        e = self.strip_paren(e)
+        if e.k == "ref":
+            s, idx = self.syms[e.name], e.args
+        else:
+            s, idx = self.getsym(e), []
+        loc = self.elem_loc(s, idx, e)
+        if loc[0] == "abs":
+            if not (not s.dummy and s.ptr is None):
+                raise AssertionError("mem operand")
+            self.touch(s.storage)
+            self.setx(loc[1])
+        elif loc[0] != "x":
+            raise AssertionError("mem operand kind " + loc[0])
 
     def ptr_sym(self, s):
         """Hidden INTEGER*2 symbol holding the runtime base address of a dummy or pointee."""
@@ -1807,13 +1940,41 @@ class Gen:
             self.i("TRA R1")
         return T
 
-    def operands(self, a, b, OT):
-        """Leave a in A(/R3) and b in R1(/R2), or b as an immediate. Returns ('imm', v) or ('reg', None)."""
+    def operands(self, a, b, OT, mem_ok=False):
+        """Leave a in A(/R3) and b in R1(/R2), or b as an immediate, or (mem_ok, 8-bit) b addressed by X.
+        Returns ('imm', v), ('reg', None) or ('mem', None)."""
         sz = SIZE[OT]
         cb = cval(b, self.syms)
         if cb is not None:
             self.gen(a, OT)
             return ("imm", cb)
+        fo = self.fast_operand(b, OT)
+        if fo is not None:
+            # DL-011: LD r,[IO:k] loads the operand without touching A, so a needs no PUSH/POP
+            k, port = fo
+
+            def load_b():
+                if sz == 2:
+                    self.i(f"LD R2,[IO:{hx(k + 1)}]")
+                self.i(f"LD R1,[IO:{hx(k)}]")
+            if self.simple(a):
+                load_b()                 # same evaluation order as the generic path (b, then a)
+                self.gen(a, OT)
+            else:
+                self.gen(a, OT)
+                load_b()
+            return ("reg", None)
+        if mem_ok and self.mem_operand_ok(b, OT):
+            if self.x_safe(a):
+                self.emit_mem_addr(b)
+                self.gen(a, OT)
+                return ("mem", None)
+            if not self.simple(a):
+                self.gen(a, OT)
+                self.i("TAR R1")
+                self.emit_mem_addr(b)
+                self.i("TRA R1")
+                return ("mem", None)
         if self.simple(a):
             self.gen(b, OT)
             self.to_r12(sz)
@@ -1857,7 +2018,7 @@ class Gen:
                 self.zext_shift(cb.bit_length() - 1)
                 return T
         OT = "I2" if op in ("/", "MOD") else T
-        mode, v = self.operands(a, b, OT)
+        mode, v = self.operands(a, b, OT, mem_ok=op in ("+", "-") and SIZE[OT] == 1)
         self.arith(op, mode, v, T, OT)
         return T
 
@@ -1896,7 +2057,9 @@ class Gen:
                 self.i(f"LDI R2,#{hx(hi)}")
         if op in ("+", "-"):
             ins, insc = ("ADD", "ADC") if op == "+" else ("SUB", "SBC")
-            if sz == 1:
+            if mode == "mem":
+                self.i(f"{ins} A,[X]")                  # DL-011: ALU A,[p]
+            elif sz == 1:
                 self.i(f"{ins} A,R1")
             else:
                 self.i(f"{ins} A,R1")
@@ -1963,9 +2126,11 @@ class Gen:
         """AND/OR/XOR of two integer expressions."""
         if op in ("AND", "OR", "XOR") and cval(a, self.syms) is not None and cval(b, self.syms) is None:
             a, b = b, a
-        mode, v = self.operands(a, b, T)
+        mode, v = self.operands(a, b, T, mem_ok=SIZE[T] == 1)
         sz = SIZE[T]
-        if mode == "imm":
+        if mode == "mem":
+            self.i(f"{op} A,[X]")                       # DL-011: ALU A,[p]
+        elif mode == "imm":
             v &= (1 << (8 * sz)) - 1
             self.i(f"{op} A,#{hx(v & 0xFF)}")
             if sz == 2:
@@ -2019,10 +2184,12 @@ class Gen:
         if CT == "I1" and op in ("EQ", "NE"):
             CT = "U1"
         res = {"EQ": ("BEQ", "BNE"), "NE": ("BNE", "BEQ"), "LT": ("BCC", "BCS"), "GE": ("BCS", "BCC")}[op]
-        mode, v = self.operands(a, b, CT)
+        mode, v = self.operands(a, b, CT, mem_ok=CT in ("U1", "L"))
         if CT in ("U1", "L"):
             if mode == "imm" and v & 0xFF == 0 and op in ("EQ", "NE"):
                 self.i("TST A,#0xFF")
+            elif mode == "mem":
+                self.i("CMP A,[X]")                     # DL-011: ALU A,[p]
             else:
                 self.i(f"CMP A,#{hx(v & 0xFF)}" if mode == "imm" else "CMP A,R1")
         elif CT == "I1":
@@ -2420,6 +2587,31 @@ class Gen:
             err(f"cannot assign {TYNAME[rt]} to {TYNAME[lt]} '{sym.name}'", s)
         sz = SIZE[lt]
         direct = sym.kind == "port" or (self.is_static(sym) and all(cval(x, self.syms) is not None for x in idx))
+        if t.k == "var" and lt == "I2" and self.step_fast16(sym, s.expr):
+            return
+        if not direct and self.x_safe(s.expr):
+            # the value needs only A/R3 and no X: compute the address first, no PUSH/POP round trip
+            loc = self.elem_loc(sym, idx, t)
+            self.gen(s.expr, lt)
+            if sym.kind != "port" and sym.storage is not None:
+                self.touch(sym.storage)
+            self.store_loc(loc, sz)
+            return
+        if not direct and self.addr_rfree(sym, idx, t):
+            # DL-011 ST r,[p]: park the value in R1 (and R3) while the address is built; no PUSH/POP
+            self.gen(s.expr, lt)
+            self.i("TAR R1")
+            loc = self.elem_loc(sym, idx, t)
+            if loc[0] != "x":
+                raise AssertionError("rfree store")
+            if sym.storage is not None:
+                self.touch(sym.storage)
+            if sz == 1:
+                self.i("ST R1,[X]")
+            else:
+                self.i("ST R1,[X+]")
+                self.i("ST R3,[X]")
+            return
         self.gen(s.expr, lt)
         if direct:
             loc = self.elem_loc(sym, idx, t)
@@ -2430,6 +2622,38 @@ class Gen:
         if sym.kind != "port" and sym.storage is not None:
             self.touch(sym.storage)
         self.store_loc(loc, sz)
+
+    def step_fast16(self, sym, expr):
+        """v = v +/- constant for an INTEGER*2 fast-page scalar: LD/ADD/ST per byte, the carry rides through
+        LD and ST (DL-011 keeps flags on LD r / ST). Returns True when code was emitted."""
+        if sym.kind != "var" or sym.dims or sym.dummy or sym.ptr is not None or sym.storage is None:
+            return False
+        loc = self.loc_of(sym.storage, sym.off)
+        if loc[0] != "fast" or (self.ywalk is not None and sym is self.ywalk):
+            return False
+        e = self.strip_paren(expr)
+        if e.k != "bin" or e.op not in ("+", "-") or self.typeof(e) != "I2":
+            return False
+        a, b = self.strip_paren(e.a), self.strip_paren(e.b)
+        if a.k == "var" and self.getsym(a) is sym and cval(b, self.syms) is not None:
+            c = cval(b, self.syms)
+        elif e.op == "+" and b.k == "var" and self.getsym(b) is sym and cval(a, self.syms) is not None:
+            c = cval(a, self.syms)
+        else:
+            return False
+        c &= 0xFFFF
+        if c == 0:
+            return True
+        k = loc[1]
+        ins, insc = ("ADD", "ADC") if e.op == "+" else ("SUB", "SBC")
+        self.touch(sym.storage)
+        self.i(f"LD [IO:{hx(k)}]")
+        self.i(f"{ins} A,#{hx(c & 0xFF)}")
+        self.i(f"ST [IO:{hx(k)}]")
+        self.i(f"LD [IO:{hx(k + 1)}]")
+        self.i(f"{insc} A,#{hx(c >> 8)}")
+        self.i(f"ST [IO:{hx(k + 1)}]")
+        return True
 
     def s_continue(self, s):
         pass
@@ -2894,6 +3118,14 @@ def peephole(lines):
                 removed += 1
                 changed = True
                 continue
+            # LD [IO:k] ; TAR r ; <LD [..] | LDI A,..>  ->  LD r,[IO:k]   (DL-011; A is overwritten next)
+            if s.startswith("LD [IO:") and sn.startswith("TAR ") and mn(nxt) and mn(nn) and \
+                    (nn.strip().startswith("LD [") or nn.strip().startswith("LDI A,")):
+                out.append(f"        LD {sn[4:]},{s[3:]}")
+                i += 2
+                removed += 1
+                changed = True
+                continue
             # PUSH x ; POP x
             if s.startswith("PUSH ") and sn == "POP " + s[5:] and mn(nn) and mn(nn) not in Z_READERS:
                 i += 2
@@ -2913,7 +3145,8 @@ def peephole(lines):
                 while j >= 0 and out[j].startswith("        "):
                     pm = out[j].split(None, 1)
                     m0, rest = pm[0], (pm[1] if len(pm) > 1 else "")
-                    if m0 in ("ST", "TAR", "MOV", "PUSH") or (m0 == "LDI" and not rest.startswith("A,")):
+                    if m0 in ("ST", "TAR", "MOV", "PUSH") or (m0 == "LDI" and not rest.startswith("A,")) \
+                            or (m0 == "LD" and "," in rest):       # LD r,[IO:k] (DL-011) never writes A
                         j -= 1
                         continue
                     ok = m0 in ("LD", "TRA", "ADD", "ADC", "SUB", "SBC", "AND", "OR", "XOR", "SHL", "SHR", "ROL",

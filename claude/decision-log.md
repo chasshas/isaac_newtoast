@@ -472,7 +472,7 @@ DL-010 allowed ISA changes after the freeze. Compiled-code profiling (`tools/pro
 ### Consequences / follow-ups
 - Reprogram the microcode flash from the new images if it was burned earlier (rom0..rom3 change).
 - Updated: `isaac_newtoast.isa`, `isaac_newtoast.py` (decode, execute, bracket check, flag lint), `microcode.py`, `tools/disasm.py`, `tests/test_cpu.py` (new `test_dl011_*`), `ASSEMBLER.md`, `isaac_newtoast_opcode_plan.md`, `isaac_newtoast_isa_rev3_decisions.md`, `build/` microcode images and tables, registry.
-- Backlog: NTF can use `ADD A,[X+]` style operands and `ST r,[p+]` in code generation.
+- Backlog: NTF can use `ADD A,[X+]` style operands and `ST r,[p+]` in code generation. Done 2026-12-03 for `ALU A,[X]`, `ST r,[X]` / `[X+]` and `LD r,[IO:k]` (NTF `ntf-dl011` branch; `ALU A,[p+]`, `ST r,[p+]`, TFA/TAF have no use in generated code yet).
 - Verified (software): all `tools/loop.sh` stages pass (66 unit tests incl. 5 new `test_dl011_*`, microcode lockstep 5,400 single-opcode runs + 200 random programs, pipeline check from ROM images, decode vs ISA over all encodings, disassembler round trip, NTF, doom8/doom8v3, bughunts), `tests/doccheck.py` pass. Counts: 101 instruction lines, 48 mnemonics, 88/256 opcodes, 22000/65536 encodings.
 
 ---
