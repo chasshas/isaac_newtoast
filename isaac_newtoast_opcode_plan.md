@@ -33,17 +33,23 @@ Status: designer proposal (rev 3 + WAI). Encodings in `isaac_newtoast.isa` are t
 | 0x1C–0x1F | 빈칸 | 분기/점프 계열 확장용 |
 | 0x20 | ALU A,r (operand-direct) | ss i c w rrr |
 | 0x21 | TST #imm | |
-| 0x22–0x27 | 빈칸 | ALU 확장용 (A,#imm 계열 아님) |
+| 0x22–0x23 | ALU A,[p] / A,[p+] | 0x20과 같은 operand 비트, b0 = 포인터 (DL-011) |
+| 0x24–0x27 | 빈칸 | ALU 확장용 |
 | 0x28–0x2F | ALU A,#imm (함수는 opcode 하위 3비트) | |
 | 0x30–0x37 | ALU d,s → A | A 파괴 (Q13) |
 | 0x38–0x3C | SHL SHR ROL ROR SWAP | A |
 | 0x3D–0x3F | SHR r, ROR r, SWAP r | A ← op(r), r 유지 (DL-010) |
 | 0x40–0x43 | TRA TAR MOV d,s LDI A,#imm | |
-| 0x44–0x4F | 빈칸 | 전송 확장용 |
+| 0x44–0x45 | TFA, TAF | A ← F, F ← A (TAF는 I도 적재) (DL-011) |
+| 0x46–0x4F | 빈칸 | 전송 확장용 |
 | 0x50–0x56 | LD/ST [p], [p+], [IO:k], INC p | |
-| 0x57–0x5F | 빈칸 | 메모리 확장용 (DEC p 등 — 아래 참고) |
+| 0x57 | 빈칸 (예약) | DEC p 자리 — 아래 참고 |
+| 0x58–0x59 | ST r,[p] / ST r,[p+] | operand b5-b3 = r, b0 = 포인터 (DL-011) |
+| 0x5A–0x5F | 빈칸 | 메모리 확장용 |
 | 0x60–0x65 | PUSH/POP r, A, F | |
-| 0x66–0xFE | 빈칸 (약 137개) | 확장 페이지용으로 남김 |
+| 0x66–0x67 | PUSH p, POP p | |
+| 0x68–0x6F | LD r,[IO:k] | r = opcode b2-b0, operand = k (DL-011) |
+| 0x70–0xFD | 빈칸 | 확장 페이지용으로 남김 |
 | 0xFF | HLT | erased flash 대비 (checker 규칙) |
 
 ## 4. 뺀 것 (안 함) — 이유
@@ -114,3 +120,7 @@ Status: designer proposal (rev 3 + WAI). Encodings in `isaac_newtoast.isa` are t
 ## DL-010 update (2026-12-03)
 - 0x3D SHR r, 0x3E ROR r, 0x3F SWAP r: register field in operand b2-b0 (direct), A <- op(r), r unchanged. SHL r / ROL r = assembler aliases of ADD r,r / ADC r,r.
 - ISA change policy: the ISA may change after the freeze, with review, a new revision number and a decision-log entry.
+
+## DL-011 update (2026-12-03)
+- 0x22 ALU A,[p], 0x23 ALU A,[p+] (ADD ADC SUB SBC CMP AND TST BIC OR XOR; operand = ALU_R bits with b2-b1 = 0, b0 = pointer); 0x44 TFA, 0x45 TAF (TAF loads Z C N and I); 0x58 ST r,[p], 0x59 ST r,[p+]; 0x68-0x6F LD r,[IO:k]. Only new microcode ROM rows; no hardware change.
+- Counts: 101 instruction lines, 48 mnemonics, 88/256 opcodes. Reserved opcodes 0x17, 0x1C-0x1E, 0x57 are untouched.

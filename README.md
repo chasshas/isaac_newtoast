@@ -14,7 +14,7 @@ keyboard, two joysticks and TUI games.
 
 1. Read [`claude/handover-2026-11-30.md`](claude/handover-2026-11-30.md): current state, constraints, what is
    open. Despite the file name it is kept up to date (last update: 2026-12-03).
-2. Read [`claude/decision-log.md`](claude/decision-log.md) (DL-001 to DL-010). **The decision log wins** when it
+2. Read [`claude/decision-log.md`](claude/decision-log.md) (DL-001 to DL-011). **The decision log wins** when it
    disagrees with any other document. DL-007 is reserved for the ISA freeze sign-off; its draft is
    [`decision-log-with-dl007.md`](decision-log-with-dl007.md).
 3. Read [`claude/component-registry.md`](claude/component-registry.md): names, revisions, status.
@@ -28,8 +28,8 @@ keyboard, two joysticks and TUI games.
 | Item | State |
 |---|---|
 | Isaac Newtoast rev 4 | Freeze candidate, **owner sign-off pending** (then DL-007). May still change after the freeze (DL-010) |
-| Last change | DL-010: `SHR r` / `ROR r` / `SWAP r` at 0x3D-0x3F. Microcode ROM images rom0 and rom3 changed |
-| Software checks | All stages of `tools/loop.sh` passed at the DL-010 commit (61 unit tests, 76 instruction lines, 74/256 opcodes) |
+| Last change | DL-011: `ALU A,[p]` / `[p+]` at 0x22-0x23, `TFA` / `TAF` at 0x44-0x45, `ST r,[p]` / `[p+]` at 0x58-0x59, `LD r,[IO:k]` at 0x68-0x6F. New microcode ROM rows only; all four ROM images changed |
+| Software checks | All stages of `tools/loop.sh` passed at the DL-011 commit (66 unit tests, 101 instruction lines, 88/256 opcodes) |
 | Hardware | **No schematics or netlists in this repo yet.** Hardware design lives in the decision log (DL-002 to DL-008) and `SEQUENCER.md`. Circuit design is open work |
 | Parts | 76-line order planned for 2026-12-01 (462,671 KRW incl. VAT); outcome of the order is not recorded here yet |
 

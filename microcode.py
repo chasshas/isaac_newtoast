@@ -119,6 +119,9 @@ def _program_raw(op):
     if op == 0x20:  # ALU A,r operand-direct; inv must be valid while B loads
         return e(S(BUS="REG", RD="OPLO", DEST="B", ALU_OP=1),
                  S(BUS="ALU", DEST="A", ALU_OP=1, FLAG="ALU_NZC"))
+    if op in (0x22, 0x23):  # DL-011 ALU A,[p] / A,[p+]: like 0x20, B <- [p]; 0x23 counts in the read step
+        return e(S(ADDR="PTR", BUS="MEM", DEST="B", ALU_OP=1, **({"COUNT": "PTR+"} if op == 0x23 else {})),
+                 S(BUS="ALU", DEST="A", ALU_OP=1, FLAG="ALU_NZC"))
     if op == 0x21:  # TST #imm
         return e(S(BUS="IMM", DEST="B", ALU=alu_bits("AND")),
                  S(BUS="ALU", DEST="NONE", ALU=alu_bits("AND"), FLAG="ALU_NZC"))
@@ -148,6 +151,8 @@ def _program_raw(op):
     if op == 0x41: return e(S(BUS="A", DEST="REG", WR="OPLO"))
     if op == 0x42: return e(S(BUS="REG", RD="OPMID", DEST="REG", WR="OPLO"))
     if op == 0x43: return e(S(BUS="IMM", DEST="A", FLAG="NZ"))
+    if op == 0x44: return e(S(BUS="F", DEST="A", FLAG="NZ"))   # DL-011 TFA
+    if op == 0x45: return e(S(BUS="A", DEST="F"))              # DL-011 TAF (loads Z C N and I)
     if op == 0x50: return e(S(ADDR="PTR", BUS="MEM", DEST="A", FLAG="NZ"))
     if op == 0x51: return e(S(ADDR="PTR", BUS="MEM", DEST="A", FLAG="NZ", COUNT="PTR+"))
     if op == 0x52: return e(S(ADDR="PTR", BUS="A", DEST="MEM_W"))
@@ -155,12 +160,17 @@ def _program_raw(op):
     if op == 0x54: return e(S(ADDR="IO"), S(ADDR="IO", BUS="MEM", DEST="A", FLAG="NZ"))   # R3-B1 setup step
     if op == 0x55: return e(S(ADDR="IO"), S(ADDR="IO", BUS="A", DEST="MEM_W"))  # R3-B1 setup step
     if op == 0x56: return e(S(COUNT="PTR+"))
+    # DL-011: ST r,[p] / [p+]: ADDR (pointer counters) and RD (register-file read select) are separate fields
+    if op == 0x58: return e(S(ADDR="PTR", BUS="REG", RD="OPMID", DEST="MEM_W"))
+    if op == 0x59: return e(S(ADDR="PTR", BUS="REG", RD="OPMID", DEST="MEM_W", COUNT="PTR+"))
     if op == 0x60: return e(push("REG", RD="OPLO"))
     if op == 0x61: return e(S(COUNT="SP+"), S(ADDR="SP", BUS="MEM", DEST="REG", WR="OPLO"))
     if op == 0x62: return e(push("A"))
     if op == 0x63: return e(S(COUNT="SP+"), S(ADDR="SP", BUS="MEM", DEST="A", FLAG="NZ"))
     if op == 0x64: return e(push("F"))
     if op == 0x65: return e(S(COUNT="SP+"), S(ADDR="SP", BUS="MEM", DEST="F"))
+    if 0x68 <= op <= 0x6F:   # DL-011 LD r,[IO:k]: r in the opcode like LDI r, address-setup step first (R3-B1)
+        return e(S(ADDR="IO"), S(ADDR="IO", BUS="MEM", DEST="REG", WR="OPC"))
     if op == 0x66: return e(push("REG", RD="PTRH"), push("REG", RD="PTRL"))
     if op == 0x67: return e(S(COUNT="SP+"), S(ADDR="SP", BUS="MEM", DEST="REG", WR="PTRL", COUNT="SP+"),
                             S(ADDR="SP", BUS="MEM", DEST="REG", WR="PTRH"))
@@ -576,7 +586,7 @@ def main():
     # lockstep: every opcode with random operands and register state
     rng = random.Random(7)
     n_runs = 0
-    for op in sorted(isa_ops) + [0x98, 0x23]:
+    for op in sorted(isa_ops) + [0x98, 0x24]:
         for k in range(60):
             mem = bytearray(65536)
             mem[0x0200] = op
@@ -661,6 +671,8 @@ def main():
             if "F" in dst: z = n = c = i = "bus"
             note = ""
             if op in (0x38, 0x3A): c, note = "A7", "C = old A7 (adder carry of A+A)"
+            if op == 0x44: note = "A <- F; Z = (F == 0), N = 0"
+            if op == 0x45: note = "loads Z C N and I from A b0-b3"
             if op in (0x3D, 0x3E): c, note = "r0", "C = old r0 (A <- r in step 2)"
             if op == 0xFE: note = "pushes F with B (bit 4) = 1"
             if op == 0x06: note = "I restored from stacked F"

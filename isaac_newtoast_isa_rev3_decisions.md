@@ -1,6 +1,6 @@
 # Unit 1 ISA — rev 3 decisions (designer proposal)
 
-Status: proposal (file = rev 4: rev 3 decisions + rev 4 additions below). ISA team signs off. Current (after DL-010): 76 instruction lines, 46 mnemonics, 74/256 opcodes, 18,768/65,536 encodings, 0 overlaps.
+Status: proposal (file = rev 4: rev 3 decisions + rev 4 additions below). ISA team signs off. Current (after DL-011): 101 instruction lines, 48 mnemonics, 88/256 opcodes, 22,000/65536 encodings, 0 overlaps.
 
 | Q | Topic | Decision | Why | HW impact / check |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@ Status: proposal (file = rev 4: rev 3 decisions + rev 4 additions below). ISA te
 
 ## Emulator / assembler status
 
-- 76 instruction lines parsed from `isaac_newtoast.isa` (73 before DL-010). Zero overlaps.
+- 101 instruction lines parsed from `isaac_newtoast.isa` (73 lines before DL-010, 76 before DL-011). Zero overlaps.
 - Rev 3 test set (9 tests at the time; current count: see tools/loop.sh): ALU, loop/branch, IO store, CALLP/RET, IRQ+RTI, NMI, IO vs stack placement.
 - Not verified: the real checker (no checker file provided); cycle counts are from the step= estimates, not from microcode.
 
@@ -52,7 +52,7 @@ Status: proposal (file = rev 4: rev 3 decisions + rev 4 additions below). ISA te
 | 0xFE | BRK | doc 6 (선택) | Software interrupt: pushes PC, F; I<-0; vector 0x0008. Shares IRQ entry. |
 | macro | INC A, DEC A, NOT A | Q7 | Assembler rewrites to ADD A,#1 / SUB A,#1 / XOR A,#0xFF. NEG A not added (needs 2 instructions). |
 
-Counts after rev 4 (DEC removed): 73 lines, 46 mnemonics; after DL-010 (register shifts): 76 instruction lines, 46 mnemonics.
+Counts after rev 4 (DEC removed): 73 lines, 46 mnemonics; after DL-010 (register shifts): 76 lines, 46 mnemonics; after DL-011: 101 instruction lines, 48 mnemonics.
 Test count: checked by tests/doccheck.py against `python3 tests/test_cpu.py`. Rules check: PASS. Added after review: odd-address rejection (instructions, branch and CALLP targets); inv bit applied to OR/XOR.
 
 ## B2 decision (ALU timing): option 1 adopted
@@ -399,3 +399,12 @@ Owner decision: the ISA may change after the freeze; each change gets a review, 
 - No hardware change: the step-2 register read (BUS=REG, RD=OPLO) is the TRA path; no new control signal; microcode ROM rows for 0x3D-0x3F already exist (they held HLT). Added to rev 4 before sign-off; rev 4 programs are unaffected (they never used 0x3D-0x3F).
 - Rejected: register field in the operand of the existing 0x38-0x3C opcodes (the microcode ROM does not see the operand, and operand 0 = R0 would change every existing SHL); in-place r <- op(r) forms (one more step, and five forms need eight opcodes outside the shift group).
 - Verified: unit test test_register_shifts_dl010, microcode lockstep and pipeline check, decode vs ISA over all encodings, disassembler round trip (tools/loop.sh).
+
+## Zero-cost instructions from existing control signals 2026-12-03 (DL-011)
+Owner decision: add the instructions that need only new microcode ROM rows (no new control signal, no new field, no hardware change). Added to rev 4 before sign-off.
+- 0x22 ALU A,[X]/[Y] and 0x23 ALU A,[X+]/[Y+]: operand-direct like 0x20 (b7-b6 ss, b5 inv, b4 cuse, b3 inhibit A write, b2-b1 = 0, b0 = pointer). 4 steps: B <- [p] (0x23 counts in that step), A <- result. Flags as ALU A,r. Mnemonics ADD ADC SUB SBC CMP AND TST BIC OR XOR (20 ISA lines). Realises proposal A above.
+- 0x44 TFA (A <- F; Z, N from the value, C kept) and 0x45 TAF (F <- A; Z C N and I all loaded, so TAF can set or clear I). 3 steps each.
+- 0x58 ST r,[p] and 0x59 ST r,[p+]: r in operand b5-b3, b0 = pointer. 4 steps (write + hold). Flags unchanged. ST XL,[X+] stores XL before the increment. The pointer address (ADDR field) and the register read select (RD field) are independent fields.
+- 0x68-0x6F LD r,[IO:k]: r in opcode b2-b0, operand = k. 4 steps (address setup + read). Flags unchanged.
+- Rejected: INC/DEC r (the ALU always takes A), DEC p and [p-] (no down-count on the pointers), LD p,SP (no SP bus source), conditional far jump / RET (COND gates PCL only), ST #imm,[p] (operand b0 conflict), ST r,[IO:k] (no register field left).
+- Verified: unit tests test_dl011_*, microcode lockstep and pipeline check from ROM images, decode vs ISA, disassembler round trip (tools/loop.sh). See claude/decision-log.md DL-011.

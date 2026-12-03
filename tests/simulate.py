@@ -51,7 +51,7 @@ undoc = mismatch.pop((None, "ALU_R(undocumented)"), [])
 alias = []
 for key in [k for k in mismatch if k[0] is None and k[1] in ("AND", "TST", "BIC", "OR", "XOR")]:
     ws = mismatch.pop(key)
-    if all((w >> 8) == 0x20 and (w >> 4) & 1 for w in ws):
+    if all((w >> 8) in (0x20, 0x22, 0x23) and (w >> 4) & 1 for w in ws):   # 0x22/0x23: DL-011
         alias += ws
     else:
         mismatch[key] = ws

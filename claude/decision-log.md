@@ -1,6 +1,6 @@
 # MACROHARD Decision Log
 
-Aliases assigned so far: **Isaac Newtoast** (ISA of the first machine, DL-009; change policy DL-010). Other components have no aliases yet and are referred to by function ("CPU board", "video board") until aliases are assigned. Registry: `claude/component-registry.md`.
+Aliases assigned so far: **Isaac Newtoast** (ISA of the first machine, DL-009; change policy DL-010; instruction additions DL-011). Other components have no aliases yet and are referred to by function ("CPU board", "video board") until aliases are assigned. Registry: `claude/component-registry.md`.
 
 ---
 
@@ -437,11 +437,51 @@ DL-009 made the ISA a shared component. The `isaac_newtoast.isa` header and the 
 
 ---
 
+## DL-011 — 2026-12-03 — Isaac Newtoast: zero-cost instructions from existing control signals
+
+**Components:** Isaac Newtoast (ISA), microcode image (alias TBD), assembler/emulator (alias TBD), NTF Fortran-subset compiler (working name, alias TBD), first machine (alias TBD)
+
+### Context
+DL-010 allowed ISA changes after the freeze. Compiled-code profiling (`tools/profile_ntf.py`, `compiler/REPORT.md`) had listed ISA proposals A (ALU A,[X]/[Y]) and C (ALU A,[IO:k]). The control word already has every signal needed for a group of new instructions: the ROM address is irq row | opcode | step, so each new instruction is only a new ROM row, with no new control field, no new bus source and no hardware change. The owner asked to add exactly the instructions that fit this rule.
+
+### Decided
+
+| Item | Decision |
+|---|---|
+| ALU A,[p] / A,[p+] | **0x22 / 0x23**, operand-direct like 0x20: b7–b6 ss, b5 inv, b4 cuse, b3 inhibit A write, b2–b1 = 0 (reserved), b0 = pointer (0 = X, 1 = Y). Mnemonics ADD ADC SUB SBC CMP AND TST BIC OR XOR (same set as the 0x20 form), syntax `ADD A,[X]`, `ADC A,[Y+]`. Microcode: `ADDR=PTR BUS=MEM DEST=B ALU_OP=1` (0x23 adds `COUNT=PTR+` in this read step), then `BUS=ALU DEST=A ALU_OP=1 FLAG=ALU_NZC`. 4 steps. Flags as ALU A,r (Z N C; logic ops clear C; CMP and TST keep A). The assembler rejects a bare pointer (`ADD A,X`) |
+| TFA / TAF | **0x44 TFA**: A <- F (Z b0, C b1, N b2, I b3, upper bits 0); Z and N set from the value (N is always 0, Z = all four flags clear), C kept. Microcode `BUS=F DEST=A FLAG=NZ`. **0x45 TAF**: F <- A, microcode `BUS=A DEST=F`; **TAF loads all four flags Z C N and I** (bits 4–7 of A ignored), so it can enable or disable interrupts. 3 steps each |
+| ST r,[p] / [p+] | **0x58 / 0x59**: r in operand b5–b3 (`RD=OPMID`), b0 = pointer, other bits reserved. Microcode `ADDR=PTR BUS=REG RD=OPMID DEST=MEM_W` (0x59: `COUNT=PTR+`) through the hold-step wrapper (the count moves to the hold step). 4 steps. Flags unchanged, A unchanged. `ST XL,[X+]` (r is the pointer byte itself) stores the value **before** the increment: the write step runs before the count |
+| LD r,[IO:k] | **0x68–0x6F**: r = opcode b2–b0 (`WR=OPC`, like LDI r), operand = k. Microcode `ADDR=IO` (R3-B1 address-setup step), then `ADDR=IO BUS=MEM DEST=REG WR=OPC`. 4 steps. Flags unchanged. `LD A,[IO:k]` keeps 0x54 and sets Z N |
+| Revision | Added to rev 4 before the owner's sign-off. Additive: 0x22–0x23, 0x44–0x45, 0x58–0x59 and 0x68–0x6F ran HLT before, no program used them. Reserved opcodes 0x17, 0x1C–0x1E, 0x57 untouched |
+| Hardware | None. Counts: 101 instruction lines, 48 mnemonics (+TFA, TAF), 88/256 opcodes |
+
+### Rationale
+- **Pointer path vs register read:** `SEQUENCER.md` §6 gives ADDR (address-source select, decoded by its own 74HC139) and RD (register-file read select for the data bus) as separate fields. PUSH r already uses `RD` with `ADDR=SP`; ST r,[p] uses `RD` with `ADDR=PTR`. Both X and Y counters drive the address bus directly, so reading XL onto the data bus while X addresses memory does not conflict.
+- **ALU A,[p]:** one instruction replaces `LD`-into-a-register plus ALU (3 + 4 steps and a scratch register) with 4 steps; it works on tables and buffers without spending a register.
+- **TFA / TAF:** save, test and restore the flags (including I) without the stack; TAF is the only way to set I and C together.
+- **ST r,[p] and LD r,[IO:k]:** remove the `TRA r` / `TAR r` round trip through A, which also destroyed A and set Z N.
+
+### Rejected alternatives
+- **INC r / DEC r:** the ALU always takes A as its left input, so an in-place register form needs A as a scratch register (the existing INCR / DECR macros).
+- **DEC p and [p-]:** the pointers count up only (74HC161); a down count needs 193 chips (see the DEC p decision in `isaac_newtoast_isa_rev3_decisions.md`).
+- **LD p,SP:** there is no SP source on the data bus.
+- **Conditional far jump and conditional RET:** COND gates PCL only; PCH would load unconditionally.
+- **ST #imm,[p]:** the operand holds the immediate, so there is no bit for the pointer (b0 conflict).
+- **ST r,[IO:k]:** the operand holds k, so there is no register field, and the opcode field already carries only the direction.
+
+### Consequences / follow-ups
+- Reprogram the microcode flash from the new images if it was burned earlier (rom0..rom3 change).
+- Updated: `isaac_newtoast.isa`, `isaac_newtoast.py` (decode, execute, bracket check, flag lint), `microcode.py`, `tools/disasm.py`, `tests/test_cpu.py` (new `test_dl011_*`), `ASSEMBLER.md`, `isaac_newtoast_opcode_plan.md`, `isaac_newtoast_isa_rev3_decisions.md`, `build/` microcode images and tables, registry.
+- Backlog: NTF can use `ADD A,[X+]` style operands and `ST r,[p+]` in code generation.
+- Verified (software): all `tools/loop.sh` stages pass (66 unit tests incl. 5 new `test_dl011_*`, microcode lockstep 5,400 single-opcode runs + 200 random programs, pipeline check from ROM images, decode vs ISA over all encodings, disassembler round trip, NTF, doom8/doom8v3, bughunts), `tests/doccheck.py` pass. Counts: 101 instruction lines, 48 mnemonics, 88/256 opcodes, 22000/65536 encodings.
+
+---
+
 ## Open items (not yet decided)
 
 - Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).
 - Palette entry format for the full card (phase-1 card: RGB332, DL-006).
-- ISA: Isaac Newtoast rev 4 is a freeze candidate (alignment, opcode map, addressing modes, instruction-start bit all specified; register shifts added by DL-010); owner sign-off and DL-007 pending (DL-009). Changes after the freeze follow DL-010.
+- ISA: Isaac Newtoast rev 4 is a freeze candidate (alignment, opcode map, addressing modes, instruction-start bit all specified; register shifts added by DL-010, memory ALU forms, TFA/TAF, ST r,[p], LD r,[IO:k] added by DL-011); owner sign-off and DL-007 pending (DL-009). Changes after the freeze follow DL-010.
 - Memory map, including vector locations and IO_BASE (proposed in Isaac Newtoast rev 4; logged with DL-007).
 - Interrupt sources, IRQ acknowledge format and bus pins for phase 2 (DL-008 reserves them).
 - Program delivery: monitor, loader and RAM program format (needed by NTF and the games; DL-002 storage commands).

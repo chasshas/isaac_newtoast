@@ -80,6 +80,10 @@ def _disasm_raw(word, pc=0, labels=None):
         return f"MOV {REG[a['d']]},{REG[a['s']]}"
     if mn in ("TRA", "TAR"):
         return f"{mn} {REG[a['r']]}"
+    if mn == "LD" and a.get("mode") == "IOR":    # DL-011
+        return f"LD {REG[a['r']]},[IO:0x{a['k']:02X}]"
+    if mn == "ST" and a.get("mode") in ("RP", "RQ"):    # DL-011
+        return f"ST {REG[a['r']]},[{PTR[a['p']]}{'+' if a['mode'] == 'RQ' else ''}]"
     if mn in ("LD", "ST", "INC"):
         if a["mode"] == "IO":
             return f"{mn} [IO:0x{a['k']:02X}]"
@@ -93,6 +97,8 @@ def _disasm_raw(word, pc=0, labels=None):
         return f"{mn} {REG[a['r']]}"
     if a.get("kind") == "R":
         return f"{mn} A,{REG[a['r']]}"
+    if a.get("kind") == "M":    # DL-011 ALU A,[p] / A,[p+]
+        return f"{mn} A,[{PTR[a['p']]}{'+' if a['post'] else ''}]"
     if a.get("kind") == "I":
         return f"TST #0x{a['imm']:02X}" if mn == "TST" else f"{mn} A,#0x{a['imm']:02X}"
     if a.get("kind") == "RR":

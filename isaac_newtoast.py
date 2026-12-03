@@ -609,7 +609,7 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
 
 
 _FLAG_SETTERS = {"ADD", "ADC", "SUB", "SBC", "AND", "OR", "XOR", "BIC", "CMP", "TST",
-                 "SHL", "SHR", "ROL", "ROR", "SWAP", "TRA", "LD", "POPF"}
+                 "SHL", "SHR", "ROL", "ROR", "SWAP", "TRA", "LD", "POPF", "TFA", "TAF"}
 _COND = {"BEQ", "BNE", "BCS", "BCC", "BMI", "BPL"}
 
 
@@ -625,7 +625,9 @@ def _flag_lint(items, labels):
         r = rest.replace(" ", "").upper()
         if head in _COND and not known:
             WARNINGS.append(f"line {ln}: {head} reads flags not set in this block")
-        if head in _FLAG_SETTERS or (head == "LDI" and r.startswith("A,")) or (head == "POP" and r == "A") \
+        if head == "LD" and r.split(",")[0] in REG_SETS.get("rsel", ()):
+            pass   # DL-011 LD r,[IO:k] leaves the flags alone
+        elif head in _FLAG_SETTERS or (head == "LDI" and r.startswith("A,")) or (head == "POP" and r == "A") \
                 or head in ("CALL", "CALLP", "CLC", "SEC"):
             known = True
         if head in ("JMP", "RET", "RTI", "HLT", "BRA"):
@@ -661,6 +663,9 @@ def _assemble_one(mnem, ops, addr, labels):
         kinds = [_operand_kind(o) for o in ops2]
         kinds = [(k, v) for k, v in kinds]
 
+    # DL-011: the ALU memory forms need brackets (ADD A,[X]); a bare pointer is not a register
+    if cands_name in NAMED_ALU and any(o.strip().upper() in ("X", "Y") for o in ops):
+        raise AsmError(f"{cands_name}: pointer operand must be written [X], [Y], [X+] or [Y+]")
     # 'addr' operands are resolved after the instruction is chosen
     sig = tuple(k for k, _ in kinds)
     cands = [i for i in INSTRS if i.name == cands_name and i.sig == sig]
@@ -747,6 +752,11 @@ def decode(op, o):
         key = (ss, inv, c if ss == 0 else 0, nw)
         name = _BITS_TO_NAME.get(key, "ALU_R")
         return name, {"kind": "R", "ss": ss, "inv": inv, "c": c, "nw": nw, "r": r}
+    if op in (0x22, 0x23):   # DL-011 ALU A,[p] / A,[p+]: ALU_R operand bits, b0 = pointer
+        ss, inv, c, nw = o >> 6, (o >> 5) & 1, (o >> 4) & 1, (o >> 3) & 1
+        key = (ss, inv, c if ss == 0 else 0, nw)
+        name = _BITS_TO_NAME.get(key, "ALU_R")
+        return name, {"kind": "M", "ss": ss, "inv": inv, "c": c, "nw": nw, "p": o & 1, "post": op & 1}
     if op == 0x21: return "TST", {"kind": "I", "imm": o, "ss": 1, "inv": 0, "c": 0, "nw": 1}
     if 0x28 <= op <= 0x2F:
         return ALU_NAMES[op & 7], {"kind": "I", "imm": o, "ss": NAMED_ALU[ALU_NAMES[op & 7]][0],
@@ -763,11 +773,16 @@ def decode(op, o):
     if op == 0x41: return "TAR", {"r": o & 7}
     if op == 0x42: return "MOV", {"d": o & 7, "s": (o >> 3) & 7}   # U1
     if op == 0x43: return "LDI", {"imm": o, "A": True}
+    if op == 0x44: return "TFA", {}                                  # DL-011
+    if op == 0x45: return "TAF", {}                                  # DL-011
     if 0x50 <= op <= 0x56:
         table = {0x50: ("LD", "P"), 0x51: ("LD", "Q"), 0x52: ("ST", "P"),
                  0x53: ("ST", "Q"), 0x54: ("LD", "IO"), 0x55: ("ST", "IO"), 0x56: ("INC", "P")}
         mn, mode = table[op]
         return mn, {"mode": mode, "p": o & 1, "k": o}
+    if op in (0x58, 0x59):   # DL-011 ST r,[p] / ST r,[p+]: r = operand b5-b3, p = b0
+        return "ST", {"mode": "RQ" if op & 1 else "RP", "r": (o >> 3) & 7, "p": o & 1}
+    if 0x68 <= op <= 0x6F: return "LD", {"mode": "IOR", "r": op & 7, "k": o}   # DL-011
     if op == 0x60: return "PUSH", {"r": o & 7}
     if op == 0x61: return "POP", {"r": o & 7}
     if op == 0x62: return "PUSH", {"A": True}
@@ -987,11 +1002,20 @@ class CPU:
         elif mn in ALU_NAMES or mn in ("TST", "BIC", "ALU_R"):
             if a.get("kind") == "R":
                 self.alu_write(a["ss"], a["inv"], a["c"], a["nw"], self.A, self.R[a["r"]])
+            elif a.get("kind") == "M":   # DL-011: B <- [p] (post-increment in the same step), A <- A op B
+                addr = self.ptr(a["p"])
+                b = self.rd(addr)
+                if a["post"]: self.set_ptr(a["p"], addr + 1)
+                self.alu_write(a["ss"], a["inv"], a["c"], a["nw"], self.A, b)
             elif a.get("kind") == "I":
                 self._alu_named(mn, self.A, a["imm"]) if mn in NAMED_ALU else None
             elif a.get("kind") == "RR":
                 self.A = self.R[a["d"]]
                 self._alu_named(mn, self.A, self.R[a["s"]])
+        elif mn == "TFA":   # DL-011: A <- F, Z N from the value, C kept
+            self.A = self.flags_byte(); self._zn(self.A)
+        elif mn == "TAF":   # DL-011: F <- A, Z C N and I
+            self.set_flags_byte(self.A)
         elif mn == "TRA": self.A = self.R[a["r"]]; self._zn(self.A)   # F1
         elif mn == "TAR": self.R[a["r"]] = self.A
         elif mn == "SHL":
@@ -1007,6 +1031,9 @@ class CPU:
         elif mn == "SWAP":
             self.A = ((self.A << 4) | (self.A >> 4)) & 0xFF; self._zn(self.A)
         elif mn == "LD":
+            if a["mode"] == "IOR":   # DL-011: r <- [IO:k], flags unchanged
+                self.R[a["r"]] = self.rd(self.io_base + a["k"])
+                return
             if a["mode"] == "IO":
                 self.A = self.rd(self.io_base + a["k"])
             else:
@@ -1017,6 +1044,10 @@ class CPU:
         elif mn == "ST":
             if a["mode"] == "IO":
                 self.wr(self.io_base + a["k"], self.A)
+            elif a["mode"] in ("RP", "RQ"):   # DL-011: [p] <- r (value before any post-increment)
+                addr = self.ptr(a["p"])
+                self.wr(addr, self.R[a["r"]])
+                if a["mode"] == "RQ": self.set_ptr(a["p"], addr + 1)
             else:
                 addr = self.ptr(a["p"])
                 self.wr(addr, self.A)

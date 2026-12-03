@@ -6,6 +6,9 @@
 ;          a review, a new ISA revision number and a decision-log entry, and an
 ;          incompatible change lists every program and tool it affects.
 ;          SHR/ROR/SWAP r (0x3D-0x3F) added to rev 4 before sign-off (DL-010).
+;          ALU A,[p] / [p+] (0x22-0x23), TFA/TAF (0x44-0x45), ST r,[p] / [p+]
+;          (0x58-0x59), LD r,[IO:k] (0x68-0x6F) added to rev 4 before sign-off
+;          (DL-011): new ROM rows only, no new control signals or hardware.
 ; Basis:   decision log DL-001..DL-006, drafts DL-007/DL-008, requirements
 ;          document "1호기 ISA 요구사항" (2026-12-02). Reasoning and review
 ;          history: isaac_newtoast_isa_rev3_decisions.md.
@@ -39,6 +42,9 @@
 ;     TAR, ST, MOV, LDI r, INC p, POP r, PUSH, JMP/CALL leave all flags.
 ;     ALU arithmetic sets C; logic ops clear C; SHR/ROR: C = old A0;
 ;     SHL/ROL: C = old A7. SHR/ROR/SWAP r: same flags, computed on r.
+;     DL-011: ALU A,[p] / [p+] set flags as the ALU A,r forms; TFA writes A
+;     (Z N from the value, C kept); TAF loads Z C N and I from A (I too!);
+;     ST r,[p] / [p+] and LD r,[IO:k] write only memory / r and leave all flags.
 ;  5. Reserved (programs must not use): undocumented ALU_R combinations
 ;     (raw ORN/XNOR, logic ops with c = 1), nonzero "-" operand bits,
 ;     and all unused opcodes (they currently execute HLT).
@@ -68,9 +74,11 @@
 ;   0x00-0x07  control (WAI 0x07)        0x08-0x0F  LDI r,#imm
 ;   0x10-0x16  conditional branches       0x18-0x1B  JMP, CALL, CALLP, SP
 ;   0x20       ALU A,r  (operand-direct)  0x21       TST #imm
+;   0x22-0x23  ALU A,[p] / A,[p+]
 ;   0x28-0x2F  ALU A,#imm                 0x30-0x37  ALU r,r -> A
-;   0x38-0x3F  shifts / swap (A; r forms) 0x40-0x43  transfers, LDI A
-;   0x50-0x56  memory, I/O page, INC p    0x60-0x67  stack
+;   0x38-0x3F  shifts / swap (A; r forms) 0x40-0x45  transfers, LDI A, TFA, TAF
+;   0x50-0x56  memory, I/O page, INC p    0x58-0x59  ST r,[p] / [p+]
+;   0x60-0x67  stack                      0x68-0x6F  LD r,[IO:k]
 ;   0xFE BRK   0xFF HLT
 ;   Reserved for later: 0x17 BVS/BVC, 0x1C-0x1D far jump via page latch,
 ;   0x1E MOV p,SP, 0x57 DEC p. Everything else free.
@@ -115,6 +123,9 @@ format JMPP    direct = 0001 10ff | ---- ---p   ; PC or SP <- pointer
 ;   b3    inhibit A write (CMP, TST)
 ;   b2-b0 register
 format ALU_R   direct = 0010 0000 | ffff frrr
+; ALU A,[p] (DL-011): same operand bits as ALU_R, but b2-b1 must be 0 and b0 = pointer
+format ALU_P   direct = 0010 0010 | ffff f--p   ; A <- A op [p]
+format ALU_Q   direct = 0010 0011 | ffff f--q   ; A <- A op [p], p <- p + 1
 format ALU_I          = 0010 1fff | iiii iiii   ; function from microcode
 format ALU_RR  direct = 0011 0fff | --dd dsss   ; A <- d op s, A destroyed
 format SHF            = 0011 1fff | ---- ----   ; A <- shift/swap A
@@ -123,6 +134,9 @@ format XFR     direct = 0100 000f | ---- -rrr   ; A <-> r
 format MEM_P   direct = 0101 00f0 | ---- ---p   ; [p]
 format MEM_Q   direct = 0101 00f1 | ---- ---q   ; [p+]
 format MEM_IO         = 0101 010f | kkkk kkkk   ; [IO:k]
+format ST_RP   direct = 0101 1000 | --rr r--p   ; [p] <- r (DL-011)
+format ST_RQ   direct = 0101 1001 | --rr r--q   ; [p] <- r, p <- p + 1 (DL-011)
+format LD_RIO         = 0110 1rrr | kkkk kkkk   ; r <- [IO:k], register in OPCODE (DL-011)
 format STK_R   direct = 0110 000f | ---- -rrr   ; push/pop r
 format STK            = 0110 0fff | ---- ----   ; push/pop A and F
 
@@ -179,6 +193,30 @@ OR    ALU_R f=10000 steps=4
 XOR   ALU_R f=11000 steps=4
 TST   0010 0001 | iiii iiii  steps=4      ; flags of A AND #imm, A kept
 
+; --- ALU A,[p] and A,[p+] (0x22, 0x23) (DL-011) ----------------------
+; Same function bits as 0x20. Step 2: B <- [p] (0x23: p <- p + 1 in the same
+; step), step 3: A <- result. Flags as ALU A,r.
+ADD   ALU_P f=00000 steps=4              ; A <- A + [p]
+ADC   ALU_P f=00010 steps=4              ; A <- A + [p] + C
+SUB   ALU_P f=00100 steps=4              ; A <- A + ~[p] + 1
+SBC   ALU_P f=00110 steps=4              ; A <- A + ~[p] + C
+CMP   ALU_P f=00101 steps=4              ; flags of SUB, A kept
+AND   ALU_P f=01000 steps=4
+TST   ALU_P f=01001 steps=4              ; flags of AND, A kept
+BIC   ALU_P f=01100 steps=4              ; A <- A AND NOT [p]
+OR    ALU_P f=10000 steps=4
+XOR   ALU_P f=11000 steps=4
+ADD   ALU_Q f=00000 steps=4              ; A <- A + [p+]
+ADC   ALU_Q f=00010 steps=4              ; A <- A + [p+] + C
+SUB   ALU_Q f=00100 steps=4              ; A <- A + ~[p+] + 1
+SBC   ALU_Q f=00110 steps=4              ; A <- A + ~[p+] + C
+CMP   ALU_Q f=00101 steps=4              ; flags of SUB, A kept
+AND   ALU_Q f=01000 steps=4
+TST   ALU_Q f=01001 steps=4              ; flags of AND, A kept
+BIC   ALU_Q f=01100 steps=4              ; A <- A AND NOT [p+]
+OR    ALU_Q f=10000 steps=4
+XOR   ALU_Q f=11000 steps=4
+
 ; --- ALU A,#imm (0x28-0x2F), function set by microcode ---------------
 ADD   ALU_I f=000 steps=4
 ADC   ALU_I f=001 steps=4
@@ -216,10 +254,13 @@ SWAP  SHF_R f=111 steps=4                 ; 0x3F  A <- r nibbles swapped
 ;           5 steps, C = old r7). INC A, DEC A, NOT, NEG are assembler macros
 ;           (ADD #1, SUB #1, XOR #0xFF, XOR #0xFF + ADD #1).
 
-; --- Register transfers (0x40-0x42) [Q14, U1] ----------------------------
+; --- Register transfers (0x40-0x45) [Q14, U1] ----------------------------
 TRA   XFR f=0    steps=3                  ; A <- r   (MOV A,r)  [F1: Z N]
 TAR   XFR f=1    steps=3                  ; r <- A   (MOV r,A)
 MOV   0100 0010 | --sss ddd  direct steps=3   ; d <- s  (U1: d in b2-b0, s in b5-b3)
+
+TFA   0100 0100 | ---- ----  steps=3      ; A <- F (Z b0, C b1, N b2, I b3, b4-b7 = 0)  Z N from the value, C kept (DL-011)
+TAF   0100 0101 | ---- ----  steps=3      ; F <- A: Z C N AND I all loaded from A b0-b3 (DL-011)
 
 ; --- Memory and I/O page (0x50-0x56) ---------------------------------
 LD    MEM_P  f=0 steps=3                  ; A <- [p]  [F1: Z N]
@@ -229,6 +270,11 @@ ST    MEM_Q  f=1 steps=4                  ; [p] <- A, p <- p + 1 [tWR hold]
 LD    MEM_IO f=0 steps=4                  ; A <- [IO:k]  (STATUS, JOY...) +1 address-setup step [R3-B1]  [F1: Z N]
 ST    MEM_IO f=1 steps=5                  ; [IO:k] <- A  (VDATA, TONE...) +1 address-setup step [R3-B1] [tWR hold]
 INC   0101 0110 | ---- ---p  direct steps=3   ; p <- p + 1 (161 count) [Q8]
+; DL-011: store a register through a pointer (pointer address path is the ADDR
+; field, independent of the register read select RD). ST XL,[X+] stores the
+; value of XL before the increment. Flags unchanged.
+ST    ST_RP  steps=4                      ; 0x58  [p] <- r [tWR hold]
+ST    ST_RQ  steps=4                      ; 0x59  [p] <- r, p <- p + 1 [tWR hold]
 
 ; --- Stack (0x60-0x65): grows down, SP = next free byte [Q9] ---------
 PUSH  STK_R f=0  steps=4                  ; [SP] <- r, SP <- SP - 1 [tWR hold]
@@ -239,6 +285,9 @@ PUSHF STK f=100  steps=4                  ; PUSH F [tWR hold]
 POPF  STK f=101  steps=4                  ; POP F
 PUSH  0110 0110 | ---- ---p  direct steps=6   ; push p: high byte, then low [rev4, doc 4] [tWR hold]
 POP   0110 0111 | ---- ---p  direct steps=5   ; pop p: low byte, then high [rev4, doc 4]
+
+; DL-011: load a register from the I/O page / fast RAM. Flags unchanged.
+LD    LD_RIO steps=4                      ; 0x68-0x6F  r <- [IO:k] +1 address-setup step [R3-B1]
 
 ; --- Halt (0xFF, requirement: erased flash / floating bus) -----------
 HLT   1111 1111 | ---- ----  steps=3

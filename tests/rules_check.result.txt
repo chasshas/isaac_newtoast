@@ -1,5 +1,6 @@
-instruction lines: 76  mnemonics: 46
-opcodes used: 74/256  raw encodings (overlap-free): 18768/65536
+instruction lines: 101  mnemonics: 48
+opcodes used: 88/256  raw encodings (overlap-free): 22000/65536
 ROM budget: irq_row 1 + opcode 8 + step 4 = 13 of 17 address bits
-WARN L144 LDI: register field r in opcode bits [8, 9, 10] (costs opcodes)
+WARN L158 LDI: register field r in opcode bits [8, 9, 10] (costs opcodes)
+WARN L290 LD: register field r in opcode bits [8, 9, 10] (costs opcodes)
 result: PASS
