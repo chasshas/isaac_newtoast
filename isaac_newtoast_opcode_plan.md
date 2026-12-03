@@ -41,7 +41,8 @@ Status: designer proposal (rev 3 + WAI). Encodings in `isaac_newtoast.isa` are t
 | 0x3D–0x3F | SHR r, ROR r, SWAP r | A ← op(r), r 유지 (DL-010) |
 | 0x40–0x43 | TRA TAR MOV d,s LDI A,#imm | |
 | 0x44–0x45 | TFA, TAF | A ← F, F ← A (TAF는 I도 적재) (DL-011) |
-| 0x46–0x4F | 빈칸 | 전송 확장용 |
+| 0x46–0x47 | ST F,[IO:k] / LD F,[IO:k] | 플래그 바이트 ↔ I/O 페이지, operand = k (DL-012) |
+| 0x48–0x4F | 빈칸 | 전송 확장용 |
 | 0x50–0x56 | LD/ST [p], [p+], [IO:k], INC p | |
 | 0x57 | 빈칸 (예약) | DEC p 자리 — 아래 참고 |
 | 0x58–0x59 | ST r,[p] / ST r,[p+] | operand b5-b3 = r, b0 = 포인터 (DL-011) |
@@ -49,7 +50,8 @@ Status: designer proposal (rev 3 + WAI). Encodings in `isaac_newtoast.isa` are t
 | 0x60–0x65 | PUSH/POP r, A, F | |
 | 0x66–0x67 | PUSH p, POP p | |
 | 0x68–0x6F | LD r,[IO:k] | r = opcode b2-b0, operand = k (DL-011) |
-| 0x70–0xFD | 빈칸 | 확장 페이지용으로 남김 |
+| 0x70–0x77 | ALU A,[IO:k] | 함수는 opcode 하위 3비트 (0x28–0x2F와 같은 순서), operand = k (DL-012) |
+| 0x78–0xFD | 빈칸 | 확장 페이지용으로 남김 |
 | 0xFF | HLT | erased flash 대비 (checker 규칙) |
 
 ## 4. 뺀 것 (안 함) — 이유
@@ -123,4 +125,8 @@ Status: designer proposal (rev 3 + WAI). Encodings in `isaac_newtoast.isa` are t
 
 ## DL-011 update (2026-12-03)
 - 0x22 ALU A,[p], 0x23 ALU A,[p+] (ADD ADC SUB SBC CMP AND TST BIC OR XOR; operand = ALU_R bits with b2-b1 = 0, b0 = pointer); 0x44 TFA, 0x45 TAF (TAF loads Z C N and I); 0x58 ST r,[p], 0x59 ST r,[p+]; 0x68-0x6F LD r,[IO:k]. Only new microcode ROM rows; no hardware change.
-- Counts: 101 instruction lines, 48 mnemonics, 88/256 opcodes. Reserved opcodes 0x17, 0x1C-0x1E, 0x57 are untouched.
+- Counts then: 101 lines, 48 mnemonics, 88 opcodes. Reserved opcodes 0x17, 0x1C-0x1E, 0x57 are untouched.
+
+## DL-012 update (2026-12-03)
+- 0x70-0x77 ADD ADC SUB SBC AND OR XOR CMP A,[IO:k] (5 steps, flags as ALU A,#imm); 0x46 ST F,[IO:k], 0x47 LD F,[IO:k] (LD F loads Z C N and I). Only new microcode ROM rows; no hardware change. Reserved opcodes 0x17, 0x1C-0x1E, 0x57 are untouched.
+- Counts: 111 instruction lines, 50 mnemonics, 98/256 opcodes.

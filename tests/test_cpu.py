@@ -6,9 +6,9 @@ import isaac_newtoast as cpu  # noqa: E402
 
 
 def test_isa_parse_counts():
-    assert len(cpu.INSTRS) == 101, len(cpu.INSTRS)   # +3 SHR/ROR/SWAP r (DL-010); +25 DL-011
+    assert len(cpu.INSTRS) == 111, len(cpu.INSTRS)   # +3 SHR/ROR/SWAP r (DL-010); +25 DL-011; +10 DL-012
     names = {i.name for i in cpu.INSTRS}
-    assert len(names) == 48, len(names)   # DL-011: +TFA, TAF
+    assert len(names) == 50, len(names)   # DL-011: +TFA, TAF; DL-012: +STF, LDF (ST F / LD F)
 
 
 def test_no_overlaps():
@@ -1009,6 +1009,86 @@ def test_dl011_microcode_rows_and_lockstep():
     img = bytearray(65536)
     for k, v in mem.items(): img[k] = v
     for a in range(0x8000, 0x8200): img[a] = (a * 7 + 3) & 0xFF
+    assert mc.lockstep(img, 100) is None
+    assert mc.lockstep(img, 100, lambda c: setattr(c, "C", 1)) is None
+
+
+def test_dl012_alu_a_io():
+    import tools.disasm as dis
+    names = ["ADD", "ADC", "SUB", "SBC", "AND", "OR", "XOR", "CMP"]
+    w = _words("".join(f"{n} A,[IO:0x{0x10 + i:02X}]\n" for i, n in enumerate(names)) + "HLT\n")
+    assert w[:8] == [(0x70 + i) << 8 | (0x10 + i) for i in range(8)]
+    for n, word in zip(names, w):
+        assert dis.disasm_word(word) == f"{n} A,[IO:0x{word & 0xFF:02X}]"
+    # port k < 0x20 (device read) and fast RAM k >= 0x20; cycles: 3 (LDI) + 5
+    for k, ram in ((0x07, False), (0x45, True)):
+        for n in names:
+            for a, b, cin in ((0x20, 0xF0, 0), (0x80, 0x80, 1), (0x00, 0x00, 0), (0x5A, 0x5A, 1)):
+                src = f"{'SEC' if cin else 'CLC'}\nLDI A,#{a}\n{n} A,[IO:{k}]\nHLT\n"
+                c = cpu.CPU(); c.load(cpu.assemble(src)[0])
+                if ram: c.mem[0xFF00 | k] = b
+                else: c.port_read = lambda kk, b=b: b if kk == k else 0
+                c.run()
+                # reference: the same function with an immediate operand (ALU A,#imm)
+                r = cpu.CPU(); r.load(cpu.assemble(f"{'SEC' if cin else 'CLC'}\nLDI A,#{a}\n{n} A,#{b}\nHLT\n")[0]); r.run()
+                assert (c.A, c.Z, c.C, c.N) == (r.A, r.Z, r.C, r.N), (n, k, a, b, cin)
+                assert c.cycles == r.cycles + 1, (n, c.cycles, r.cycles)   # one address-setup step more than ALU_I
+    # CMP keeps A, ADD writes A
+    c, _, _ = cpu.run_source("LDI A,#5\nST [IO:0x30]\nCMP A,[IO:0x30]\nHLT\n")
+    assert c.A == 5 and c.Z == 1 and c.C == 1
+    c, _, _ = cpu.run_source("LDI A,#5\nST [IO:0x30]\nADD A,[IO:0x30]\nHLT\n")
+    assert c.A == 10 and c.Z == 0
+    c = cpu.CPU(); c.load(cpu.assemble("LDI A,#1\nADD A,[IO:0x07]\nHLT\n")[0]); c.run()
+    assert c.cycles == 3 + 5 + 3
+
+
+def test_dl012_st_ld_flags_io():
+    import tools.disasm as dis
+    assert _words("ST F,[IO:0x21]\nLD F,[IO:0x22]\nHLT\n")[:2] == [0x4621, 0x4722]
+    assert dis.disasm_word(0x4621) == "ST F,[IO:0x21]" and dis.disasm_word(0x4722) == "LD F,[IO:0x22]"
+    # ST F: Z b0, C b1, N b2, I b3, upper nibble 0, flags unchanged; port write and fast RAM
+    c = cpu.CPU(); writes = []
+    c.port_write = lambda k, v: writes.append((k, v))
+    c.load(cpu.assemble("SEC\nLDI A,#0x80\nEI\nST F,[IO:0x05]\nST F,[IO:0x40]\nHLT\n")[0]); c.run()
+    assert writes == [(5, 0b1110)] and c.mem[0xFF40] == 0b1110
+    assert (c.Z, c.C, c.N, c.I, c.A) == (0, 1, 1, 1, 0x80)
+    assert c.cycles == 3 + 3 + 3 + 5 + 5 + 3
+    # LD F loads Z C N I (like POPF), A unchanged; from a port and from fast RAM
+    c = cpu.CPU(); c.port_read = lambda k: 0xF5 if k == 3 else 0
+    c.load(cpu.assemble("LDI A,#9\nLD F,[IO:0x03]\nHLT\n")[0]); c.run()
+    assert (c.Z, c.C, c.N, c.I, c.A) == (1, 0, 1, 0, 9)   # 0xF5: b0 = 1, b1 = 0, b2 = 1, b3 = 0; b4-b7 ignored
+    c, _, _ = cpu.run_source("LDI A,#0x0A\nST [IO:0x60]\nLDI A,#0\nLD F,[IO:0x60]\nHLT\n")
+    assert (c.Z, c.C, c.N, c.I) == (0, 1, 0, 1)
+    c = cpu.CPU(); c.load(cpu.assemble("LD F,[IO:0x60]\nHLT\n")[0]); c.run()
+    assert c.cycles == 4 + 3
+    # save / restore flags round trip through fast RAM, including I
+    c, _, _ = cpu.run_source("SEC\nEI\nLDI A,#0\nST F,[IO:0x61]\nCLC\nDI\nLD F,[IO:0x61]\nHLT\n")
+    assert (c.Z, c.C, c.N, c.I) == (1, 1, 0, 1)   # LDI A,#0 set Z before the save
+
+
+def test_dl012_microcode_rows_and_lockstep():
+    import microcode as mc
+    ops = [0x46, 0x47] + list(range(0x70, 0x78))
+    assert [len(mc.program(op)) for op in ops] == [5, 4] + [5] * 8   # fetch (2) + setup + access (+ hold / ALU)
+    # every access starts with the R3-B1 address-setup step: no bus source, no destination
+    for op in ops:
+        seq = mc.program(op)
+        first_exec = [st for st in seq if st.get("ADDR") == "IO"][0]
+        assert first_exec.get("BUS", "NONE") in ("NONE", None) and first_exec.get("DEST", "NONE") in ("NONE", None), hex(op)
+    # write step, then the hold step (tWR wrapper)
+    assert mc.program(0x46)[-2].get("DEST") == "MEM_W" and mc.program(0x46)[-2].get("BUS") == "F"
+    assert mc.program(0x46)[-1].get("DEST") is None and mc.program(0x46)[-1].get("SEQ") == "END"
+    assert mc.program(0x47)[-1].get("DEST") == "F" and mc.program(0x47)[-1].get("BUS") == "MEM"
+    assert mc.program(0x77)[-1].get("DEST") == "NONE" and mc.program(0x70)[-1].get("DEST") == "A"
+    for op in ops:
+        assert cpu.steps_for_word(op << 8) == len(mc.program(op)), hex(op)
+    src = ("LDI A,#0x21\nST [IO:0x40]\nST [IO:0x41]\nADD A,[IO:0x40]\nADC A,[IO:0x41]\nSUB A,[IO:0x40]\nSBC A,[IO:0x41]\n"
+           "AND A,[IO:0x40]\nOR A,[IO:0x41]\nXOR A,[IO:0x40]\nCMP A,[IO:0x41]\nCMP A,[IO:0x05]\nADD A,[IO:0x06]\n"
+           "ST F,[IO:0x42]\nLD F,[IO:0x43]\nLD F,[IO:0x42]\nST F,[IO:0x07]\nHLT\n")
+    mem, _, _ = cpu.assemble(src)
+    img = bytearray(65536)
+    for k, v in mem.items(): img[k] = v
+    for a in range(0xFF20, 0x10000): img[a] = (a * 5 + 1) & 0xFF
     assert mc.lockstep(img, 100) is None
     assert mc.lockstep(img, 100, lambda c: setattr(c, "C", 1)) is None
 

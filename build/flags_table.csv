@@ -60,6 +60,8 @@ opcode,mnemonic,Z,N,C,I,note
 43,LDI,*,*,-,-,
 44,TFA,*,*,-,-,"A <- F; Z = (F == 0), N = 0"
 45,TAF,bus,bus,bus,bus,loads Z C N and I from A b0-b3
+46,STF,-,-,-,-,[IO:k] <- F (b4-b7 = 0); flags unchanged
+47,LDF,bus,bus,bus,bus,loads Z C N and I from the byte read (like POPF)
 50,LD,*,*,-,-,
 51,LD,*,*,-,-,
 52,ST,-,-,-,-,
@@ -85,5 +87,13 @@ opcode,mnemonic,Z,N,C,I,note
 6D,LD,-,-,-,-,
 6E,LD,-,-,-,-,
 6F,LD,-,-,-,-,
+70,ADD,*,*,*,-,
+71,ADC,*,*,*,-,
+72,SUB,*,*,*,-,
+73,SBC,*,*,*,-,
+74,AND,*,*,*,-,
+75,OR,*,*,*,-,
+76,XOR,*,*,*,-,
+77,CMP,*,*,*,-,
 FE,BRK,-,-,-,0,pushes F with B (bit 4) = 1
 FF,HLT,-,-,-,-,

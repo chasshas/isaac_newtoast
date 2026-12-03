@@ -477,11 +477,47 @@ DL-010 allowed ISA changes after the freeze. Compiled-code profiling (`tools/pro
 
 ---
 
+## DL-012 — 2026-12-03 — Isaac Newtoast: I/O-page ALU operand and flag transfers
+
+**Components:** Isaac Newtoast (ISA), microcode image (alias TBD), assembler/emulator (alias TBD), NTF Fortran-subset compiler (working name, alias TBD), first machine (alias TBD)
+
+### Context
+DL-011 added `LD r,[IO:k]` and left two profiling proposals open: ALU with an I/O-page operand (proposal C, `ADD A,[IO:k]`) and a way to move the flag byte to and from the I/O page and fast RAM. `[IO:k]` is the address 0xFF00 | k: ports for k < 0x20, fast RAM for k >= 0x20 (the NTF variable area). Both fit the DL-011 rule: new microcode ROM rows only, no new control signal, no hardware change. The owner delegated the choice ("너가 알아서해"); the recommended option was adopted.
+
+### Decided
+
+| Item | Decision |
+|---|---|
+| ALU A,[IO:k] | **0x70-0x77** `ADD ADC SUB SBC AND OR XOR CMP A,[IO:k]`. Function from the opcode, same order as ALU A,#imm 0x28-0x2F (`ALU_I_ORDER`); operand = k. Microcode: `ADDR=IO` (R3-B1 address-setup step), `ADDR=IO BUS=MEM DEST=B ALU=n`, `BUS=ALU DEST=A ALU=n FLAG=ALU_NZC` (`DEST=NONE` for CMP). 5 steps. Flags as ALU A,#imm (Z N C; logic ops clear C; CMP keeps A). No TST/BIC form |
+| ST F,[IO:k] | **0x46** (ISA line `STF`, assembler spelling `ST F,[IO:k]`): operand = k. Microcode `ADDR=IO`, then `ADDR=IO BUS=F DEST=MEM_W` through the hold-step wrapper. 5 steps. Writes the flags byte (Z b0, C b1, N b2, I b3, **b4-b7 = 0**); all flags unchanged |
+| LD F,[IO:k] | **0x47** (ISA line `LDF`, `LD F,[IO:k]`): microcode `ADDR=IO`, then `ADDR=IO BUS=MEM DEST=F`. 4 steps. Loads Z C N **and I** from bits 0-3 of the byte read, like POPF (bits 4-7 ignored) |
+| Revision | Added to rev 4 before the owner's sign-off. Additive: 0x46, 0x47, 0x70-0x77 were unused (ran HLT); reserved opcodes 0x17, 0x1C-0x1E, 0x57 untouched. The old spec probe that used 0x70 as its "unused opcode" now uses 0x78 |
+| Hardware | None. Counts: 111 instruction lines, 50 mnemonics (+STF, LDF), 98/256 opcodes, 24,560/65,536 encodings |
+
+### Rationale
+- **ALU A,[IO:k]:** `LD A,[IO:k]` + ALU costs 4 + 4 steps and needs a scratch register or an A that is free; one instruction is 5 steps. Status bits, joystick bits and NTF fast-RAM variables are the typical operands (`AND A,[IO:STATUS]`, `ADD A,[IO:var]`).
+- **ST F / LD F:** save and restore the flags (including I) in fast RAM without the stack and without A being destroyed. Together with TFA/TAF the flags can now reach memory directly.
+- **Same wiring as the existing rows:** every [IO:k] access needs the R3-B1 address-setup step (as 0x54, 0x55, 0x68-0x6F); every memory write goes through the hold wrapper (as 0x55).
+
+### Rejected alternatives
+- **JPP [IO:k]:** niche, no program asks for it.
+- **ST r,[IO:k] and ST #imm,[IO:k]:** the operand is k, so there is no field for the register or the immediate.
+- **INC [IO:k]:** the ALU always takes A as its left input; a read-modify-write needs A anyway.
+- **16-bit pointer load from [IO:k]:** there is no k+1 address path.
+
+### Consequences / follow-ups
+- Reprogram the microcode flash from the new images if it was burned earlier (rom0..rom3 change).
+- Updated: `isaac_newtoast.isa`, `isaac_newtoast.py` (decode, execute, assembler `ST F` / `LD F`), `microcode.py`, `tools/disasm.py`, `tests/test_cpu.py` (new `test_dl012_*`), `tests/spec_probe.py`, `ASSEMBLER.md`, `isaac_newtoast_opcode_plan.md`, `isaac_newtoast_isa_rev3_decisions.md`, `build/` microcode images and tables, registry, README.
+- Backlog: NTF can use `ADD A,[IO:k]` for fast-RAM variables.
+- Verified (software): all `tools/loop.sh` stages pass (15/15; 69 unit tests incl. 3 new `test_dl012_*`, microcode lockstep 6,000 single-opcode runs + 200 random programs, pipeline check from ROM images, decode vs ISA over all encodings, disassembler round trip, NTF, doom8/doom8v3, bughunts, spec probes 50), `tests/doccheck.py` pass. A mutation of the 0x47 row (DEST=F changed to DEST=A) made `test_dl012_microcode_rows_and_lockstep` FAIL and the microcode lockstep diverge. Counts: 111 instruction lines, 50 mnemonics, 98/256 opcodes, 24560/65536 encodings.
+
+---
+
 ## Open items (not yet decided)
 
 - Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).
 - Palette entry format for the full card (phase-1 card: RGB332, DL-006).
-- ISA: Isaac Newtoast rev 4 is a freeze candidate (alignment, opcode map, addressing modes, instruction-start bit all specified; register shifts added by DL-010, memory ALU forms, TFA/TAF, ST r,[p], LD r,[IO:k] added by DL-011); owner sign-off and DL-007 pending (DL-009). Changes after the freeze follow DL-010.
+- ISA: Isaac Newtoast rev 4 is a freeze candidate (alignment, opcode map, addressing modes, instruction-start bit all specified; register shifts added by DL-010, memory ALU forms, TFA/TAF, ST r,[p], LD r,[IO:k] added by DL-011; ALU A,[IO:k], ST F / LD F added by DL-012); owner sign-off and DL-007 pending (DL-009). Changes after the freeze follow DL-010.
 - Memory map, including vector locations and IO_BASE (proposed in Isaac Newtoast rev 4; logged with DL-007).
 - Interrupt sources, IRQ acknowledge format and bus pins for phase 2 (DL-008 reserves them).
 - Program delivery: monitor, loader and RAM program format (needed by NTF and the games; DL-002 storage commands).

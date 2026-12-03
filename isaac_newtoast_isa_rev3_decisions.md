@@ -1,6 +1,6 @@
 # Unit 1 ISA — rev 3 decisions (designer proposal)
 
-Status: proposal (file = rev 4: rev 3 decisions + rev 4 additions below). ISA team signs off. Current (after DL-011): 101 instruction lines, 48 mnemonics, 88/256 opcodes, 22,000/65536 encodings, 0 overlaps.
+Status: proposal (file = rev 4: rev 3 decisions + rev 4 additions below). ISA team signs off. Current (after DL-012): 111 instruction lines, 50 mnemonics, 98/256 opcodes, 24,560/65536 encodings, 0 overlaps.
 
 | Q | Topic | Decision | Why | HW impact / check |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@ Status: proposal (file = rev 4: rev 3 decisions + rev 4 additions below). ISA te
 
 ## Emulator / assembler status
 
-- 101 instruction lines parsed from `isaac_newtoast.isa` (73 lines before DL-010, 76 before DL-011). Zero overlaps.
+- 111 instruction lines parsed from `isaac_newtoast.isa` (73 lines before DL-010, 76 before DL-011, 101 before DL-012). Zero overlaps.
 - Rev 3 test set (9 tests at the time; current count: see tools/loop.sh): ALU, loop/branch, IO store, CALLP/RET, IRQ+RTI, NMI, IO vs stack placement.
 - Not verified: the real checker (no checker file provided); cycle counts are from the step= estimates, not from microcode.
 
@@ -52,7 +52,7 @@ Status: proposal (file = rev 4: rev 3 decisions + rev 4 additions below). ISA te
 | 0xFE | BRK | doc 6 (선택) | Software interrupt: pushes PC, F; I<-0; vector 0x0008. Shares IRQ entry. |
 | macro | INC A, DEC A, NOT A | Q7 | Assembler rewrites to ADD A,#1 / SUB A,#1 / XOR A,#0xFF. NEG A not added (needs 2 instructions). |
 
-Counts after rev 4 (DEC removed): 73 lines, 46 mnemonics; after DL-010 (register shifts): 76 lines, 46 mnemonics; after DL-011: 101 instruction lines, 48 mnemonics.
+Counts after rev 4 (DEC removed): 73 lines, 46 mnemonics; after DL-010 (register shifts): 76 lines, 46 mnemonics; after DL-011: 101 lines, 48 mnemonics; after DL-012: 111 instruction lines, 50 mnemonics.
 Test count: checked by tests/doccheck.py against `python3 tests/test_cpu.py`. Rules check: PASS. Added after review: odd-address rejection (instructions, branch and CALLP targets); inv bit applied to OR/XOR.
 
 ## B2 decision (ALU timing): option 1 adopted
@@ -409,3 +409,10 @@ Owner decision: add the instructions that need only new microcode ROM rows (no n
 - 0x68-0x6F LD r,[IO:k]: r in opcode b2-b0, operand = k. 4 steps (address setup + read). Flags unchanged.
 - Rejected: INC/DEC r (the ALU always takes A), DEC p and [p-] (no down-count on the pointers), LD p,SP (no SP bus source), conditional far jump / RET (COND gates PCL only), ST #imm,[p] (operand b0 conflict), ST r,[IO:k] (no register field left).
 - Verified: unit tests test_dl011_*, microcode lockstep and pipeline check from ROM images, decode vs ISA, disassembler round trip (tools/loop.sh). See claude/decision-log.md DL-011.
+
+## I/O-page instructions 2026-12-03 (DL-012)
+Owner delegated the choice; recommended option adopted. New microcode ROM rows only, no new control signal, no hardware change. Added to rev 4 before sign-off. `[IO:k]` = address 0xFF00 | k (ports for k < 0x20, fast RAM for k >= 0x20); every access has the R3-B1 address-setup step first.
+- 0x70-0x77 `ADD ADC SUB SBC AND OR XOR CMP A,[IO:k]`: function from the opcode (order of ALU A,#imm 0x28-0x2F), operand = k. 5 steps. Flags as ALU A,#imm; CMP keeps A.
+- 0x46 `ST F,[IO:k]` (ISA line STF): [IO:k] <- flags byte (Z b0 C b1 N b2 I b3, b4-b7 = 0), flags unchanged, 5 steps. 0x47 `LD F,[IO:k]` (ISA line LDF): F <- [IO:k], loads Z C N and I like POPF, 4 steps.
+- Rejected: JPP [IO:k] (niche), ST r,[IO:k] and ST #imm,[IO:k] (the operand is k, no field left), INC [IO:k] (the ALU always takes A), 16-bit pointer load from [IO:k] (no k+1 path).
+- Verified: unit tests test_dl012_*, microcode lockstep and pipeline check from ROM images, decode vs ISA, disassembler round trip (tools/loop.sh). See claude/decision-log.md DL-012.

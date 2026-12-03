@@ -130,6 +130,12 @@ def _program_raw(op):
         dest = "NONE" if (op & 7) == 7 else "A"
         return e(S(BUS="IMM", DEST="B", ALU=alu_bits(n)),
                  S(BUS="ALU", DEST=dest, ALU=alu_bits(n), FLAG="ALU_NZC"))
+    if 0x70 <= op <= 0x77:  # DL-012 ALU A,[IO:k]: function from the opcode, address-setup step first (R3-B1)
+        n = ALU_I_ORDER[op & 7]
+        dest = "NONE" if (op & 7) == 7 else "A"
+        return e(S(ADDR="IO"),
+                 S(ADDR="IO", BUS="MEM", DEST="B", ALU=alu_bits(n)),
+                 S(BUS="ALU", DEST=dest, ALU=alu_bits(n), FLAG="ALU_NZC"))
     if 0x30 <= op <= 0x37:
         n = ALU_I_ORDER[op & 7]
         dest = "NONE" if (op & 7) == 7 else "A"
@@ -153,6 +159,9 @@ def _program_raw(op):
     if op == 0x43: return e(S(BUS="IMM", DEST="A", FLAG="NZ"))
     if op == 0x44: return e(S(BUS="F", DEST="A", FLAG="NZ"))   # DL-011 TFA
     if op == 0x45: return e(S(BUS="A", DEST="F"))              # DL-011 TAF (loads Z C N and I)
+    # DL-012: flags byte to / from the I/O page; R3-B1 address-setup step first
+    if op == 0x46: return e(S(ADDR="IO"), S(ADDR="IO", BUS="F", DEST="MEM_W"))
+    if op == 0x47: return e(S(ADDR="IO"), S(ADDR="IO", BUS="MEM", DEST="F"))
     if op == 0x50: return e(S(ADDR="PTR", BUS="MEM", DEST="A", FLAG="NZ"))
     if op == 0x51: return e(S(ADDR="PTR", BUS="MEM", DEST="A", FLAG="NZ", COUNT="PTR+"))
     if op == 0x52: return e(S(ADDR="PTR", BUS="A", DEST="MEM_W"))
@@ -673,6 +682,8 @@ def main():
             if op in (0x38, 0x3A): c, note = "A7", "C = old A7 (adder carry of A+A)"
             if op == 0x44: note = "A <- F; Z = (F == 0), N = 0"
             if op == 0x45: note = "loads Z C N and I from A b0-b3"
+            if op == 0x46: note = "[IO:k] <- F (b4-b7 = 0); flags unchanged"
+            if op == 0x47: note = "loads Z C N and I from the byte read (like POPF)"
             if op in (0x3D, 0x3E): c, note = "r0", "C = old r0 (A <- r in step 2)"
             if op == 0xFE: note = "pushes F with B (bit 4) = 1"
             if op == 0x06: note = "I restored from stacked F"

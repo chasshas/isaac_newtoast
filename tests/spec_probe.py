@@ -125,7 +125,15 @@ check("POPF restores flags", H + "LDI A,#0x0F\nPUSH A\nPOPF\nHLT", {"Z": 1, "C":
 check("BRK pushes F with b4, k readable at ret-1",
       "        ORG 0\n        JMPF main\n        ORG 8\n        HLT\n        ORG 0x40\nmain:   LDP X,#0xFEFF\n        MOV SP,X\n        BRK #0x5C\n        HLT",
       {("M", 0xFEFD) : None} if False else {"SP": 0xFEFC, "I": 0})
-check("unused opcode halts", H + "DB 0x70,0x00\nLDI R0,#1\nHLT", {"R0": 0})
+# DL-012, expectations from the .isa text: ALU A,[IO:k] (0x70-0x77) function order as 0x28-0x2F, flags as ALU A,#imm;
+# ST F,[IO:k] stores the flag byte (Z b0 C b1 N b2 I b3, b4-7 = 0), flags unchanged; LD F,[IO:k] loads Z C N I.
+check("ADD A,[IO:k] fast RAM", H + "LDI A,#0x20\nST [IO:0x40]\nLDI A,#0xF0\nADD A,[IO:0x40]\nHLT", {"A": 0x10, "C": 1, "Z": 0, "N": 0})
+check("CMP A,[IO:k] keeps A", H + "LDI A,#0x33\nST [IO:0x41]\nCMP A,[IO:0x41]\nHLT", {"A": 0x33, "Z": 1, "C": 1})
+check("AND A,[IO:k] clears C", H + "LDI A,#0x0F\nST [IO:0x42]\nSEC\nLDI A,#0xFF\nAND A,[IO:0x42]\nHLT", {"A": 0x0F, "C": 0})
+check("ADC A,[IO:k] port read", H + "SEC\nLDI A,#1\nSEC\nADC A,[IO:0x07]\nHLT", {"A": 0x0A}, setup=lambda c: setattr(c, "port_read", lambda k: 8 if k == 7 else 0))
+check("ST F,[IO:k] byte layout, flags kept", H + "SEC\nLDI A,#0x80\nEI\nST F,[IO:0x50]\nHLT", {("M", 0xFF50): 0b1110, "C": 1, "N": 1, "I": 1})
+check("LD F,[IO:k] loads Z C N I", H + "LDI A,#0x0F\nST [IO:0x51]\nLDI A,#1\nLD F,[IO:0x51]\nHLT", {"Z": 1, "C": 1, "N": 1, "I": 1, "A": 1})
+check("unused opcode halts", H + "DB 0x78,0x00\nLDI R0,#1\nHLT", {"R0": 0})
 
 
 def brk_detail():

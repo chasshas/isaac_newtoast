@@ -609,7 +609,7 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
 
 
 _FLAG_SETTERS = {"ADD", "ADC", "SUB", "SBC", "AND", "OR", "XOR", "BIC", "CMP", "TST",
-                 "SHL", "SHR", "ROL", "ROR", "SWAP", "TRA", "LD", "POPF", "TFA", "TAF"}
+                 "SHL", "SHR", "ROL", "ROR", "SWAP", "TRA", "LD", "POPF", "TFA", "TAF", "LDF"}
 _COND = {"BEQ", "BNE", "BCS", "BCC", "BMI", "BPL"}
 
 
@@ -644,6 +644,9 @@ def _assemble_one(mnem, ops, addr, labels):
     # DL-010: SHL r / ROL r are ADD r,r / ADC r,r (A <- r shifted, C = old r7)
     if mnem in ("SHL", "ROL") and len(ops) == 1 and ops[0].strip().upper() in REG_SETS.get("rsel", ()):
         mnem, ops = ("ADD" if mnem == "SHL" else "ADC"), [ops[0], ops[0]]
+    # DL-012: ST F,[IO:k] / LD F,[IO:k] are the ISA lines STF / LDF (0x46 / 0x47)
+    if mnem in ("ST", "LD") and len(ops) == 2 and ops[0].strip().upper() == "F":
+        mnem, ops = mnem + "F", [ops[1]]
     if mnem == "MOV" and len(ops) == 2:
         if ops[0].upper() == "SP":
             kinds = [("ptr", ops[1].upper())]
@@ -773,6 +776,8 @@ def decode(op, o):
     if op == 0x41: return "TAR", {"r": o & 7}
     if op == 0x42: return "MOV", {"d": o & 7, "s": (o >> 3) & 7}   # U1
     if op == 0x43: return "LDI", {"imm": o, "A": True}
+    if op == 0x46: return "STF", {"k": o}                            # DL-012
+    if op == 0x47: return "LDF", {"k": o}                            # DL-012
     if op == 0x44: return "TFA", {}                                  # DL-011
     if op == 0x45: return "TAF", {}                                  # DL-011
     if 0x50 <= op <= 0x56:
@@ -783,6 +788,9 @@ def decode(op, o):
     if op in (0x58, 0x59):   # DL-011 ST r,[p] / ST r,[p+]: r = operand b5-b3, p = b0
         return "ST", {"mode": "RQ" if op & 1 else "RP", "r": (o >> 3) & 7, "p": o & 1}
     if 0x68 <= op <= 0x6F: return "LD", {"mode": "IOR", "r": op & 7, "k": o}   # DL-011
+    if 0x70 <= op <= 0x77:   # DL-012 ALU A,[IO:k]: function from the opcode as 0x28-0x2F
+        return ALU_NAMES[op & 7], {"kind": "K", "k": o, "ss": NAMED_ALU[ALU_NAMES[op & 7]][0],
+                                   "inv": NAMED_ALU[ALU_NAMES[op & 7]][1]}
     if op == 0x60: return "PUSH", {"r": o & 7}
     if op == 0x61: return "POP", {"r": o & 7}
     if op == 0x62: return "PUSH", {"A": True}
@@ -1009,6 +1017,8 @@ class CPU:
                 self.alu_write(a["ss"], a["inv"], a["c"], a["nw"], self.A, b)
             elif a.get("kind") == "I":
                 self._alu_named(mn, self.A, a["imm"]) if mn in NAMED_ALU else None
+            elif a.get("kind") == "K":   # DL-012: B <- [IO:k], A <- A op B, flags as ALU A,#imm
+                self._alu_named(mn, self.A, self.rd(self.io_base + a["k"]))
             elif a.get("kind") == "RR":
                 self.A = self.R[a["d"]]
                 self._alu_named(mn, self.A, self.R[a["s"]])
@@ -1016,6 +1026,10 @@ class CPU:
             self.A = self.flags_byte(); self._zn(self.A)
         elif mn == "TAF":   # DL-011: F <- A, Z C N and I
             self.set_flags_byte(self.A)
+        elif mn == "STF":   # DL-012: [IO:k] <- F (b4-b7 = 0), flags unchanged
+            self.wr(self.io_base + a["k"], self.flags_byte())
+        elif mn == "LDF":   # DL-012: F <- [IO:k], loads Z C N and I
+            self.set_flags_byte(self.rd(self.io_base + a["k"]))
         elif mn == "TRA": self.A = self.R[a["r"]]; self._zn(self.A)   # F1
         elif mn == "TAR": self.R[a["r"]] = self.A
         elif mn == "SHL":
