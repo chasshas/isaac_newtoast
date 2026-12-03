@@ -11,6 +11,10 @@
 ;          (DL-011): new ROM rows only, no new control signals or hardware.
 ;          ALU A,[IO:k] (0x70-0x77), ST F,[IO:k] / LD F,[IO:k] (0x46-0x47) added
 ;          to rev 4 before sign-off (DL-012): new ROM rows only, no hardware.
+;          LD r,[p] / [p+] (0x78-0x87) and TSTV [IO:k] (0x48) added to rev 4
+;          before sign-off (DL-014, accepted 2026-12-04): new ROM rows only.
+;          LD A,[p] / [p+] (0x50/0x51) get an address-setup step, 3 -> 4 steps
+;          (owner decision 2026-12-03, DL-014 option a): same semantics.
 ; Basis:   decision log DL-001..DL-006, drafts DL-007/DL-008, requirements
 ;          document "1호기 ISA 요구사항" (2026-12-02). Reasoning and review
 ;          history: isaac_newtoast_isa_rev3_decisions.md.
@@ -49,9 +53,15 @@
 ;     ST r,[p] / [p+] and LD r,[IO:k] write only memory / r and leave all flags.
 ;     DL-012: ALU A,[IO:k] sets flags like ALU A,#imm; ST F,[IO:k] leaves all flags;
 ;     LD F,[IO:k] loads Z C N and I (like POPF).
+;     DL-014: LD r,[p] / [p+] write only r (and p) and leave all flags;
+;     TSTV [IO:k] sets Z N from the byte read, C and I unchanged, writes nothing.
 ;  5. Reserved (programs must not use): undocumented ALU_R combinations
 ;     (raw ORN/XNOR, logic ops with c = 1), nonzero "-" operand bits,
 ;     and all unused opcodes (they currently execute HLT).
+;     DL-014: LD XL,[X+] / LD XH,[X+] (0x84/0x85, operand b0 = 0) and
+;     LD YL,[Y+] / LD YH,[Y+] (0x86/0x87, b0 = 1) are undefined: the pointer
+;     byte would load and count on the same edge. The assembler rejects them;
+;     the emulator records the first one in CPU.undefined.
 ;  6. WAI is defined but has no wake source in exhibition 1 (DL-008);
 ;     the assembler warns.
 ;  7. Frozen with the ISA: memory map (ROM 0x0000-0x7FFF, RAM 0x8000-0xFEFF,
@@ -80,11 +90,11 @@
 ;   0x20       ALU A,r  (operand-direct)  0x21       TST #imm
 ;   0x22-0x23  ALU A,[p] / A,[p+]
 ;   0x28-0x2F  ALU A,#imm                 0x30-0x37  ALU r,r -> A
-;   0x38-0x3F  shifts / swap (A; r forms) 0x40-0x47  transfers, LDI A, TFA, TAF,
-;                                         ST F / LD F,[IO:k]
+;   0x38-0x3F  shifts / swap (A; r forms) 0x40-0x48  transfers, LDI A, TFA, TAF,
+;                                         ST F / LD F,[IO:k], TSTV
 ;   0x50-0x56  memory, I/O page, INC p    0x58-0x59  ST r,[p] / [p+]
 ;   0x60-0x67  stack                      0x68-0x6F  LD r,[IO:k]
-;   0x70-0x77  ALU A,[IO:k]
+;   0x70-0x77  ALU A,[IO:k]                0x78-0x87  LD r,[p] / [p+]
 ;   0xFE BRK   0xFF HLT
 ;   Reserved for later: 0x17 BVS/BVC, 0x1C-0x1D far jump via page latch,
 ;   0x1E MOV p,SP, 0x57 DEC p. Everything else free.
@@ -144,6 +154,8 @@ format ALU_K          = 0111 0fff | kkkk kkkk   ; A <- A op [IO:k], function fro
 format ST_RP   direct = 0101 1000 | --rr r--p   ; [p] <- r (DL-011)
 format ST_RQ   direct = 0101 1001 | --rr r--q   ; [p] <- r, p <- p + 1 (DL-011)
 format LD_RIO         = 0110 1rrr | kkkk kkkk   ; r <- [IO:k], register in OPCODE (DL-011)
+format LD_RP          = 0111 1rrr | ---- ---p   ; r <- [p], register in OPCODE (DL-014)
+format LD_RQ          = 1000 0rrr | ---- ---q   ; r <- [p], p <- p + 1 (DL-014)
 format STK_R   direct = 0110 000f | ---- -rrr   ; push/pop r
 format STK            = 0110 0fff | ---- ----   ; push/pop A and F
 
@@ -285,10 +297,11 @@ TAF   0100 0101 | ---- ----  steps=3      ; F <- A: Z C N AND I all loaded from 
 ; DL-012: flags byte to / from the I/O page (port or fast RAM). Operand = k.
 STF   0100 0110 | kkkk kkkk  steps=5      ; 0x46  ST F,[IO:k]  [IO:k] <- F (Z b0, C b1, N b2, I b3, b4-b7 = 0); flags unchanged [R3-B1] [tWR hold]
 LDF   0100 0111 | kkkk kkkk  steps=4      ; 0x47  LD F,[IO:k]  F <- [IO:k]: loads Z C N and I (like POPF) [R3-B1]
+TSTV  0100 1000 | kkkk kkkk  steps=4      ; 0x48  Z N from [IO:k]; A, C, I unchanged (DL-014) [R3-B1]
 
 ; --- Memory and I/O page (0x50-0x56) ---------------------------------
-LD    MEM_P  f=0 steps=3                  ; A <- [p]  [F1: Z N]
-LD    MEM_Q  f=0 steps=3                  ; A <- [p], p <- p + 1  [F1: Z N]
+LD    MEM_P  f=0 steps=4                  ; A <- [p]  +1 address-setup step (DL-014 option a)  [F1: Z N]
+LD    MEM_Q  f=0 steps=4                  ; A <- [p], p <- p + 1  +1 address-setup step (DL-014 option a)  [F1: Z N]
 ST    MEM_P  f=1 steps=4                  ; [p] <- A           [Q10] [tWR hold]
 ST    MEM_Q  f=1 steps=4                  ; [p] <- A, p <- p + 1 [tWR hold]
 LD    MEM_IO f=0 steps=4                  ; A <- [IO:k]  (STATUS, JOY...) +1 address-setup step [R3-B1]  [F1: Z N]
@@ -312,6 +325,8 @@ POP   0110 0111 | ---- ---p  direct steps=5   ; pop p: low byte, then high [rev4
 
 ; DL-011: load a register from the I/O page / fast RAM. Flags unchanged.
 LD    LD_RIO steps=4                      ; 0x68-0x6F  r <- [IO:k] +1 address-setup step [R3-B1]
+LD    LD_RP  steps=4                      ; 0x78-0x7F  r <- [p], flags unchanged, +1 address-setup step (DL-014)
+LD    LD_RQ  steps=4                      ; 0x80-0x87  r <- [p], p <- p + 1; r must not be a byte of p (DL-014)
 
 ; --- Halt (0xFF, requirement: erased flash / floating bus) -----------
 HLT   1111 1111 | ---- ----  steps=3

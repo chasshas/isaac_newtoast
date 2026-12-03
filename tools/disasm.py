@@ -51,7 +51,12 @@ def disasm_word(word, pc=0, labels=None):
         same = False
     if same:
         return txt
-    return f"DB 0x{word >> 8:02X},0x{word & 0xFF:02X}      ; reserved bits set (~ {txt})"
+    op, o = word >> 8, word & 0xFF
+    if 0x84 <= op <= 0x87 and (op >> 1) & 1 == o & 1:   # DL-014: LD XL/XH,[X+], LD YL/YH,[Y+]
+        why = "undefined: the pointer byte would load and count in the same step"
+    else:
+        why = "reserved bits set"
+    return f"DB 0x{op:02X},0x{o:02X}      ; {why} (~ {txt})"
 
 
 def _disasm_raw(word, pc=0, labels=None):
@@ -84,6 +89,10 @@ def _disasm_raw(word, pc=0, labels=None):
         return f"{mn[:2]} F,[IO:0x{a['k']:02X}]"
     if a.get("kind") == "K":    # DL-012 ALU A,[IO:k]
         return f"{mn} A,[IO:0x{a['k']:02X}]"
+    if mn == "TSTV":    # DL-014
+        return f"TSTV [IO:0x{a['k']:02X}]"
+    if mn == "LD" and a.get("mode") in ("RP", "RQ"):    # DL-014
+        return f"LD {REG[a['r']]},[{PTR[a['p']]}{'+' if a['mode'] == 'RQ' else ''}]"
     if mn == "LD" and a.get("mode") == "IOR":    # DL-011
         return f"LD {REG[a['r']]},[IO:0x{a['k']:02X}]"
     if mn == "ST" and a.get("mode") in ("RP", "RQ"):    # DL-011

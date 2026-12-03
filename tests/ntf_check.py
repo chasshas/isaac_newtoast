@@ -83,8 +83,8 @@ def check_file(path):
         return e.fmt(name)
     if timeout or not cpu.halted:
         return f"{name}: did not halt (pc={cpu.pc:04X})"
-    if cpu.illegal or cpu.odd_fetch is not None:
-        return f"{name}: illegal opcode / odd fetch {cpu.illegal} {cpu.odd_fetch}"
+    if cpu.illegal or cpu.odd_fetch is not None or cpu.undefined is not None:
+        return f"{name}: illegal opcode / odd fetch / undefined encoding {cpu.illegal} {cpu.odd_fetch} {cpu.undefined}"
     if exp["EXPECT"] is not None:
         want = [(parse_num(a), parse_num(b) & 0xFF) for a, b in (p.split("=") for p in exp["EXPECT"].split())]
         got = [(k, v) for k, v in ports.writes if not (name.startswith("print") or k in (0, 1, 2) and exp["SCREEN"])]

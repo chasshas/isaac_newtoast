@@ -6,9 +6,9 @@ import isaac_newtoast as cpu  # noqa: E402
 
 
 def test_isa_parse_counts():
-    assert len(cpu.INSTRS) == 111, len(cpu.INSTRS)   # +3 SHR/ROR/SWAP r (DL-010); +25 DL-011; +10 DL-012
+    assert len(cpu.INSTRS) == 114, len(cpu.INSTRS)   # +3 SHR/ROR/SWAP r (DL-010); +25 DL-011; +10 DL-012; +3 DL-014
     names = {i.name for i in cpu.INSTRS}
-    assert len(names) == 50, len(names)   # DL-011: +TFA, TAF; DL-012: +STF, LDF (ST F / LD F)
+    assert len(names) == 51, len(names)   # DL-011: +TFA, TAF; DL-012: +STF, LDF (ST F / LD F); DL-014: +TSTV
 
 
 def test_no_overlaps():
@@ -1093,6 +1093,95 @@ def test_dl012_microcode_rows_and_lockstep():
     img = bytearray(65536)
     for k, v in mem.items(): img[k] = v
     for a in range(0xFF20, 0x10000): img[a] = (a * 5 + 1) & 0xFF
+    assert mc.lockstep(img, 100) is None
+    assert mc.lockstep(img, 100, lambda c: setattr(c, "C", 1)) is None
+
+
+
+def test_dl014_ld_register_through_pointer():
+    # DL-014: 0x78-0x7F LD r,[p], 0x80-0x87 LD r,[p+]; r = opcode b2-b0, operand b0 = pointer
+    assert _words("LD R0,[X]\nLD R3,[Y]\nLD XH,[Y]\nLD R1,[X+]\nLD YH,[X+]\nLD XL,[Y+]\nHLT\n") == \
+        [0x7800, 0x7B01, 0x7D01, 0x8100, 0x8700, 0x8401, 0xFF00]
+    for bad in ("LD R0,X", "LD R1,Y+", "LD XL,[X+]", "LD XH,[X+]", "LD YL,[Y+]", "LD YH,[Y+]"):
+        try:
+            cpu.assemble(bad + "\n")
+            raise AssertionError(bad)
+        except cpu.AsmError:
+            pass
+    # flags and A unchanged; post-increment after the read; pointer-pair load (LD XL,[Y+] / LD XH,[Y])
+    c, _, _ = cpu.run_source("LDP Y,#0x8100\nLDI A,#0x7E\nST [Y+]\nLDI A,#0x91\nST [Y]\nLDP Y,#0x8100\n"
+                             "SEC\nLDI A,#0\nLD XL,[Y+]\nLD XH,[Y]\nLD R2,[X]\nHLT\n")
+    assert (c.R[4], c.R[5], c.R[6], c.R[7]) == (0x7E, 0x91, 0x01, 0x81)
+    assert (c.A, c.Z, c.C, c.N) == (0, 1, 1, 0)
+    # LD XH,[X]: the load lands after the read (same edge as any register load)
+    c, _, _ = cpu.run_source("LDP X,#0x8200\nLDI A,#0x33\nST [X]\nLD XH,[X]\nHLT\n")
+    assert (c.R[4], c.R[5]) == (0x00, 0x33)
+    # a pointer into the I/O page reads the port (memory-mapped)
+    m, _, _ = cpu.assemble("LDP X,#0xFF05\nLD R1,[X]\nHLT\n")
+    k = cpu.CPU(); k.load(m); k.port_read = lambda p: 0xA5 if p == 5 else 0; k.run()
+    assert k.R[1] == 0xA5
+    # cycle count: 4 steps each
+    m, _, _ = cpu.assemble("LD R0,[X]\nLD R1,[Y+]\nHLT\n")
+    k = cpu.CPU(); k.load(m); k.run()
+    assert k.cycles == 4 + 4 + 3
+    import tools.disasm as dis
+    assert dis.disasm_word(0x8100) == "LD R1,[X+]" and dis.disasm_word(0x8400).startswith("DB")
+    assert "undefined" in dis.disasm_word(0x8701) and "undefined" not in dis.disasm_word(0x2204)
+    # undefined encodings (freeze note 5): recorded in CPU.undefined, execution continues (count wins, as the microcode model)
+    m, _, _ = cpu.assemble("LDP X,#0x8100\nDB 0x84,0x00\nHLT\n")
+    k = cpu.CPU(); k.load(m); k.run()
+    assert k.undefined == (4, 0x84, 0x00) and (k.R[5] << 8 | k.R[4]) == 0x8101 and k.halted
+    c, _, _ = cpu.run_source("LDP X,#0x8100\nLD YL,[X+]\nHLT\n")
+    assert c.undefined is None
+
+
+def test_dl014_tstv_io():
+    # DL-014: 0x48 TSTV [IO:k]: Z N from the byte, A C I unchanged, nothing written
+    assert _words("TSTV [IO:0x05]\nTSTV [IO:0x40]\nHLT\n") == [0x4805, 0x4840, 0xFF00]
+    def run(v, pre=""):
+        m, _, _ = cpu.assemble(pre + "TSTV [IO:0x05]\nHLT\n")
+        k = cpu.CPU(); k.load(m); k.port_read = lambda p: v if p == 5 else 0; k.run()
+        return k
+    k = run(0x80, "SEC\nEI\nLDI A,#0x00\n")
+    assert (k.N, k.Z, k.C, k.I, k.A) == (1, 0, 1, 1, 0x00)
+    k = run(0x00, "CLC\nLDI A,#0x55\n")
+    assert (k.N, k.Z, k.C, k.A) == (0, 1, 0, 0x55)
+    # fast RAM byte (k >= 0x20) and the busy-wait idiom with BMI
+    c, _, _ = cpu.run_source("LDI A,#0x7F\nST [IO:0x40]\nLDI A,#0\nTSTV [IO:0x40]\nHLT\n")
+    assert (c.Z, c.N, c.A) == (0, 0, 0)
+    polls = iter([0x80, 0x80, 0x00])
+    m, _, _ = cpu.assemble("w: TSTV [IO:0x05]\nBMI w\nHLT\n")
+    k = cpu.CPU(); k.load(m); k.port_read = lambda p: next(polls) if p == 5 else 0; k.run()
+    assert k.halted and k.cycles == 3 * (4 + 3) + 3
+    import tools.disasm as dis
+    assert dis.disasm_word(0x4805) == "TSTV [IO:0x05]"
+
+
+def test_dl014_microcode_rows_and_lockstep():
+    import microcode as mc
+    ops = [0x48] + list(range(0x78, 0x88))
+    assert [len(mc.program(op)) for op in ops] == [4] * 17
+    for op in ops:   # address-setup step first: address source only, no bus source, no destination
+        assert mc.program(op)[2] in ({"ADDR": "IO"}, {"ADDR": "PTR"}), hex(op)
+        assert cpu.steps_for_word(op << 8) == len(mc.program(op)), hex(op)
+    assert mc.program(0x48)[3] == {"ADDR": "IO", "BUS": "MEM", "FLAG": "NZ", "SEQ": "END"}
+    # option (a), owner decision 2026-12-03: LD A,[p] / [p+] get the same address-setup step; PTR+ stays in the read step
+    for op in (0x50, 0x51):
+        assert len(mc.program(op)) == 4 and mc.program(op)[2] == {"ADDR": "PTR"}, hex(op)
+        assert mc.program(op)[3].get("DEST") == "A" and mc.program(op)[3].get("FLAG") == "NZ", hex(op)
+        assert cpu.steps_for_word(op << 8) == 4, hex(op)
+    assert mc.program(0x51)[3].get("COUNT") == "PTR+" and "COUNT" not in mc.program(0x50)[3]
+    m, _, _ = cpu.assemble("LD [X]\nLD [Y+]\nHLT\n")
+    k = cpu.CPU(); k.load(m); k.run()
+    assert k.cycles == 4 + 4 + 3
+    assert mc.program(0x7A)[3].get("WR") == "OPC" and "COUNT" not in mc.program(0x7A)[3]
+    assert mc.program(0x82)[3].get("COUNT") == "PTR+" and mc.program(0x82)[3].get("DEST") == "REG"
+    src = ("LDP X,#0x8000\nLDP Y,#0x8100\nLD R0,[X]\nLD R1,[X+]\nLD R2,[Y+]\nLD R3,[Y]\nLD YL,[X+]\nLD YH,[X]\n"
+           "LD XL,[Y+]\nLD XH,[Y]\nTSTV [IO:0x40]\nTSTV [IO:0x05]\nLD R1,[X+]\nHLT\n")
+    mem, _, _ = cpu.assemble(src)
+    img = bytearray(65536)
+    for k, v in mem.items(): img[k] = v
+    for a in range(0x8000, 0x10000): img[a] = (a * 7 + 3) & 0xFF
     assert mc.lockstep(img, 100) is None
     assert mc.lockstep(img, 100, lambda c: setattr(c, "C", 1)) is None
 

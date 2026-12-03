@@ -133,7 +133,7 @@ check("AND A,[IO:k] clears C", H + "LDI A,#0x0F\nST [IO:0x42]\nSEC\nLDI A,#0xFF\
 check("ADC A,[IO:k] port read", H + "SEC\nLDI A,#1\nSEC\nADC A,[IO:0x07]\nHLT", {"A": 0x0A}, setup=lambda c: setattr(c, "port_read", lambda k: 8 if k == 7 else 0))
 check("ST F,[IO:k] byte layout, flags kept", H + "SEC\nLDI A,#0x80\nEI\nST F,[IO:0x50]\nHLT", {("M", 0xFF50): 0b1110, "C": 1, "N": 1, "I": 1})
 check("LD F,[IO:k] loads Z C N I", H + "LDI A,#0x0F\nST [IO:0x51]\nLDI A,#1\nLD F,[IO:0x51]\nHLT", {"Z": 1, "C": 1, "N": 1, "I": 1, "A": 1})
-check("unused opcode halts", H + "DB 0x78,0x00\nLDI R0,#1\nHLT", {"R0": 0})
+check("unused opcode halts", H + "DB 0x88,0x00\nLDI R0,#1\nHLT", {"R0": 0})
 
 
 def brk_detail():
