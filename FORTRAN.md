@@ -137,7 +137,7 @@ The cursor is the stdlib cursor (`0xF0/0xF1`); use `CALL GOTOXY` to position it.
   a constant or fast-page value is stored after the address is built (no PUSH/POP at all); `v = v +/- constant` on a fast-page `INTEGER*2` is `LD / ADD / ST` per byte.
   Not used: `ALU A,[X+]` / `[Y+]` and `ST r,[p+]` for ALU operands (no walking-pointer pattern outside the existing `LD/ST [Y+]` loop), `TFA` / `TAF`
   (generated code never saves or restores the flag byte; no real use found). `ALU A,[X]` does not apply to 16-bit operands (the high byte would need `ADC R3,[X]`, which does not exist).
-* Peephole clean-ups (adjacent `TRA/TAR` pairs, `ST/LD` of the same cell, `PUSH/POP`, branch to the next label, redundant `TST`, `LD [IO:k]; TAR r` followed by an instruction that overwrites A becomes `LD r,[IO:k]`)
+* Peephole clean-ups (adjacent `TRA/TAR` pairs, `ST/LD` of the same fast-page cell (never a port: a port read is kept, since it reads a different register and can have side effects), `PUSH/POP`, branch to the next label, redundant `TST`, `LD [IO:k]; TAR r` followed by an instruction that overwrites A becomes `LD r,[IO:k]`)
   run before assembling. Constant powers of two are shifts; a `BYTE` widened and multiplied by a power of two uses SWAP/AND.
 * Runtime routines (all in `lib/ntf_rt.asm`, called with `CALLF`, scratch bytes 0xFFE8-0xFFEF): `ntf_mul16` (R3:A * R2:R1, three `mul8`
   calls), `ntf_divs16` (signed divide/mod), `ntf_divmod10`, `ntf_putdec`, `ntf_newline`, `ntf_ishft`, `ntf_copy`. 8-bit `*` is `mul8` from the stdlib.

@@ -1292,6 +1292,13 @@ LOGOPS = {"AND", "OR", "EQV", "NEQV"}
 Z_READERS = {"BEQ", "BNE", "BMI", "BPL", "BEQF", "BNEF", "BMIF", "BPLF", "PUSHF"}
 
 
+def io_fast_ram(operand):
+    """True when an "[IO:k]" operand is a fast-RAM byte (k >= 0x20). Ports are k < 0x20 (DL-012);
+    an operand whose k is not a plain number counts as a port."""
+    m = re.fullmatch(r"\[IO:(0x[0-9A-Fa-f]+|\d+)\]", operand)
+    return bool(m) and int(m.group(1), 0) >= 0x20
+
+
 def hx(v):
     return f"0x{v:02X}"
 
@@ -3111,8 +3118,10 @@ def peephole(lines):
                 removed += 1
                 changed = True
                 continue
-            # ST [IO:k] ; LD [IO:k]
-            if s.startswith("ST [IO:") and sn == "LD " + s[3:] and mn(nn) and mn(nn) not in Z_READERS:
+            # ST [IO:k] ; LD [IO:k]   (fast RAM only: k < 0x20 is a port, whose read is a different
+            # register with possible side effects, so the read must stay)
+            if s.startswith("ST [IO:") and sn == "LD " + s[3:] and mn(nn) and mn(nn) not in Z_READERS \
+                    and io_fast_ram(s[3:]):
                 out.append(l)
                 i += 2
                 removed += 1
