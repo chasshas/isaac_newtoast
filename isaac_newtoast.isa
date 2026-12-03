@@ -16,7 +16,8 @@
 ;          LD A,[p] / [p+] (0x50/0x51) get an address-setup step, 3 -> 4 steps
 ;          (owner decision 2026-12-03, DL-014 option a): same semantics.
 ;          Only [IO:k] stores write a port (DL-015, 2026-12-04): note 11.
-; Basis:   decision log DL-001..DL-006, drafts DL-007/DL-008, requirements
+; Basis:   decision log DL-001..DL-006 and DL-008..DL-015, DL-007 draft
+;          (decision-log-with-dl007.md, not yet in claude/decision-log.md), requirements
 ;          document "1호기 ISA 요구사항" (2026-12-02). Reasoning and review
 ;          history: isaac_newtoast_isa_rev3_decisions.md.
 ;
@@ -65,7 +66,8 @@
 ;     the emulator records the first one in CPU.undefined.
 ;  6. WAI is defined but has no wake source in exhibition 1 (DL-008);
 ;     the assembler warns.
-;  7. Frozen with the ISA: memory map (ROM 0x0000-0x7FFF, RAM 0x8000-0xFEFF,
+;  7. Frozen with the ISA at the rev 4 sign-off (logged in DL-007; until then
+;     the decision log lists them as open): memory map (ROM 0x0000-0x7FFF, RAM 0x8000-0xFEFF,
 ;     ports 0xFF00-0xFF1F, fast page 0xFF20-0xFFFF), IO_BASE 0xFF00,
 ;     CALLP page 0x80 (RAM 0x8000-0x80FF: hot helpers, the loader or monitor
 ;     fills it; ROM services use BRK #k), vectors RESET 0x0000 / IRQ 0x0008 / NMI 0x0010,
@@ -137,7 +139,7 @@ format CTL            = 0000 0fff | ---- ----   ; implied, no operand
 format LDI_R          = 0000 1rrr | iiii iiii   ; register in OPCODE [Q2]
 format BR             = 0001 0ccc | tttt tttt   ; ccc -> 74HC151 select
 format JMPP    direct = 0001 10ff | ---- ---p   ; PC or SP <- pointer
-; ALU A,r: one opcode, operand-direct (requirements doc, DL-007 draft, not logged)
+; ALU A,r: one opcode, operand-direct (requirements doc, DL-007 draft, not yet in claude/decision-log.md)
 ;   b7-b6 result select (74HC153): 00 ADD, 01 AND, 10 OR, 11 XOR
 ;   b5    invert B (74HC86)
 ;   b4    carry-in from C  (b4 = 0: carry-in = b5)
@@ -203,7 +205,7 @@ MOV   JMPP f=11  steps=4                  ; SP <- p      (MOV SP,X) [Q14]
 ; B2 (rev 4): B operand latched (74HC574) before the adders. ALU_R/ALU_I/TST = 4 steps,
 ; ALU_RR = 5 steps. SHL/ROL 4 steps (adder path), SHR/ROR/SWAP 3 steps (wired 245),
 ; SHR/ROR/SWAP r 4 steps (A <- r, then the A form).
-; --- ALU A,r: one opcode 0x20, operand-direct (DL-007 draft) [Q5] ----
+; --- ALU A,r: one opcode 0x20, operand-direct (DL-007 draft, not yet logged) [Q5]
 ;              ss i c w
 ADD   ALU_R f=00000 steps=4               ; A <- A + r
 ADC   ALU_R f=00010 steps=4               ; A <- A + r + C
@@ -291,7 +293,7 @@ SWAP  SHF_R f=111 steps=4                 ; 0x3F  A <- r nibbles swapped
 ;           5 steps, C = old r7). INC A, DEC A, NOT, NEG are assembler macros
 ;           (ADD #1, SUB #1, XOR #0xFF, XOR #0xFF + ADD #1).
 
-; --- Register transfers (0x40-0x45) [Q14, U1] ----------------------------
+; --- Register transfers, flags byte, I/O test (0x40-0x42, 0x44-0x48) [Q14, U1]
 TRA   XFR f=0    steps=3                  ; A <- r   (MOV A,r)  [F1: Z N]
 TAR   XFR f=1    steps=3                  ; r <- A   (MOV r,A)
 MOV   0100 0010 | --sss ddd  direct steps=3   ; d <- s  (U1: d in b2-b0, s in b5-b3)
@@ -304,7 +306,7 @@ STF   0100 0110 | kkkk kkkk  steps=5      ; 0x46  ST F,[IO:k]  [IO:k] <- F (Z b0
 LDF   0100 0111 | kkkk kkkk  steps=4      ; 0x47  LD F,[IO:k]  F <- [IO:k]: loads Z C N and I (like POPF) [R3-B1]
 TSTV  0100 1000 | kkkk kkkk  steps=4      ; 0x48  Z N from [IO:k]; A, C, I unchanged (DL-014) [R3-B1]
 
-; --- Memory and I/O page (0x50-0x56) ---------------------------------
+; --- Memory and I/O page (0x50-0x56, 0x58-0x59) ---------------------
 LD    MEM_P  f=0 steps=4                  ; A <- [p]  +1 address-setup step (DL-014 option a)  [F1: Z N]
 LD    MEM_Q  f=0 steps=4                  ; A <- [p], p <- p + 1  +1 address-setup step (DL-014 option a)  [F1: Z N]
 ST    MEM_P  f=1 steps=4                  ; [p] <- A           [Q10] [tWR hold]
@@ -318,7 +320,7 @@ INC   0101 0110 | ---- ---p  direct steps=3   ; p <- p + 1 (161 count) [Q8]
 ST    ST_RP  steps=4                      ; 0x58  [p] <- r [tWR hold]
 ST    ST_RQ  steps=4                      ; 0x59  [p] <- r, p <- p + 1 [tWR hold]
 
-; --- Stack (0x60-0x65): grows down, SP = next free byte [Q9] ---------
+; --- Stack (0x60-0x67): grows down, SP = next free byte [Q9] ---------
 PUSH  STK_R f=0  steps=4                  ; [SP] <- r, SP <- SP - 1 [tWR hold]
 POP   STK_R f=1  steps=4                  ; SP <- SP + 1, r <- [SP]
 PUSH  STK f=010  steps=4                  ; PUSH A [tWR hold]
@@ -328,12 +330,13 @@ POPF  STK f=101  steps=4                  ; POP F
 PUSH  0110 0110 | ---- ---p  direct steps=6   ; push p: high byte, then low [rev4, doc 4] [tWR hold]
 POP   0110 0111 | ---- ---p  direct steps=5   ; pop p: low byte, then high [rev4, doc 4]
 
+; --- Register loads (0x68-0x6F, 0x78-0x87) ---------------------------
 ; DL-011: load a register from the I/O page / fast RAM. Flags unchanged.
 LD    LD_RIO steps=4                      ; 0x68-0x6F  r <- [IO:k] +1 address-setup step [R3-B1]
 LD    LD_RP  steps=4                      ; 0x78-0x7F  r <- [p], flags unchanged, +1 address-setup step (DL-014)
 LD    LD_RQ  steps=4                      ; 0x80-0x87  r <- [p], p <- p + 1; r must not be a byte of p (DL-014)
 
-; --- Halt (0xFF, requirement: erased flash / floating bus) -----------
+; --- Halt (0xFF, requirement: erased flash / floating bus) and BRK (0xFE)
 HLT   1111 1111 | ---- ----  steps=3
 ; INTERRUPT ENTRY (no fetch, IRQ ROM rows): 7 steps = 3 x (push + tWR hold), PC <- vector + I <- 0
 BRK   1111 1110 | iiii iiii  steps=9   ; software interrupt: IRQ vector, I<-0 [rev4, doc 6 optional] [tWR hold] ; operand = service code k (handler reads it at [return address - 1])
