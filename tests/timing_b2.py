@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Timing check, rev 4 (R2-B1, R2-B2, R3-B1, R3-S1, R3-S4).
+"""Timing check, rev 4 (R2-B1, R2-B2, R3-B1, R3-S1, R3-S4, DL-011).
 
 Delays: TI SN74HC family, VCC 4.5 V, -40..85 C MAX column, CL 50 pF unless a
 row says otherwise. Datasheet text in tests/datasheets/. Rows marked
@@ -57,6 +57,36 @@ FLASH_READ = ADDR_VALID + [("SST39SF010A-55 TAA", 55, "sst39sf010a"),
 # I/O: address set up one step earlier (LD/ST [IO:k] = 4 steps), so only the strobe path counts
 IO_READ = [("574 CLK->Q (pipeline)", 45, "sn74hc574"), ("138 port read select A->Y", 45, "sn74hc138"),
            ("device 245 OE->bus (ten)", 58, "sn74hc245"), ("574 setup (A)", 25, "sn74hc574")]
+# ---------------------------------------------------------------- DL-011 ALU A,[p] (amended 2026-12-03)
+# First instruction that reads memory into the B latch, which loads through the 74HC86.
+# 4-step form (read step right after the address-source change): NOT USED, shown for the record.
+ALU_MEM_4STEP = RAM_READ[:-1] + [("86 invert B", 25, "sn74hc86"), ("574 setup (B latch)", 25, "sn74hc574")]
+ALU_MEM_4STEP_150 = ([ADDR_VALID[0], ("245 OE->address bus (ten) @150 pF", 67, "sn74hc245")]
+                     + ALU_MEM_4STEP[2:])
+# 5-step form (used): ADDR=PTR in a setup step, so address, RAM /CE (tACE) and the I/O-hole decode
+# settle a full step before the read step. In the read step only BUS=MEM -> RAM /OE -> tOE counts.
+# /OE gating model (R3-B1 fix 2, "the I/O hole gates RAM /OE and /WE"): RAM /OE = /MEMRD OR HOLE.
+# The BUS 138 gives /MEMRD active low; with only 74HC00/02 (saved datasheets) that is two gate levels:
+# NOR2(/MEMRD, HOLE) = OE (active high), then a 74HC00 inverter. HOLE is assumed settled in the setup step.
+ALU_MEM_5STEP = [("574 CLK->Q (pipeline BUS field)", 45, "sn74hc574"),
+                 ("138 A->Y (BUS decode, /MEMRD)", 45, "sn74hc138"),
+                 ("74HC02 NOR2 (/MEMRD, I/O hole) -> OE", 23, "sn74hc02"),
+                 ("74HC00 as inverter -> RAM /OE", 23, "sn74hc00"),
+                 ("CS18LV02565-70 tOE (OE valid -> data)", 50, "cs18lv02565"),
+                 ("86 invert B", 25, "sn74hc86"),
+                 ("574 setup (B latch)", 25, "sn74hc574")]
+# I/O page (0xFF00-0xFF1F) read through a pointer, REPORT ONLY. LD A,[p] (0x50/0x51) has no setup step.
+# The I/O-hole decode circuit is not designed yet. Model: A15-A8 all ones by NAND2 -> NOR2 -> NAND2
+# (3 gate levels) into a port-select 138 enable; A7-A5 zero on the other enables (in parallel, shorter).
+IO_HOLE_DECODE = [("74HC00 NAND2 (A15..A8 pairs)", 23, "sn74hc00"), ("74HC02 NOR2", 23, "sn74hc02"),
+                  ("74HC00 NAND2 -> /HOLE", 23, "sn74hc00")]
+IO_PTR_READ = ADDR_VALID + IO_HOLE_DECODE + [("138 enable->Y (port read select)", 39, "sn74hc138"),
+                                             ("device 245 OE->bus (ten)", 58, "sn74hc245"),
+                                             ("574 setup (A)", 25, "sn74hc574")]
+# Lower bound: the whole hole decode as one gate level (not buildable with 2-input gates for 11 bits).
+IO_PTR_READ_MIN = ADDR_VALID + IO_HOLE_DECODE[-1:] + IO_PTR_READ[-3:]
+IO_PTR_ALU_4STEP = IO_PTR_READ[:-1] + [("86 invert B", 25, "sn74hc86"), ("574 setup (B latch)", 25, "sn74hc574")]
+IO_PTR_ALU_5STEP = IO_READ[:-1] + [("86 invert B", 25, "sn74hc86"), ("574 setup (B latch)", 25, "sn74hc574")]
 WRITE_DATA = [("574 CLK->Q (pipeline)", 45, "sn74hc574"), ("138 BUS decode A->Y", 45, "sn74hc138"),
               ("245 OE->bus (A drives data)", 58, "sn74hc245"),
               ("CS18LV02565-70 tDW data to end of write", 30, "cs18lv02565")]
@@ -136,6 +166,22 @@ def main():
     hold = BUDGET
     print(f"  PASS  tWR address hold after WE end: {hold} ns (hold step), 0 required")
     res["io_read"] = show("I/O read (address set up one step earlier)", IO_READ, BUDGET)
+    print("\n-- DL-011 ALU A,[p] / [p+] (0x22/0x23): memory -> 86 -> B latch --")
+    res["alu_mem_to_B"] = show("RAM -> 86 -> B latch, address already set up (5-step form, used)",
+                               ALU_MEM_5STEP, BUDGET)
+    print("  /OE model: RAM /OE = /MEMRD OR HOLE, 2 gate levels (74HC02 + 74HC00); HOLE settled in the setup step.")
+    print("  RAM /CE (NOT A15) and the address are valid from the setup step, so tACE/tAA are not in this path.")
+    print("  RAM tOE is quoted at the datasheet AC test load; data-bus loading beyond it is not modelled.")
+    print("  Same path: DL-012 ALU A,[IO:k] on fast RAM (k >= 0x20), which has the setup step too.")
+    print("INFORMATIONAL (not used; shows why the setup step exists, not a required pass):")
+    show("  RAM -> 86 -> B latch after address change (4-step form)", ALU_MEM_4STEP, BUDGET)
+    show("  same, address bus @150 pF", ALU_MEM_4STEP_150, BUDGET)
+    print("REPORT ONLY (not a required pass): I/O page 0xFF00-0xFF1F read through a pointer")
+    print("  hole decode not designed yet; model = 3 x 2-input gate levels into the port-select 138 enable")
+    show("  LD A,[p] (0x50/0x51, no setup step) after address change", IO_PTR_READ, BUDGET)
+    show("  same, lower bound (hole decode = 1 gate level)", IO_PTR_READ_MIN, BUDGET)
+    show("  ALU A,[p] 4-step form (not used) after address change", IO_PTR_ALU_4STEP, BUDGET)
+    show("  ALU A,[p] 5-step form (used), address set up one step earlier", IO_PTR_ALU_5STEP, BUDGET)
     print("\n-- heavy data bus (>150 pF): required, near-zero margin --")
     res["alu_to_A_150pF"] = show("step N+1 @150 pF", ALU_TO_A_150, BUDGET)
     res["reg_to_B_150pF"] = show("register -> B latch @150 pF", REG_TO_B_150, BUDGET)

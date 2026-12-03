@@ -908,10 +908,10 @@ def test_dl011_alu_memory_forms():
     m, _, _ = cpu.assemble("LDP X,#0x80FF\nXOR A,[X+]\nHLT\n")
     k = cpu.CPU(); k.load(m); k.run()
     assert (k.R[4], k.R[5]) == (0x00, 0x81)
-    # cycle count: 4 steps each; ISA steps = 4
+    # cycle count: 5 steps each (address-setup step, DL-011 amended 2026-12-03); ISA steps = 5
     m, _, _ = cpu.assemble("ADD A,[X]\nADC A,[Y+]\nHLT\n")
     k = cpu.CPU(); k.load(m); k.run()
-    assert k.cycles == 4 + 4 + 3
+    assert k.cycles == 5 + 5 + 3
     # reserved bits: b2-b1 set -> the disassembler keeps it as DB data
     import tools.disasm as dis
     assert dis.disasm_word(0x2204).startswith("DB")
@@ -993,8 +993,12 @@ def test_dl011_ld_register_from_io():
 def test_dl011_microcode_rows_and_lockstep():
     import microcode as mc
     # microcode rows: step lists and no new signals
-    assert [len(mc.program(op)) for op in (0x22, 0x23, 0x44, 0x45, 0x58, 0x59, 0x68, 0x6F)] == [4, 4, 3, 3, 4, 4, 4, 4]
-    assert mc.program(0x23)[2].get("COUNT") == "PTR+" and "COUNT" not in mc.program(0x22)[2]
+    assert [len(mc.program(op)) for op in (0x22, 0x23, 0x44, 0x45, 0x58, 0x59, 0x68, 0x6F)] == [5, 5, 3, 3, 4, 4, 4, 4]
+    # ALU A,[p]: step 2 = address setup only (no bus source, no count), PTR+ in the read step 3
+    for op in (0x22, 0x23):
+        assert mc.program(op)[2] == {"ADDR": "PTR"}, hex(op)
+        assert mc.program(op)[3].get("BUS") == "MEM" and mc.program(op)[3].get("DEST") == "B", hex(op)
+    assert mc.program(0x23)[3].get("COUNT") == "PTR+" and "COUNT" not in mc.program(0x22)[3]
     # ST r,[p+]: the count is on the hold step, never on the write step
     seq = mc.program(0x59)
     assert seq[2].get("DEST") == "MEM_W" and "COUNT" not in seq[2] and seq[3].get("COUNT") == "PTR+"

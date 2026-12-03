@@ -441,14 +441,16 @@ DL-009 made the ISA a shared component. The `isaac_newtoast.isa` header and the 
 
 **Components:** Isaac Newtoast (ISA), microcode image (alias TBD), assembler/emulator (alias TBD), NTF Fortran-subset compiler (working name, alias TBD), first machine (alias TBD)
 
+**Amended 2026-12-03 (design review):** ALU A,[p] / [p+] (0x22/0x23) get an address-setup step, 4 -> 5 steps, same pattern as R3-B1 for [IO:k]. Their read step was the first memory -> 74HC86 -> B latch path (246/250 ns, fails at 150 pF); see Rationale "Timing". No new control signals, fields or parts; semantics and flags unchanged. Amended in place rather than a new DL because nothing has been burned from the earlier DL-011 images. All four microcode ROM images change again.
+
 ### Context
-DL-010 allowed ISA changes after the freeze. Compiled-code profiling (`tools/profile_ntf.py`, `compiler/REPORT.md`) had listed ISA proposals A (ALU A,[X]/[Y]) and C (ALU A,[IO:k]). The control word already has every signal needed for a group of new instructions: the ROM address is irq row | opcode | step, so each new instruction is only a new ROM row, with no new control field, no new bus source and no hardware change. The owner asked to add exactly the instructions that fit this rule.
+DL-010 allowed ISA changes after the freeze. Compiled-code profiling (`tools/profile_ntf.py`, `compiler/REPORT.md`) had listed ISA proposals A (ALU A,[X]/[Y]) and C (ALU A,[IO:k]). The control word already has every signal needed for a group of new instructions: the ROM address is irq row | opcode | step, so each new instruction is only a new ROM row, with no new control field, no new bus source and no hardware change. A crew member asked for more operations with no hardware change; this entry adds exactly the instructions that fit that rule.
 
 ### Decided
 
 | Item | Decision |
 |---|---|
-| ALU A,[p] / A,[p+] | **0x22 / 0x23**, operand-direct like 0x20: b7–b6 ss, b5 inv, b4 cuse, b3 inhibit A write, b2–b1 = 0 (reserved), b0 = pointer (0 = X, 1 = Y). Mnemonics ADD ADC SUB SBC CMP AND TST BIC OR XOR (same set as the 0x20 form), syntax `ADD A,[X]`, `ADC A,[Y+]`. Microcode: `ADDR=PTR BUS=MEM DEST=B ALU_OP=1` (0x23 adds `COUNT=PTR+` in this read step), then `BUS=ALU DEST=A ALU_OP=1 FLAG=ALU_NZC`. 4 steps. Flags as ALU A,r (Z N C; logic ops clear C; CMP and TST keep A). The assembler rejects a bare pointer (`ADD A,X`) |
+| ALU A,[p] / A,[p+] | **0x22 / 0x23**, operand-direct like 0x20: b7–b6 ss, b5 inv, b4 cuse, b3 inhibit A write, b2–b1 = 0 (reserved), b0 = pointer (0 = X, 1 = Y). Mnemonics ADD ADC SUB SBC CMP AND TST BIC OR XOR (same set as the 0x20 form), syntax `ADD A,[X]`, `ADC A,[Y+]`. Microcode: address-setup step `ADDR=PTR` (no bus source, no count), then `ADDR=PTR BUS=MEM DEST=B ALU_OP=1` (0x23 adds `COUNT=PTR+` in this read step, never in the setup step), then `BUS=ALU DEST=A ALU_OP=1 FLAG=ALU_NZC`. **5 steps** (4 before the 2026-12-03 amendment). Flags as ALU A,r (Z N C; logic ops clear C; CMP and TST keep A). The assembler rejects a bare pointer (`ADD A,X`) |
 | TFA / TAF | **0x44 TFA**: A <- F (Z b0, C b1, N b2, I b3, upper bits 0); Z and N set from the value (N is always 0, Z = all four flags clear), C kept. Microcode `BUS=F DEST=A FLAG=NZ`. **0x45 TAF**: F <- A, microcode `BUS=A DEST=F`; **TAF loads all four flags Z C N and I** (bits 4–7 of A ignored), so it can enable or disable interrupts. 3 steps each |
 | ST r,[p] / [p+] | **0x58 / 0x59**: r in operand b5–b3 (`RD=OPMID`), b0 = pointer, other bits reserved. Microcode `ADDR=PTR BUS=REG RD=OPMID DEST=MEM_W` (0x59: `COUNT=PTR+`) through the hold-step wrapper (the count moves to the hold step). 4 steps. Flags unchanged, A unchanged. `ST XL,[X+]` (r is the pointer byte itself) stores the value **before** the increment: the write step runs before the count |
 | LD r,[IO:k] | **0x68–0x6F**: r = opcode b2–b0 (`WR=OPC`, like LDI r), operand = k. Microcode `ADDR=IO` (R3-B1 address-setup step), then `ADDR=IO BUS=MEM DEST=REG WR=OPC`. 4 steps. Flags unchanged. `LD A,[IO:k]` keeps 0x54 and sets Z N |
@@ -457,9 +459,18 @@ DL-010 allowed ISA changes after the freeze. Compiled-code profiling (`tools/pro
 
 ### Rationale
 - **Pointer path vs register read:** `SEQUENCER.md` §6 gives ADDR (address-source select, decoded by its own 74HC139) and RD (register-file read select for the data bus) as separate fields. PUSH r already uses `RD` with `ADDR=SP`; ST r,[p] uses `RD` with `ADDR=PTR`. Both X and Y counters drive the address bus directly, so reading XL onto the data bus while X addresses memory does not conflict.
-- **ALU A,[p]:** one instruction replaces `LD`-into-a-register plus ALU (3 + 4 steps and a scratch register) with 4 steps; it works on tables and buffers without spending a register.
+- **ALU A,[p]:** one instruction replaces `LD`-into-a-register plus ALU (3 + 4 steps and a scratch register) with 5 steps; it works on tables and buffers without spending a register.
 - **TFA / TAF:** save, test and restore the flags (including I) without the stack; TAF is the only way to set I and C together.
 - **ST r,[p] and LD r,[IO:k]:** remove the `TRA r` / `TAR r` round trip through A, which also destroyed A and set Z N.
+- **Timing (ALU A,[p], amended 2026-12-03):** the read step of ALU A,[p] is the first instruction that reads memory into the B latch, and B loads through the 74HC86: the existing RAM read path plus one 86, right after the address source switches from PC to PTR. TI/Chiplus maxima, 4.5 V, −40..85 °C (SRAM 0..70 °C), from `tests/datasheets/`, in `tests/timing_b2.py`:
+
+  | Path | 574 CLK->Q | 245 addr ten | 00 RAM /CE | CS18LV02565-70 tACE | 86 | 574 setup | Total / 250 |
+  |---|---|---|---|---|---|---|---|
+  | RAM read (existing `RAM_READ`) | 45 | 58 | 23 | 70 | – | 25 | 221 |
+  | RAM -> 86 -> B latch, 4-step form | 45 | 58 | 23 | 70 | 25 | 25 | 246 (+4) |
+  | same, address bus at 150 pF (245 ten 67) | 45 | 67 | 23 | 70 | 25 | 25 | 255 (FAIL −5) |
+
+  With the setup step, address, RAM /CE (tACE, tAA) and the I/O-hole decode settle during the setup step, and the read step only sees the read-enable path: 574 CLK->Q 45 (pipeline BUS field) + 74HC138 A->Y 45 (BUS decode, /MEMRD) + 74HC02 23 + 74HC00 23 (RAM /OE = /MEMRD OR I/O hole, R3-B1 fix 2) + CS18LV02565-70 tOE 50 + 74HC86 25 + 574 setup 25 = **236 / 250 ns (+14)**, a required row in `tests/timing_b2.py`. Assumptions: the /OE gate is two levels because the 138 output is active low and only 74HC00/02 figures are saved (one OR level would give 213 ns; no 74HC32 datasheet is in `tests/datasheets/`, so that figure is not used); the I/O-hole signal settles within the setup step; the address bus is not in the read-step path, so its 150 pF load does not apply; tOE is quoted at the datasheet's AC test load and data-bus loading beyond it is not modelled. The same row covers DL-012 `ALU A,[IO:k]` on fast RAM (k >= 0x20), which already has a setup step; on a port (k < 0x20) that read step is 198/250 ns.
 
 ### Rejected alternatives
 - **INC r / DEC r:** the ALU always takes A as its left input, so an in-place register form needs A as a scratch register (the existing INCR / DECR macros).
@@ -468,9 +479,10 @@ DL-010 allowed ISA changes after the freeze. Compiled-code profiling (`tools/pro
 - **Conditional far jump and conditional RET:** COND gates PCL only; PCH would load unconditionally.
 - **ST #imm,[p]:** the operand holds the immediate, so there is no bit for the pointer (b0 conflict).
 - **ST r,[IO:k]:** the operand holds k, so there is no register field, and the opcode field already carries only the direction.
+- **4-step form of ALU A,[p] without a setup step** (RAM -> 86 -> B = 246/250 ns, fails at 150 pF). Replaced by the 5-step form on 2026-12-03.
 
 ### Consequences / follow-ups
-- Reprogram the microcode flash from the new images if it was burned earlier (rom0..rom3 change).
+- Reprogram the microcode flash from the new images if it was burned earlier (rom0..rom3 change, and change again with the 2026-12-03 amendment).
 - Updated: `isaac_newtoast.isa`, `isaac_newtoast.py` (decode, execute, bracket check, flag lint), `microcode.py`, `tools/disasm.py`, `tests/test_cpu.py` (new `test_dl011_*`), `ASSEMBLER.md`, `isaac_newtoast_opcode_plan.md`, `isaac_newtoast_isa_rev3_decisions.md`, `build/` microcode images and tables, registry.
 - Backlog: NTF can use `ADD A,[X+]` style operands and `ST r,[p+]` in code generation. Done 2026-12-03 for `ALU A,[X]`, `ST r,[X]` / `[X+]` and `LD r,[IO:k]` (NTF `ntf-dl011` branch; `ALU A,[p+]`, `ST r,[p+]`, TFA/TAF have no use in generated code yet).
 - Verified (software): all `tools/loop.sh` stages pass (66 unit tests incl. 5 new `test_dl011_*`, microcode lockstep 5,400 single-opcode runs + 200 random programs, pipeline check from ROM images, decode vs ISA over all encodings, disassembler round trip, NTF, doom8/doom8v3, bughunts), `tests/doccheck.py` pass. Counts: 101 instruction lines, 48 mnemonics, 88/256 opcodes, 22000/65536 encodings.

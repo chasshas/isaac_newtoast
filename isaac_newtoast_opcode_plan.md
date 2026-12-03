@@ -124,7 +124,7 @@ Status: designer proposal (rev 3 + WAI). Encodings in `isaac_newtoast.isa` are t
 - ISA change policy: the ISA may change after the freeze, with review, a new revision number and a decision-log entry.
 
 ## DL-011 update (2026-12-03)
-- 0x22 ALU A,[p], 0x23 ALU A,[p+] (ADD ADC SUB SBC CMP AND TST BIC OR XOR; operand = ALU_R bits with b2-b1 = 0, b0 = pointer); 0x44 TFA, 0x45 TAF (TAF loads Z C N and I); 0x58 ST r,[p], 0x59 ST r,[p+]; 0x68-0x6F LD r,[IO:k]. Only new microcode ROM rows; no hardware change.
+- 0x22 ALU A,[p], 0x23 ALU A,[p+] (ADD ADC SUB SBC CMP AND TST BIC OR XOR; operand = ALU_R bits with b2-b1 = 0, b0 = pointer; 5 steps with an address-setup step, DL-011 amended 2026-12-03); 0x44 TFA, 0x45 TAF (TAF loads Z C N and I); 0x58 ST r,[p], 0x59 ST r,[p+]; 0x68-0x6F LD r,[IO:k]. Only new microcode ROM rows; no hardware change.
 - Counts then: 101 lines, 48 mnemonics, 88 opcodes. Reserved opcodes 0x17, 0x1C-0x1E, 0x57 are untouched.
 
 ## DL-012 update (2026-12-03)

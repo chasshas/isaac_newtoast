@@ -37,7 +37,7 @@ Immediates take `#`: `LDI A,#W*2+1`.
 Example, R1:R0 >>= 1: `SHR R1` / `TAR R1` / `ROR R0` / `TAR R0` (TAR keeps C).
 
 ## Memory operands, flag transfer, register I/O loads (DL-011)
-- `ADD ADC SUB SBC CMP AND TST BIC OR XOR A,[X]` / `[Y]` / `[X+]` / `[Y+]` (opcodes 0x22 / 0x23): A <- A op memory, flags as the register form (CMP, TST keep A). `[X+]` / `[Y+]` add 1 to the pointer after the read. 4 steps. The brackets are required (`ADD A,X` is an error).
+- `ADD ADC SUB SBC CMP AND TST BIC OR XOR A,[X]` / `[Y]` / `[X+]` / `[Y+]` (opcodes 0x22 / 0x23): A <- A op memory, flags as the register form (CMP, TST keep A). `[X+]` / `[Y+]` add 1 to the pointer after the read. 5 steps (an address-setup step before the read; DL-011, amended 2026-12-03). The brackets are required (`ADD A,X` is an error).
 - `TFA` (0x44): A <- flags byte (Z b0, C b1, N b2, I b3); Z and N are set from that value (N is always 0), C is kept. `TAF` (0x45): flags <- A b0-b3; **TAF loads I as well**, so it can enable or disable interrupts. 3 steps each. `TFA` / `TAF` round-trips the flags.
 - `ST r,[X]` / `[Y]` / `[X+]` / `[Y+]` (0x58 / 0x59, r = R0-R3 XL XH YL YH): memory <- r, flags unchanged, 4 steps. `ST XL,[X+]` stores XL before the increment.
 - `LD r,[IO:k]` (0x68-0x6F): r <- port or fast-RAM byte, flags unchanged, 4 steps. `LD A,[IO:k]` keeps its own opcode (0x54) and sets Z N.

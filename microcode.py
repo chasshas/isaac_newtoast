@@ -119,8 +119,9 @@ def _program_raw(op):
     if op == 0x20:  # ALU A,r operand-direct; inv must be valid while B loads
         return e(S(BUS="REG", RD="OPLO", DEST="B", ALU_OP=1),
                  S(BUS="ALU", DEST="A", ALU_OP=1, FLAG="ALU_NZC"))
-    if op in (0x22, 0x23):  # DL-011 ALU A,[p] / A,[p+]: like 0x20, B <- [p]; 0x23 counts in the read step
-        return e(S(ADDR="PTR", BUS="MEM", DEST="B", ALU_OP=1, **({"COUNT": "PTR+"} if op == 0x23 else {})),
+    if op in (0x22, 0x23):  # DL-011 ALU A,[p] / [p+]: address-setup step first (RAM -> 86 -> B timing)
+        return e(S(ADDR="PTR"),
+                 S(ADDR="PTR", BUS="MEM", DEST="B", ALU_OP=1, **({"COUNT": "PTR+"} if op == 0x23 else {})),
                  S(BUS="ALU", DEST="A", ALU_OP=1, FLAG="ALU_NZC"))
     if op == 0x21:  # TST #imm
         return e(S(BUS="IMM", DEST="B", ALU=alu_bits("AND")),

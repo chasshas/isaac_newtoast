@@ -201,28 +201,29 @@ XOR   ALU_R f=11000 steps=4
 TST   0010 0001 | iiii iiii  steps=4      ; flags of A AND #imm, A kept
 
 ; --- ALU A,[p] and A,[p+] (0x22, 0x23) (DL-011) ----------------------
-; Same function bits as 0x20. Step 2: B <- [p] (0x23: p <- p + 1 in the same
-; step), step 3: A <- result. Flags as ALU A,r.
-ADD   ALU_P f=00000 steps=4              ; A <- A + [p]
-ADC   ALU_P f=00010 steps=4              ; A <- A + [p] + C
-SUB   ALU_P f=00100 steps=4              ; A <- A + ~[p] + 1
-SBC   ALU_P f=00110 steps=4              ; A <- A + ~[p] + C
-CMP   ALU_P f=00101 steps=4              ; flags of SUB, A kept
-AND   ALU_P f=01000 steps=4
-TST   ALU_P f=01001 steps=4              ; flags of AND, A kept
-BIC   ALU_P f=01100 steps=4              ; A <- A AND NOT [p]
-OR    ALU_P f=10000 steps=4
-XOR   ALU_P f=11000 steps=4
-ADD   ALU_Q f=00000 steps=4              ; A <- A + [p+]
-ADC   ALU_Q f=00010 steps=4              ; A <- A + [p+] + C
-SUB   ALU_Q f=00100 steps=4              ; A <- A + ~[p+] + 1
-SBC   ALU_Q f=00110 steps=4              ; A <- A + ~[p+] + C
-CMP   ALU_Q f=00101 steps=4              ; flags of SUB, A kept
-AND   ALU_Q f=01000 steps=4
-TST   ALU_Q f=01001 steps=4              ; flags of AND, A kept
-BIC   ALU_Q f=01100 steps=4              ; A <- A AND NOT [p+]
-OR    ALU_Q f=10000 steps=4
-XOR   ALU_Q f=11000 steps=4
+; Same function bits as 0x20. Step 2: address setup (ADDR = p, no bus source;
+; RAM -> 86 -> B timing, DL-011 amended 2026-12-03), step 3: B <- [p] (0x23:
+; p <- p + 1 in the same step), step 4: A <- result. Flags as ALU A,r.
+ADD   ALU_P f=00000 steps=5              ; A <- A + [p]
+ADC   ALU_P f=00010 steps=5              ; A <- A + [p] + C
+SUB   ALU_P f=00100 steps=5              ; A <- A + ~[p] + 1
+SBC   ALU_P f=00110 steps=5              ; A <- A + ~[p] + C
+CMP   ALU_P f=00101 steps=5              ; flags of SUB, A kept
+AND   ALU_P f=01000 steps=5
+TST   ALU_P f=01001 steps=5              ; flags of AND, A kept
+BIC   ALU_P f=01100 steps=5              ; A <- A AND NOT [p]
+OR    ALU_P f=10000 steps=5
+XOR   ALU_P f=11000 steps=5
+ADD   ALU_Q f=00000 steps=5              ; A <- A + [p+]
+ADC   ALU_Q f=00010 steps=5              ; A <- A + [p+] + C
+SUB   ALU_Q f=00100 steps=5              ; A <- A + ~[p+] + 1
+SBC   ALU_Q f=00110 steps=5              ; A <- A + ~[p+] + C
+CMP   ALU_Q f=00101 steps=5              ; flags of SUB, A kept
+AND   ALU_Q f=01000 steps=5
+TST   ALU_Q f=01001 steps=5              ; flags of AND, A kept
+BIC   ALU_Q f=01100 steps=5              ; A <- A AND NOT [p+]
+OR    ALU_Q f=10000 steps=5
+XOR   ALU_Q f=11000 steps=5
 
 ; --- ALU A,#imm (0x28-0x2F), function set by microcode ---------------
 ADD   ALU_I f=000 steps=4

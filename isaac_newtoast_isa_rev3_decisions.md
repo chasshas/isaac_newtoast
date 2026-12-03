@@ -403,7 +403,7 @@ Owner decision: the ISA may change after the freeze; each change gets a review, 
 
 ## Zero-cost instructions from existing control signals 2026-12-03 (DL-011)
 Owner decision: add the instructions that need only new microcode ROM rows (no new control signal, no new field, no hardware change). Added to rev 4 before sign-off.
-- 0x22 ALU A,[X]/[Y] and 0x23 ALU A,[X+]/[Y+]: operand-direct like 0x20 (b7-b6 ss, b5 inv, b4 cuse, b3 inhibit A write, b2-b1 = 0, b0 = pointer). 4 steps: B <- [p] (0x23 counts in that step), A <- result. Flags as ALU A,r. Mnemonics ADD ADC SUB SBC CMP AND TST BIC OR XOR (20 ISA lines). Realises proposal A above.
+- 0x22 ALU A,[X]/[Y] and 0x23 ALU A,[X+]/[Y+]: operand-direct like 0x20 (b7-b6 ss, b5 inv, b4 cuse, b3 inhibit A write, b2-b1 = 0, b0 = pointer). 5 steps: address setup (ADDR = p, no bus source), B <- [p] (0x23 counts in that step), A <- result. The setup step was added on 2026-12-03 (DL-011 amended): the 4-step read went RAM -> 74HC86 -> B latch right after the address change, 246/250 ns (fails at 150 pF); with the setup step the read step is 236/250 ns (tests/timing_b2.py). Flags as ALU A,r. Mnemonics ADD ADC SUB SBC CMP AND TST BIC OR XOR (20 ISA lines). Realises proposal A above.
 - 0x44 TFA (A <- F; Z, N from the value, C kept) and 0x45 TAF (F <- A; Z C N and I all loaded, so TAF can set or clear I). 3 steps each.
 - 0x58 ST r,[p] and 0x59 ST r,[p+]: r in operand b5-b3, b0 = pointer. 4 steps (write + hold). Flags unchanged. ST XL,[X+] stores XL before the increment. The pointer address (ADDR field) and the register read select (RD field) are independent fields.
 - 0x68-0x6F LD r,[IO:k]: r in opcode b2-b0, operand = k. 4 steps (address setup + read). Flags unchanged.
