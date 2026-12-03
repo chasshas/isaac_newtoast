@@ -84,6 +84,10 @@ def _disasm_raw(word, pc=0, labels=None):
         return f"{mn[:2]} F,[IO:0x{a['k']:02X}]"
     if a.get("kind") == "K":    # DL-012 ALU A,[IO:k]
         return f"{mn} A,[IO:0x{a['k']:02X}]"
+    if mn == "TSTV":    # DL-014 draft
+        return f"TSTV [IO:0x{a['k']:02X}]"
+    if mn == "LD" and a.get("mode") in ("RP", "RQ"):    # DL-014 draft
+        return f"LD {REG[a['r']]},[{PTR[a['p']]}{'+' if a['mode'] == 'RQ' else ''}]"
     if mn == "LD" and a.get("mode") == "IOR":    # DL-011
         return f"LD {REG[a['r']]},[IO:0x{a['k']:02X}]"
     if mn == "ST" and a.get("mode") in ("RP", "RQ"):    # DL-011

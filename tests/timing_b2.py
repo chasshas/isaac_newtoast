@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Timing check, rev 4 (R2-B1, R2-B2, R3-B1, R3-S1, R3-S4, DL-011).
+"""Timing check, rev 4 (R2-B1, R2-B2, R3-B1, R3-S1, R3-S4, DL-011, DL-014 draft).
 
 Delays: TI SN74HC family, VCC 4.5 V, -40..85 C MAX column, CL 50 pF unless a
 row says otherwise. Datasheet text in tests/datasheets/. Rows marked
@@ -87,6 +87,18 @@ IO_PTR_READ = ADDR_VALID + IO_HOLE_DECODE + [("138 enable->Y (port read select)"
 IO_PTR_READ_MIN = ADDR_VALID + IO_HOLE_DECODE[-1:] + IO_PTR_READ[-3:]
 IO_PTR_ALU_4STEP = IO_PTR_READ[:-1] + [("86 invert B", 25, "sn74hc86"), ("574 setup (B latch)", 25, "sn74hc574")]
 IO_PTR_ALU_5STEP = IO_READ[:-1] + [("86 invert B", 25, "sn74hc86"), ("574 setup (B latch)", 25, "sn74hc574")]
+# ---------------------------------------------------------------- DL-014 DRAFT: LD r,[p] / [p+], TSTV [IO:k]
+# Both have an address-setup step, so the read step sees only the read-enable path (same /OE model as above).
+# Destination: register file 574 (R0-R3) or, for XL..YH, the pointer counter's parallel load. No 74HC161
+# datasheet is saved in tests/datasheets/, so the 574 setup figure stands in for it (UNVERIFIED for XL..YH;
+# the existing LD r,[IO:k] -> XL path has the same gap).
+MEM_TO_REG_SET_UP = ALU_MEM_5STEP[:5] + [("574 setup (register; XL..YH: 161 setup UNVERIFIED)", 25, "sn74hc574")]
+MEM_TO_FLAGS_SET_UP = ALU_MEM_5STEP[:5] + [("74HC74 setup (N; Z via result latch 574 setup, same figure)", 25, "sn74hc74")]
+PORT_TO_FLAGS = IO_READ[:-1] + [("74HC74 setup (N)", 25, "sn74hc74")]
+# Tables in flash read through a pointer: flash /CE = A15 settled in the setup step; flash /OE gating assumed
+# to be the same two gate levels as RAM /OE (conservative: the flash needs no I/O-hole term).
+FLASH_TO_REG_SET_UP = ALU_MEM_5STEP[:4] + [("SST39SF010A-55 TOE (OE valid -> data)", 35, "sst39sf010a"),
+                                           MEM_TO_REG_SET_UP[-1]]
 WRITE_DATA = [("574 CLK->Q (pipeline)", 45, "sn74hc574"), ("138 BUS decode A->Y", 45, "sn74hc138"),
               ("245 OE->bus (A drives data)", 58, "sn74hc245"),
               ("CS18LV02565-70 tDW data to end of write", 30, "cs18lv02565")]
@@ -173,6 +185,12 @@ def main():
     print("  RAM /CE (NOT A15) and the address are valid from the setup step, so tACE/tAA are not in this path.")
     print("  RAM tOE is quoted at the datasheet AC test load; data-bus loading beyond it is not modelled.")
     print("  Same path: DL-012 ALU A,[IO:k] on fast RAM (k >= 0x20), which has the setup step too.")
+    print("\n-- DL-014 DRAFT: LD r,[p] / [p+] (0x78-0x87), TSTV [IO:k] (0x48), address set up one step earlier --")
+    res["dl014_mem_to_reg"] = show("RAM -> register (LD r,[p] / [p+])", MEM_TO_REG_SET_UP, BUDGET)
+    res["dl014_flash_to_reg"] = show("flash -> register (LD r,[p] on a ROM table)", FLASH_TO_REG_SET_UP, BUDGET)
+    res["dl014_mem_to_flags"] = show("fast RAM -> N/Z flags (TSTV [IO:k], k >= 0x20)", MEM_TO_FLAGS_SET_UP, BUDGET)
+    res["dl014_port_to_flags"] = show("port -> N/Z flags (TSTV [IO:k], k < 0x20)", PORT_TO_FLAGS, BUDGET)
+    print("  LD r,[p] into a port through a pointer reads like the 0x68-0x6F I/O row (173 ns): the setup step covers it.")
     print("INFORMATIONAL (not used; shows why the setup step exists, not a required pass):")
     show("  RAM -> 86 -> B latch after address change (4-step form)", ALU_MEM_4STEP, BUDGET)
     show("  same, address bus @150 pF", ALU_MEM_4STEP_150, BUDGET)

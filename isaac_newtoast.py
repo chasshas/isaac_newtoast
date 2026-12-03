@@ -609,7 +609,7 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
 
 
 _FLAG_SETTERS = {"ADD", "ADC", "SUB", "SBC", "AND", "OR", "XOR", "BIC", "CMP", "TST",
-                 "SHL", "SHR", "ROL", "ROR", "SWAP", "TRA", "LD", "POPF", "TFA", "TAF", "LDF"}
+                 "SHL", "SHR", "ROL", "ROR", "SWAP", "TRA", "LD", "POPF", "TFA", "TAF", "LDF", "TSTV"}
 _COND = {"BEQ", "BNE", "BCS", "BCC", "BMI", "BPL"}
 
 
@@ -669,6 +669,13 @@ def _assemble_one(mnem, ops, addr, labels):
     # DL-011: the ALU memory forms need brackets (ADD A,[X]); a bare pointer is not a register
     if cands_name in NAMED_ALU and any(o.strip().upper() in ("X", "Y") for o in ops):
         raise AsmError(f"{cands_name}: pointer operand must be written [X], [Y], [X+] or [Y+]")
+    # DL-014 draft: LD r,[p] / [p+] need brackets; loading a byte of p while p counts is undefined
+    if cands_name == "LD" and len(ops) == 2:
+        dst, src = ops[0].strip().upper(), ops[1].replace(" ", "").upper()
+        if dst in REG_SETS.get("rsel", ()) and src in ("X", "Y", "X+", "Y+"):
+            raise AsmError("LD r,p: pointer operand must be written [X], [Y], [X+] or [Y+]")
+        if src in ("[X+]", "[Y+]") and dst in (src[1] + "L", src[1] + "H"):
+            raise AsmError(f"LD {dst},{src}: loading a byte of the pointer that counts in the same step is undefined")
     # 'addr' operands are resolved after the instruction is chosen
     sig = tuple(k for k, _ in kinds)
     cands = [i for i in INSTRS if i.name == cands_name and i.sig == sig]
@@ -788,6 +795,9 @@ def decode(op, o):
     if op in (0x58, 0x59):   # DL-011 ST r,[p] / ST r,[p+]: r = operand b5-b3, p = b0
         return "ST", {"mode": "RQ" if op & 1 else "RP", "r": (o >> 3) & 7, "p": o & 1}
     if 0x68 <= op <= 0x6F: return "LD", {"mode": "IOR", "r": op & 7, "k": o}   # DL-011
+    if 0x78 <= op <= 0x87:   # DL-014 draft LD r,[p] / [p+]: r = opcode b2-b0, p = operand b0
+        return "LD", {"mode": "RQ" if op & 0x80 else "RP", "r": op & 7, "p": o & 1}
+    if op == 0x48: return "TSTV", {"k": o}                           # DL-014 draft
     if 0x70 <= op <= 0x77:   # DL-012 ALU A,[IO:k]: function from the opcode as 0x28-0x2F
         return ALU_NAMES[op & 7], {"kind": "K", "k": o, "ss": NAMED_ALU[ALU_NAMES[op & 7]][0],
                                    "inv": NAMED_ALU[ALU_NAMES[op & 7]][1]}
@@ -1030,6 +1040,8 @@ class CPU:
             self.wr(self.io_base + a["k"], self.flags_byte())
         elif mn == "LDF":   # DL-012: F <- [IO:k], loads Z C N and I
             self.set_flags_byte(self.rd(self.io_base + a["k"]))
+        elif mn == "TSTV":  # DL-014 draft: Z N from [IO:k]; A, C, I unchanged
+            self._zn(self.rd(self.io_base + a["k"]))
         elif mn == "TRA": self.A = self.R[a["r"]]; self._zn(self.A)   # F1
         elif mn == "TAR": self.R[a["r"]] = self.A
         elif mn == "SHL":
@@ -1047,6 +1059,11 @@ class CPU:
         elif mn == "LD":
             if a["mode"] == "IOR":   # DL-011: r <- [IO:k], flags unchanged
                 self.R[a["r"]] = self.rd(self.io_base + a["k"])
+                return
+            if a["mode"] in ("RP", "RQ"):   # DL-014 draft: r <- [p], flags unchanged; [p+] counts after the load
+                addr = self.ptr(a["p"])
+                self.R[a["r"]] = self.rd(addr)
+                if a["mode"] == "RQ": self.set_ptr(a["p"], addr + 1)
                 return
             if a["mode"] == "IO":
                 self.A = self.rd(self.io_base + a["k"])

@@ -129,4 +129,8 @@ Status: designer proposal (rev 3 + WAI). Encodings in `isaac_newtoast.isa` are t
 
 ## DL-012 update (2026-12-03)
 - 0x70-0x77 ADD ADC SUB SBC AND OR XOR CMP A,[IO:k] (5 steps, flags as ALU A,#imm); 0x46 ST F,[IO:k], 0x47 LD F,[IO:k] (LD F loads Z C N and I). Only new microcode ROM rows; no hardware change. Reserved opcodes 0x17, 0x1C-0x1E, 0x57 are untouched.
-- Counts: 111 instruction lines, 50 mnemonics, 98/256 opcodes.
+- Counts then: 111 lines, 50 mnemonics, 98 opcodes.
+
+## DL-014 DRAFT (2026-12-03, not decided)
+- 0x78-0x7F LD r,[p], 0x80-0x87 LD r,[p+] (r in opcode b2-b0, operand b0 = pointer, 4 steps with an address-setup step, flags unchanged); 0x48 TSTV [IO:k] (mnemonic PROPOSED; Z N from the byte, 4 steps). Only new microcode ROM rows; no hardware change. Reserved opcodes 0x17, 0x1C-0x1E, 0x57 are untouched.
+- Counts: 114 instruction lines, 51 mnemonics, 115/256 opcodes.

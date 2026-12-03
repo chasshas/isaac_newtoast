@@ -163,6 +163,8 @@ def _program_raw(op):
     # DL-012: flags byte to / from the I/O page; R3-B1 address-setup step first
     if op == 0x46: return e(S(ADDR="IO"), S(ADDR="IO", BUS="F", DEST="MEM_W"))
     if op == 0x47: return e(S(ADDR="IO"), S(ADDR="IO", BUS="MEM", DEST="F"))
+    # DL-014 DRAFT: TSTV [IO:k] (PROPOSED mnemonic): Z N from the byte, nothing written; setup step first (R3-B1)
+    if op == 0x48: return e(S(ADDR="IO"), S(ADDR="IO", BUS="MEM", FLAG="NZ"))
     if op == 0x50: return e(S(ADDR="PTR", BUS="MEM", DEST="A", FLAG="NZ"))
     if op == 0x51: return e(S(ADDR="PTR", BUS="MEM", DEST="A", FLAG="NZ", COUNT="PTR+"))
     if op == 0x52: return e(S(ADDR="PTR", BUS="A", DEST="MEM_W"))
@@ -179,6 +181,10 @@ def _program_raw(op):
     if op == 0x63: return e(S(COUNT="SP+"), S(ADDR="SP", BUS="MEM", DEST="A", FLAG="NZ"))
     if op == 0x64: return e(push("F"))
     if op == 0x65: return e(S(COUNT="SP+"), S(ADDR="SP", BUS="MEM", DEST="F"))
+    # DL-014 DRAFT: LD r,[p] / [p+]: r in the opcode (WR=OPC) like LD r,[IO:k]; pointer = operand b0.
+    # Address-setup step first, so a pointer into the I/O page meets the port-read timing (R3-B1).
+    if 0x78 <= op <= 0x7F: return e(S(ADDR="PTR"), S(ADDR="PTR", BUS="MEM", DEST="REG", WR="OPC"))
+    if 0x80 <= op <= 0x87: return e(S(ADDR="PTR"), S(ADDR="PTR", BUS="MEM", DEST="REG", WR="OPC", COUNT="PTR+"))
     if 0x68 <= op <= 0x6F:   # DL-011 LD r,[IO:k]: r in the opcode like LDI r, address-setup step first (R3-B1)
         return e(S(ADDR="IO"), S(ADDR="IO", BUS="MEM", DEST="REG", WR="OPC"))
     if op == 0x66: return e(push("REG", RD="PTRH"), push("REG", RD="PTRL"))
@@ -685,6 +691,7 @@ def main():
             if op == 0x45: note = "loads Z C N and I from A b0-b3"
             if op == 0x46: note = "[IO:k] <- F (b4-b7 = 0); flags unchanged"
             if op == 0x47: note = "loads Z C N and I from the byte read (like POPF)"
+            if op == 0x48: note = "Z N from the byte read; C, I and A unchanged (DL-014 draft)"
             if op in (0x3D, 0x3E): c, note = "r0", "C = old r0 (A <- r in step 2)"
             if op == 0xFE: note = "pushes F with B (bit 4) = 1"
             if op == 0x06: note = "I restored from stacked F"
