@@ -1,0 +1,1261 @@
+TI SN54HC161, SN74HC161 4-bit synchronous binary counters, SCLS297D (January 1996, revised September 2003).
+Source: https://www.ti.com/lit/ds/symlink/sn74hc161.pdf (downloaded 2026-12-03, 1,426,077 bytes,
+SHA-256 8d7d98ecbbcaed7cd0e488436c1ae3b45baadd58362766e61edffc4cf7b6f7fc).
+Text extracted with macOS PDFKit: table columns are interleaved below. The figures used in tests/timing_b2.py
+were read from the rendered PDF pages 7-8, SN74HC161 column (VCC 4.5 V, -40..85 C, CL 50 pF):
+  tsu before CLK up: A, B, C or D 38 ns; LOAD low 34 ns; ENP, ENT 43 ns; CLR inactive 31 ns; th 0 ns
+  tpd CLK -> any Q 51 ns; CLK -> RCO 54 ns; ENT -> RCO 49 ns; fclock max 25 MHz; tw CLK 20 ns
+  VOH at IOH -4 mA: 3.84 V min
+----------------------------------------------------------------------------------------------------------------
+SN54HC161, SN74HC161
+4BIT SYNCHRONOUS BINARY COUNTERS
+SCLS297D − JANUARY 1996 − REVISED SEPTEMBER 2003
+D Wide Operating Voltage Range of 2 V to 6 V
+D Outputs Can Drive Up To 10 LSTTL Loads
+D Low Power Consumption, 80-µA Max ICC
+D Typical tpd = 14 ns
+D ±4-mA Output Drive at 5 V
+SN54HC161 . . . J OR W PACKAGE
+SN74HC161 . . . D, N, NS, OR PW PACKAGE
+(TOP VIEW)
+VCC
+RCO
+QA
+QB
+QC
+QD
+ENT
+CLR
+CLK
+A
+B
+C
+D
+ENP
+GND
+1
+2
+3
+4
+5
+6
+7
+8
+16
+15
+14
+13
+12
+11
+10
+9
+LOAD
+D Low Input Current of 1 µA Max
+D Internal Look-Ahead for Fast Counting
+D Carry Output for n-Bit Cascading
+D Synchronous Counting
+D Synchronously Programmable
+SN54HC161 . . . FK PACKAGE
+(TOP VIEW)
+A
+B
+NC
+C
+D
+4
+5
+6
+7
+8
+CLK
+CLR
+NC
+VCC
+3 2 1 20 19
+ENT RCO
+18
+17
+16
+15
+14
+9 10 11 12 13
+ENP
+GND
+NC
+LOAD
+QA
+QB
+NC
+QC
+QD
+NC − No internal connection
+description/ordering information
+These synchronous, presettable counters feature an internal carry look-ahead for application in high-speed
+counting designs. The ’HC161 devices are 4-bit binary counters. Synchronous operation is provided by having
+all flip-flops clocked simultaneously so that the outputs change coincident with each other when so instructed
+by the count-enable (ENP, ENT) inputs and internal gating. This mode of operation eliminates the output
+counting spikes that are normally associated with synchronous (ripple-clock) counters. A buffered clock (CLK)
+input triggers the four flip-flops on the rising (positive-going) edge of the clock waveform.
+ORDERING INFORMATION
+TA PACKAGE† ORDERABLE
+PART NUMBER
+TOP-SIDE
+MARKING
+PDIP − N Tube of 25 SN74HC161N SN74HC161N
+Tube of 40 SN74HC161D
+−40°C to 85°C
+−40°C to 85°C SOIC − D SOIC − D
+SOP − NS Reel of 2500 SN74HC161DR Reel of 250 Reel of 2000 SN74HC161DT
+SN74HC161NSR HC161
+HC161
+HC161
+Tube of 90 SN74HC161PW
+TSSOP − PW TSSOP − PW
+Reel of 2000 SN74HC161PWR HC161
+HC161
+Reel of 250 SN74HC161PWT
+CDIP − J Tube of 25 SNJ54HC161J SNJ54HC161J
+−55 C to 125 C
+−55°C to 125°C CFP − W Tube of 150 SNJ54HC161W SNJ54HC161W
+LCCC − FK Tube of 55 SNJ54HC161FK SNJ54HC161FK
+† Package drawings, standard packing quantities, thermal data, symbolization, and PCB design guidelines are
+available at www.ti.com/sc/package.
+Please be aware that an important notice concerning availability, standard warranty, and use in critical applications of
+Texas Instruments semiconductor products and disclaimers thereto appears at the end of this data sheet.
+PRODUCTION DATA information is current as of publication date.
+Products conform to specifications per the terms of Texas Instruments
+standard warranty. Production processing does not necessarily include
+testing of all parameters.
+Copyright  2003, Texas Instruments Incorporated
+On products compliant to MILPRF38535, all parameters are tested
+unless otherwise noted. On all other products, production
+processing does not necessarily include testing of all parameters.
+POST OFFICE BOX 655303 • DALLAS, TEXAS 75265
+1
+
+SN54HC161, SN74HC161
+4BIT SYNCHRONOUS BINARY COUNTERS
+SCLS297D − JANUARY 1996 − REVISED SEPTEMBER 2003
+description/ordering information (continued)
+These counters are fully programmable; that is, they can be preset to any number between 0 and 9 or 15. As
+presetting is synchronous, setting up a low level at the load input disables the counter and causes the outputs
+to agree with the setup data after the next clock pulse, regardless of the levels of the enable inputs.
+The clear function for the ’HC161 devices is asynchronous. A low level at the clear (CLR) input sets all four of
+the flip-flop outputs low, regardless of the levels of the CLK, load (LOAD), or enable inputs.
+The carry look-ahead circuitry provides for cascading counters for n-bit synchronous applications without
+additional gating. Instrumental in accomplishing this function are ENP, ENT, and a ripple-carry output (RCO).
+Both ENP and ENT must be high to count, and ENT is fed forward to enable RCO. Enabling RCO produces a
+high-level pulse while the count is maximum (9 or 15 with QA high). This high-level overflow ripple-carry pulse
+can be used to enable successive cascaded stages. Transitions at ENP or ENT are allowed, regardless of the
+level of CLK.
+These counters feature a fully independent clock circuit. Changes at control inputs (ENP, ENT, or LOAD) that
+modify the operating mode have no effect on the contents of the counter until clocking occurs. The function of
+the counter (whether enabled, disabled, loading, or counting) is dictated solely by the conditions meeting the
+stable setup and hold times.
+2 POST OFFICE BOX 655303 • DALLAS, TEXAS 75265
+
+SN54HC161, SN74HC161
+4BIT SYNCHRONOUS BINARY COUNTERS
+SCLS297D − JANUARY 1996 − REVISED SEPTEMBER 2003
+logic diagram (positive logic)
+9
+LOAD
+ENT
+ENP
+10
+7
+15
+RCO
+LD†
+CK†
+CLK
+2
+1
+CK
+LD
+CLR
+R
+M1
+G2
+3
+A
+1, 2T/1C3
+G4
+3D
+4R
+14
+QA
+M1
+G2
+4
+B
+1, 2T/1C3
+G4
+3D
+4R
+13
+QB
+M1
+G2
+5
+C
+1, 2T/1C3
+G4
+3D
+4R
+12
+QC
+M1
+G2
+1, 2T/1C3
+G4
+3D
+4R
+11
+QD
+6
+D
+† For simplicity, routing of complementary signals LD and CK is not shown on this overall logic diagram. The uses of these signals are shown
+on the logic diagram of the D/T flip-flops.
+Pin numbers shown are for the D, J, N, NS, PW, and W packages.
+POST OFFICE BOX 655303 • DALLAS, TEXAS 75265
+3
+
+SN54HC161, SN74HC161
+4BIT SYNCHRONOUS BINARY COUNTERS
+SCLS297D − JANUARY 1996 − REVISED SEPTEMBER 2003
+logic symbol, each D/T flip-flop
+LD (Load)
+TE (Toggle Enable)
+CK (Clock)
+M1
+G2
+1, 2T/1C3
+D (Inverted Data)
+R (Inverted Reset)
+G4
+3D
+4R
+logic diagram, each D/T flip-flop (positive logic)
+CK
+LD
+TE
+LD†
+TG
+TG
+LD†
+TG
+CK†
+D
+TG
+CK†
+R
+† The origins of LD and CK are shown in the logic diagram of the overall device.
+Q (Output)
+TG
+CK†
+4 POST OFFICE BOX 655303 • DALLAS, TEXAS 75265
+TG
+CK†
+Q
+
+SN54HC161, SN74HC161
+4BIT SYNCHRONOUS BINARY COUNTERS
+SCLS297D − JANUARY 1996 − REVISED SEPTEMBER 2003
+typical clear, preset, count, and inhibit sequence
+The following sequence is illustrated below:
+1. Clear outputs to zero (asynchronous)
+2. Preset to binary 12
+3. Count to 13, 14, 15, 0, 1, and 2
+4. Inhibit
+CLR
+LOAD
+A
+B
+Data
+Inputs
+C
+D
+CLK
+ENP
+ENT
+QA
+QB
+Data
+Outputs
+QC
+QD
+RCO
+12 13 14 15 0 1 2
+Count Inhibit
+Sync
+Clear
+Preset
+Async
+Clear
+POST OFFICE BOX 655303 • DALLAS, TEXAS 75265
+5
+
+SN54HC161, SN74HC161
+4BIT SYNCHRONOUS BINARY COUNTERS
+SCLS297D − JANUARY 1996 − REVISED SEPTEMBER 2003
+absolute maximum ratings over operating free-air temperature range (unless otherwise noted)†
+Supply voltage range, VCC −0.5 V to 7 V . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Input clamp current, IIK (VI < 0 or VI > VCC) (see Note 1) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+±20 mA
+Output clamp current, IOK (VO < 0 or VO > VCC) (see Note 1) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+±20 mA
+Continuous output current, IO (VO = 0 to VCC) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+±25 mA
+Continuous current through VCC or GND . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+±50 mA
+Package thermal impedance, θJA (see Note 2): D package . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+73°C/W
+N package 67°C/W
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+NS package 64°C/W
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+PW package 108°C/W
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Storage temperature range, Tstg . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+−65°C to 150°C
+† Stresses beyond those listed under “absolute maximum ratings” may cause permanent damage to the device. These are stress ratings only, and
+functional operation of the device at these or any other conditions beyond those indicated under “recommended operating conditions” is not
+implied. Exposure to absolute-maximum-rated conditions for extended periods may affect device reliability.
+NOTES: 1. The input and output voltage ratings may be exceeded if the input and output current ratings are observed.
+2. The package thermal impedance is calculated in accordance with JESD 51-7.
+recommended operating conditions (see Note 3)
+SN54HC161 SN74HC161
+UNIT
+MIN NOM MAX MIN NOM MAX UNIT
+VCC Supply voltage 2 5 6 2 5 6 V
+VCC = 2 V 1.5 1.5
+V
+VIH High-level input voltage VCC = 4.5 V 3.15 3.15 V
+VIH High-level input voltage
+VCC = 6 V 4.2 4.2
+VCC = 2 V 0.5 0.5
+VIL Low-level input voltage VIL Low-level input voltage
+VCC = 4.5 V 1.35 V
+1.35 V
+VCC = 6 V 1.8 1.8
+VI Input voltage 0 VCC 0 VCC V
+VO Output voltage 0 VCC 0 VCC V
+VCC = 2 V 1000 1000
+∆t/∆v‡ Input transition rise/fall time ∆t/∆v‡ Input transition rise/fall time
+VCC = 4.5 V 500 500 ns
+ns
+VCC = 6 V 400 400
+TA Operating free-air temperature −55 125 −40 85 °C
+NOTE 3: All unused inputs of the device must be held at VCC or GND to ensure proper device operation. Refer to the TI application report,
+Implications of Slow or Floating CMOS Inputs, literature number SCBA004.
+‡ If this device is used in the threshold region (from VILmax = 0.5 V to VIHmin = 1.5 V), there is a potential to go into the wrong state from induced
+grounding, causing double clocking. Operating with the inputs at tt = 1000 ns and VCC = 2 V does not damage the device; however, functionally,
+the CLK inputs are not ensured while in the shift, count, or toggle operating modes.
+6 POST OFFICE BOX 655303 • DALLAS, TEXAS 75265
+
+SN54HC161, SN74HC161
+4BIT SYNCHRONOUS BINARY COUNTERS
+SCLS297D − JANUARY 1996 − REVISED SEPTEMBER 2003
+electrical characteristics over recommended operating free-air temperature range (unless
+otherwise noted)
+TA = 25°C SN54HC161 SN74HC161
+PARAMETER TEST CONDITIONS VCC
+UNIT
+PARAMETER TEST CONDITIONS VCC MIN TYP MAX MIN MAX MIN MAX UNIT
+2 V 1.9 1.998 1.9 1.9
+IOH = −20 µA IOH = −20 µA
+4.5 V 4.4 4.499 4.4 4.4
+VOH VOH VI = VIH or VIL
+VI = VIH or VIL
+6 V 5.9 5.999 5.9 5.9 V
+V
+IOH = −4 mA 4.5 V 3.98 4.3 3.7 3.84
+IOH = −5.2 mA 6 V 5.48 5.8 5.2 5.34
+2 V 0.002 0.1 0.1 0.1
+IOL = 20 µA IOL = 20 µA
+4.5 V 0.001 0.1 0.1 0.1
+VOL VOL VI = VIH or VIL
+VI = VIH or VIL
+6 V 0.001 0.1 0.1 0.1 V
+V
+IOL = 4 mA 4.5 V 0.17 0.26 0.4 0.33
+IOL = 5.2 mA 6 V 0.15 0.26 0.4 0.33
+II VI = VCC or 0 6 V ±0.1 ±100 ±1000 ±1000 nA
+ICC VI = VCC or 0, IO = 0 6 V 8 160 80 µA
+Ci 2 V to 6 V 3 10 10 10 pF
+timing requirements over recommended operating free-air temperature range (unless otherwise
+noted)
+VCC
+VCC TA = 25°C MIN MAX SN54HC161 MIN MAX SN74HC161
+MIN MAX UNIT
+UNIT
+2 V 6 4.2 5
+fclock Clock frequency fclock Clock frequency
+4.5 V 31 21 25 MHz
+MHz
+6 V 36 25 29
+2 V 80 120 100
+CLK high or low CLK high or low
+4.5 V 16 24 20
+tw Pulse duration
+tw Pulse duration 6 V 2 V 14 80 20 120 17
+100
+ns
+ns
+CLR low CLR low
+4.5 V 16 24 20
+6 V 14 20 17
+2 V 150 225 190
+A, B, C, or D A, B, C, or D
+4.5 V 30 45 38
+6 V 26 38 32
+2 V 135 205 170
+LOAD low LOAD low
+4.5 V 27 41 34
+6 V 23 35 29
+tsu Setup time before CLK↑
+tsu Setup time before CLK↑
+ns
+ns
+2 V 170 255 215
+ENP, ENT ENP, ENT
+4.5 V 34 51 43
+6 V 29 43 37
+2 V 125 190 155
+CLR inactive CLR inactive
+4.5 V 25 38 31
+6 V 21 32 26
+2 V 0 0 0
+th Hold time, all synchronous inputs after CLK↑ th Hold time, all synchronous inputs after CLK
+4.5 V 0 0 0 ns
+ns
+6 V 0 0 0
+POST OFFICE BOX 655303 • DALLAS, TEXAS 75265
+7
+
+SN54HC161, SN74HC161
+4BIT SYNCHRONOUS BINARY COUNTERS
+SCLS297D − JANUARY 1996 − REVISED SEPTEMBER 2003
+switching characteristics over recommended operating free-air temperature range, CL = 50 pF
+(unless otherwise noted) (see Figure 1)
+PARAMETER FROM
+TO
+PARAMETER FROM TO VCC
+TA = 25°C SN54HC161 SN74HC161
+UNIT
+(INPUT)
+(OUTPUT) VCC MIN TYP MAX MIN MAX MIN MAX UNIT
+2 V 6 14 4.2 5
+fmax fmax
+4.5 V 31 40 21 25 MHz
+MHz
+6 V 36 44 25 29
+2 V 83 215 325 270
+RCO RCO
+4.5 V 24 43 65 54
+CLK
+CLK 6 V 2 V 20 37 80 205 55 310 46
+255
+tpd tpd Any Q Any Q
+4.5 V 6 V 25 41 21 35 62 53 51 43
+ns
+ns
+2 V 62 195 295 245
+ENT ENT RCO RCO
+4.5 V 17 39 59 49
+6 V 14 33 50 42
+2 V 105 210 315 265
+Any Q Any Q
+4.5 V 21 42 63 53
+tPHL tPHL CLR
+CLR 6 V 2 V 18 36 110 220 54 330 45
+275
+ns
+ns
+RCO RCO
+4.5 V 22 44 66 55
+6 V 19 37 56 47
+2 V 38 75 110 95
+tt tt Any
+Any 4.5 V 8 15 22 19 ns
+ns
+6 V 6 13 19 16
+operating characteristics, TA = 25°C
+PARAMETER TEST CONDITIONS TYP UNIT
+Cpd Power dissipation capacitance No load 60 pF
+8 POST OFFICE BOX 655303 • DALLAS, TEXAS 75265
+
+SN54HC161, SN74HC161
+4BIT SYNCHRONOUS BINARY COUNTERS
+SCLS297D − JANUARY 1996 − REVISED SEPTEMBER 2003
+From Output
+Under Test
+PARAMETER MEASUREMENT INFORMATION
+Test
+Point
+CL = 50 pF
+(see Note A)
+LOAD CIRCUIT
+High-Level
+50%
+Pulse 50%
+Low-Level
+Pulse
+tw
+50% 50%
+VOLTAGE WAVEFORMS
+PULSE DURATIONS
+VCC
+0 V
+VCC
+0 V
+Input
+50%
+50%
+In-Phase
+Output
+tPLH 50%
+10%
+tPHL
+90%
+50%
+10%
+tf
+90%
+VCC
+0 V
+VCC
+VOH
+Reference
+Input
+50%
+90% 0 V
+VOL
+tsu
+th
+tr tPHL tPLH
+Data
+Input
+VCC
+VOH
+50%
+10%
+90% 90%
+50%
+10%
+0 V
+Out-of-Phase
+Output
+90%
+50% 50%
+10% 10%
+VOL
+tr tf
+tf
+tr
+VOLTAGE WAVEFORMS
+SETUP AND HOLD AND INPUT RISE AND FALL TIMES
+VOLTAGE WAVEFORMS
+PROPAGATION DELAY AND OUTPUT TRANSITION TIMES
+NOTES: A. CL includes probe and test-fixture capacitance.
+B. Phase relationships between waveforms were chosen arbitrarily. All input pulses are supplied by generators having the following
+characteristics: PRR ≤ 1 MHz, ZO = 50 Ω, tr = 6 ns, tf = 6 ns.
+C. D. E. For clock inputs, fmax is measured when the input duty cycle is 50%.
+The outputs are measured one at a time with one input transition per measurement.
+tPLH and tPHL are the same as tpd.
+Figure 1. Load Circuit and Voltage Waveforms
+POST OFFICE BOX 655303 • DALLAS, TEXAS 75265
+9
+
+SN54HC161, SN74HC161
+4BIT SYNCHRONOUS BINARY COUNTERS
+SCLS297D − JANUARY 1996 − REVISED SEPTEMBER 2003
+APPLICATION INFORMATION
+n-bit synchronous counters
+This application demonstrates how the look-ahead carry circuit can be used to implement a high-speed n-bit
+counter. The ’HC161 devices count in binary. Virtually any count mode (modulo-N, N1-to-N2, N1-to-maximum)
+can be used with this fast look-ahead circuit.
+The application circuit shown in Figure 2 is not valid for clock frequencies above 18 MHz (at 25°C and
+4.5-V VCC). The reason for this is that there is a glitch that is produced on the second stage’s RCO and every
+succeeding stage’s RCO. This glitch is common to all HC vendors that Texas Instruments has evaluated, in
+addition to the bipolar equivalents (LS, ALS, AS).
+10 POST OFFICE BOX 655303 • DALLAS, TEXAS 75265
+
+Clear (L)
+Count (H)/
+Disable (L)
+Load (L)
+Count (H)/
+Disable (L)
+Clock
+SN54HC161, SN74HC161
+4BIT SYNCHRONOUS BINARY COUNTERS
+SCLS297D − JANUARY 1996 − REVISED SEPTEMBER 2003
+CLR
+APPLICATION INFORMATION
+LSB
+CTR
+CT=0
+M1
+3CT=MAX
+G3
+G4
+C5/2,3,4+
+1,5D
+[1]
+LOAD
+ENT
+ENP
+CLK
+RCO
+A
+B
+C
+D
+[2]
+[3]
+[4]
+QA
+QB
+QC
+QD
+CLR
+LOAD
+ENT
+ENP
+CLK
+CTR
+CT=0
+M1
+3CT=MAX
+G3
+G4
+C5/2,3,4+
+1,5D
+[1]
+RCO
+A
+B
+C
+D
+[2]
+[3]
+[4]
+QA
+QB
+QC
+QD
+CLR
+LOAD
+ENT
+ENP
+CLK
+CTR
+CT=0
+M1
+3CT=MAX
+G3
+G4
+C5/2,3,4+
+1,5D
+[1]
+RCO
+A
+B
+C
+D
+[2]
+[3]
+[4]
+QA
+QB
+QC
+QD
+CLR
+LOAD
+ENT
+ENP
+CLK
+CTR
+CT=0
+M1
+3CT=MAX
+G3
+G4
+C5/2,3,4+
+1,5D
+[1]
+RCO
+A
+B
+C
+D
+[2]
+[3]
+[4]
+QA
+QB
+QC
+QD
+To More−Significant Stages
+Figure 2
+POST OFFICE BOX 655303 • DALLAS, TEXAS 75265
+11
+
+SN54HC161, SN74HC161
+4BIT SYNCHRONOUS BINARY COUNTERS
+SCLS297D − JANUARY 1996 − REVISED SEPTEMBER 2003
+APPLICATION INFORMATION
+The glitch on RCO is caused because the propagation delay of the rising edge of QA of the second stage is
+shorter than the propagation delay of the falling edge of ENT. RCO is the product of ENT, QA, QB, QC, and QD
+(ENT × QA × QB × QC × QD). The resulting glitch is about 7−12 ns in duration. Figure 3 shows the condition in
+which the glitch occurs. For simplicity, only two stages are being considered, but the results can be applied to
+other stages. QB, QC, and QD of the first and second stage are at logic one, and QA of both stages are at logic
+zero (1110 1110) after the first clock pulse. On the rising edge of the second clock pulse, QA and RCO of the
+first stage go high. On the rising edge of the third clock pulse, QA and RCO of the first stage return to a low level,
+and QA of the second stage goes to a high level. At this time, the glitch on RCO of the second stage appears
+because of the race condition inside the chip.
+1 2 3 4 5
+CLK
+ENT1
+QB1, QC1, QD1
+QA1
+RCO1, ENT2
+QB2, QC2, QD2
+QA2
+RCO2 Glitch (7−12 ns)
+Figure 3
+The glitch causes a problem in the next stage (stage three) if the glitch is still present when the next rising clock
+edge appears (clock pulse 4). To ensure that this does not happen, the clock frequency must be less than the
+inverse of the sum of the clock-to-RCO propagation delay and the glitch duration (tg). In other words,
+fmax = 1/(tpd CLK-to-RCO + tg). For example, at 25°C at 4.5-V VCC, the clock-to-RCO propagation delay is
+43 ns and the maximum duration of the glitch is 12 ns. Therefore, the maximum clock frequency that the
+cascaded counters can use is 18 MHz. The following tables contain the fclock, tw, and fmax specifications for
+applications that use more than two ’HC161 devices cascaded together.
+12 POST OFFICE BOX 655303 • DALLAS, TEXAS 75265
+
+SN54HC161, SN74HC161
+4BIT SYNCHRONOUS BINARY COUNTERS
+SCLS297D − JANUARY 1996 − REVISED SEPTEMBER 2003
+APPLICATION INFORMATION
+timing requirements over recommended operating free-air temperature range (unless otherwise
+noted)
+VCC
+VCC TA = 25°C MIN MAX SN54HC161 MIN MAX SN74HC161
+MIN MAX UNIT
+UNIT
+2 V 3.6 2.5 2.9
+MHz
+fclock Clock frequency 4.5 V 18 12 14 MHz
+fclock Clock frequency
+6 V 21 14 17
+2 V 140 200 170
+tw Pulse duration, CLK high or low
+tw Pulse duration, CLK high or low 4.5 V 28 40 36 ns
+ns
+6 V 24 36 30
+switching characteristics over recommended operating free-air temperature range, CL = 50 pF
+(unless otherwise noted) (see Note 4)
+PARAMETER FROM
+TO
+PARAMETER FROM TO VCC
+TA = 25°C SN54HC161 SN74HC161
+UNIT
+(INPUT)
+(OUTPUT) VCC MIN MAX MIN MAX MIN MAX UNIT
+2 V 3.6 2.5 2.9
+fmax
+fmax 4.5 V 18 12 14 MHz
+MHz
+6 V 21 14 17
+NOTE 4: These limits apply only to applications that use more than two ’HC161 devices cascaded together.
+If the ’HC161 devices are used as a single unit, or only two cascaded together, then the maximum clock
+frequency that the device can use is not limited because of the glitch. In these situations, the device can be
+operated at the maximum specifications.
+A glitch can appear on RCO of a single ’HC161 device, depending on the relationship of ENT to CLK. Any
+application that uses RCO to drive any input except an ENT of another cascaded ’HC161 device must take this
+into consideration.
+POST OFFICE BOX 655303 • DALLAS, TEXAS 75265
+13
+
+PACKAGE OPTION ADDENDUM
+www.ti.com 30-Sep-2026
+PACKAGING INFORMATION
+Orderable part number Status
+(1)
+Material type
+(2)
+Package | Pins Package qty | Carrier RoHS
+(3)
+Lead finish/
+Ball material
+(4)
+MSL rating/
+Peak reflow
+(5)
+Op temp (°C) Part marking
+(6)
+5962-8407501VEA Active Production CDIP (J) | 16 25 | TUBE No SNPB N/A for Pkg Type -55 to 125 5962-8407501VE
+A
+SNV54HC161J
+5962-8407501VEA.A Active Production CDIP (J) | 16 25 | TUBE No SNPB N/A for Pkg Type -55 to 125 5962-8407501VE
+A
+SNV54HC161J
+84075012A NRND Production LCCC (FK) | 20 55 | TUBE No SNPB N/A for Pkg Type -55 to 125 84075012A
+SNJ54HC
+161FK
+8407501EA Active Production CDIP (J) | 16 25 | TUBE No SNPB N/A for Pkg Type -55 to 125 8407501EA
+SNJ54HC161J
+8407501FA Active Production CFP (W) | 16 25 | TUBE No SNPB N/A for Pkg Type -55 to 125 8407501FA
+SNJ54HC161W
+JM38510/66302BEA Active Production CDIP (J) | 16 25 | TUBE No SNPB N/A for Pkg Type -55 to 125 JM38510/
+66302BEA
+JM38510/66302BEA.A Active Production CDIP (J) | 16 25 | TUBE No SNPB N/A for Pkg Type -55 to 125 JM38510/
+66302BEA
+M38510/66302BEA Active Production CDIP (J) | 16 25 | TUBE No SNPB N/A for Pkg Type -55 to 125 JM38510/
+66302BEA
+SN54HC161J Active Production CDIP (J) | 16 25 | TUBE No SNPB N/A for Pkg Type -55 to 125 SN54HC161J
+SN54HC161J.A Active Production CDIP (J) | 16 25 | TUBE No SNPB N/A for Pkg Type -55 to 125 SN54HC161J
+SN74HC161D Obsolete Production SOIC (D) | 16 - - Call TI Call TI -40 to 85 HC161
+SN74HC161DR Active Production SOIC (D) | 16 2500 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -40 to 85 HC161
+SN74HC161DR.A Active Production SOIC (D) | 16 2500 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -40 to 85 HC161
+SN74HC161DRE4 Active Production SOIC (D) | 16 2500 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -40 to 85 HC161
+SN74HC161DT Obsolete Production SOIC (D) | 16 - - Call TI Call TI -40 to 85 HC161
+SN74HC161N Active Production PDIP (N) | 16 25 | TUBE Yes NIPDAU N/A for Pkg Type -40 to 85 SN74HC161N
+SN74HC161N.A Active Production PDIP (N) | 16 25 | TUBE Yes NIPDAU N/A for Pkg Type -40 to 85 SN74HC161N
+SN74HC161NSR Active Production SOP (NS) | 16 2000 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -40 to 85 HC161
+SN74HC161NSR.A Active Production SOP (NS) | 16 2000 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -40 to 85 HC161
+SN74HC161PW Obsolete Production TSSOP (PW) | 16 - - Call TI Call TI -40 to 85 HC161
+SN74HC161PWR Active Production TSSOP (PW) | 16 2000 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -40 to 85 HC161
+Addendum-Page 1
+
+PACKAGE OPTION ADDENDUM
+www.ti.com 30-Sep-2026
+Orderable part number Status
+(1)
+Material type
+(2)
+Package | Pins Package qty | Carrier RoHS
+(3)
+Lead finish/
+Ball material
+(4)
+MSL rating/
+Peak reflow
+(5)
+Op temp (°C) Part marking
+(6)
+SN74HC161PWR.A Active Production TSSOP (PW) | 16 2000 | LARGE T&R Yes NIPDAU Level-1-260C-UNLIM -40 to 85 HC161
+SN74HC161PWT Obsolete Production TSSOP (PW) | 16 - - Call TI Call TI -40 to 85 HC161
+SNJ54HC161FK NRND Production LCCC (FK) | 20 55 | TUBE No SNPB N/A for Pkg Type -55 to 125 84075012A
+SNJ54HC
+161FK
+SNJ54HC161FK.A NRND Production LCCC (FK) | 20 55 | TUBE No SNPB N/A for Pkg Type -55 to 125 84075012A
+SNJ54HC
+161FK
+SNJ54HC161J Active Production CDIP (J) | 16 25 | TUBE No SNPB N/A for Pkg Type -55 to 125 8407501EA
+SNJ54HC161J
+SNJ54HC161J.A Active Production CDIP (J) | 16 25 | TUBE No SNPB N/A for Pkg Type -55 to 125 8407501EA
+SNJ54HC161J
+SNJ54HC161W Active Production CFP (W) | 16 25 | TUBE No SNPB N/A for Pkg Type -55 to 125 8407501FA
+SNJ54HC161W
+SNJ54HC161W.A Active Production CFP (W) | 16 25 | TUBE No SNPB N/A for Pkg Type -55 to 125 8407501FA
+SNJ54HC161W
+(1) Status: For more details on status, see our product life cycle.
+(2) Material type: When designated, preproduction parts are prototypes/experimental devices, and are not yet approved or released for full production. Testing and final process, including without limitation quality assurance,
+reliability performance testing, and/or process qualification, may not yet be complete, and this item is subject to further changes or possible discontinuation. If available for ordering, purchases will be subject to an additional
+waiver at checkout, and are intended for early internal evaluation purposes only. These items are sold without warranties of any kind.
+(3) RoHS values: Yes, No, RoHS Exempt. See the TI RoHS Statement for additional information and value definition.
+(4) Lead finish/Ball material: column width.
+Parts may have multiple material finish options. Finish options are separated by a vertical ruled line. Lead finish/Ball material values may wrap to two lines if the finish value exceeds the maximum
+(5) MSL rating/Peak reflow: The moisture sensitivity level ratings and peak solder (reflow) temperatures. In the event that a part has multiple moisture sensitivity ratings, only the lowest level per JEDEC standards is shown.
+Refer to the shipping label for the actual reflow temperature that will be used to mount the part to the printed circuit board.
+(6) Part marking: There may be an additional marking, which relates to the logo, the lot trace code information, or the environmental category of the part.
+Multiple part markings will be inside parentheses. Only one part marking contained in parentheses and separated by a "~" will appear on a part. If a line is indented then it is a continuation of the previous line and the two
+combined represent the entire part marking for that device.
+Addendum-Page 2
+
+PACKAGE OPTION ADDENDUM
+www.ti.com 30-Sep-2026
+Important Information and Disclaimer:The information provided on this page represents TI's knowledge and belief as of the date that it is provided. TI bases its knowledge and belief on information provided by third parties, and
+makes no representation or warranty as to the accuracy of such information. Efforts are underway to better integrate information from third parties. TI has taken and continues to take reasonable steps to provide representative
+and accurate information but may not have conducted destructive testing or chemical analysis on incoming materials and chemicals. TI and TI suppliers consider certain information to be proprietary, and thus CAS numbers
+and other limited information may not be available for release.
+In no event shall TI's liability arising out of such information exceed the total purchase price of the TI part(s) at issue in this document sold by TI to Customer on an annual basis.
+OTHER QUALIFIED VERSIONS OF SN54HC161, SN54HC161-SP, SN74HC161 :
+•Catalog : SN74HC161, SN54HC161
+•Military : SN54HC161
+•Space : SN54HC161-SP
+NOTE: Qualified Version Definitions:
+•Catalog - TI's standard catalog product
+•Military - QML certified for Military and Defense Applications
+•Space - Radiation tolerant, ceramic packaging and qualified for use in Space-based application
+Addendum-Page 3
+
+PACKAGE MATERIALS INFORMATION
+www.ti.com 10-Aug-2026
+TAPE AND REEL INFORMATION
+REEL DIMENSIONS
+TAPE DIMENSIONS
+K0 P1
+B0 W
+Reel
+Diameter
+Cavity
+A0
+A0
+Dimension designed to accommodate the component width
+B0
+Dimension designed to accommodate the component length
+K0
+Dimension designed to accommodate the component thickness
+W
+Overall width of the carrier tape
+P1
+Pitch between successive cavity centers
+Reel Width (W1)
+QUADRANT ASSIGNMENTS FOR PIN 1 ORIENTATION IN TAPE
+Q1 Q2 Q1
+Sprocket Holes
+Q4 User Direction of Feed
+Q2
+Q3 Q4 Q3
+Pocket Quadrants
+*All dimensions are nominal
+Device Package
+Type
+Package
+Drawing
+Pins SPQ Reel
+Diameter
+(mm)
+Reel
+Width
+W1 (mm)
+A0
+(mm)
+B0
+(mm)
+K0
+(mm)
+P1
+(mm)
+W
+(mm)
+Pin1
+Quadrant
+SN74HC161DR SOIC D 16 2500 330.0 16.4 6.5 10.3 2.1 8.0 16.0 Q1
+SN74HC161NSR SOP NS 16 2000 330.0 16.4 8.1 10.4 2.5 12.0 16.0 Q1
+SN74HC161PWR TSSOP PW 16 2000 330.0 12.4 6.9 5.6 1.6 8.0 12.0 Q1
+Pack Materials-Page 1
+
+PACKAGE MATERIALS INFORMATION
+www.ti.com 10-Aug-2026
+TAPE AND REEL BOX DIMENSIONS
+Width (mm)
+H
+W
+L
+*All dimensions are nominal
+Device Package Type Package Drawing Pins SPQ Length (mm) Width (mm) Height (mm)
+SN74HC161DR SOIC D 16 2500 353.0 353.0 32.0
+SN74HC161NSR SOP NS 16 2000 353.0 353.0 32.0
+SN74HC161PWR TSSOP PW 16 2000 353.0 353.0 32.0
+Pack Materials-Page 2
+
+PACKAGE MATERIALS INFORMATION
+www.ti.com 10-Aug-2026
+TUBE
+T - Tube
+height
+L - Tube length
+W - Tube
+width
+B - Alignment groove width
+*All dimensions are nominal
+Device Package Name Package Type Pins SPQ L (mm) W (mm) T (µm) B (mm)
+84075012A FK LCCC 20 55 506.98 12.06 2030 NA
+8407501FA W CFP 16 25 506.98 26.16 6220 NA
+SN74HC161N N PDIP 16 25 506 13.97 11230 4.32
+SN74HC161N N PDIP 16 25 506 13.97 11230 4.32
+SN74HC161N.A N PDIP 16 25 506 13.97 11230 4.32
+SN74HC161N.A N PDIP 16 25 506 13.97 11230 4.32
+SNJ54HC161FK FK LCCC 20 55 506.98 12.06 2030 NA
+SNJ54HC161FK.A FK LCCC 20 55 506.98 12.06 2030 NA
+SNJ54HC161W W CFP 16 25 506.98 26.16 6220 NA
+SNJ54HC161W.A W CFP 16 25 506.98 26.16 6220 NA
+Pack Materials-Page 3
+
+
+
+
+
+FK 20
+GENERIC PACKAGE VIEW
+LCCC - 2.03 mm max height
+8.89 x 8.89, 1.27 mm pitch
+LEADLESS CERAMIC CHIP CARRIER
+This image is a representation of the package family, actual package may vary.
+Refer to the product data sheet for package details.
+4229370\/A\
+www.ti.com
+
+
+
+PW0016A
+PACKAGE OUTLINE
+TSSOP - 1.2 mm max height
+SCALE 2.500
+SMALL OUTLINE PACKAGE
+SEATING
+PLANE
+C
+A
+6.6
+6.2 TYP
+PIN 1 INDEX AREA
+0.1 C
+14X 2X
+0.65
+16
+1
+5.1
+4.9
+NOTE 3
+4.55
+4X (0 -12 )
+8
+9
+B 4.5
+4.3
+NOTE 4
+16X 0.30
+0.17
+1.2 MAX
+0.1 C A B
+(0.15) TYP
+SEE DETAIL A
+0.25
+GAGE PLANE
+0.15
+0.05
+0.75
+0.50
+0 -8
+A 20 DETAIL A
+TYPICAL
+NOTES:
+1. All linear dimensions are in millimeters. Any dimensions in parenthesis are for reference only. Dimensioning and tolerancing
+per ASME Y14.5M.
+2. This drawing is subject to change without notice.
+3. This dimension does not include mold flash, protrusions, or gate burrs. Mold flash, protrusions, or gate burrs shall not
+exceed 0.15 mm per side.
+4. This dimension does not include interlead flash. Interlead flash shall not exceed 0.25 mm per side.
+5. Reference JEDEC registration MO-153.
+4220204/B 12/2023
+www.ti.com
+
+PW0016A
+EXAMPLE BOARD LAYOUT
+TSSOP - 1.2 mm max height
+SMALL OUTLINE PACKAGE
+16X (1.5)
+SYMM
+1
+(R0.05) TYP
+16X (0.45)
+16
+SYMM
+14X (0.65)
+8 9
+(5.8)
+LAND PATTERN EXAMPLE
+EXPOSED METAL SHOWN
+SCALE: 10X
+SOLDER MASK
+OPENING
+EXPOSED METAL
+METAL
+METAL UNDER
+SOLDER MASK
+SOLDER MASK
+OPENING
+EXPOSED METAL
+0.05 MAX
+ALL AROUND
+NON-SOLDER MASK
+DEFINED
+(PREFERRED)
+0.05 MIN
+ALL AROUND
+SOLDER MASK
+DEFINED
+15.000
+SOLDER MASK DETAILS
+4220204/B 12/2023
+NOTES: (continued)
+6. Publication IPC-7351 may have alternate designs.
+7. Solder mask tolerances between and around signal pads can vary based on board fabrication site.
+www.ti.com
+
+PW0016A
+EXAMPLE STENCIL DESIGN
+TSSOP - 1.2 mm max height
+SMALL OUTLINE PACKAGE
+16X (1.5)
+SYMM
+1
+(R0.05) TYP
+16X (0.45)
+16
+SYMM
+14X (0.65)
+8 9
+(5.8)
+SOLDER PASTE EXAMPLE
+BASED ON 0.125 mm THICK STENCIL
+SCALE: 10X
+4220204/B 12/2023
+NOTES: (continued)
+8. Laser cutting apertures with trapezoidal walls and rounded corners may offer better paste release. IPC-7525 may have alternate
+design recommendations.
+9. Board assembly site may have different recommendations for stencil design.
+www.ti.com
+
+
+
+NS0016A
+PACKAGE OUTLINE
+SOP - 2.00 mm max height
+SCALE 1.500
+SOP
+C
+SEATING PLANE
+A
+8.2
+7.4 TYP
+PIN 1 ID
+AREA
+0.1 C
+14X 1.27
+1 16
+10.4
+10.0
+NOTE 3
+2X
+8.89
+8
+9
+16X 0.51
+0.35
+B 5.4
+5.2
+NOTE 4
+0.25 C A B
+2.00 MAX
+SEE DETAIL A
+0.15 TYP
+0.25
+GAGE PLANE
+0 - 10
+1.05
+0.55
+(1.25)
+0.3
+0.1
+DETAIL A
+TYPICAL
+4220735/A 12/2021
+NOTES:
+1. All linear dimensions are in millimeters. Dimensions in parenthesis are for reference only. Dimensioning and tolerancing
+per ASME Y14.5M.
+2. This drawing is subject to change without notice.
+3. This dimension does not include mold flash, protrusions, or gate burrs. Mold flash, protrusions, or gate burrs shall not
+exceed 0.15 mm, per side.
+4. This dimension does not include interlead flash. Interlead flash shall not exceed 0.25 mm, per side.
+www.ti.com
+
+NS0016A
+EXAMPLE BOARD LAYOUT
+SOP - 2.00 mm max height
+SOP
+16X (1.85)
+SYMM
+SEE
+DETAILS
+1
+16
+16X (0.6)
+SYMM
+14X (1.27)
+(R0.05) TYP
+8 9
+(7)
+LAND PATTERN EXAMPLE
+SCALE:7X
+METAL SOLDER MASK
+OPENING
+SOLDER MASK METAL
+OPENING
+0.07 MAX
+ALL AROUND
+NON SOLDER MASK
+DEFINED
+0.07 MIN
+ALL AROUND
+SOLDER MASK
+DEFINED
+SOLDER MASK DETAILS
+4220735/A 12/2021
+NOTES: (continued)
+5. Publication IPC-7351 may have alternate designs.
+6. Solder mask tolerances between and around signal pads can vary based on board fabrication site.
+www.ti.com
+
+NS0016A
+EXAMPLE STENCIL DESIGN
+SOP - 2.00 mm max height
+SOP
+16X (1.85)
+SYMM
+1
+16
+16X (0.6)
+SYMM
+14X (1.27)
+8 9
+(R0.05) TYP
+(7)
+SOLDER PASTE EXAMPLE
+BASED ON 0.125 mm THICK STENCIL
+SCALE:7X
+4220735/A 12/2021
+NOTES: (continued)
+7. Laser cutting apertures with trapezoidal walls and rounded corners may offer better paste release. IPC-7525 may have alternate
+design recommendations.
+8. Board assembly site may have different recommendations for stencil design.
+www.ti.com
+
+IMPORTANT NOTICE AND DISCLAIMER
+TI PROVIDES TECHNICAL AND RELIABILITY DATA (INCLUDING DATASHEETS), DESIGN RESOURCES (INCLUDING REFERENCE
+DESIGNS), APPLICATION OR OTHER DESIGN ADVICE, WEB TOOLS, SAFETY INFORMATION, AND OTHER RESOURCES “AS IS”
+AND WITH ALL FAULTS, AND DISCLAIMS ALL WARRANTIES, EXPRESS AND IMPLIED, INCLUDING WITHOUT LIMITATION ANY
+IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT OF THIRD
+PARTY INTELLECTUAL PROPERTY RIGHTS.
+These resources are intended for skilled developers designing with TI products. You are solely responsible for (1) selecting the appropriate
+TI products for your application, (2) designing, validating and testing your application, and (3) ensuring your application meets applicable
+standards, and any other safety, security, regulatory or other requirements.
+These resources are subject to change without notice. TI grants you permission to use these resources only for development of an
+application that uses the TI products described in the resource. Other reproduction and display of these resources is prohibited. No license
+is granted to any other TI intellectual property right or to any third party intellectual property right. TI disclaims responsibility for, and you fully
+indemnify TI and its representatives against any claims, damages, costs, losses, and liabilities arising out of your use of these resources.
+TI’s products are provided subject to TI’s Terms of Sale, TI’s General Quality Guidelines, or other applicable terms available either on
+ti.com or provided in conjunction with such TI products. TI’s provision of these resources does not expand or otherwise alter TI’s applicable
+warranties or warranty disclaimers for TI products. Unless TI explicitly designates a product as custom or customer-specified, TI products
+are standard, catalog, general purpose devices.
+TI objects to and rejects any additional or different terms you may propose.
+IMPORTANT NOTICE
+Copyright © 2026, Texas Instruments Incorporated
+Last updated 10/2025
+

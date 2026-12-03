@@ -48,7 +48,7 @@ if "rev 4" not in py_head:
     problems.append(f"isaac_newtoast.py header not rev 4: {py_head}")
 
 # datasheet files used by timing_b2.py must be present
-for f in ["sn74hc574","sn74hc138","sn74hc245","sn74hc86","cd74hc283","sn74hc153","sn74hc02","sn74hc00","sn74hc74"]:
+for f in ["sn74hc574","sn74hc138","sn74hc245","sn74hc86","cd74hc283","sn74hc153","sn74hc02","sn74hc00","sn74hc74","sn74hc161"]:
     ds = ROOT / "tests" / "datasheets"
     if not ((ds / f"{f}.pdf").exists() or (ds / f"{f}.txt").exists()):
         problems.append(f"missing datasheet {f}.pdf")
