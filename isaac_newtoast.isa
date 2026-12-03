@@ -56,6 +56,10 @@
 ;  5. Reserved (programs must not use): undocumented ALU_R combinations
 ;     (raw ORN/XNOR, logic ops with c = 1), nonzero "-" operand bits,
 ;     and all unused opcodes (they currently execute HLT).
+;     DL-014 draft: LD XL,[X+] / LD XH,[X+] (0x84/0x85, operand b0 = 0) and
+;     LD YL,[Y+] / LD YH,[Y+] (0x86/0x87, b0 = 1) are undefined: the pointer
+;     byte would load and count on the same edge. The assembler rejects them;
+;     the emulator records the first one in CPU.undefined.
 ;  6. WAI is defined but has no wake source in exhibition 1 (DL-008);
 ;     the assembler warns.
 ;  7. Frozen with the ISA: memory map (ROM 0x0000-0x7FFF, RAM 0x8000-0xFEFF,

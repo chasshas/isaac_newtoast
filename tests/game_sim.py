@@ -56,6 +56,8 @@ if cpu.pc != lab["pass"] + 2:
     problems.append(f"ended at {cpu.pc:04X}, pass = {lab['pass'] + 2:04X}, fail = {lab['fail'] + 2:04X}")
 if cpu.illegal:
     problems.append(f"illegal opcode {cpu.illegal}")
+if cpu.undefined is not None:
+    problems.append(f"undefined encoding at {cpu.undefined[0]:04X}")
 if cpu.odd_fetch is not None:
     problems.append(f"odd fetch at {cpu.odd_fetch:04X}")
 if cpu.uninit_sp_uses:

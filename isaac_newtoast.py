@@ -834,6 +834,7 @@ class CPU:
         self.waiting = False   # set by WAI (Q15)
         self.illegal = None    # (pc, op, operand) of the last unused opcode hit
         self.odd_fetch = None  # first odd PC fetched (JMP/CALL p or RET to an odd address); hardware runs on misaligned
+        self.undefined = None  # first (pc, op, operand) of an undefined encoding (DL-014 draft: LD XL/XH,[X+], LD YL/YH,[Y+])
         self.sp_init = False   # S5: becomes True after MOV SP,X
         self.uninit_sp_uses = 0  # S5: stack ops done before any SP load
         self.cycles = 0        # clock steps, from steps= in the ISA
@@ -1062,6 +1063,11 @@ class CPU:
                 return
             if a["mode"] in ("RP", "RQ"):   # DL-014 draft: r <- [p], flags unchanged; [p+] counts after the load
                 addr = self.ptr(a["p"])
+                if a["mode"] == "RQ" and a["r"] >> 1 == 2 + a["p"] and self.undefined is None:
+                    # r is a byte of the counting pointer: undefined on the hardware (load and count on one edge).
+                    # Debug aid only: execution continues like the microcode model (the count wins).
+                    at = (self.pc - 2) & 0xFFFF
+                    self.undefined = (at, self.mem[at], self.mem[(at + 1) & 0xFFFF])
                 self.R[a["r"]] = self.rd(addr)
                 if a["mode"] == "RQ": self.set_ptr(a["p"], addr + 1)
                 return

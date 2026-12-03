@@ -29,7 +29,7 @@ keyboard, two joysticks and TUI games.
 |---|---|
 | Isaac Newtoast rev 4 | Freeze candidate, **owner sign-off pending** (then DL-007). May still change after the freeze (DL-010) |
 | Last change | DL-011 amended 2026-12-03: `ALU A,[p]` / `[p+]` got an address-setup step (4 -> 5 steps) for the RAM -> 74HC86 -> B latch timing; all four ROM images changed. Before that, DL-012: `ADD ADC SUB SBC AND OR XOR CMP A,[IO:k]` at 0x70-0x77, `ST F,[IO:k]` / `LD F,[IO:k]` at 0x46-0x47 (new microcode ROM rows only) |
-| Software checks | All stages of `tools/loop.sh` passed on branch `draft/ld-r-p-value-test` with the DL-014 draft (72 unit tests, 114 instruction lines, 115/256 opcodes). On macOS, doom8 and doom8v3 need the DejaVu font at the Linux path the scripts hard-code; they were run with a substitute font |
+| Software checks | Branch `draft/ld-r-p-value-test` (DL-014 draft): 13 of 15 `tools/loop.sh` stages pass on macOS (72 unit tests, 114 instruction lines, 115/256 opcodes). doom8 and doom8v3 fail there because the scripts hard-code a Linux DejaVu font path; run outside `loop.sh` with a substitute font, and doom8v3 with its committed `.inc` assets (no regeneration), both reported no problems. A full `loop.sh` run on a machine with the font is still needed |
 | Video card contract | DL-013 fixes the exhibition-1 port contract: VADDR_L/H, VDATA (auto-increment), VCTRL b0-b2, VBUSY polling, DL-006 address layout. TONE, JOY, JOY2, SOUND stay PROPOSED |
 | Hardware | **No schematics or netlists in this repo yet.** Hardware design lives in the decision log (DL-002 to DL-008) and `SEQUENCER.md`. Circuit design is open work |
 | Parts | 76-line order planned for 2026-12-01 (462,671 KRW incl. VAT); outcome of the order is not recorded here yet |

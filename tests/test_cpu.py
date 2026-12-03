@@ -1126,6 +1126,13 @@ def test_dl014_ld_register_through_pointer():
     assert k.cycles == 4 + 4 + 3
     import tools.disasm as dis
     assert dis.disasm_word(0x8100) == "LD R1,[X+]" and dis.disasm_word(0x8400).startswith("DB")
+    assert "undefined" in dis.disasm_word(0x8701) and "undefined" not in dis.disasm_word(0x2204)
+    # undefined encodings (freeze note 5): recorded in CPU.undefined, execution continues (count wins, as the microcode model)
+    m, _, _ = cpu.assemble("LDP X,#0x8100\nDB 0x84,0x00\nHLT\n")
+    k = cpu.CPU(); k.load(m); k.run()
+    assert k.undefined == (4, 0x84, 0x00) and (k.R[5] << 8 | k.R[4]) == 0x8101 and k.halted
+    c, _, _ = cpu.run_source("LDP X,#0x8100\nLD YL,[X+]\nHLT\n")
+    assert c.undefined is None
 
 
 def test_dl014_tstv_io():

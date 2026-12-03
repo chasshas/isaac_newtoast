@@ -576,6 +576,8 @@ After DL-011 and DL-012, a review listed what can still be added with new microc
 |---|---|
 | LD r,[p] / LD r,[p+] | **0x78–0x7F / 0x80–0x87**: r = opcode b2–b0 (register write select `WR=OPC`, as LD r,[IO:k]), operand b0 = pointer, other operand bits reserved. Microcode: address-setup step `ADDR=PTR`, then `ADDR=PTR BUS=MEM DEST=REG WR=OPC` (0x80–0x87 add `COUNT=PTR+` in the read step). 4 steps. Flags and A unchanged. `LD A,[p]` keeps 0x50/0x51 (sets Z N). The assembler rejects `LD XL,[X+]`, `LD XH,[X+]`, `LD YL,[Y+]`, `LD YH,[Y+]` (the pointer byte would load and count on the same edge) and a bare pointer (`LD R0,X`) |
 | TSTV [IO:k] | **0x48** (mnemonic **PROPOSED**; `TST` already means "flags of A AND x" with C cleared): Z and N from the byte read; A, C and I unchanged; nothing written. Microcode: `ADDR=IO`, then `ADDR=IO BUS=MEM FLAG=NZ` with no bus destination (as CMP, the result latch captures the bus, R2-B2). 4 steps |
+| Undefined encodings | `LD XL,[X+]` / `LD XH,[X+]` (0x84/0x85 with operand b0 = 0) and `LD YL,[Y+]` / `LD YH,[Y+]` (0x86/0x87 with b0 = 1) are listed as undefined in freeze note 5. The assembler rejects them, the disassembler shows them as `DB` marked undefined, and the emulator records the first one in `CPU.undefined` (checked by `tests/game_sim.py` and `tests/ntf_check.py`). The emulator and the microcode model let the count win; on the hardware the result is undefined |
+| Hardware requirement | The result latch (R2-B2) and the N flip-flop must be clocked from the FLAG decode, independent of the DEST field. TSTV is the first row that sets flags from a memory read with no bus destination (`FLAG=NZ`, `DEST=NONE`). Flag rows with no destination already exist for ALU results (TST #imm 0x21, CMP #imm 0x2F, CMP r,r 0x37, CMP A,[IO:k] 0x77, all `FLAG=ALU_NZC`), so this is not new, but it becomes a written requirement for the schematics |
 | Revision | Would be added to rev 4 before the owner's sign-off. Additive: 0x48 and 0x78–0x87 run HLT today; no program uses them. Reserved opcodes 0x17, 0x1C–0x1E, 0x57 untouched. `tests/spec_probe.py` "unused opcode" probe moves from 0x78 to 0x88 |
 | Hardware | None. Counts with the draft: 114 instruction lines, 51 mnemonics (+TSTV), 115/256 opcodes, 28,912/65,536 encodings |
 
@@ -583,7 +585,7 @@ After DL-011 and DL-012, a review listed what can still be added with new microc
 - **LD r,[p]:** one instruction instead of `LD [p]` + `TAR r` (3 + 3 steps), keeps A and the flags, and loads a pointer from a table in two instructions (`LD YL,[X+]` / `LD YH,[X+]`). The register cannot go in operand b5–b3 as for ST r,[p]: the WR field has no operand-middle select, so r sits in the opcode (16 opcodes).
 - **Setup step from the start:** a pointer into the I/O page reads a port. Without the setup step that read is the failing path found in the DL-011 amendment (294/250 ns with the modelled hole decode); with it, the read step is the existing 173 ns port read.
 - **TSTV:** busy-waits and joystick tests (`w: TSTV [IO:STATUS]` / `BMI w`) without destroying A. It saves no steps against `LD [IO:k]` (both 4); the gain is the A reload it avoids.
-- **Timing** (`tests/timing_b2.py`, required rows, address set up one step earlier, figures from `tests/datasheets/`): RAM -> register 45 + 45 + 23 + 23 + 50 (CS18LV02565-70 tOE) + 25 = 211/250 ns; flash table -> register 45 + 45 + 23 + 23 + 35 (SST39SF010A TOE) + 25 = 196; fast RAM -> flags 211 (74HC74 setup 25); port -> flags 45 + 45 + 58 + 25 = 173. Same /OE gating assumption as the DL-011 amendment (two gate levels). For XL..YH the destination is the pointer counter's parallel load: no 74HC161 datasheet is saved, so the 574 setup figure stands in (UNVERIFIED; the existing LD r,[IO:k] -> XL path has the same gap).
+- **Timing** (`tests/timing_b2.py`, required rows, address set up one step earlier, figures from `tests/datasheets/`): RAM -> register 45 + 45 + 23 + 23 + 50 (CS18LV02565-70 tOE) + 25 = 211/250 ns; flash table -> register 45 + 45 + 23 + 23 + 35 (SST39SF010A TOE) + 25 = 196; fast RAM -> flags 211 (74HC74 setup 25); port -> flags 45 + 45 + 58 + 25 = 173. Same RAM /OE gating assumption as the DL-011 amendment (two gate levels). Flash /OE gating is not decided anywhere: the flash row assumes the same two gate levels (conservative, since flash needs no I/O-hole term). For XL..YH the destination is the pointer counter's parallel load: no 74HC161 datasheet is saved, so the 574 setup figure stands in (UNVERIFIED; the existing LD r,[IO:k] -> XL path has the same gap).
 
 ### Open question for review: setup step for LD A,[p] / [p+] (0x50/0x51)
 The existing 3-step `LD A,[p]` reading the I/O page through a pointer fails timing with the modelled hole decode (294/250 ns; lower bound 248 if the hole decode were one gate level). Measured on the emulator (dynamic counts, main program, `tools`-style profile of the full runs):
@@ -600,12 +602,13 @@ With both changes and the pairs rewritten (each rewritten pair also drops one 0x
 - **LD r,[p] without a setup step** (3 steps): fails on an I/O-page pointer, same as 0x50/0x51 today.
 - **r in operand b5–b3** (one opcode pair): needs a new WR select value (a 2-bit field that is full), so a hardware change.
 - **TST [IO:k] as the spelling:** reads as the existing A-AND test and clears C in that form.
-- **TSTV r, TSTV [p], PUSH #imm, ALU A,POP, JMP [p+]:** possible with ROM rows only, but few or no uses in existing code (3, 14, 4, 0 static hits; jump tables are covered by LD r,[p+]). Not in this draft.
+- **TSTV r, TSTV [p], PUSH #imm, ALU A,POP, JMP [p+]:** possible with ROM rows only, but few or no uses in existing code (static hits: TSTV r 3, TSTV [p] 14, PUSH #imm 4, ALU A,POP 0; JMP [p+] not counted, jump tables are covered by LD r,[p+]). Not in this draft.
 
 ### Consequences / follow-ups (if accepted)
 - Reprogram the microcode flash from the new images (rom0..rom3 change).
 - Updated in the draft: `isaac_newtoast.isa`, `isaac_newtoast.py` (decode, execute, assembler checks, flag lint), `microcode.py`, `tools/disasm.py`, `tests/test_cpu.py` (3 new `test_dl014_*`), `tests/spec_probe.py`, `tests/timing_b2.py`, `ASSEMBLER.md`, `isaac_newtoast_opcode_plan.md`, `isaac_newtoast_isa_rev3_decisions.md`, registry, README, hand-over, `build/` images and tables.
 - Backlog: NTF and the games can use LD r,[p] and TSTV (not done in the draft).
+- Before acceptance: save the TI SN74HC161 datasheet in `tests/datasheets/` and check the parallel-load setup time used for XL..YH (39 ns margin today).
 
 ---
 

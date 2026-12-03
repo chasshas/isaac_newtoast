@@ -97,7 +97,9 @@ MEM_TO_FLAGS_SET_UP = ALU_MEM_5STEP[:5] + [("74HC74 setup (N; Z via result latch
 PORT_TO_FLAGS = IO_READ[:-1] + [("74HC74 setup (N)", 25, "sn74hc74")]
 # Tables in flash read through a pointer: flash /CE = A15 settled in the setup step; flash /OE gating assumed
 # to be the same two gate levels as RAM /OE (conservative: the flash needs no I/O-hole term).
-FLASH_TO_REG_SET_UP = ALU_MEM_5STEP[:4] + [("SST39SF010A-55 TOE (OE valid -> data)", 35, "sst39sf010a"),
+FLASH_TO_REG_SET_UP = ALU_MEM_5STEP[:2] + [("74HC02 NOR2 (assumed flash /OE gating, level 1)", 23, "sn74hc02"),
+                                           ("74HC00 as inverter -> flash /OE (assumed, level 2)", 23, "sn74hc00"),
+                                           ("SST39SF010A-55 TOE (OE valid -> data)", 35, "sst39sf010a"),
                                            MEM_TO_REG_SET_UP[-1]]
 WRITE_DATA = [("574 CLK->Q (pipeline)", 45, "sn74hc574"), ("138 BUS decode A->Y", 45, "sn74hc138"),
               ("245 OE->bus (A drives data)", 58, "sn74hc245"),
