@@ -4,7 +4,7 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 
 | Alias | Code | Function | Revision | Status | Machines |
 |---|---|---|---|---|---|
-| Isaac Newtoast | — | Instruction set architecture of the first machine | rev 4 (+ DL-010 register shifts, DL-011 and DL-012 instructions) | design (freeze candidate) | first machine (alias TBD) |
+| Isaac Newtoast | — | Instruction set architecture of the first machine | rev 4, frozen 2026-12-04 (DL-007; includes DL-010..DL-016) | design (ISA frozen, hardware not built) | first machine (alias TBD) |
 | Video board (function name, no alias) | — | Discrete text-mode VGA card, port contract for exhibition 1 | contract DL-013 | design (contract fixed, hardware not built) | first machine (alias TBD) |
 
 ---
@@ -16,10 +16,10 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | Alias | Isaac Newtoast |
 | Code | — |
 | Function | Instruction set architecture (ISA) of the first machine: 16-bit fixed-length instructions (8-bit opcode + 8-bit operand), 8-bit data, 16-bit addresses, accumulator A + R0–R3, pointers X/Y, 16-bit SP, flags Z C N I |
-| Revision | rev 4 — freeze candidate 2026-12-03, owner sign-off pending (DL-007 written at sign-off). Includes SHR/ROR/SWAP r (0x3D–0x3F), added before sign-off (DL-010). Also includes ALU A,[p] / [p+] (0x22–0x23), TFA / TAF (0x44–0x45), ST r,[p] / [p+] (0x58–0x59), LD r,[IO:k] (0x68–0x6F), added before sign-off (DL-011). Also includes ALU A,[IO:k] (0x70–0x77), ST F,[IO:k] / LD F,[IO:k] (0x46–0x47), added before sign-off (DL-012) |
-| Status | design |
+| Revision | rev 4 — **frozen 2026-12-04 by the owner's sign-off (DL-007)**; freeze candidate since 2026-12-03. Includes SHR/ROR/SWAP r (0x3D–0x3F), added before sign-off (DL-010). Also includes ALU A,[p] / [p+] (0x22–0x23), TFA / TAF (0x44–0x45), ST r,[p] / [p+] (0x58–0x59), LD r,[IO:k] (0x68–0x6F), added before sign-off (DL-011). Also includes ALU A,[IO:k] (0x70–0x77), ST F,[IO:k] / LD F,[IO:k] (0x46–0x47), added before sign-off (DL-012) |
+| Status | design (ISA frozen; hardware not built) |
 | Machines | first machine (alias TBD), exhibition 1 |
-| Interfaces (contracts) | Instruction encoding and semantics (`isaac_newtoast.isa`, freeze notes 1–12); memory map ROM 0x0000–0x7FFF, RAM 0x8000–0xFEFF, I/O ports 0xFF00–0xFF1F, fast page 0xFF20–0xFFFF; vectors RESET 0x0000 / IRQ 0x0008 / NMI 0x0010; CALLP page 0x80; BRK #k service codes; flag byte layout; X caller-saved / Y callee-saved; STATUS b7 BUSY |
+| Interfaces (contracts) | Instruction encoding and semantics (`isaac_newtoast.isa`, freeze notes 1–12); memory map ROM 0x0000–0x7FFF, RAM 0x8000–0xFEFF, I/O ports 0xFF00–0xFF1F (`[IO:k]` only, DL-016; +0xA JOY, +0xB SOUND, +0xC TONE, +0xD JOY2 by DL-007), fast page 0xFF20–0xFFFF; vectors RESET 0x0000 / IRQ 0x0008 / NMI 0x0010; CALLP page 0x80; BRK #k service codes; flag byte layout; X caller-saved / Y callee-saved; STATUS b7 BUSY |
 | Dependencies | DL-001 (CPU baseline), DL-002 (port interface, I/O map), DL-008 (polling only), DL-009 (alias, shared ownership), DL-010 (change policy, register shifts), DL-011 (new ROM rows only), DL-012 (I/O-page instructions), DL-014 (LD r,[p], TSTV), DL-015 (port writes only from [IO:k]), DL-016 (ports only through [IO:k], port select from IRL); microcode image (alias TBD); CPU datapath (B latch, A loads from bus only, delayed Z) |
 | Used by | microcode generator `microcode.py`, assembler/emulator `isaac_newtoast.py`, NTF compiler `compiler/ntf.py`, stdlib `lib/stdlib.asm`, games |
 | Compatibility | The ISA may change after the freeze, incompatibly too (DL-010): each change gets a review, a DL entry and a new revision number; an incompatible change lists every affected program, tool and component and updates them in the same change. DL-010's register shifts and the instructions of DL-011 and DL-012 are additive (their opcodes used to run HLT), so existing programs are unaffected. Reserved for planned features: 0x17, 0x1C–0x1E, 0x57 |
