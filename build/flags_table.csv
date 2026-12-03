@@ -49,6 +49,9 @@ opcode,mnemonic,Z,N,C,I,note
 3A,ROL,*,*,A7,-,C = old A7 (adder carry of A+A)
 3B,ROR,*,*,A0,-,
 3C,SWAP,*,*,-,-,
+3D,SHR,*,*,r0,-,C = old r0 (A <- r in step 2)
+3E,ROR,*,*,r0,-,C = old r0 (A <- r in step 2)
+3F,SWAP,*,*,-,-,
 40,TRA,*,*,-,-,
 41,TAR,-,-,-,-,
 42,MOV,-,-,-,-,

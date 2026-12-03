@@ -358,7 +358,7 @@ The crew wrote the ISA (DL-005). Two external review rounds (2026-12-02) found t
 | Unused opcodes | Run the HLT microcode. NOP = 0x00, HLT = 0xFF |
 | Datapath | B latch (74HC574) after the 74HC86 inverter. A loads only from the bus; ALU result reaches the bus through a 74HC245. Data-bus source enables (BUS decode, register read select) drive for the whole step, not phase-gated (2026-12-03: the half-clock rule misses the register -> B latch path by 9 ns). Strobes and load clocks stay phase-qualified |
 | Z flag | Computed one step later from a result latch (Z_LOAD_D flip-flop). Branches read Z in step 2, so the delay is invisible to programs |
-| Shifts | SHL = ADD A,A and ROL = ADC A,A (4 steps). SHR, ROR, SWAP are wired 74HC245s (3 steps); ROR bit 7 = C AND ROR_SEL |
+| Shifts | SHL = ADD A,A and ROL = ADC A,A (4 steps). SHR, ROR, SWAP are wired 74HC245s (3 steps); ROR bit 7 = C AND ROR_SEL. Register forms (DL-010): SHR/ROR/SWAP r at 0x3D-0x3F, A <- op(r), 4 steps (A <- r, then the A form); SHL r / ROL r = assembler aliases of ADD r,r / ADC r,r |
 | Microcode | 31-bit control word over 4 x SST39SF010A (+1 boot ROM = 5 flash in use), bit 31 spare. ROM address A0-A3 step, A4-A11 opcode, A12 irq row, A13-A16 low. Fetch = 2 steps, max 16 steps. Bit map in SEQUENCER.md §6 (interface contract: microcode image <-> control-unit wiring) |
 | Sequencer | Pipeline register; the ROM is addressed with the NEXT step (END -> 0, else +1; HALT/WAIT freeze). Pipeline 574 /OE held off during reset, pull resistors give inactive fields, first word = FETCH0. Spec: SEQUENCER.md |
 | Instruction-start signal | DEST decoder line IR_H (fetch step 0 only), for the DL-006 step button. No ROM bit |

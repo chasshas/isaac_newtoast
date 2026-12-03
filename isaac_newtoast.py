@@ -639,6 +639,9 @@ def _resolve_addr(tok, labels):
 
 
 def _assemble_one(mnem, ops, addr, labels):
+    # DL-010: SHL r / ROL r are ADD r,r / ADC r,r (A <- r shifted, C = old r7)
+    if mnem in ("SHL", "ROL") and len(ops) == 1 and ops[0].strip().upper() in REG_SETS.get("rsel", ()):
+        mnem, ops = ("ADD" if mnem == "SHL" else "ADC"), [ops[0], ops[0]]
     if mnem == "MOV" and len(ops) == 2:
         if ops[0].upper() == "SP":
             kinds = [("ptr", ops[1].upper())]
@@ -718,6 +721,7 @@ NAMED_ALU = {  # name -> (ss, inv, use_c, nowrite)
 ALU_NAMES = ["ADD", "ADC", "SUB", "SBC", "AND", "OR", "XOR", "CMP"]
 BR_NAMES = ["BRA", "BEQ", "BNE", "BCS", "BCC", "BMI", "BPL"]
 SHF_NAMES = ["SHL", "SHR", "ROL", "ROR", "SWAP"]
+SHF_R_NAMES = ["SHR", "ROR", "SWAP"]   # 0x3D-0x3F: A <- op(r) (DL-010)
 _BITS_TO_NAME = {v: k for k, v in NAMED_ALU.items()}
 
 
@@ -754,6 +758,7 @@ def decode(op, o):
         return n, {"kind": "RR", "d": (o >> 3) & 7, "s": o & 7, "ss": NAMED_ALU[n][0],
                    "inv": NAMED_ALU[n][1], "c": NAMED_ALU[n][2], "nw": NAMED_ALU[n][3]}
     if 0x38 <= op <= 0x3C: return SHF_NAMES[op & 7], {}
+    if 0x3D <= op <= 0x3F: return SHF_R_NAMES[op - 0x3D], {"r": o & 7}   # DL-010
     if op == 0x40: return "TRA", {"r": o & 7}
     if op == 0x41: return "TAR", {"r": o & 7}
     if op == 0x42: return "MOV", {"d": o & 7, "s": (o >> 3) & 7}   # U1
@@ -942,6 +947,8 @@ class CPU:
             self.illegal = (pc, op, o)
             self.halted = True
             return
+        if 0x3D <= op <= 0x3F:
+            self.A = self.R[a["r"]]   # DL-010 register shift: step 2 A <- r (flags kept), then the A form
         if mn == "NOP": pass
         elif mn == "EI": self.I = 1
         elif mn == "DI": self.I = 0

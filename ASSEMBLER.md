@@ -31,6 +31,11 @@ Immediates take `#`: `LDI A,#W*2+1`.
 ## Built-in macros (expand to ordinary instructions)
 `INC A`, `DEC A`, `NOT A`; `JMPF t` (clobbers X); `BEQF BNEF BCSF BCCF BMIF BPLF BRAF BHSF BLOF t` (long branch, clobbers X); `BHS`/`BLO` (= BCS/BCC); `BHI`/`BLS` t (unsigned >, <= after CMP, in-page); `INCR r`, `DECR r` (clobber A); `ADDP X|Y` (p += A, clobbers A); `LDP p,#addr16`; `BRK` = `BRK #0`.
 
+## Shifts on a register (DL-010)
+`SHR r`, `ROR r`, `SWAP r` (opcodes 0x3D-0x3F) put the shifted or swapped value of r into A; r is unchanged, A is overwritten, flags are those of the A form computed on r (SHR/ROR: C = old r0). 4 steps.
+`SHL r` and `ROL r` are aliases of `ADD r,r` and `ADC r,r` (C = old r7, 5 steps). Plain `SHL` (or `SHL A`) still shifts A.
+Example, R1:R0 >>= 1: `SHR R1` / `TAR R1` / `ROR R0` / `TAR R0` (TAR keeps C).
+
 ## Warnings (stderr)
 WAI (no wake source in exhibition 1); a conditional branch with no flag-setting instruction earlier in the same straight-line block.
 

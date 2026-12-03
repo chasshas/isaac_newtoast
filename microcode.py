@@ -140,6 +140,10 @@ def _program_raw(op):
     if op == 0x39: return e(S(BUS="SHR", DEST="A", FLAG="SHIFT_NZC"))
     if op == 0x3B: return e(S(BUS="ROR", DEST="A", FLAG="SHIFT_NZC"))
     if op == 0x3C: return e(S(BUS="SWAP", DEST="A", FLAG="NZ"))
+    # DL-010 register forms: A <- r (flags kept), then the A-form step. No new signals.
+    if op == 0x3D: return e(S(BUS="REG", RD="OPLO", DEST="A"), S(BUS="SHR", DEST="A", FLAG="SHIFT_NZC"))
+    if op == 0x3E: return e(S(BUS="REG", RD="OPLO", DEST="A"), S(BUS="ROR", DEST="A", FLAG="SHIFT_NZC"))
+    if op == 0x3F: return e(S(BUS="REG", RD="OPLO", DEST="A"), S(BUS="SWAP", DEST="A", FLAG="NZ"))
     if op == 0x40: return e(S(BUS="REG", RD="OPLO", DEST="A", FLAG="NZ"))
     if op == 0x41: return e(S(BUS="A", DEST="REG", WR="OPLO"))
     if op == 0x42: return e(S(BUS="REG", RD="OPMID", DEST="REG", WR="OPLO"))
@@ -657,6 +661,7 @@ def main():
             if "F" in dst: z = n = c = i = "bus"
             note = ""
             if op in (0x38, 0x3A): c, note = "A7", "C = old A7 (adder carry of A+A)"
+            if op in (0x3D, 0x3E): c, note = "r0", "C = old r0 (A <- r in step 2)"
             if op == 0xFE: note = "pushes F with B (bit 4) = 1"
             if op == 0x06: note = "I restored from stacked F"
             w.writerow([f"{op:02X}", d.decode(op, 0)[0], z, n, c, i, note])

@@ -36,8 +36,8 @@ Status: designer proposal (rev 3 + WAI). Encodings in `isaac_newtoast.isa` are t
 | 0x22–0x27 | 빈칸 | ALU 확장용 (A,#imm 계열 아님) |
 | 0x28–0x2F | ALU A,#imm (함수는 opcode 하위 3비트) | |
 | 0x30–0x37 | ALU d,s → A | A 파괴 (Q13) |
-| 0x38–0x3C | SHL SHR ROL ROR SWAP | |
-| 0x3D–0x3F | 빈칸 | |
+| 0x38–0x3C | SHL SHR ROL ROR SWAP | A |
+| 0x3D–0x3F | SHR r, ROR r, SWAP r | A ← op(r), r 유지 (DL-010) |
 | 0x40–0x43 | TRA TAR MOV d,s LDI A,#imm | |
 | 0x44–0x4F | 빈칸 | 전송 확장용 |
 | 0x50–0x56 | LD/ST [p], [p+], [IO:k], INC p | |
@@ -110,3 +110,7 @@ Status: designer proposal (rev 3 + WAI). Encodings in `isaac_newtoast.isa` are t
 
 ## Assembler macros (no opcodes)
 - INC A, DEC A, NOT A; JMPF t (clobbers X); BEQF/BNEF/BCSF/BCCF/BMIF/BPLF/BRAF t (long branch, clobbers X); INCR r, DECR r (clobber A); ADDP X|Y (p += A, clobbers A).
+
+## DL-010 update (2026-12-03)
+- 0x3D SHR r, 0x3E ROR r, 0x3F SWAP r: register field in operand b2-b0 (direct), A <- op(r), r unchanged. SHL r / ROL r = assembler aliases of ADD r,r / ADC r,r.
+- ISA change policy: the ISA may change after the freeze, with review, a new revision number and a decision-log entry.

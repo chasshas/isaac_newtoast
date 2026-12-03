@@ -60,6 +60,8 @@ def _disasm_raw(word, pc=0, labels=None):
     data = f"DB 0x{op:02X},0x{o:02X}"
     if mn == "ILLEGAL" or mn == "ALU_R":
         return f"{data:<18}; {'unused opcode (runs HLT)' if mn == 'ILLEGAL' else 'undocumented ALU_R'}"
+    if mn in ("SHR", "ROR", "SWAP") and "r" in a:   # DL-010 register forms 0x3D-0x3F
+        return f"{mn} {REG[a['r']]}"
     if not a or mn in ("SHL", "SHR", "ROL", "ROR", "SWAP"):
         if mn == "BRK":
             return f"BRK #0x{o:02X}"

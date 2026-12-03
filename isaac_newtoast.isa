@@ -2,8 +2,10 @@
 ; MACROHARD - first machine (exhibition 1) - ISA rev 4 (Isaac Newtoast)
 ; File:    isaac_newtoast.isa
 ; Status:  rev 4 FREEZE CANDIDATE 2026-12-03 (owner sign-off pending).
-;          After freeze: changes only into reserved opcodes / reserved bits,
-;          each with a new ISA revision number and a decision-log entry.
+;          The ISA may still change after the freeze (DL-010): each change gets
+;          a review, a new ISA revision number and a decision-log entry, and an
+;          incompatible change lists every program and tool it affects.
+;          SHR/ROR/SWAP r (0x3D-0x3F) added to rev 4 before sign-off (DL-010).
 ; Basis:   decision log DL-001..DL-006, drafts DL-007/DL-008, requirements
 ;          document "1호기 ISA 요구사항" (2026-12-02). Reasoning and review
 ;          history: isaac_newtoast_isa_rev3_decisions.md.
@@ -36,7 +38,7 @@
 ;     (TRA, LDI A, LD A,[p] / [p+] / [IO:k], POP A, ALU, shifts).
 ;     TAR, ST, MOV, LDI r, INC p, POP r, PUSH, JMP/CALL leave all flags.
 ;     ALU arithmetic sets C; logic ops clear C; SHR/ROR: C = old A0;
-;     SHL/ROL: C = old A7.
+;     SHL/ROL: C = old A7. SHR/ROR/SWAP r: same flags, computed on r.
 ;  5. Reserved (programs must not use): undocumented ALU_R combinations
 ;     (raw ORN/XNOR, logic ops with c = 1), nonzero "-" operand bits,
 ;     and all unused opcodes (they currently execute HLT).
@@ -57,6 +59,7 @@
 ;  8. Canonical assembler syntax: "ST [IO:k]", "TST #imm", "SHL" style
 ;     forms in tests/examples_1isa.asm; other accepted spellings
 ;     (ST A,[IO:k], TST A,#imm, SHL A, MOV A,r) are aliases.
+;     SHL r and ROL r are aliases of ADD r,r and ADC r,r (ALU_RR, A <- result).
 ;  9. INC p carries into the high byte (no 256-byte wrap).
 ; 10. The monitor fills unused RAM with 0xFF (HLT) at boot, so a crash
 ;     halts instead of sliding into the I/O page.
@@ -66,7 +69,7 @@
 ;   0x10-0x16  conditional branches       0x18-0x1B  JMP, CALL, CALLP, SP
 ;   0x20       ALU A,r  (operand-direct)  0x21       TST #imm
 ;   0x28-0x2F  ALU A,#imm                 0x30-0x37  ALU r,r -> A
-;   0x38-0x3C  shifts / swap on A         0x40-0x43  transfers, LDI A
+;   0x38-0x3F  shifts / swap (A; r forms) 0x40-0x43  transfers, LDI A
 ;   0x50-0x56  memory, I/O page, INC p    0x60-0x67  stack
 ;   0xFE BRK   0xFF HLT
 ;   Reserved for later: 0x17 BVS/BVC, 0x1C-0x1D far jump via page latch,
@@ -115,6 +118,7 @@ format ALU_R   direct = 0010 0000 | ffff frrr
 format ALU_I          = 0010 1fff | iiii iiii   ; function from microcode
 format ALU_RR  direct = 0011 0fff | --dd dsss   ; A <- d op s, A destroyed
 format SHF            = 0011 1fff | ---- ----   ; A <- shift/swap A
+format SHF_R   direct = 0011 1fff | ---- -rrr   ; A <- shift/swap r, r unchanged (DL-010)
 format XFR     direct = 0100 000f | ---- -rrr   ; A <-> r
 format MEM_P   direct = 0101 00f0 | ---- ---p   ; [p]
 format MEM_Q   direct = 0101 00f1 | ---- ---q   ; [p+]
@@ -159,7 +163,8 @@ CALLP 0001 1010 | cccc cccc  steps=7      ; push PC, PC <- {call page, c} [Q4] [
 MOV   JMPP f=11  steps=4                  ; SP <- p      (MOV SP,X) [Q14]
 
 ; B2 (rev 4): B operand latched (74HC574) before the adders. ALU_R/ALU_I/TST = 4 steps,
-; ALU_RR = 5 steps. SHL/ROL 4 steps (adder path), SHR/ROR/SWAP 3 steps (wired 245).
+; ALU_RR = 5 steps. SHL/ROL 4 steps (adder path), SHR/ROR/SWAP 3 steps (wired 245),
+; SHR/ROR/SWAP r 4 steps (A <- r, then the A form).
 ; --- ALU A,r: one opcode 0x20, operand-direct (DL-007 draft) [Q5] ----
 ;              ss i c w
 ADD   ALU_R f=00000 steps=4               ; A <- A + r
@@ -196,13 +201,19 @@ OR    ALU_RR f=101 steps=5
 XOR   ALU_RR f=110 steps=5
 CMP   ALU_RR f=111 steps=5                ; flags of d - s, A <- d
 
-; --- Shifts and swap on A (0x38-0x3C) [Q7] ---------------------------
+; --- Shifts and swap (0x38-0x3F) [Q7, DL-010] ------------------------
 SHL   SHF f=000  steps=4                  ; C <- A7, A <- A << 1
 SHR   SHF f=001  steps=3                  ; C <- A0, A <- A >> 1 (logical)
 ROL   SHF f=010  steps=4                  ; through carry
 ROR   SHF f=011  steps=3                  ; through carry
 SWAP  SHF f=100  steps=3                  ; A <- nibbles swapped
-;           0x3D-0x3F free. INC A, DEC A, NOT, NEG are assembler macros
+; Register forms (DL-010): A <- op(r), r unchanged, A destroyed (as ALU_RR).
+; Step 2 loads A from r with flags kept; step 3 is the A form, so C = old r0.
+SHR   SHF_R f=101 steps=4                 ; 0x3D  C <- r0, A <- r >> 1
+ROR   SHF_R f=110 steps=4                 ; 0x3E  A <- {C, r >> 1}, C <- r0
+SWAP  SHF_R f=111 steps=4                 ; 0x3F  A <- r nibbles swapped
+;           SHL r / ROL r: assembler aliases of ADD r,r / ADC r,r (0x30 / 0x31,
+;           5 steps, C = old r7). INC A, DEC A, NOT, NEG are assembler macros
 ;           (ADD #1, SUB #1, XOR #0xFF, XOR #0xFF + ADD #1).
 
 ; --- Register transfers (0x40-0x42) [Q14, U1] ----------------------------

@@ -6,7 +6,7 @@ import isaac_newtoast as cpu  # noqa: E402
 
 
 def test_isa_parse_counts():
-    assert len(cpu.INSTRS) == 73, len(cpu.INSTRS)
+    assert len(cpu.INSTRS) == 76, len(cpu.INSTRS)   # +3: SHR/ROR/SWAP r (DL-010)
     names = {i.name for i in cpu.INSTRS}
     assert len(names) == 46, len(names)
 
@@ -427,8 +427,32 @@ def test_brk_pushes_break_flag():
 
 
 def test_shift_step_counts_r2b1():
-    steps = {i.name: i.steps for i in cpu.INSTRS if i.name in ("SHL", "ROL", "SHR", "ROR", "SWAP")}
+    steps = {i.name: i.steps for i in cpu.INSTRS
+             if i.name in ("SHL", "ROL", "SHR", "ROR", "SWAP") and not i.free}
     assert steps == {"SHL": 4, "ROL": 4, "SHR": 3, "ROR": 3, "SWAP": 3}, steps
+    reg = {i.name: i.steps for i in cpu.INSTRS
+           if i.name in ("SHR", "ROR", "SWAP") and i.free}     # DL-010 register forms
+    assert reg == {"SHR": 4, "ROR": 4, "SWAP": 4}, reg
+
+
+def test_register_shifts_dl010():
+    # DL-010: SHR/ROR/SWAP r = 0x3D-0x3F, A <- op(r), r unchanged, flags as the A form on r
+    mem, _, _ = cpu.assemble("SHR R1\nROR XH\nSWAP YL\nSHL R2\nROL R3\nSHR\nHLT\n")
+    words = [mem[a] << 8 | mem[a + 1] for a in range(0, 12, 2)]
+    assert words == [0x3D01, 0x3E05, 0x3F06, 0x3012, 0x311B, 0x3900], [f"{w:04X}" for w in words]
+    c, _, _ = cpu.run_source("LDI R1,#0x81\nCLC\nSHR R1\nHLT\n")
+    assert (c.A, c.C, c.Z, c.N, c.R[1]) == (0x40, 1, 0, 0, 0x81)
+    c, _, _ = cpu.run_source("LDI R0,#0x02\nSEC\nROR R0\nHLT\n")
+    assert (c.A, c.C, c.N, c.R[0]) == (0x81, 0, 1, 0x02)
+    c, _, _ = cpu.run_source("LDI R2,#0x00\nLDI A,#0x77\nSWAP R2\nHLT\n")
+    assert (c.A, c.Z, c.R[2]) == (0x00, 1, 0x00)
+    c, _, _ = cpu.run_source("LDI R2,#0xC1\nSHL R2\nHLT\n")      # = ADD R2,R2
+    assert (c.A, c.C, c.R[2]) == (0x82, 1, 0xC1)
+    c, _, _ = cpu.run_source("LDI R3,#0x40\nSEC\nROL R3\nHLT\n")  # = ADC R3,R3
+    assert (c.A, c.C, c.N) == (0x81, 0, 1)
+    # 16-bit R1:R0 >>= 1 with the register forms
+    c, _, _ = cpu.run_source("LDI R1,#0x81\nLDI R0,#0x03\nSHR R1\nTAR R1\nROR R0\nTAR R0\nHLT\n")
+    assert (c.R[1], c.R[0], c.C) == (0x40, 0x81, 1)
 
 
 def test_bic_register_form_runs():

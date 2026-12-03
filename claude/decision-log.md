@@ -1,6 +1,6 @@
 # MACROHARD Decision Log
 
-Aliases assigned so far: **Isaac Newtoast** (ISA of the first machine, DL-009). Other components have no aliases yet and are referred to by function ("CPU board", "video board") until aliases are assigned. Registry: `claude/component-registry.md`.
+Aliases assigned so far: **Isaac Newtoast** (ISA of the first machine, DL-009; change policy DL-010). Other components have no aliases yet and are referred to by function ("CPU board", "video board") until aliases are assigned. Registry: `claude/component-registry.md`.
 
 ---
 
@@ -398,11 +398,50 @@ Crew membership and schedules changed. Until now the ISA was written by a separa
 
 ---
 
+## DL-010 — 2026-12-03 — Isaac Newtoast: ISA may change after freeze; register forms of SHR/ROR/SWAP
+
+**Components:** Isaac Newtoast (ISA), microcode image (alias TBD), assembler/emulator (alias TBD), NTF Fortran-subset compiler (working name, alias TBD), first machine (alias TBD)
+
+### Context
+DL-009 made the ISA a shared component. The `isaac_newtoast.isa` header and the registry still said that after the freeze, changes could only go into reserved opcodes or reserved bits. The owner decided that the ISA may be changed even after it is frozen. On the same day the owner proposed shifts that take a register operand ("SHL -----rrr", i.e. load A from a register, then shift), expecting no hardware change.
+
+### Decided
+
+| Item | Decision |
+|---|---|
+| ISA change policy | The ISA may change after the freeze, including incompatible changes. A freeze is the owner-signed baseline, not a lock. Each change gets a review, a DL entry and a new revision number (`Isaac Newtoast rev N`); an incompatible change lists every program, tool and component it affects and updates them in the same change. **Replaces "after freeze: reserved opcodes / reserved bits only"** (`isaac_newtoast.isa` header, registry) |
+| Register shifts | New **SHR r 0x3D, ROR r 0x3E, SWAP r 0x3F**. Format `0011 1fff \| ---- -rrr`, register field direct (operand b2–b0, the same register read select as TRA). A ← op(r); r unchanged; A overwritten (ALU_RR convention). Flags as the A form computed on r: Z and N set; SHR/ROR C = old r0 (ROR shifts the old C into bit 7); SWAP leaves C |
+| Microcode | 4 steps: 2 fetch, `BUS=REG RD=OPLO DEST=A` with flags kept, then the existing A-form step. No new control signal. ROM rows 0x3D–0x3F (were HLT) are filled; microcode ROM images rom0 and rom3 change, rom1 and rom2 do not |
+| SHL r / ROL r | No opcode: assembler aliases of `ADD r,r` / `ADC r,r` (ALU_RR 0x30 / 0x31, 5 steps, C = old r7, A ← result) |
+| Revision | Added to rev 4 before the owner's sign-off (rev 4 is still a freeze candidate). Existing programs are unaffected: none used 0x3D–0x3F, which ran HLT |
+| Hardware | None. Step 2 is the TRA register → bus → A path and step 3 the existing SHR/ROR/SWAP path; both are already covered by the B2 timing analysis (`tests/timing_b2.py`) |
+
+### Rationale
+- **Change policy:** with a shared ISA and a changing crew, a hard freeze would block fixes found during bring-up and game work. The ISA, microcode, assembler, compiler and games live in one repo with lockstep tests, so a change can be checked end to end; review, revision numbers and DL entries keep programs and tools in sync.
+- **Register shifts:** `SHR r` is 4 steps (1.0 µs at 4 MHz) and 2 bytes, against 6 steps (1.5 µs) and 4 bytes for `TRA r` + `SHR`. A 16-bit right shift of R1:R0 (`SHR R1 / TAR R1 / ROR R0 / TAR R0`) takes 4 instructions instead of 6. It works on the pointer bytes XL/XH/YL/YH too.
+- **New opcodes, not operand bits:** the microcode ROM address is irq row | opcode | step, so it cannot see the operand; and operand 000 is R0, so every existing `SHL` would change meaning.
+- **Result in A:** matches ALU_RR and the `ADD r,r` / `ADC r,r` aliases, and fits the three free opcodes of the shift group.
+
+### Rejected alternatives
+- Strict freeze (reserved opcodes and bits only).
+- Register field in the operand of the existing 0x38–0x3C opcodes (see rationale).
+- In-place forms r ← op(r): one more step, and five forms would need eight new opcodes outside the shift group.
+- New opcodes for SHL r / ROL r (`ADD r,r` / `ADC r,r` already do exactly this).
+
+### Consequences / follow-ups
+- Reprogram the microcode flash from the new images if it was burned before this change (rom0 and rom3 differ).
+- Updated: `isaac_newtoast.isa`, `isaac_newtoast.py` (decode, execute, aliases), `microcode.py`, `tools/disasm.py`, `tests/test_cpu.py` (new `test_register_shifts_dl010`), `ASSEMBLER.md`, `isaac_newtoast_opcode_plan.md`, `isaac_newtoast_isa_rev3_decisions.md`, `build/` microcode images and tables, `decision-log-with-dl007.md` (DL-007 draft shift row), registry, handover.
+- Task briefs that say "ISA is frozen: do not change" (`compiler/TASK_FORTRAN.md`, `games/doom8/TASK_V3.md`) record the scope of those finished tasks only.
+- Backlog: NTF may use `SHR r` / `ROR r` for 16-bit shifts.
+- Verified (software): all `tools/loop.sh` stages pass (61 unit tests, microcode lockstep 4,560 single-opcode runs + 200 random programs, pipeline check from ROM images, decode vs ISA over all encodings, disassembler round trip, NTF 50 programs, doom8/doom8v3 with lockstep, bughunts), `tests/doccheck.py` pass. Counts: 76 instruction lines, 46 mnemonics, 74/256 opcodes.
+
+---
+
 ## Open items (not yet decided)
 
 - Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).
 - Palette entry format for the full card (phase-1 card: RGB332, DL-006).
-- ISA: Isaac Newtoast rev 4 is a freeze candidate (alignment, opcode map, addressing modes, instruction-start bit all specified); owner sign-off and DL-007 pending (DL-009).
+- ISA: Isaac Newtoast rev 4 is a freeze candidate (alignment, opcode map, addressing modes, instruction-start bit all specified; register shifts added by DL-010); owner sign-off and DL-007 pending (DL-009). Changes after the freeze follow DL-010.
 - Memory map, including vector locations and IO_BASE (proposed in Isaac Newtoast rev 4; logged with DL-007).
 - Interrupt sources, IRQ acknowledge format and bus pins for phase 2 (DL-008 reserves them).
 - Program delivery: monitor, loader and RAM program format (needed by NTF and the games; DL-002 storage commands).

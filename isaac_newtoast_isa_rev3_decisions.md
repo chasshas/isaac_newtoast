@@ -1,6 +1,6 @@
 # Unit 1 ISA — rev 3 decisions (designer proposal)
 
-Status: proposal (file = rev 4: rev 3 decisions + rev 4 additions below). ISA team signs off. Current: 73 instruction lines, 46 mnemonics, 71/256 opcodes, 18,000/65,536 encodings, 0 overlaps.
+Status: proposal (file = rev 4: rev 3 decisions + rev 4 additions below). ISA team signs off. Current (after DL-010): 76 instruction lines, 46 mnemonics, 74/256 opcodes, 18,768/65,536 encodings, 0 overlaps.
 
 | Q | Topic | Decision | Why | HW impact / check |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@ Status: proposal (file = rev 4: rev 3 decisions + rev 4 additions below). ISA te
 
 ## Emulator / assembler status
 
-- 73 instruction lines parsed from `isaac_newtoast.isa`. Zero overlaps.
+- 76 instruction lines parsed from `isaac_newtoast.isa` (73 before DL-010). Zero overlaps.
 - Rev 3 test set (9 tests at the time; current count: see tools/loop.sh): ALU, loop/branch, IO store, CALLP/RET, IRQ+RTI, NMI, IO vs stack placement.
 - Not verified: the real checker (no checker file provided); cycle counts are from the step= estimates, not from microcode.
 
@@ -52,7 +52,7 @@ Status: proposal (file = rev 4: rev 3 decisions + rev 4 additions below). ISA te
 | 0xFE | BRK | doc 6 (선택) | Software interrupt: pushes PC, F; I<-0; vector 0x0008. Shares IRQ entry. |
 | macro | INC A, DEC A, NOT A | Q7 | Assembler rewrites to ADD A,#1 / SUB A,#1 / XOR A,#0xFF. NEG A not added (needs 2 instructions). |
 
-Counts after rev 4 (DEC removed): 73 instruction lines, 46 mnemonics.
+Counts after rev 4 (DEC removed): 73 lines, 46 mnemonics; after DL-010 (register shifts): 76 instruction lines, 46 mnemonics.
 Test count: checked by tests/doccheck.py against `python3 tests/test_cpu.py`. Rules check: PASS. Added after review: odd-address rejection (instructions, branch and CALLP targets); inv bit applied to OR/XOR.
 
 ## B2 decision (ALU timing): option 1 adopted
@@ -172,7 +172,7 @@ Ports used by the emulator: +0x00-+0x1F (device hooks). Fast variables: +0x20-+0
 - Decision: keep DEC p OUT of rev 4. Opcode 0x57 stays reserved. Revisit only if games need reverse loops and owner accepts buying 193 x6.
 
 ### Impact
-- Opcode count, encodings: unchanged (71/256, 18,000/65,536).
+- Opcode count, encodings: unchanged at the time (71 of 256 opcodes, 18,000 of 65,536 encodings).
 - Cycle counts: SHL, ROL, ROR +1 step.
 
 ## Round 2 follow-up (2026-12-02, builder resolved)
@@ -391,3 +391,11 @@ Owner decision: programs are written in Fortran with pointer and port extensions
 - Branches: emitted symbolic, "crosses page" assembler errors turn that branch into the long form and the program is assembled again (a long branch that would straddle a page is moved with `ALIGN 256`). The compiler keeps X dead across every branch because the long form clobbers X.
 - Verified by loop stage `ntf` (`tests/ntf_check.py`): 50 programs in `tests/ntf` + `examples`, 600 random integer expressions and 450 random comparisons against a Python model, `examples/snake.f90` against `tests/game_sim.asm` (same VRAM/port writes), microcode lockstep on 7 compiled programs.
 - ISA proposals A (ALU A,[X]/[Y]), B (INC/DEC r), C (ALU A,[IO:k]), D (CALLP page latch) were only measured on compiled code (`tools/profile_ntf.py`, numbers in compiler/REPORT.md); none is implemented.
+
+## Register shifts and ISA change policy 2026-12-03 (DL-010)
+Owner decision: the ISA may change after the freeze; each change gets a review, a new revision number and a decision-log entry, and an incompatible change lists every program and tool it affects (replaces "after freeze: reserved opcodes / bits only").
+- New: SHR r 0x3D, ROR r 0x3E, SWAP r 0x3F (format SHF_R, operand `---- -rrr`, register field direct to the read decoder). A <- op(r), r unchanged, A destroyed, flags as the A form computed on r (C = old r0). 4 steps: A <- r (flags kept), then the existing A-form step.
+- SHL r / ROL r are assembler aliases of ADD r,r / ADC r,r (ALU_RR, 5 steps, C = old r7). No opcode.
+- No hardware change: the step-2 register read (BUS=REG, RD=OPLO) is the TRA path; no new control signal; microcode ROM rows for 0x3D-0x3F already exist (they held HLT). Added to rev 4 before sign-off; rev 4 programs are unaffected (they never used 0x3D-0x3F).
+- Rejected: register field in the operand of the existing 0x38-0x3C opcodes (the microcode ROM does not see the operand, and operand 0 = R0 would change every existing SHL); in-place r <- op(r) forms (one more step, and five forms need eight opcodes outside the shift group).
+- Verified: unit test test_register_shifts_dl010, microcode lockstep and pipeline check, decode vs ISA over all encodings, disassembler round trip (tools/loop.sh).
