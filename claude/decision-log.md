@@ -561,25 +561,25 @@ DL-002 (port map), DL-004 (write path, VBUSY) and DL-006 (palette, font RAM, scr
 
 ---
 
-## DL-014 — 2026-12-03 — DRAFT (not decided): Isaac Newtoast: register loads through a pointer, I/O value test
+## DL-014 — 2026-12-03 — Isaac Newtoast: register loads through a pointer, I/O value test
 
-**Status: DRAFT for review.** Nothing here is decided until the crew reviews it and the owner accepts it (DL-010). Branch `draft/ld-r-p-value-test`.
+**Status: accepted by the owner 2026-12-04** (DL-010), as proposed after two crew reviews (PR #1), including the mnemonic `TSTV` and its opcode 0x48. The option (a) setup step for 0x50/0x51 was decided on 2026-12-03 (below).
 
 **Components:** Isaac Newtoast (ISA), microcode image (alias TBD), assembler/emulator (alias TBD), first machine (alias TBD)
 
 ### Context
 After DL-011 and DL-012, a review listed what can still be added with new microcode ROM rows only. Two candidates replace frequent instruction pairs in existing code: `LD [p]` + `TAR r` (register load through a pointer) and `LD [IO:k]` + a branch (status polling that destroys A). Static counts over `lib/`, both games and `build/*.asm` (6,164 instruction lines): 36 `LD [p]; TAR r` pairs plus 4 two-byte pointer loads, and 74 `LD [IO:k]; Bcc` pairs.
 
-### Proposed
+### Decided
 
-| Item | Proposal |
+| Item | Decision |
 |---|---|
 | LD r,[p] / LD r,[p+] | **0x78–0x7F / 0x80–0x87**: r = opcode b2–b0 (register write select `WR=OPC`, as LD r,[IO:k]), operand b0 = pointer, other operand bits reserved. Microcode: address-setup step `ADDR=PTR`, then `ADDR=PTR BUS=MEM DEST=REG WR=OPC` (0x80–0x87 add `COUNT=PTR+` in the read step). 4 steps. Flags and A unchanged. `LD A,[p]` keeps 0x50/0x51 (sets Z N). The assembler rejects `LD XL,[X+]`, `LD XH,[X+]`, `LD YL,[Y+]`, `LD YH,[Y+]` (the pointer byte would load and count on the same edge) and a bare pointer (`LD R0,X`) |
-| TSTV [IO:k] | **0x48** (mnemonic **PROPOSED**; `TST` already means "flags of A AND x" with C cleared): Z and N from the byte read; A, C and I unchanged; nothing written. Microcode: `ADDR=IO`, then `ADDR=IO BUS=MEM FLAG=NZ` with no bus destination (as CMP, the result latch captures the bus, R2-B2). 4 steps |
+| TSTV [IO:k] | **0x48** (mnemonic `TSTV`; `TST` already means "flags of A AND x" with C cleared): Z and N from the byte read; A, C and I unchanged; nothing written. Microcode: `ADDR=IO`, then `ADDR=IO BUS=MEM FLAG=NZ` with no bus destination (as CMP, the result latch captures the bus, R2-B2). 4 steps |
 | Undefined encodings | `LD XL,[X+]` / `LD XH,[X+]` (0x84/0x85 with operand b0 = 0) and `LD YL,[Y+]` / `LD YH,[Y+]` (0x86/0x87 with b0 = 1) are listed as undefined in freeze note 5. The assembler rejects them, the disassembler shows them as `DB` marked undefined, and the emulator records the first one in `CPU.undefined` (checked by `tests/game_sim.py` and `tests/ntf_check.py`). The emulator and the microcode model let the count win; on the hardware the result is undefined |
 | Hardware requirement | The result latch (R2-B2) and the N flip-flop must be clocked from the FLAG decode, independent of the DEST field. TSTV is the first row that sets flags from a memory read with no bus destination (`FLAG=NZ`, `DEST=NONE`). Flag rows with no destination already exist for ALU results (TST #imm 0x21, CMP #imm 0x2F, CMP r,r 0x37, CMP A,[IO:k] 0x77, all `FLAG=ALU_NZC`), so this is not new, but it becomes a written requirement for the schematics |
-| Revision | Would be added to rev 4 before the owner's sign-off. Additive: 0x48 and 0x78–0x87 run HLT today; no program uses them. Reserved opcodes 0x17, 0x1C–0x1E, 0x57 untouched. `tests/spec_probe.py` "unused opcode" probe moves from 0x78 to 0x88 |
-| Hardware | None. Counts with the draft: 114 instruction lines, 51 mnemonics (+TSTV), 115/256 opcodes, 28,912/65,536 encodings |
+| Revision | Added to rev 4 before the owner's sign-off. Additive: 0x48 and 0x78–0x87 run HLT today; no program uses them. Reserved opcodes 0x17, 0x1C–0x1E, 0x57 untouched. `tests/spec_probe.py` "unused opcode" probe moves from 0x78 to 0x88 |
+| Hardware | None. Counts: 114 instruction lines, 51 mnemonics (+TSTV), 115/256 opcodes, 28,912/65,536 encodings |
 
 ### Rationale
 - **LD r,[p]:** one instruction instead of `LD [p]` + `TAR r` (4 + 3 steps with the option (a) setup step), keeps A and the flags, and loads a pointer from a table in two instructions (`LD YL,[X+]` / `LD YH,[X+]`). The register cannot go in operand b5–b3 as for ST r,[p]: the WR field has no operand-middle select, so r sits in the opcode (16 opcodes).
@@ -588,7 +588,7 @@ After DL-011 and DL-012, a review listed what can still be added with new microc
 - **Timing** (`tests/timing_b2.py`, required rows, address set up one step earlier, figures from `tests/datasheets/`): RAM -> register R0–R3 45 + 45 + 23 + 23 + 50 (CS18LV02565-70 tOE) + 25 (574 setup) = 211/250 ns; RAM -> pointer byte XL..YH 45 + 45 + 23 + 23 + 50 + 38 (SN74HC161 data setup before CLK) = 224 (+26); flash table -> pointer byte 45 + 45 + 23 + 23 + 35 (SST39SF010A TOE) + 38 = 209; fast RAM -> flags 211 (74HC74 setup 25); port -> flags 45 + 45 + 58 + 25 = 173. Same RAM /OE gating assumption as the DL-011 amendment (two gate levels). Flash /OE gating is not decided anywhere: the flash row assumes the same two gate levels (conservative, since flash needs no I/O-hole term). For XL..YH the destination is the pointer counter's parallel load: SN74HC161 (TI SCLS297D, saved in `tests/datasheets/`) at 4.5 V, −40..85 °C: data setup 38 ns, /LOAD setup 34 ns (decode path, not critical), hold 0 ns. The same figure applied to existing loads into the pointers: POP p (0x67, RAM read right after the address switch to SP) 45 + 58 + 23 + 70 + 38 = 234/250 (+16; 243, +7, with the address bus at 150 pF); LD XL..YH,[IO:k] from a port 45 + 45 + 58 + 38 = 186. All pass; rows added to `tests/timing_b2.py`.
 
 ### Owner decision 2026-12-03: setup step for LD A,[p] / [p+] (0x50/0x51), option (a)
-**Decided by the owner** (the rest of this entry is still a draft). `LD A,[p]` / `[p+]` get the address-setup step: `ADDR=PTR`, then `ADDR=PTR BUS=MEM DEST=A FLAG=NZ` (0x51 counts in the read step). 3 -> 4 steps; semantics and flags unchanged. After this, every read through a pointer or `[IO:k]` has a setup step (R3-B1 rule, no exceptions; stack reads through SP are not affected, the stack never lives in the I/O page).
+**Decided by the owner** (the rest of this entry was accepted on 2026-12-04). `LD A,[p]` / `[p+]` get the address-setup step: `ADDR=PTR`, then `ADDR=PTR BUS=MEM DEST=A FLAG=NZ` (0x51 counts in the read step). 3 -> 4 steps; semantics and flags unchanged. After this, every read through a pointer or `[IO:k]` has a setup step (R3-B1 rule, no exceptions; stack reads through SP are not affected, the stack never lives in the I/O page).
 
 Why: the old 3-step `LD A,[p]` reading the I/O page through a pointer fails timing with the modelled hole decode (294/250 ns; even a one-level hole decode gives 248, +2). With the setup step: port -> A 173/250 ns, RAM -> A 211/250 ns (required rows in `tests/timing_b2.py`). Measured on the emulator before the change (dynamic counts, main program, full runs):
 
@@ -608,14 +608,14 @@ Rejected: (b) keep 3 steps with a rule "ports only through `[IO:k]`": cannot be 
 - **LD r,[p] without a setup step** (3 steps): fails on an I/O-page pointer, same as 0x50/0x51 today.
 - **r in operand b5–b3** (one opcode pair): needs a new WR select value (a 2-bit field that is full), so a hardware change.
 - **TST [IO:k] as the spelling:** reads as the existing A-AND test and clears C in that form.
-- **TSTV r, TSTV [p], PUSH #imm, ALU A,POP, JMP [p+]:** possible with ROM rows only, but few or no uses in existing code (static hits: TSTV r 3, TSTV [p] 14, PUSH #imm 4, ALU A,POP 0; JMP [p+] not counted, jump tables are covered by LD r,[p+]). Not in this draft.
+- **TSTV r, TSTV [p], PUSH #imm, ALU A,POP, JMP [p+]:** possible with ROM rows only, but few or no uses in existing code (static hits: TSTV r 3, TSTV [p] 14, PUSH #imm 4, ALU A,POP 0; JMP [p+] not counted, jump tables are covered by LD r,[p+]). Not in this entry.
 
-### Consequences / follow-ups (if accepted)
+### Consequences / follow-ups
 - Reprogram the microcode flash from the new images (rom0..rom3 change; the 0x50/0x51 rows change with option (a) too).
-- Verified 2026-12-04: all 15 `tools/loop.sh` stages pass with DejaVu Sans Mono 2.35 mapped to the scripts' Linux font path; doom8v3 regenerated its assets byte-identical to the committed `.inc` files.
+- Verified 2026-12-04: all 15 `tools/loop.sh` stages pass with DejaVu Sans Mono 2.35 mapped to the scripts' Linux font path; doom8v3 regenerated its assets byte-identical to the committed `.inc` files. Repeated independently 2026-12-04 on Linux with the system DejaVu Sans Mono (no font mapping): 15/15 stages pass.
 - Pointer writes into the I/O page were reviewed with this entry and turned out to be a separate, existing issue (stores and pushes that switch the address source in the write step); moved to "Open items" below. It does not block this entry.
-- Updated in the draft: `isaac_newtoast.isa`, `isaac_newtoast.py` (decode, execute, assembler checks, flag lint), `microcode.py`, `tools/disasm.py`, `tests/test_cpu.py` (3 new `test_dl014_*`), `tests/spec_probe.py`, `tests/timing_b2.py`, `ASSEMBLER.md`, `isaac_newtoast_opcode_plan.md`, `isaac_newtoast_isa_rev3_decisions.md`, registry, README, hand-over, `build/` images and tables.
-- Backlog: NTF and the games can use LD r,[p] and TSTV (not done in the draft).
+- Updated: `isaac_newtoast.isa`, `isaac_newtoast.py` (decode, execute, assembler checks, flag lint), `microcode.py`, `tools/disasm.py`, `tests/test_cpu.py` (3 new `test_dl014_*`), `tests/spec_probe.py`, `tests/timing_b2.py`, `ASSEMBLER.md`, `isaac_newtoast_opcode_plan.md`, `isaac_newtoast_isa_rev3_decisions.md`, registry, README, hand-over, `build/` images and tables.
+- Backlog: NTF and the games can use LD r,[p] and TSTV (not done yet).
 - Done 2026-12-03 (review item): TI SN74HC161 datasheet saved in `tests/datasheets/sn74hc161.txt`; the XL..YH load rows now use its 38 ns data setup (margin 26 ns, was a 25 ns placeholder).
 
 ---
@@ -625,7 +625,7 @@ Rejected: (b) keep 3 steps with a rule "ports only through `[IO:k]`": cannot be 
 - Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).
 - Palette entry format for the full card (phase-1 card: RGB332, DL-006).
 - **Port write strobe vs address change (found 2026-12-03, owner decision needed).** Stores that switch the address source in the write step: pointer stores `ST [p]` / `[p+]`, `ST r,[p]` / `[p+]` (0x52, 0x53, 0x58, 0x59) and SP pushes (0x19 CALL p, 0x1A CALLP, 0x60 PUSH r, 0x62 PUSH A, 0x64 PUSHF, 0x66 PUSH p, 0xFE BRK, interrupt entry). The second-half write strobe (R3-S3) needs the port write select settled by 125 ns; with the address valid at 103 ns, the modelled I/O-hole decode (3 gate levels, 69 ns) and the port 138 (39 ns) it settles at 211 ns (`tests/timing_b2.py`, report-only row, −86 ns). Two consequences: a pointer store into 0xFF00–0xFF1F gets a late, short strobe; and during the address change of *any* such store the hole decode can glitch (several address bits change at once, e.g. code at 0x7Fxx storing to 0xFF20), and a phase-qualified strobe passes the glitch, so a port (e.g. VDATA with auto-increment) could see a spurious write. `[IO:k]` stores have a setup step and pass (90/125 ns). Measured: no pointer store into the port range in doom8, doom8v3 or the snake loop. Options: (w1) address-setup step for the four pointer stores (4 -> 5 steps; +1.42 % clock steps in doom8, +1.21 % in doom8v3), which leaves the push glitch risk; (w2) hardware requirement: qualify port write strobes also with the pre-decoded `ADDR=IO` enable (valid 45 ns after the edge, stable for the step), so only `[IO:k]` stores can write a port; no step cost, removes the glitch risk for pushes too, but pointer stores into 0xFF00–0xFF1F no longer reach a port (spec change: freeze note 11, emulator, `ST [X]` behaviour); (w3) both. Not caused by DL-014.
-- ISA: Isaac Newtoast rev 4 is a freeze candidate (alignment, opcode map, addressing modes, instruction-start bit all specified; register shifts added by DL-010, memory ALU forms, TFA/TAF, ST r,[p], LD r,[IO:k] added by DL-011; ALU A,[IO:k], ST F / LD F added by DL-012); owner sign-off and DL-007 pending (DL-009). Changes after the freeze follow DL-010.
+- ISA: Isaac Newtoast rev 4 is a freeze candidate (alignment, opcode map, addressing modes, instruction-start bit all specified; register shifts added by DL-010, memory ALU forms, TFA/TAF, ST r,[p], LD r,[IO:k] added by DL-011; ALU A,[IO:k], ST F / LD F added by DL-012; LD r,[p] / [p+], TSTV [IO:k] and the 0x50/0x51 setup step by DL-014); owner sign-off and DL-007 pending (DL-009). Changes after the freeze follow DL-010.
 - Memory map, including vector locations and IO_BASE (proposed in Isaac Newtoast rev 4; logged with DL-007).
 - Interrupt sources, IRQ acknowledge format and bus pins for phase 2 (DL-008 reserves them).
 - Program delivery: monitor, loader and RAM program format (needed by NTF and the games; DL-002 storage commands).

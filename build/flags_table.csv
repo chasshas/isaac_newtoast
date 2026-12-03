@@ -62,7 +62,7 @@ opcode,mnemonic,Z,N,C,I,note
 45,TAF,bus,bus,bus,bus,loads Z C N and I from A b0-b3
 46,STF,-,-,-,-,[IO:k] <- F (b4-b7 = 0); flags unchanged
 47,LDF,bus,bus,bus,bus,loads Z C N and I from the byte read (like POPF)
-48,TSTV,*,*,-,-,"Z N from the byte read; C, I and A unchanged (DL-014 draft)"
+48,TSTV,*,*,-,-,"Z N from the byte read; C, I and A unchanged (DL-014)"
 50,LD,*,*,-,-,
 51,LD,*,*,-,-,
 52,ST,-,-,-,-,

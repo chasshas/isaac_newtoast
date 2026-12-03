@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Timing check, rev 4 (R2-B1, R2-B2, R3-B1, R3-S1, R3-S4, DL-011, DL-014 draft).
+"""Timing check, rev 4 (R2-B1, R2-B2, R3-B1, R3-S1, R3-S4, DL-011, DL-014).
 
 Delays: TI SN74HC family, VCC 4.5 V, -40..85 C MAX column, CL 50 pF unless a
 row says otherwise. Datasheet text in tests/datasheets/. Rows marked
@@ -88,7 +88,7 @@ IO_PTR_READ = ADDR_VALID + IO_HOLE_DECODE + [("138 enable->Y (port read select)"
 IO_PTR_READ_MIN = ADDR_VALID + IO_HOLE_DECODE[-1:] + IO_PTR_READ[-3:]
 IO_PTR_ALU_4STEP = IO_PTR_READ[:-1] + [("86 invert B", 25, "sn74hc86"), ("574 setup (B latch)", 25, "sn74hc574")]
 IO_PTR_ALU_5STEP = IO_READ[:-1] + [("86 invert B", 25, "sn74hc86"), ("574 setup (B latch)", 25, "sn74hc574")]
-# ---------------------------------------------------------------- DL-014 DRAFT: LD r,[p] / [p+], TSTV [IO:k]
+# ---------------------------------------------------------------- DL-014: LD r,[p] / [p+], TSTV [IO:k]
 # Both have an address-setup step, so the read step sees only the read-enable path (same /OE model as above).
 # Destination: register file 574 (R0-R3) or, for XL..YH, the pointer counter's parallel load
 # (SN74HC161 tsu A-D before CLK 38 ns at 4.5 V, -40..85 C; /LOAD tsu 34 ns is on the decode path, not the data path).
@@ -207,7 +207,7 @@ def main():
     print("  RAM /CE (NOT A15) and the address are valid from the setup step, so tACE/tAA are not in this path.")
     print("  RAM tOE is quoted at the datasheet AC test load; data-bus loading beyond it is not modelled.")
     print("  Same path: DL-012 ALU A,[IO:k] on fast RAM (k >= 0x20), which has the setup step too.")
-    print("\n-- DL-014 DRAFT: LD r,[p] / [p+] (0x78-0x87), TSTV [IO:k] (0x48), address set up one step earlier --")
+    print("\n-- DL-014: LD r,[p] / [p+] (0x78-0x87), TSTV [IO:k] (0x48), address set up one step earlier --")
     res["dl014_mem_to_reg"] = show("RAM -> register R0-R3 (LD r,[p] / [p+])", MEM_TO_REG_SET_UP, BUDGET)
     res["dl014_mem_to_ptr"] = show("RAM -> pointer byte XL..YH (LD r,[p] / [p+], 161 load)", MEM_TO_PTR_SET_UP, BUDGET)
     res["dl014_flash_to_reg"] = show("flash -> pointer byte (LD r,[p] on a ROM table, worst destination)",

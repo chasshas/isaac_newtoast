@@ -6,9 +6,9 @@ import isaac_newtoast as cpu  # noqa: E402
 
 
 def test_isa_parse_counts():
-    assert len(cpu.INSTRS) == 114, len(cpu.INSTRS)   # +3 SHR/ROR/SWAP r (DL-010); +25 DL-011; +10 DL-012; +3 DL-014 draft
+    assert len(cpu.INSTRS) == 114, len(cpu.INSTRS)   # +3 SHR/ROR/SWAP r (DL-010); +25 DL-011; +10 DL-012; +3 DL-014
     names = {i.name for i in cpu.INSTRS}
-    assert len(names) == 51, len(names)   # DL-011: +TFA, TAF; DL-012: +STF, LDF (ST F / LD F); DL-014 draft: +TSTV
+    assert len(names) == 51, len(names)   # DL-011: +TFA, TAF; DL-012: +STF, LDF (ST F / LD F); DL-014: +TSTV
 
 
 def test_no_overlaps():
@@ -1099,7 +1099,7 @@ def test_dl012_microcode_rows_and_lockstep():
 
 
 def test_dl014_ld_register_through_pointer():
-    # DRAFT: 0x78-0x7F LD r,[p], 0x80-0x87 LD r,[p+]; r = opcode b2-b0, operand b0 = pointer
+    # DL-014: 0x78-0x7F LD r,[p], 0x80-0x87 LD r,[p+]; r = opcode b2-b0, operand b0 = pointer
     assert _words("LD R0,[X]\nLD R3,[Y]\nLD XH,[Y]\nLD R1,[X+]\nLD YH,[X+]\nLD XL,[Y+]\nHLT\n") == \
         [0x7800, 0x7B01, 0x7D01, 0x8100, 0x8700, 0x8401, 0xFF00]
     for bad in ("LD R0,X", "LD R1,Y+", "LD XL,[X+]", "LD XH,[X+]", "LD YL,[Y+]", "LD YH,[Y+]"):
@@ -1136,7 +1136,7 @@ def test_dl014_ld_register_through_pointer():
 
 
 def test_dl014_tstv_io():
-    # DRAFT: 0x48 TSTV [IO:k] (mnemonic PROPOSED): Z N from the byte, A C I unchanged, nothing written
+    # DL-014: 0x48 TSTV [IO:k]: Z N from the byte, A C I unchanged, nothing written
     assert _words("TSTV [IO:0x05]\nTSTV [IO:0x40]\nHLT\n") == [0x4805, 0x4840, 0xFF00]
     def run(v, pre=""):
         m, _, _ = cpu.assemble(pre + "TSTV [IO:0x05]\nHLT\n")

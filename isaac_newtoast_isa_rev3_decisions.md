@@ -1,6 +1,6 @@
 # Unit 1 ISA — rev 3 decisions (designer proposal)
 
-Status: proposal (file = rev 4: rev 3 decisions + rev 4 additions below). ISA team signs off. Current (after DL-012 and the DL-014 draft): 114 instruction lines, 51 mnemonics, 115/256 opcodes, 28,912/65536 encodings, 0 overlaps.
+Status: proposal (file = rev 4: rev 3 decisions + rev 4 additions below). ISA team signs off. Current (after DL-014): 114 instruction lines, 51 mnemonics, 115/256 opcodes, 28,912/65536 encodings, 0 overlaps.
 
 | Q | Topic | Decision | Why | HW impact / check |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@ Status: proposal (file = rev 4: rev 3 decisions + rev 4 additions below). ISA te
 
 ## Emulator / assembler status
 
-- 114 instruction lines parsed from `isaac_newtoast.isa` (73 lines before DL-010, 76 before DL-011, 101 before DL-012, 111 before the DL-014 draft). Zero overlaps.
+- 114 instruction lines parsed from `isaac_newtoast.isa` (73 lines before DL-010, 76 before DL-011, 101 before DL-012, 111 before DL-014). Zero overlaps.
 - Rev 3 test set (9 tests at the time; current count: see tools/loop.sh): ALU, loop/branch, IO store, CALLP/RET, IRQ+RTI, NMI, IO vs stack placement.
 - Not verified: the real checker (no checker file provided); cycle counts are from the step= estimates, not from microcode.
 
@@ -52,7 +52,7 @@ Status: proposal (file = rev 4: rev 3 decisions + rev 4 additions below). ISA te
 | 0xFE | BRK | doc 6 (선택) | Software interrupt: pushes PC, F; I<-0; vector 0x0008. Shares IRQ entry. |
 | macro | INC A, DEC A, NOT A | Q7 | Assembler rewrites to ADD A,#1 / SUB A,#1 / XOR A,#0xFF. NEG A not added (needs 2 instructions). |
 
-Counts after rev 4 (DEC removed): 73 lines, 46 mnemonics; after DL-010 (register shifts): 76 lines, 46 mnemonics; after DL-011: 101 lines, 48 mnemonics; after DL-012: 111 lines, 50 mnemonics; with the DL-014 draft: 114 instruction lines, 51 mnemonics.
+Counts after rev 4 (DEC removed): 73 lines, 46 mnemonics; after DL-010 (register shifts): 76 lines, 46 mnemonics; after DL-011: 101 lines, 48 mnemonics; after DL-012: 111 lines, 50 mnemonics; after DL-014: 114 instruction lines, 51 mnemonics.
 Test count: checked by tests/doccheck.py against `python3 tests/test_cpu.py`. Rules check: PASS. Added after review: odd-address rejection (instructions, branch and CALLP targets); inv bit applied to OR/XOR.
 
 ## B2 decision (ALU timing): option 1 adopted
@@ -417,10 +417,10 @@ Owner delegated the choice; recommended option adopted. New microcode ROM rows o
 - Rejected: JPP [IO:k] (niche), ST r,[IO:k] and ST #imm,[IO:k] (the operand is k, no field left), INC [IO:k] (the ALU always takes A), 16-bit pointer load from [IO:k] (no k+1 path).
 - Verified: unit tests test_dl012_*, microcode lockstep and pipeline check from ROM images, decode vs ISA, disassembler round trip (tools/loop.sh). See claude/decision-log.md DL-012.
 
-## Pointer register loads and I/O value test 2026-12-03 (DL-014 DRAFT, not decided)
-Draft for review on branch `draft/ld-r-p-value-test`. New microcode ROM rows only (no new control signal, field or part).
+## Pointer register loads and I/O value test 2026-12-03 (DL-014, accepted by the owner 2026-12-04)
+New microcode ROM rows only (no new control signal, field or part).
 - 0x78-0x7F LD r,[p] and 0x80-0x87 LD r,[p+]: r in opcode b2-b0 (register write select WR=OPC, as LD r,[IO:k]); pointer in operand b0. 4 steps: address setup (ADDR = p), then r <- [p] (0x80-0x87 count p in the read step). Flags and A unchanged. `LD XL,[X+]`, `LD XH,[X+]`, `LD YL,[Y+]`, `LD YH,[Y+]` are rejected by the assembler (the pointer byte would load and count on the same edge). The register cannot sit in operand b5-b3 as for ST r,[p], because WR has no operand-middle select.
-- 0x48 TSTV [IO:k] (mnemonic PROPOSED): Z and N from the byte read, A, C and I unchanged, nothing written (FLAG=NZ with no bus destination, as CMP). 4 steps: address setup, then read.
+- 0x48 TSTV [IO:k]: Z and N from the byte read, A, C and I unchanged, nothing written (FLAG=NZ with no bus destination, as CMP). 4 steps: address setup, then read.
 - Timing (tests/timing_b2.py, address set up one step earlier): RAM -> R0-R3 211/250 ns, RAM -> XL..YH 224 (SN74HC161 data setup 38 ns), flash table -> XL..YH 209, fast RAM -> flags 211, port -> flags 173. Existing POP p into XL/YL: 234 (243 at 150 pF).
 - Decided by the owner 2026-12-03 (option a): LD A,[p] / [p+] (0x50/0x51) get an address-setup step, 3 -> 4 steps; the old 3-step read of a port through a pointer was 294/250 ns, now 173 (RAM 211). See DL-014 in claude/decision-log.md.
 
