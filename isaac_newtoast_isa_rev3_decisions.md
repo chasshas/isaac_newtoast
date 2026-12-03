@@ -92,7 +92,7 @@ Test count: checked by tests/doccheck.py against `python3 tests/test_cpu.py`. Ru
 - N and C stay same-step (verified, pass).
 - Microcode: one extra step for flag-only results (CMP/TST) is NOT needed with the result latch; confirm during microcode design.
 
-## Memory map (rev 4, DECIDED by builder 2026-12-02; interface, owner sign-off pending)
+## Memory map (rev 4, DECIDED by builder 2026-12-02; frozen by the owner's sign-off 2026-12-04, DL-007)
 
 | Range | Use | Notes |
 |---|---|---|

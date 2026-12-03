@@ -1,7 +1,7 @@
 ; =====================================================================
 ; MACROHARD - first machine (exhibition 1) - ISA rev 4 (Isaac Newtoast)
 ; File:    isaac_newtoast.isa
-; Status:  rev 4 FREEZE CANDIDATE 2026-12-03 (owner sign-off pending).
+; Status:  rev 4 FROZEN 2026-12-04 (owner sign-off, DL-007).
 ;          The ISA may still change after the freeze (DL-010): each change gets
 ;          a review, a new ISA revision number and a decision-log entry, and an
 ;          incompatible change lists every program and tool it affects.
@@ -19,8 +19,9 @@
 ;          DL-016 (2026-12-04): ports only through [IO:k] (reads too), port
 ;          select from IRL; 0xFF00-0xFF1F is RAM for pointers and SP; the
 ;          setup steps of LD A,[p], LD r,[p], LD/ST [IO:k], LD F, ST F, TSTV go.
-; Basis:   decision log DL-001..DL-006 and DL-008..DL-016, DL-007 draft
-;          (decision-log-with-dl007.md, not yet in claude/decision-log.md), requirements
+;          Signed off by the owner 2026-12-04 (DL-007).
+; Basis:   decision log DL-001..DL-016 (DL-007 = the freeze; its 2026-12-02
+;          draft is kept in decision-log-with-dl007.md), requirements
 ;          document "1호기 ISA 요구사항" (2026-12-02). Reasoning and review
 ;          history: isaac_newtoast_isa_rev3_decisions.md.
 ;
@@ -69,12 +70,13 @@
 ;     the emulator records the first one in CPU.undefined.
 ;  6. WAI is defined but has no wake source in exhibition 1 (DL-008);
 ;     the assembler warns.
-;  7. Frozen with the ISA at the rev 4 sign-off (logged in DL-007; until then
-;     the decision log lists them as open): memory map (ROM 0x0000-0x7FFF, RAM 0x8000-0xFEFF,
-;     ports 0xFF00-0xFF1F, fast page 0xFF20-0xFFFF), IO_BASE 0xFF00,
+;  7. Frozen with the ISA at the rev 4 sign-off (DL-007, 2026-12-04):
+;     memory map (ROM 0x0000-0x7FFF, RAM 0x8000-0xFEFF, ports 0xFF00-0xFF1F
+;     via [IO:k] only, fast page 0xFF20-0xFFFF), IO_BASE 0xFF00,
 ;     CALLP page 0x80 (RAM 0x8000-0x80FF: hot helpers, the loader or monitor
 ;     fills it; ROM services use BRK #k), vectors RESET 0x0000 / IRQ 0x0008 / NMI 0x0010,
-;     X caller-saved / Y callee-saved.
+;     X caller-saved / Y callee-saved. Ports +0xA JOY, +0xB SOUND,
+;     +0xC TONE, +0xD JOY2 (DL-007); +0x0F held for IRQ_ACK (phase 2).
 ;     STATUS (+0x07): b0 TXBUSY, b1 RXRDY, b2 VBLANK, b3 ERR, b4 VBUSY,
 ;     b7 BUSY = TXBUSY | VBUSY (wait loop: LD A,[IO:STATUS] / BMI wait).
 ;  8. Canonical assembler syntax: "ST [IO:k]", "TST #imm", "SHL" style
@@ -84,9 +86,8 @@
 ;  9. INC p carries into the high byte (no 256-byte wrap).
 ; 10. The monitor fills unused RAM with 0xFF (HLT) at boot, so a crash
 ;     halts instead of sliding into the I/O page.
-; 11. Pointer post-increment ([p+], INC p) runs past 0xFEFF into the I/O
-;     window: no buffer may end at 0xFEFF (stack top is there anyway).
-;     DL-016 (replaces the DL-015 wording): only [IO:k] instructions with
+; 11. Pointer post-increment ([p+], INC p) runs past 0xFEFF into
+;     0xFF00-0xFF1F. DL-016 (replaces the DL-015 wording): only [IO:k] instructions with
 ;     k < 0x20 reach a port, for reads and writes. Every access through a
 ;     pointer, SP or PC goes to memory: 0xFF00-0xFF1F is 32 bytes of ordinary
 ;     RAM there, and [IO:k] with k < 0x20 never touches that RAM. So a [p+]
@@ -144,7 +145,7 @@ format CTL            = 0000 0fff | ---- ----   ; implied, no operand
 format LDI_R          = 0000 1rrr | iiii iiii   ; register in OPCODE [Q2]
 format BR             = 0001 0ccc | tttt tttt   ; ccc -> 74HC151 select
 format JMPP    direct = 0001 10ff | ---- ---p   ; PC or SP <- pointer
-; ALU A,r: one opcode, operand-direct (requirements doc, DL-007 draft, not yet in claude/decision-log.md)
+; ALU A,r: one opcode, operand-direct (requirements doc, DL-007)
 ;   b7-b6 result select (74HC153): 00 ADD, 01 AND, 10 OR, 11 XOR
 ;   b5    invert B (74HC86)
 ;   b4    carry-in from C  (b4 = 0: carry-in = b5)
@@ -210,7 +211,7 @@ MOV   JMPP f=11  steps=4                  ; SP <- p      (MOV SP,X) [Q14]
 ; B2 (rev 4): B operand latched (74HC574) before the adders. ALU_R/ALU_I/TST = 4 steps,
 ; ALU_RR = 5 steps. SHL/ROL 4 steps (adder path), SHR/ROR/SWAP 3 steps (wired 245),
 ; SHR/ROR/SWAP r 4 steps (A <- r, then the A form).
-; --- ALU A,r: one opcode 0x20, operand-direct (DL-007 draft, not yet logged) [Q5]
+; --- ALU A,r: one opcode 0x20, operand-direct (DL-007) [Q5]
 ;              ss i c w
 ADD   ALU_R f=00000 steps=4               ; A <- A + r
 ADC   ALU_R f=00010 steps=4               ; A <- A + r + C
