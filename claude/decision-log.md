@@ -1,0 +1,416 @@
+# MACROHARD Decision Log
+
+Aliases assigned so far: **Isaac Newtoast** (ISA of the first machine, DL-009). Other components have no aliases yet and are referred to by function ("CPU board", "video board") until aliases are assigned. Registry: `claude/component-registry.md`.
+
+---
+
+## DL-001 — 2026-11-29 — First machine: baseline architecture
+
+**Components:** first machine (alias TBD), CPU board (alias TBD), video board (alias TBD)
+
+### Decided earlier (carried in as given)
+
+**CPU**
+- 8-bit data bus, 16-bit address space (memory-mapped ROM/RAM/IO; absolute addresses reached via address registers)
+- 16-bit fixed-length instructions: 8-bit opcode + 8-bit operand
+- 4 general-purpose 8-bit registers
+- 2 address registers, 16-bit
+- Flags, PC, SP: one each
+- Interrupt support
+
+**Video**
+- Text mode and tile mode, 8x8 cells, user-definable glyphs/tiles
+- Text mode is a special case of tile mode
+- Character set: modified ASCII for TUI use
+- Target: 320x240 color, VGA or parallel TFT output
+- Clock independent of the CPU; dedicated VRAM
+
+### Decided 2026-11-29
+
+| Item | Decision |
+|---|---|
+| Register model | Accumulator A is separate from the 4 GPRs (5 x 8-bit data registers total) |
+| SP width | 16-bit |
+| Interrupts | Single maskable vector + NMI (rev 1) |
+| Control unit | Microcoded |
+| Clock | 4 MHz is the committed target; 8 MHz is a stretch goal |
+| Font loading | CPU copies the font from system ROM into VRAM at boot (**phase-1 text card uses a font ROM instead, DL-004; restored by DL-006: font RAM loaded by the CPU**) |
+| Color depth | Text: 1bpp + per-cell attribute (4-bit FG / 4-bit BG). Tile: 4bpp + 16-color palette. VRAM fetch-slot budget and VRAM split sized for 4bpp from rev 1, even if 4bpp is implemented later |
+| TFT output | RGB-interface panel (HSYNC/VSYNC/DOTCLK/DE), sharing the raster pipeline with VGA. MCU/8080-interface panels rejected |
+
+### Rationale
+- **Separate A:** accumulator-style datapath (one ALU input fixed to A) keeps the datapath simple.
+- **16-bit SP:** stack can live anywhere in RAM, with no page-boundary limit.
+- **Single vector + NMI:** smallest interrupt controller. First interrupt client is expected to be video VBLANK.
+- **Microcode at 4 MHz:** 250 ns cycle leaves comfortable margin for a 55/70 ns parallel flash (SST39SF010A grade) plus register and decode delays. Keep a microcode pipeline register in the design so 8 MHz (125 ns) stays reachable without a redesign.
+- **CPU-loaded font:** fewer parts on the video board, and a fully custom font without hardware changes.
+- **4bpp-sized slot budget:** at 320x240 (12.5875 MHz pixel clock), one 8-pixel tile = 635.6 ns. 4bpp + attribute = 6 video reads per tile, plus 2 CPU slots = 8 accesses, about 79 ns each. That is too tight for a single 55 ns SRAM with HC glue, so VRAM is split (map/attribute vs pattern) to read both in parallel. Sizing this now avoids breaking the interface contract later.
+- **RGB-interface TFT:** same timing generator as VGA, so there is one raster pipeline.
+
+### Rejected alternatives
+- A as one of the 4 GPRs.
+- 8-bit SP with a fixed stack page.
+- Multi-vector interrupts (deferred, not ruled out for later revisions).
+- Hardwired control.
+- Font ROM on the video board (for the full card; accepted as a phase-1 limitation in DL-004).
+- 1bpp/2bpp-only tile modes.
+- MCU-interface (GRAM) TFT panels such as an ILI9341 in 8080 mode.
+
+### Consequences / follow-ups
+- Register-select field needs 3 bits (A, R0–R3, plus 3 spare codes).
+- Boot sequence: the display stays blanked until the CPU has loaded the font and sets a display-enable bit. This needs a control register on the video board.
+- System ROM must reserve 2 KB for the default 1bpp font (256 glyphs x 8 bytes).
+- Reset, IRQ and NMI vector locations need to be fixed in the memory map.
+- An RGB TFT panel probably needs 3.3 V logic, so level shifting is required. Panel candidates are still open.
+
+---
+
+## DL-002 — 2026-11-30 — First exhibition build (2026-12-07/08): scope, I/O coprocessor, port interface
+
+**Components:** first machine (alias TBD), CPU board/modules (alias TBD), video board (alias TBD, deferred), I/O coprocessor (alias TBD, new), keyboard (alias TBD, new), clock module (alias TBD), power distribution board (alias TBD, new), PLCC ROM adapter (alias TBD, new), boot ROM/monitor (alias TBD)
+
+### Context
+Build window is two days (2026-12-07/08) after parts arrive, with about 88 person-hours, most builders new to soldering. Light prep is possible 2026-12-04/06. Fast (≤55 ns) DIP SRAM for VRAM and a 25.175 MHz oscillator are not available from the allowed domestic stores.
+
+### Decided
+
+| Item | Decision |
+|---|---|
+| Exhibition 1 scope | Discrete CPU + LED panel + I/O coprocessor (video + storage) + 64-key keyboard + variable clock |
+| Build method | CPU modules on solderless breadboards (≈30 boards). Soldered on protoboard: PLCC ROM adapters (mandatory), power distribution board, keyboard base; LED panel optional |
+| Discrete video board | Deferred to phase 2. DL-001 video decisions stand unchanged. **Superseded by DL-004: a reduced text-mode card is built for exhibition 1** |
+| Interim video | ESP32-S3 (N16R8) + SPI TFT 240x320 rotated to 320x240, emulating the video board's CPU-facing interface. DL-001's rejection of MCU/GRAM panels still applies to the discrete video board. **Display output superseded by DL-003** |
+| CPU-to-VRAM interface | **Port-based (resolves the DL-001 open item).** The same port interface is the contract for the future discrete video board |
+| Storage | ESP32 internal flash used as block storage behind the same port interface. Boot ROM holds a loader/monitor; programs are loaded into and run from RAM. Programs are uploaded to the ESP32 from a PC (USB/Wi-Fi) |
+| Bus-timing rule | The ESP32 is never in a bus-cycle critical path. CPU writes land in discrete latches (74HC574) with a busy flag (74HC74); CPU reads come from a 74HCT245 driven by the ESP32 plus discrete status flags. ESP32 side runs at its own pace |
+| Level shifting | CPU→ESP32: latched 5 V outputs via resistor dividers. ESP32→CPU data: 74HCT245 (SO20 on adapter). ESP32→CPU single flags/IRQ: NPN transistor stage |
+| Keyboard | 8x8 matrix built from four 4x4 membrane keypads, scanned by the CPU: output port (74HC574, one row low at a time, one diode per row) + input port (74HC245, 10 k pull-ups). 2-key rollover (Shift + key) supported |
+| Clock | 4 MHz oscillator (fast) + NE555 variable clock (1 MΩ pot, two ranges: ≈0.7–480 Hz with 1 µF, ≈70 Hz–48 kHz with 10 nF; f ≈ 1.44/((R1+2R2)C), R1 = 1 kΩ) + single step. Glitch-free source switching with two 74HC74. **Note (2026-11-30):** the stated upper limits need R2 ≥ 1 kΩ, so a 1 kΩ resistor goes in series with the pot |
+| Boot/microcode flash | SST39SF010A in PLCC32 (DIP -PHE variant is EOL). Only 7 available domestically: 5 used, 2 spare (**DL-004: 6 used, user buys spares; DL-006: back to 5 used, font ROM removed**) |
+| Main RAM | CS18LV02565PCR70 (32K x 8, 70 ns DIP). Adequate at 4 MHz; not suitable for discrete VRAM (**for the 4bpp tile design; adequate for DL-004 text mode**) |
+
+### PROPOSED I/O register map (offsets from IO_BASE; IO_BASE TBD in the memory map)
+
+| Offset | Name | Dir | Owner | Function |
+|---|---|---|---|---|
+| +0x0 | VADDR_L | W | I/O coprocessor | VRAM address low |
+| +0x1 | VADDR_H | W | I/O coprocessor | VRAM address high |
+| +0x2 | VDATA | W | I/O coprocessor | VRAM data, address auto-increments |
+| +0x3 | VCTRL | W | I/O coprocessor | b0 display enable, b1 text/tile mode, others reserved (**DL-006 proposes b2 palette mode**) |
+| +0x4 | DCMD | W | I/O coprocessor | Storage command (read block, write block, list, …; codes TBD) |
+| +0x5 | DARG | W | I/O coprocessor | Command argument bytes, written in sequence |
+| +0x6 | DDATA | R/W | I/O coprocessor | Storage data byte stream |
+| +0x7 | STATUS | R | discrete flags | b0 TXBUSY (last write not yet consumed), b1 RXRDY (byte waiting), b2 VBLANK, b3 ERR |
+| +0x8 | KROW | W | keyboard | Row select, one row active-low |
+| +0x9 | KCOL | R | keyboard | Column read, active-low |
+| +0xA–0xF | — | — | — | Reserved (DL-005 proposes +0xA JOY, +0xB SOUND; DL-006 proposes +0xC TONE, +0xD JOY2) |
+
+The CPU polls STATUS before each access to +0x0–0x6. A future discrete video board must implement +0x0–0x3 and the VBLANK bit identically. (DL-004 proposes adding b4 VBUSY.)
+
+### Rationale
+- **Breadboards:** about 40 h of labor vs about 56 h soldered (experienced rate), no soldering skill needed, and miswires are fixed in seconds during the two-day debug window. The exhibition runs at slow clocks, where breadboard contact quality is not a problem.
+- **Interim ESP32 video:** removes about 43 ICs and the hardest timing-debug block, and removes the dependency on VRAM SRAM that must be imported. Keeping the same port contract means the CPU hardware and software do not change when the discrete video board arrives.
+- **Port-based interface:** an MCU cannot answer within a memory-mapped bus cycle; a latch-and-flag port can be served at any pace.
+- **ESP32 storage:** no extra parts, no reburning ROMs between demos, and it uses the read path the keyboard/terminal features need anyway.
+- **Keypad matrix:** all 5 V discrete logic, two ICs, uses keypads already on hand, and enables English text input.
+- **555 + pot clock:** fully discrete, visible to visitors, cheap; slow ranges make bus activity visible on the LED panel.
+- **PLCC adapters:** PLCC32 through-hole sockets have a perimeter pin layout that shorts pins on a breadboard, so each ROM needs a soldered adapter to a 2-row header.
+
+### Rejected alternatives
+- Soldered protoboard build for exhibition 1 (time; novice soldering quality).
+- Discrete video board in exhibition 1 (VRAM SRAM not domestic; timing-debug risk). (Revisited in DL-004 for a text-only card.)
+- SST39SF flash written in-system as a disk (only 2 spare chips; still needs an external load path).
+- Battery-backed SRAM as storage.
+- DIP-switch input port (superseded by the keyboard).
+- Encoder-driven clock generated by a microcontroller (deferred, not ruled out; would add a frequency readout).
+
+### Consequences / follow-ups
+- Fix IO_BASE, RAM/ROM ranges and the reset/IRQ/NMI vectors in the memory map; RAM must hold loaded programs.
+- Verify how many free GPIOs the specific ESP32-S3 N16R8 board has (≈28 needed: 8 in, 8 out, 6–7 control, 6 SPI). If short, share the data lines bidirectionally. (DL-003 replaces the 6 TFT pins with a ≈4-pin link to the Pico 2 W.)
+- Define the storage command set and block size.
+- Partition the CPU into breadboard modules and fix the inter-module bus pinout before 2026-12-04.
+- Verify each keypad's row/column pinout with a meter before wiring.
+- Prep work 2026-12-04/06: PLCC adapters (≈4.5 h), Arduino ROM programmer, microcode burn, ESP32 firmware tested against an RPi Pico acting as a fake CPU bus, parts kitting, wire cutting.
+- Candidate Claude Code tasks: netlist → per-module wire lists, ISA emulator + assembler, ESP32 coprocessor firmware, Arduino module tester, netlist-vs-order BOM diff on 2026-12-04.
+- Order plan: "1차 예산안" tab of the order sheet (≈291,000 KRW incl. VAT). Phase-2 parts are bought later. (Updated by DL-003, DL-004, DL-006.)
+
+---
+
+## DL-003 — 2026-11-30 — Exhibition 1: HDMI display via Pico 2 W, full LED panel, more soldering
+
+**Components:** I/O coprocessor (alias TBD), display renderer (alias TBD, new — RPi Pico 2 W), LED panel (alias TBD) and its LED stick boards (alias TBD, new), control panel (alias TBD, new), power supply (LRS-50-5, alias TBD)
+
+### Context
+The order has not been placed; it goes in on 2026-12-04 and the supplier says it will arrive before the build starts on 2026-12-07. More people can be recruited, 4–5 soldering irons can run at once, and the user wants more soldered parts and a stronger visitor experience. A larger TFT is not available, but an RPi Pico 2 W and HDMI monitors are. Visitor distance and unattended hours are unknown.
+
+### Decided
+
+| Item | Decision |
+|---|---|
+| Display output | RPi Pico 2 W renders 320x240 (doubled to 640x480) DVI on an HDMI monitor via RP2350 HSTX (GPIO12–19, ≈270 Ω series resistor per line, hand-made from a cut HDMI cable). **DL-004: now the spare/parallel display next to the discrete card** |
+| Coprocessor split (option A) | ESP32-S3 stays the CPU-facing port device and storage. It forwards video commands to the Pico 2 W over SPI or UART (protocol TBD). The Pico never touches the 5 V bus |
+| Port contract | Unchanged (DL-002 PROPOSED map, bus-timing rule, level shifting) |
+| SPI TFT | Optional status display on the ESP32, no longer the main screen |
+| LED panel | ~~Full size, ≈22 groups of 8, 5 mm~~ **Superseded by DL-004: LEDs placed directly in the circuit** |
+| LED panel construction | ~~Soldered LED stick boards~~ **Superseded by DL-004** |
+| LED current | 1 kΩ instead of 330 Ω: ≈2.9 mA per LED, ≈23 mA per 8 LEDs (abs max 70 mA through VCC/GND for SN74HC245 per TI SCLS131F). Still applies |
+| Control panel | Soldered on the 120x180 protoboard: clock knob, toggle switches, step and reset buttons |
+| Exhibition environment (assumed) | Visitors can touch it; long unattended runs. AC terminal cover on the LRS-50-5 is mandatory; acrylic over breadboards; only knob, step, keyboard and reset exposed; self-running demo program |
+| Order | ~~rev 14: 363,853 KRW~~ see DL-004, DL-006 |
+
+### Rationale
+- **Option A over Pico-only:** HSTX takes 8 of the Pico 2 W's 26 GPIOs, leaving too few for the ≈22-pin port without sharing data lines bidirectionally. Keeping the ESP32 on the bus leaves the DL-002 design untouched and frees the ESP32's 6 TFT pins.
+- **1 kΩ:** 330 Ω put 8 LEDs at ≈61 mA per 245, too close to the 70 mA absolute maximum.
+
+### Rejected alternatives
+- Pico 2 W replacing the ESP32 entirely (option B): GPIO shortage.
+- Fully soldered CPU (DL-002 reasoning stands).
+
+### Consequences / follow-ups
+- Define the ESP32 → Pico 2 W link (SPI vs UART, command framing) and its pins on both boards.
+- Build and test the HDMI cable against every candidate monitor before 2026-12-07 (needs no ordered parts).
+- Pico 2 W silicon stepping unknown; irrelevant under option A (Pico is 3.3 V only), but do not wire it to 5 V signals.
+
+---
+
+## DL-004 — 2026-11-30 — Exhibition 1: discrete text-mode VGA card, LEDs in-circuit, Pico 2 W as spare
+
+**Components:** video board (alias TBD) — phase-1 text card, display renderer (Pico 2 W, alias TBD), I/O coprocessor (alias TBD), CPU modules (alias TBD), font ROM image (alias TBD, new)
+
+### Context
+The full LED stick panel (DL-003) cost too much time and money for its value. The user would rather build a small discrete video card, will buy parts missing from the allowed stores, keeps the Pico 2 W HDMI board as a spare, and has monitors with VGA input.
+
+### Decided
+
+| Item | Decision |
+|---|---|
+| Video card scope (phase 1) | Discrete VGA, 640x480 timing, 320x240 pixels (doubled). Text mode only: 40x30 cells of 8x8, DL-001 attribute (4-bit FG / 4-bit BG, 16 colors, IRGB). Tile mode and 4bpp deferred. **DL-006: colors go through a palette (RGB332)** |
+| Dot clock | OSC 25 MHz (DeviceMart) ÷2 = 12.5 MHz pixel clock; 25.175 MHz if the user finds one |
+| VRAM | Two CS18LV02565PCR70 (70 ns) on a shared address: character plane + attribute plane. Address = row × 64 + column (11 bits, stride 64 avoids a multiplier) |
+| Font | ~~8x8 font in one SST39SF010A (font ROM), addressed by {character code, scanline/2}. Phase-1 limitation vs DL-001 (no user-defined glyphs)~~ **Superseded by DL-006: font RAM loaded by the CPU** |
+| CPU write path | Port latches (VADDR as loadable 74HC161 counters, auto-increment; VDATA 74HC574) + pending flag (74HC74). The card performs the VRAM write during blanking only, so display reads and CPU writes never share a slot. Latency ≤ one line (≈32 µs) |
+| STATUS | PROPOSED new bit b4 VBUSY (video write pending), separate from the ESP32's TXBUSY |
+| Pixel pipeline | char/attr latch (574) → font ROM → 74HC165 shift register; attribute delayed one cell (574); FG/BG select (74HC157); output register 574 whose OE blanks the outputs; ~~IRGB resistor DAC~~ (**DL-006: palette lookup per cell, 8-bit FG/BG select, RGB332 DAC**) |
+| Timing decode | 74HC161 H/V counters with synchronous LOAD-to-zero; first-occurrence AND decode (74HC21/11/08) into 74HC74 flip-flops for sync and blank |
+| Size / build | ≈34 ICs on ≈9 breadboards (**DL-006: ≈60 ICs on ≈13**) |
+| Pico 2 W | Spare and parallel display: ESP32 snoops the same video port writes and forwards them, so VGA (discrete) and HDMI (Pico) show the same picture side by side. If the card fails, no CPU or software change |
+| LEDs | Placed directly in the circuit next to the chips (3 mm, 1 kΩ bussed SIP to GND), ≈22 groups of 8. No LED sticks |
+| LED placement rules | Only on always-driven outputs (register 574s with OE tied low, 161/193 counters, microcode pipeline 574s, flags, IR). Tri-state buses get one always-enabled 74HC245 buffer per 8 lines (data 1, address 2). No LEDs on clock lines or on the video card |
+| Register outputs | A and R0–R3 574s have OE tied low and drive the bus through their own 74HC245 (+5 × 245), so their LEDs always show contents |
+| Spare flash | User buys about 3 SST39SF010A/020A/040 (PLCC32 or DIP32, 55 or 70 ns) to arrive by 2026-12-06 |
+| Order | ~~"1차 예산안" rev 16: 372,213 KRW incl. VAT~~ ~~submitted form 370,058 KRW~~ **Superseded by DL-006: 462,671 KRW incl. VAT** |
+
+### Rationale
+- **70 ns RAM is enough for text mode:** one parallel read of char + attribute per 8-pixel cell (≈640 ns), then one font ROM read. DL-001's 79 ns problem only applies to 4bpp tiles.
+- **Writes only in blanking:** removes slot interleaving, the hardest part of a video card, for a small throughput cost.
+- **Font ROM:** removes the font RAM and its address mux; uses a part already in the design. (Reversed by DL-006.)
+- **74HC165 speed:** TI SCLS116 guarantees 25 MHz at 4.5 V over −40 to 85 °C; 12.5 MHz is needed.
+- **LED load:** TI SN74HC161 VOH min 3.84 V at −4 mA, 4.5 V (−40 to 85 °C), above VIH 3.15 V; one LED at ≈2.9 mA keeps the output a valid high.
+- **Pico alongside, not instead:** the exhibition does not depend on the riskiest block, and the side-by-side screens are a visitor story in themselves.
+
+### Rejected alternatives
+- Full LED stick panel (DL-003): cost and time for less visitor value.
+- LEDs directly on tri-state bus lines: a floating bus with a pull-up and an LED load sits at an undefined level.
+- Font RAM loaded by the CPU (deferred to the full card). (Adopted by DL-006.)
+- Cycle-interleaved CPU access slots (deferred to the full card).
+- 5 mm LEDs on breadboards: too large for in-circuit placement.
+
+### Consequences / follow-ups
+- Verify 74HC161 maximum clock at 4.5 V (not yet checked) and CS18LV02565 write-pulse timing against a one-pixel-clock (≈80 ns) WE pulse.
+- Fix the H/V timing values (H total 400 at 12.5 MHz: 320 visible / 8 front porch / 48 sync / 24 back porch; V 525: 480 / 10 / 2 / 33) and the one-cell pipeline offset.
+- Breadboard rules for the card: oscillator and ÷2 on the same board as the counters, shortest clock wiring, 0.1 µF on every chip.
+- Add VBUSY to the STATUS register; ESP32 must snoop +0x0–0x3 writes.
+- Font image generation and VRAM layout spec → Claude Code task.
+- Labor about the same as DL-003 (card ≈18 h build + ≈8 h expert debug, LED stick work removed); recruiting about 3 more people still recommended. More of the load is on the two experienced builders.
+
+---
+
+## DL-005 — 2026-12-01 — Exhibition 1: TUI games as the headline visitor feature
+
+**Components:** first machine (alias TBD), font ROM image (alias TBD), keyboard (alias TBD), joystick panel (alias TBD, new), beeper (alias TBD, new), boot ROM/monitor (alias TBD), I/O coprocessor (alias TBD), display renderer (alias TBD)
+
+### Context
+The user wants simple text-mode games as the most impressive feature for visitors, and will design a PETSCII/ATASCII-style character set for them. Big arcade-style buttons and a piezo are already on hand. The ISA is being written by the crew; Claude does not freeze or redesign it. (**Superseded by DL-009: no separate ISA team; everyone works on the ISA together.**)
+
+### Decided
+
+| Item | Decision |
+|---|---|
+| Games | Target list: Snake (first), falling-block puzzle, Breakout or a small invaders game. Turn-based extras (Minesweeper, 2048) optional. Programs loaded from ESP32 storage into RAM and picked from the monitor |
+| Build order | Games are the last stage (after fetch on LEDs, register/ALU demo, RAM/stack/interrupts, video card). An LED demo program stays ready as the fallback |
+| Character set | Designed by the user. Guidance: keep ASCII 0x20–0x7E so text, menus and the monitor work; graphics in 0x80–0xFF and 0x00–0x1F; no reverse-video glyphs (the attribute FG/BG swap does that); include the 16 quarter-block (2x2) glyphs for 80x60 semigraphics; 2-frame glyphs for animated sprites. Stored in the font ROM image (DL-004) (**DL-006: loaded into font RAM; 16 pages allow page-flip animation**) |
+| Screen update rule | Games redraw only changed cells. Budget ≈ 30,000 VRAM writes/s (about one per scanline at 31.5 kHz), i.e. a few hundred changed cells per frame; a full redraw of characters + attributes (2,400 writes) takes ≈ 0.1 s |
+| Game timing | 60 Hz tick from STATUS b2 VBLANK (polled; VBLANK IRQ possible later per DL-001) |
+| Random numbers | Software generator (e.g. LFSR), seeded with the frame counter at the first key press |
+| Input | Membrane keyboard (2-key combinations only; 3+ keys can ghost) plus a joystick panel: the user's big buttons (up, down, left, right, fire) on a 74HC245 input port, 10 kΩ pull-ups, active-low (**DL-006: second panel**) |
+| Sound | 1-bit beeper: the user's piezo driven by an NPN transistor (on hand) from one latched output bit (74HC74), toggled in software (**DL-006 adds a tone generator**) |
+| Attract mode | When idle, a game plays itself (e.g. a self-steering snake) so the screen stays alive during unattended hours |
+| Clock knob | Games need 4 MHz; turning the knob down gives a visible "slow motion" mode, unplayable at the lowest settings |
+| PROPOSED ports | +0xA JOY (R): b0 up, b1 down, b2 left, b3 right, b4 fire, active-low, b5–b7 read 1. +0xB SOUND (W): b0 speaker, others reserved |
+| Parts | No new purchases. Joystick uses a spare 74HC245 (order 24, now 20 used); beeper uses a spare 74HC74 (order 14, now 12 used); pull-ups from the 10 kΩ resistors in the order; buttons, piezo and NPN are on hand (**DL-006 recounts all quantities**) |
+| ISA | ~~Owned by the crew.~~ (**DL-009: shared by everyone; alias Isaac Newtoast.**) Game needs passed to them as input only: a tight port-write loop (VDATA auto-increment), STATUS polling, shift/rotate (for the random generator), compare and conditional branch, subroutine call/return |
+
+### Rationale
+- **Text-mode games fit the hardware:** cell-based games change few cells per frame, which suits the blanking-only write path (DL-004).
+- **Joystick panel:** visitors handle big buttons far better than a membrane keypad, for one cheap chip.
+- **Beeper:** sound draws people in, at almost no cost.
+- **Attract mode:** an unattended exhibit that moves gets noticed.
+- **Games written early:** the emulator lets non-soldering crew members write and test games before the hardware exists.
+
+### Rejected alternatives
+- Full-screen redraw every frame (exceeds the write budget).
+- Hardware sprites or a sound chip (out of scope for phase 1).
+- Buying joystick parts or a speaker (already on hand).
+
+### Consequences / follow-ups
+- ISA emulator + assembler (Claude Code) is needed early, as soon as the crew's ISA is stable, so games can be written before 12/7.
+- ESP32 firmware must capture every video port write at ≥ 30,000 writes/s so the Pico HDMI mirror keeps up.
+- Font ROM image built from the user's character set (Claude Code tool: glyph source → 2 KB binary).
+- Joystick and beeper ports go into the address decode and the memory map; add to the module partition.
+- Update the order sheet used counts (74HC245 20, 74HC74 12); no order change.
+
+---
+
+## DL-006 — 2026-12-01 — Exhibition 1: video card upgrade (palette, font RAM, scroll), add-ons, early order
+
+**Components:** video board (alias TBD) — phase-1 card, font ROM image (alias TBD — retired for exhibition 1, replaced by a CPU-loaded font), boot ROM/monitor (alias TBD), display renderer (Pico 2 W, alias TBD), joystick panel (alias TBD, now two), tone generator (alias TBD, new), control panel (alias TBD), AC power input (alias TBD, new), power supply (LRS-50-5, alias TBD)
+
+### Context
+The order moves up to 2026-12-01 (was 2026-12-04), before the schematics are final. Labor grew: 110 person-hours on the build days 2026-12-07/08 plus 30–40 experienced hours freed because Claude generates most of the code; the 2026-12-04/06 prep days are extra. The user has 10 big buttons (two joystick panels), wants a color palette above all, and covers anything over the 500,000 KRW budget. 74HC257 (tri-state mux) is not sold in DIP at DeviceMart; a 1.6 kΩ resistor and a 7×9 cm double-sided protoboard are not sold either.
+
+### Decided
+
+| Item | Decision |
+|---|---|
+| Palette | Looked up **once per character cell (640 ns), not per pixel (80 ns)**, because a text cell has only two colors. 16 colors on screen from 256 (RGB332: b7–5 R, b4–2 G, b1–0 B). Palette RAM is a third CS18LV02565 (4K of 32K used), read twice per cell (BG, then FG, 2 pixel clocks each), into two 574 color latches; the per-pixel FG/BG select becomes 8 bits (2×74HC157) into the output 574 |
+| Palette modes | 256 banks (bank register, 574) or one palette per scanline (240 lines × 16 entries). Mode = **PROPOSED VCTRL b2** (0 bank, 1 per-scanline). Address = {bank or scanline[7:0], color index[3:0]} |
+| Palette address path | Display side: 74HC157s select bank/scanline and FG/BG nibble, then 2×74HC245 (tri-state) onto the RAM address bus; CPU side 2×245 address + 1×245 data. (74HC257 not available in DIP) |
+| DAC | R, G: 820 Ω / 1.5 kΩ / 3.3 kΩ (MSB→LSB). B: 680 Ω / 1.3 kΩ. Full scale ≈ 0.705 V / 0.72 V into 75 Ω from 5 V; check on the monitor (real VOH is lower). Replaces the DL-004 IRGB DAC |
+| Font RAM | Replaces the font ROM. CPU copies the font from system ROM at boot (back to the DL-001 decision). 16 font pages of 2 KB, page register (574). Display address {page[3:0], char[7:0], line[2:0]} from the char latch 574 (OE) + one 245; CPU side 2×245 address + 1×245 data. Frees one SST39SF010A and one PLCC adapter |
+| Coarse scroll | Row and column counters (74HC161) loaded with ROWOFF at frame start and COLOFF at line start; wrap mod 32 rows / mod 64 columns of the existing VRAM. Change COLOFF in VBLANK to avoid tearing. Pixel-level scroll deferred |
+| Video address layout (PROPOSED, via VADDR/VDATA) | 0x0000–0x07FF characters (row×64+col) · 0x0800–0x0FFF attributes · 0x1000 ROWOFF · 0x1001 COLOFF · 0x1002 FONTPAGE · 0x1003 PALBANK · 0x2000–0x2FFF palette · 0x8000–0xFFFF font (page×2048 + char×8 + line) |
+| Port contract | +0x0–0x3 unchanged; only VCTRL b2 (reserved until now) is added. ESP32 snooping is unchanged; the Pico renderer implements palette, font RAM and scroll in software |
+| Write decode | 74HC139 selects the written memory (characters, attributes, font, palette); 74HC161 adds VADDR bits 12–15 |
+| Size / build | Card ≈ 34 → ≈ 60 ICs, ≈ 13 breadboards. Built on 2026-12-04/06 if parts arrive, tested with an Arduino Nano as a fake CPU writer. Bring-up order: timing → text → palette → font RAM → scroll; each stage bypassable with jumpers; Pico HDMI stays the fallback |
+| Second joystick panel | Same as DL-005 on another 74HC245. **PROPOSED +0xD JOY2 (R)**, same bit layout as JOY |
+| Tone generator | 4 MHz oscillator ÷256 (2×161) → 8-bit reload divider (2×161) loaded from a TONE latch (574) → ÷2 (74HC74) for 50% duty: f = 15625 / (2·(256−N)) ≈ 30.5 Hz – 7.8 kHz. Mixed with the DL-005 beeper into an LM386 module with speaker; mute toggle on the control panel. **PROPOSED +0xC TONE (W)** |
+| Instruction-step button | One 74HC74 half gates the clock until the next instruction boundary. Needs an "instruction start" signal from the microcode — request to the ISA/microcode crew, not decided here |
+| Logic analyzer | USB 24 MHz 8-channel unit already in the order; the Pico-based analyzer idea is dropped |
+| AC input | AC inlet JR-101-1FR (switch + 5×20 fuse holder), 2 A time-lag fuse (rating to confirm against the LRS-50-5 datasheet), insulated fork terminals, 18AWG for the AC run and the 5 V/GND trunk. The ML-PWB020 cable is used unmodified |
+| Spares | Ordering before the schematics are final, so the planned trim to +1 is cancelled: 574/245/161 +5, SRAM +2, flash +2 (all domestic stock), breadboards +3, second Arduino Nano |
+| Order | Claude Sheet tab "12-01 수정 주문안": 462,671 KRW incl. VAT (school form `MACROHARD_주문목록_1201.xlsx`: 462,569 KRW, per-unit rounding), 37k under budget. Prices checked on DeviceMart 2026-12-01 |
+
+### Rationale
+- **Per-cell palette:** the only palette that 70 ns SRAM can serve at a 12.5 MHz pixel clock; the per-pixel path stays the proven 157 mux.
+- **Per-scanline mode:** gradients and raster bars behind text for 240 writes, a strong exhibition effect for two extra 157s.
+- **Font RAM:** user-editable character set without reburning, animation by page flip, and one fewer scarce flash chip.
+- **Coarse scroll via loadable counters:** uses a part already stocked (161), no adder in the address path, scrolling costs 1–2 writes instead of 2,400.
+- **Fallbacks:** every upgrade is a separable stage and the Pico HDMI mirror is independent of the discrete card.
+- **AC inlet:** an exhibition machine needs a switch and a fuse; no cut mains cable.
+
+### Rejected alternatives
+- Per-pixel palette lookup (70 ns RAM too slow at 80 ns per pixel).
+- RGB444 / 4096 colors (+≈5 ICs for little visible gain).
+- 80 columns (74HC165 at 25 MHz has no margin), 4bpp tiles (needs ≤55 ns DIP SRAM), hardware sprites, pixel-level scroll — phase 2.
+- 74HC257 tri-state muxes (no domestic DIP); adders (74HC283) for scroll offsets.
+- Hex 7-segment bus readout (needs another parallel ROM), front-panel deposit switches (bus takeover risk).
+- Cutting the AC cable and screwing bare ends to the SMPS.
+
+### Consequences / follow-ups
+- Supersedes DL-004 on: font ROM, fixed IRGB DAC, order total. DL-004's write-in-blanking rule still applies to every new memory and register.
+- Boot ROM/monitor must load the 2 KB font and a default 16-color palette before setting VCTRL b0 (display enable).
+- Still to verify: CS18LV02565 write pulse vs ≈80 ns WE (now 4 VRAM-side chips), 74HC161 fmax, 74HC574 total output current with the DAC (≈33 mA all-high), LRS-50-5 input current/inrush for the fuse, LRS-50-5 terminal screw vs fork terminal, RV24 knob fit.
+- Register map: add VCTRL b2, +0xC TONE, +0xD JOY2 to the DL-002 map; address decode needs two more port selects.
+- Claude Code: emulator + assembler model palette, font RAM, scroll, TONE, JOY2; font image generator emits RAM-load data; Pico renderer adds RGB332 palette, font pages, scroll; wire-list generator covers the ≈60-IC card.
+- Labor: video upgrade ≈ 20 h (≈ 6–7 h expert debug), add-ons ≈ 10 h; most of it moved to the 2026-12-04/06 prep days.
+
+---
+
+## DL-008 — 2026-12-02 — Exhibition 1: no hardware interrupt sources (polling only); purchases beyond the order allowed
+
+DL-007 is reserved for the ISA entry (Isaac Newtoast rev 4: register field, operand-direct ALU, interface items), written at the owner's freeze sign-off.
+
+**Components:** first machine (alias TBD), Isaac Newtoast (ISA), CPU board/modules (alias TBD), I/O coprocessor (alias TBD), video board (alias TBD), inter-board bus/connector (alias TBD), boot ROM/monitor (alias TBD)
+
+### Context
+The rev 4 ISA draft adds a level-sensitive IRQ with a synchronizer, an acknowledge port (+0x0F) and an edge NMI. DL-005 already chose VBLANK polling for the game tick. The build window is two days with mostly novice builders, and the phase-1 video card is ≈ 60 ICs. The ISA draft also recorded a "no purchases beyond the 12-01 order" rule; the owner did not set that rule.
+
+### Decided
+
+| Item | Decision |
+|---|---|
+| Interrupt sources (exhibition 1) | None wired. The CPU's IRQ and NMI inputs are held inactive by pull-ups through a jumper on the CPU board. No IRQ synchronizer, NMI edge detector, VBLANK IRQ latch, IRQ line driver or acknowledge port is built |
+| ISA and microcode | Unchanged. Interrupt entry, EI/DI, RTI, BRK and the I flag stay. BRK runs the entry sequence, so the mechanism is still exercised in hardware. The microcode ROM address bits for interrupts stay allocated (held at 0) |
+| WAI | Has no wake source in exhibition 1. The assembler warns when WAI is used in an exhibition-1 build |
+| Game tick | Poll STATUS (VBLANK, or b7 BUSY for port waits). For VBLANK, wait for it to go low, then high, so each frame is counted once |
+| Reserved for phase 2 | IRQ and NMI pins on the inter-board bus; port +0x0F IRQ_ACK (PROPOSED: write data bit n clears source n, bit 0 = VBLANK) |
+| Purchases | The owner covers any amount over the 500,000 KRW budget (as in DL-006). There is no "no further purchases" rule; supplementary orders are allowed |
+
+### Rationale
+- Polling was already the DL-005 plan, and interrupts add nothing a visitor can see.
+- Asynchronous interrupt bugs are the hardest to find in a two-day bring-up; polling keeps every failure reproducible with the step buttons.
+- Saves about 2 ICs and the IRQ wiring across boards (including an NPN stage from the ESP32), and keeps spare parts as breakage insurance.
+- Keeping the instructions and reserving the pins means phase 2 adds interrupt sources without an ISA or bus-contract change.
+
+### Rejected alternatives
+- VBLANK IRQ in exhibition 1 (debug risk for no visible gain).
+- Front-panel NMI "break" button (the reset button covers recovery; RAM is not cleared by reset).
+- Removing interrupt instructions from the ISA (would change the contract for phase 2).
+
+### Consequences / follow-ups
+- ISA docs: the "no additional orders" constraint is removed (done in the 2026-12-03 bundle). DEC p stays rejected for exhibition 1 on control complexity (74HC193 count pulses), not budget; opcode 0x57 is reserved for it.
+- Emulator: exhibition-1 profile with no IRQ/NMI sources and a WAI warning.
+- Inter-board bus pinout: reserve IRQ and NMI. DL-002 port table: +0x0F reserved for IRQ_ACK.
+- Top-up order after the netlist count: suggested 74HC574 +2, 74HC245 +3, 74HC02 +2, 74HC00 +1 (≈ 3,630 KRW incl. VAT at 12-01 prices, shipping extra). The round-3 review expects more 74HC245 and 74HC138 for the control unit.
+
+---
+
+## DL-009 — 2026-12-03 — Working model: one combined crew; ISA alias "Isaac Newtoast"
+
+**Components:** Isaac Newtoast (ISA, alias new), microcode image (alias TBD), assembler/emulator (alias TBD), NTF Fortran-subset compiler (working name, alias TBD), first machine (alias TBD)
+
+### Context
+Crew membership and schedules changed. Until now the ISA was written by a separate ISA team and Claude only reviewed it (DL-005). That team chose "Isaac Newtoast" as the name of their ISA; earlier files used "daeseong", a person's nickname, which was never an alias.
+
+### Decided
+
+| Item | Decision |
+|---|---|
+| Working model | No separate teams. Everyone, Claude included, works on every part together: ISA, microcode, hardware, software, tools and docs. **Supersedes DL-005's "ISA owned by the crew; Claude does not freeze or redesign it"** |
+| ISA changes | The ISA is a shared component like any other: changes go through review and a decision-log entry; the owner signs off freezes |
+| Alias | **Isaac Newtoast** = alias of the first machine's ISA. No code. File prefix `isaac_newtoast` |
+| Current revision | Isaac Newtoast rev 4: freeze candidate (2026-12-03), owner sign-off pending; DL-007 is written at sign-off |
+| Registry | First registry entry in `claude/component-registry.md` (registry format PROPOSED) |
+
+### Rationale
+- With changing members and schedules, a fixed team split leaves work stuck behind whoever is absent.
+- Claude already reviewed every ISA round in detail; letting anyone fix things directly shortens the loop.
+- Naming the ISA lets docs, files and the registry refer to it consistently.
+
+### Rejected alternatives
+- Keeping the ISA team as owner (members and schedules no longer fit it).
+- Keeping "daeseong" as a name (a nickname, not chosen as an alias).
+
+### Consequences / follow-ups
+- Review documents addressed to "the ISA team" (`claude/isa-review-*`, `claude/isa-analysis-rev4-2026-12-03.md`, `claude/ntf-review-2026-12-03.md`) are history; their open items become the shared backlog.
+- Owner: sign off Isaac Newtoast rev 4 after the two doc fixes in `claude/ntf-review-2026-12-03.md` §1; then DL-007.
+- Next shared work: NTF blockers (RAM-load target, port peephole), monitor and loader spec, round-3 hardware items (memory/I-O timing, sequencer hardware, bus loading, part count).
+
+---
+
+## Open items (not yet decided)
+
+- Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).
+- Palette entry format for the full card (phase-1 card: RGB332, DL-006).
+- ISA: Isaac Newtoast rev 4 is a freeze candidate (alignment, opcode map, addressing modes, instruction-start bit all specified); owner sign-off and DL-007 pending (DL-009).
+- Memory map, including vector locations and IO_BASE (proposed in Isaac Newtoast rev 4; logged with DL-007).
+- Interrupt sources, IRQ acknowledge format and bus pins for phase 2 (DL-008 reserves them).
+- Program delivery: monitor, loader and RAM program format (needed by NTF and the games; DL-002 storage commands).
+- ALU implementation (adder + logic recommended over ROM ALU; 74181 is obsolete).
+- Storage command set and block size (DL-002).
+- ESP32 → Pico 2 W link protocol (DL-003).
+- VBUSY bit and the DL-006 video address layout as interface contract (DL-004, DL-006).
+- JOY, SOUND, TONE, JOY2 port addresses and VCTRL b2 (DL-005, DL-006).
+- Fuse rating and SMPS terminal hardware for the AC input (DL-006).
+- Simulation/EDA tools, repo layout, registry format (first entry in `claude/component-registry.md`, format PROPOSED).
+- Component aliases: machine, CPU board/modules, video board, I/O coprocessor, display renderer, keyboard, joystick panels, beeper, tone generator, control panel, AC power input, inter-board bus/connector, clock module, PSU, power distribution board, PLCC ROM adapter, microcode image, font image, boot ROM/monitor.
