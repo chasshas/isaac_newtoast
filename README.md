@@ -1,28 +1,92 @@
 # Isaac Newtoast
 
-A 16-bit-instruction, 8-bit-data CPU design (ISA, microcode, sequencer) together with its toolchain:
-assembler/emulator, a Fortran-subset compiler (NTF), standard library, example programs and games.
+**Isaac Newtoast** is the instruction set (ISA) of the first machine of **MACROHARD**, a growing family of custom
+computers built from discrete 74-series logic. This repository holds the ISA, microcode, sequencer notes and the
+whole toolchain around it: assembler/emulator, a Fortran-subset compiler (NTF), standard library, example programs
+and games. It also carries the project's decision log, component registry and the hand-over notes a new team member
+needs.
+
+The first machine is built for **Exhibition 1 (build days 2026-12-07/08)**: a discrete 8-bit-data / 16-bit-address CPU
+on breadboards, an LED display of machine state, a discrete text-mode VGA card, an ESP32-S3 I/O coprocessor, a
+keyboard, two joysticks and TUI games.
+
+## Start here (new team member)
+
+1. Read [`claude/handover-2026-11-30.md`](claude/handover-2026-11-30.md): current state, constraints, what is
+   open. Despite the file name it is kept up to date (last update: 2026-12-03).
+2. Read [`claude/decision-log.md`](claude/decision-log.md) (DL-001 to DL-010). **The decision log wins** when it
+   disagrees with any other document. DL-007 is reserved for the ISA freeze sign-off; its draft is
+   [`decision-log-with-dl007.md`](decision-log-with-dl007.md).
+3. Read [`claude/component-registry.md`](claude/component-registry.md): names, revisions, status.
+4. Skim the ISA header in [`isaac_newtoast.isa`](isaac_newtoast.isa) (freeze notes 1-12, opcode map), then
+   [`ASSEMBLER.md`](ASSEMBLER.md) and [`SEQUENCER.md`](SEQUENCER.md).
+5. Parts and budget: [`docs/ORDER.md`](docs/ORDER.md) and [`docs/order-2026-12-01.csv`](docs/order-2026-12-01.csv).
+6. Run the checks below, then pick work from the backlog in the hand-over (section 6).
+
+## Status (2026-12-03)
+
+| Item | State |
+|---|---|
+| Isaac Newtoast rev 4 | Freeze candidate, **owner sign-off pending** (then DL-007). May still change after the freeze (DL-010) |
+| Last change | DL-010: `SHR r` / `ROR r` / `SWAP r` at 0x3D-0x3F. Microcode ROM images rom0 and rom3 changed |
+| Software checks | All stages of `tools/loop.sh` passed at the DL-010 commit (61 unit tests, 76 instruction lines, 74/256 opcodes) |
+| Hardware | **No schematics or netlists in this repo yet.** Hardware design lives in the decision log (DL-002 to DL-008) and `SEQUENCER.md`. Circuit design is open work |
+| Parts | 76-line order planned for 2026-12-01 (462,671 KRW incl. VAT); outcome of the order is not recorded here yet |
 
 ## Layout
+
 | Path | Contents |
 |---|---|
-| `isaac_newtoast.isa`, `isaac_newtoast_*.md` | ISA definition, opcode plan, design decisions |
+| `isaac_newtoast.isa`, `isaac_newtoast_*.md` | ISA definition, opcode plan, design decisions and review history |
 | `isaac_newtoast.py` | Assembler and emulator |
-| `microcode.py`, `build/` | Microcode generator, ROM images, tables, sample programs |
+| `microcode.py`, `build/` | Microcode generator, ROM images (`microcode_rom0..3.bin`), tables, sample programs |
+| `SEQUENCER.md` | Control unit: sequencer, ROM address map, control-word bit map (PROPOSED) |
 | `compiler/ntf.py` | NTF: Fortran 90-style subset compiler (see `FORTRAN.md`) |
 | `lib/` | Standard library and NTF runtime (assembly) |
 | `examples/` | Fortran examples (`snake.f90`, `bench.f90`) |
 | `games/` | `doom8`, `doom8v3` |
-| `tests/` | Test suites, benchmarks, component datasheets |
+| `tests/` | Test suites, benchmarks, timing analysis, component datasheets (`tests/datasheets/`) |
 | `tools/` | Profilers, disassembler, bug-hunting and loop scripts |
+| `claude/` | Decision log, component registry, hand-over (see "Documents and naming") |
+| `docs/` | Parts order and other project documents |
 
-## Docs
-[ASSEMBLER.md](ASSEMBLER.md) · [FORTRAN.md](FORTRAN.md) · [SEQUENCER.md](SEQUENCER.md)
+## Setup and checks
 
-## Quick start
 ```
-pip install -r requirements.txt       # Python 3.10+
+pip install -r requirements.txt       # Python 3.10+ (Pillow, numpy)
 python3 isaac_newtoast.py run build/snake.asm
 python3 compiler/ntf.py examples/snake.f90 -o build/snake.asm --run
-python3 tests/ntf_check.py
+python3 tests/test_cpu.py             # unit tests
+python3 tests/doccheck.py             # numbers quoted in docs vs. the tools
+tools/loop.sh                         # every stage; the doom8v3 stage takes about 4 minutes
 ```
+
+`tools/loop.sh` exits with the number of failing stages and writes `tests/results/<timestamp>/` (git-ignored).
+Run it before pushing any change to the ISA, microcode, assembler, compiler or library. If the microcode changes,
+the ROM images in `build/` must be regenerated (`python3 microcode.py`) and committed together with the change.
+
+## Documents and naming
+
+- **Decision log** (`claude/decision-log.md`): one entry per significant decision (date, components, decision,
+  rationale, rejected alternatives). Add an entry for anything that changes an interface or an earlier decision.
+- **Component registry** (`claude/component-registry.md`): one entry per named component.
+- **Aliases and codes are assigned by the owner only.** Never invent, rename, merge or reuse one. A missing code is
+  normal. If something needs a name, propose it and mark it **PROPOSED** until the owner confirms. Until aliases are
+  assigned, refer to components by function ("video board", "CPU board"). Only **Isaac Newtoast** is named so far.
+  The earlier file name "daeseong" was a nickname, not an alias.
+- **Revisions** are written `<alias> rev <n>`; say whether a new revision is compatible with machines using the
+  old one. Each machine and machine version is its own configuration: do not carry assumptions between them.
+- **Docs follow design:** a change to an interface (ports, memory map, bus, microcode) updates the registry,
+  the decision log and the affected documents in the same commit.
+- Datasheet values come from the manufacturer's datasheet, not from memory; verified copies are in
+  `tests/datasheets/`. Say so when a figure is unverified.
+- Everything in the repo is in English. Commit messages look like `<alias or area>: short summary`, one logical
+  change per commit (for example `isaac_newtoast: add SHR/ROR/SWAP r (DL-010)`).
+
+## Things that are not in this repository
+
+- The order spreadsheet (a Claude Sheet owned by the project owner); the repo copy is `docs/order-2026-12-01.csv`.
+- The school-submission order form (`MACROHARD_주문목록_1201.xlsx`) and the school's original form.
+- Review documents referenced by the registry and decision log (`claude/isa-review-*.md`,
+  `claude/isa-analysis-rev4-2026-12-03.md`, `claude/ntf-review-2026-12-03.md`) and the requirements document
+  "1호기 ISA 요구사항". They are **not in the repo at the time of writing**; ask the owner for them.

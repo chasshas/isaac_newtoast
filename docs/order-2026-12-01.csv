@@ -1,0 +1,77 @@
+item,devicemart_product_no,qty_used_in_design,qty_ordered,unit_price_krw_ex_vat,line_total_krw_ex_vat,purpose_notes
+74HC574 (DIP),1057799,27,32,500,16000,"Registers/latches; +6 video (font page, scroll x2, palette bank, color latches x2), +1 tone latch"
+74HC245 (DIP),168,30,35,400,14000,"Bus buffers; +9 video (font RAM addr/data, palette CPU/display side), +1 joystick 2"
+74HC161 (DIP),1057742,31,36,400,14400,"Counters; +5 video (VADDR high, scroll counters), +4 tone generator"
+74HC193N (DIP),1057846,4,6,700,4200,16-bit SP
+74HC283N (DIP),11987,2,4,1000,4000,ALU adder
+74HC86 (DIP),151,4,6,360,2160,Subtract invert / XOR
+74HC00 (DIP),1057663,4,7,300,2100,Glue
+74HC02 (DIP),138,1,3,400,1200,Z flag
+74HC04 (DIP),1057670,3,6,400,2400,Glue
+SN74HC08N (DIP),1032074,5,8,800,6400,ALU AND / glue (plain 74HC08 DIP not found)
+74HC32 (DIP),149,5,8,500,4000,ALU OR / glue
+74HC14 (DIP),1057683,1,3,500,1500,Reset / debounce
+74HC74 (DIP),1057719,13,16,500,8000,"Flip-flops; +1 instruction-step button, tone output toggle"
+74HC138 (DIP),1057732,7,10,500,5000,Decode
+74HC157 (DIP),160,9,12,400,4800,"Muxes; +4 palette. 74HC257 not sold as DIP, so 245 buffers after the outputs"
+74HC153 (DIP),1057738,4,6,500,3000,ALU result mux
+74HC151N (DIP),1057879,1,3,400,1200,Microcode condition select
+74HC595 (DIP),3566,2,3,300,900,ROM programmer
+74HC273 (DIP),1057767,0,4,500,2000,Spare for design changes (ordered before schematics were final)
+74HC125 (DIP),1057729,1,4,250,1000,STATUS VBUSY + spare
+74HC139 (DIP),157,1,4,240,960,Video write-target select (char/attr/font/palette)
+74HC10 (DIP),1057679,0,3,500,1500,Spare for design changes
+74HC11N (DIP),1057859,2,4,400,1600,Video timing decode
+74HC21N (DIP),1057868,2,4,400,1600,Video timing decode
+74HC165N (DIP),11980,1,3,400,1200,Pixel shift register
+74HCT245D (SO20),1057020,1,3,500,1500,ESP32 to CPU read path
+SOP20/SSOP20 adapter board,13003187,1,3,600,1800,For the 74HCT245D
+"NE555P (DIP, TI)",1058745,1,2,300,600,Variable clock
+SST39SF010A-55-4C-NHE (PLCC32),14122160,5,7,1650,11550,Microcode x4 + system ROM x1; 2 spare; all 7 domestic stock
+PLCC32-to-DIP socket (CONNFLY),311,6,8,610,4880,ROM x5 + programmer x1
+CS18LV02565PCR70 (DIP28 32Kx8 70ns),1057081,5,7,3000,21000,"Main RAM, char, attr, font RAM, palette RAM; 2 spare"
+OSC 4M (HALF),97,1,2,1250,2500,CPU clock / tone generator reference
+OSC 25M (HALF),5680,1,2,1250,2500,Video dot clock
+MEANWELL LRS-50-5,13231923,1,1,18300,18300,5 V 10 A supply
+AC power cable ML-PWB020 2 m,1354211,1,1,4800,4800,Not cut: C13 end plugs into the AC inlet
+Mono cap 0.1uF 50V,1399,167,180,30,5400,One per IC plus spares; sold in tens
+Electrolytic 16V 100uF 105C 5x12,29522,52,60,30,1800,One per breadboard; sold in tens
+Electrolytic 50V 10uF 5x11,1318,4,10,30,300,"No 25 V leaded part, so 50 V; sold in tens"
+Mono cap 1uF 50V,1398,1,10,120,1200,555 slow range; sold in tens
+Mono cap 10nF 50V,1404,1,10,60,600,555 fast range; sold in tens
+Resistor 1/4W 5% 10k,856,25,30,23,690,Pull-ups + joystick 2; school stock may substitute
+Resistor 1/4W 5% 1k,876,1,30,23,690,555 R1; school stock may substitute
+Resistor 1/4W 5% 270R,888,8,30,15,450,Pico HSTX series; school stock may substitute
+Resistor 1/4W 5% 820R,878,2,30,15,450,VGA DAC R/G MSB
+Resistor 1/4W 5% 1.5k,874,2,30,15,450,"DAC R/G middle bit (no 1.6k, so 1.5k; max about 0.705 V)"
+Resistor 1/4W 5% 3.3k,867,2,30,23,690,DAC R/G LSB
+Resistor 1/4W 5% 680R,879,1,30,15,450,DAC B high bit
+Resistor 1/4W 5% 1.3k,1330552,1,30,15,450,DAC B low bit
+SIP 9x103J 10k,1290,4,5,200,1000,Bus / keyboard pull-ups
+SIP 9x102J 1k,29409,22,25,60,1500,One per 8 LEDs
+LED 3mm red (3R4HT),2848,88,97,60,5820,"Address, data, PC, SP, AR"
+LED 3mm green (3G4HT),2849,56,62,60,3720,"A, R0-R3, IR"
+LED 3mm yellow (3Y4HT),2850,32,36,60,2160,"Flags, microstep, control lines"
+Tact switch 6x6 (breadboard),1361702,5,7,200,1400,"Reset, step, NMI, IRQ, instruction step"
+Toggle switch MTS-102,30734,4,5,540,2700,"RUN/STEP, clock select, 555 range, mute"
+Tocos RV24YN 1M,21395,1,2,4600,9200,555 clock knob
+Knob 15 mm for RV,5342,1,2,220,440,Fit on RV24 6 mm shaft NOT verified
+Breadboard 830-pin MB-102,1322408,49,52,1400,72800,45 + 4 video upgrade; 3 spare
+Jumper wire kit OR0014,1329627,7,7,3200,22400,+1 for video upgrade
+Solid wire 0.6 mm 3-colour (1 m),1153807,35,50,500,25000,+5 m for video upgrade
+USB logic analyzer 24MHz 8ch AN-1,15164568,1,1,12000,12000,Debugging
+Arduino Nano clone CH340,1342039,2,2,5500,11000,ROM burning and video-card fake-CPU writer in parallel on 12/4-6
+Double-sided protoboard 6x8 cm (Voltly),15960004,12,13,1300,16900,"PLCC 6, power 1, keyboard 2, Pico HDMI 1, joystick 2 1, tone 1"
+Double-sided protoboard 12x18 cm (Voltly),15960666,1,1,3300,3300,Control panel
+Terminal block BR-500C 2P,3240,6,8,400,3200,Power distribution
+D-SUB 15P 3-row female AO1001,15493505,1,2,300,600,VGA connector
+D-SUB hood AO1008,15497590,1,2,300,600,VGA connector cover
+M3 brass standoff kit NT-KIT-M002,1322183,1,1,8000,8000,Base plate / acrylic cover
+VGA cable NX81 1.2 m,1371463,1,1,1900,1900,Skip if already owned
+LM386 amplifier module with speaker,1290797,1,1,4700,4700,Tone generator output
+AC inlet JR-101-1FR 10A (switch + fuse holder),21447,1,1,1600,1600,Exhibition safety: power switch + fuse
+Ceramic fuse 5x20 2A slow-blow (ORISEL 55T),13093052,1,3,200,600,Rating to be confirmed against LRS-50-5 input/inrush current
+Insulated fork terminal JOPF 0514 (AWG16-22 4.3mm),12516618,6,10,100,1000,SMPS terminals; screw size to be confirmed
+Heat-shrink assortment 328 pcs,1320936,1,1,3900,3900,"Inlet tabs, HDMI cable, panel wiring"
+UL1007 18AWG red 10 m,15961015,1,1,7500,7500,"5 V trunk SMPS to power distribution, AC internal wiring"
+UL1007 18AWG black 10 m,15961012,1,1,7500,7500,GND trunk
