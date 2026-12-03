@@ -41,7 +41,7 @@ Example, R1:R0 >>= 1: `SHR R1` / `TAR R1` / `ROR R0` / `TAR R0` (TAR keeps C).
 - `TFA` (0x44): A <- flags byte (Z b0, C b1, N b2, I b3); Z and N are set from that value (N is always 0), C is kept. `TAF` (0x45): flags <- A b0-b3; **TAF loads I as well**, so it can enable or disable interrupts. 3 steps each. `TFA` / `TAF` round-trips the flags.
 - `ST r,[X]` / `[Y]` / `[X+]` / `[Y+]` (0x58 / 0x59, r = R0-R3 XL XH YL YH): memory <- r, flags unchanged, 4 steps. `ST XL,[X+]` stores XL before the increment.
 - `LD r,[IO:k]` (0x68-0x6F): r <- port or fast-RAM byte, flags unchanged, 4 steps. `LD A,[IO:k]` keeps its own opcode (0x54) and sets Z N.
-- **DL-014 draft:** `LD r,[X]` / `[Y]` (0x78-0x7F) and `LD r,[X+]` / `[Y+]` (0x80-0x87): r <- [p] (`[p+]` adds 1 to the pointer after the read), flags and A unchanged, 4 steps (address-setup step first). `LD A,[p]` keeps 0x50/0x51 and sets Z N. Brackets are required (`LD R0,X` is an error), and loading a byte of the pointer that counts (`LD XL,[X+]`) is an error. Typical use: load a pointer from a table, `LD YL,[X+]` / `LD YH,[X+]`.
+- **DL-014 draft:** `LD r,[X]` / `[Y]` (0x78-0x7F) and `LD r,[X+]` / `[Y+]` (0x80-0x87): r <- [p] (`[p+]` adds 1 to the pointer after the read), flags and A unchanged, 4 steps (address-setup step first). `LD A,[p]` keeps 0x50/0x51 and sets Z N; since the owner decision of 2026-12-03 it also has the address-setup step (4 steps, was 3). Brackets are required (`LD R0,X` is an error), and loading a byte of the pointer that counts (`LD XL,[X+]`) is an error. Typical use: load a pointer from a table, `LD YL,[X+]` / `LD YH,[X+]`.
 - **DL-014 draft:** `TSTV [IO:k]` (0x48, mnemonic PROPOSED): Z N from the port or fast-RAM byte; A, C and I unchanged; nothing written. 4 steps. Busy-wait without losing A: `w: TSTV [IO:STATUS]` / `BMI w`. The port is still read, so a port with read side effects (one that clears or advances on read) sees the read, exactly as with `LD [IO:k]`.
 
 ## I/O-page ALU operand and flag transfers (DL-012)
@@ -60,7 +60,7 @@ WAI (no wake source in exhibition 1); a conditional branch with no flag-setting 
 | vwait | - | waits for STATUS b7 = 0 | |
 | gotoxy | R0 = x, R1 = y (0-63) | cursor = y*64 + x | 53 |
 | putc | A = char | at cursor, cursor + 1 | 126 |
-| puts | X = 0-terminated string | X after the 0 | 699 for 5 chars |
+| puts | X = 0-terminated string | X after the 0 | 705 for 5 chars |
 | puthex | A = byte | two hex digits | 321 |
 | mul8 | R0, R1 | R3:R2 = R0*R1; clobbers R0 | 587 (255*255) |
 | rand | - | A = 8-bit LFSR, period 255, never 0 | 31 |

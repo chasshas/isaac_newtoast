@@ -13,6 +13,8 @@
 ;          to rev 4 before sign-off (DL-012): new ROM rows only, no hardware.
 ;          DRAFT (DL-014, not decided): LD r,[p] / [p+] (0x78-0x87) and
 ;          TSTV [IO:k] (0x48, mnemonic PROPOSED): new ROM rows only.
+;          LD A,[p] / [p+] (0x50/0x51) get an address-setup step, 3 -> 4 steps
+;          (owner decision 2026-12-03, DL-014 option a): same semantics.
 ; Basis:   decision log DL-001..DL-006, drafts DL-007/DL-008, requirements
 ;          document "1호기 ISA 요구사항" (2026-12-02). Reasoning and review
 ;          history: isaac_newtoast_isa_rev3_decisions.md.
@@ -298,8 +300,8 @@ LDF   0100 0111 | kkkk kkkk  steps=4      ; 0x47  LD F,[IO:k]  F <- [IO:k]: load
 TSTV  0100 1000 | kkkk kkkk  steps=4      ; 0x48  Z N from [IO:k]; A, C, I unchanged; mnemonic PROPOSED (DL-014 draft) [R3-B1]
 
 ; --- Memory and I/O page (0x50-0x56) ---------------------------------
-LD    MEM_P  f=0 steps=3                  ; A <- [p]  [F1: Z N]
-LD    MEM_Q  f=0 steps=3                  ; A <- [p], p <- p + 1  [F1: Z N]
+LD    MEM_P  f=0 steps=4                  ; A <- [p]  +1 address-setup step (DL-014 option a)  [F1: Z N]
+LD    MEM_Q  f=0 steps=4                  ; A <- [p], p <- p + 1  +1 address-setup step (DL-014 option a)  [F1: Z N]
 ST    MEM_P  f=1 steps=4                  ; [p] <- A           [Q10] [tWR hold]
 ST    MEM_Q  f=1 steps=4                  ; [p] <- A, p <- p + 1 [tWR hold]
 LD    MEM_IO f=0 steps=4                  ; A <- [IO:k]  (STATUS, JOY...) +1 address-setup step [R3-B1]  [F1: Z N]

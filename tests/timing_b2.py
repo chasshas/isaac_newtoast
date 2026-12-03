@@ -75,7 +75,8 @@ ALU_MEM_5STEP = [("574 CLK->Q (pipeline BUS field)", 45, "sn74hc574"),
                  ("CS18LV02565-70 tOE (OE valid -> data)", 50, "cs18lv02565"),
                  ("86 invert B", 25, "sn74hc86"),
                  ("574 setup (B latch)", 25, "sn74hc574")]
-# I/O page (0xFF00-0xFF1F) read through a pointer, REPORT ONLY. LD A,[p] (0x50/0x51) has no setup step.
+# I/O page (0xFF00-0xFF1F) read through a pointer. The old 3-step LD A,[p] (0x50/0x51, no setup step) is shown
+# for the record; since DL-014 option (a) (owner decision 2026-12-03) LD A,[p] has an address-setup step.
 # The I/O-hole decode circuit is not designed yet. Model: A15-A8 all ones by NAND2 -> NOR2 -> NAND2
 # (3 gate levels) into a port-select 138 enable; A7-A5 zero on the other enables (in parallel, shorter).
 IO_HOLE_DECODE = [("74HC00 NAND2 (A15..A8 pairs)", 23, "sn74hc00"), ("74HC02 NOR2", 23, "sn74hc02"),
@@ -204,9 +205,12 @@ def main():
     print("INFORMATIONAL (not used; shows why the setup step exists, not a required pass):")
     show("  RAM -> 86 -> B latch after address change (4-step form)", ALU_MEM_4STEP, BUDGET)
     show("  same, address bus @150 pF", ALU_MEM_4STEP_150, BUDGET)
-    print("REPORT ONLY (not a required pass): I/O page 0xFF00-0xFF1F read through a pointer")
+    print("\n-- LD A,[p] / [p+] (0x50/0x51), 4 steps with an address-setup step (DL-014 option a) --")
+    res["ld_a_p_ram"] = show("RAM -> A, address set up one step earlier", MEM_TO_REG_SET_UP, BUDGET)
+    res["ld_a_p_port"] = show("port -> A through a pointer, address set up one step earlier", IO_READ, BUDGET)
+    print("INFORMATIONAL (old 3-step forms, replaced; not a required pass): I/O page read through a pointer")
     print("  hole decode not designed yet; model = 3 x 2-input gate levels into the port-select 138 enable")
-    show("  LD A,[p] (0x50/0x51, no setup step) after address change", IO_PTR_READ, BUDGET)
+    show("  LD A,[p] old 3-step form (no setup step) after address change", IO_PTR_READ, BUDGET)
     show("  same, lower bound (hole decode = 1 gate level)", IO_PTR_READ_MIN, BUDGET)
     show("  ALU A,[p] 4-step form (not used) after address change", IO_PTR_ALU_4STEP, BUDGET)
     show("  ALU A,[p] 5-step form (used), address set up one step earlier", IO_PTR_ALU_5STEP, BUDGET)

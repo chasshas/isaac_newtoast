@@ -1165,6 +1165,15 @@ def test_dl014_microcode_rows_and_lockstep():
         assert mc.program(op)[2] in ({"ADDR": "IO"}, {"ADDR": "PTR"}), hex(op)
         assert cpu.steps_for_word(op << 8) == len(mc.program(op)), hex(op)
     assert mc.program(0x48)[3] == {"ADDR": "IO", "BUS": "MEM", "FLAG": "NZ", "SEQ": "END"}
+    # option (a), owner decision 2026-12-03: LD A,[p] / [p+] get the same address-setup step; PTR+ stays in the read step
+    for op in (0x50, 0x51):
+        assert len(mc.program(op)) == 4 and mc.program(op)[2] == {"ADDR": "PTR"}, hex(op)
+        assert mc.program(op)[3].get("DEST") == "A" and mc.program(op)[3].get("FLAG") == "NZ", hex(op)
+        assert cpu.steps_for_word(op << 8) == 4, hex(op)
+    assert mc.program(0x51)[3].get("COUNT") == "PTR+" and "COUNT" not in mc.program(0x50)[3]
+    m, _, _ = cpu.assemble("LD [X]\nLD [Y+]\nHLT\n")
+    k = cpu.CPU(); k.load(m); k.run()
+    assert k.cycles == 4 + 4 + 3
     assert mc.program(0x7A)[3].get("WR") == "OPC" and "COUNT" not in mc.program(0x7A)[3]
     assert mc.program(0x82)[3].get("COUNT") == "PTR+" and mc.program(0x82)[3].get("DEST") == "REG"
     src = ("LDP X,#0x8000\nLDP Y,#0x8100\nLD R0,[X]\nLD R1,[X+]\nLD R2,[Y+]\nLD R3,[Y]\nLD YL,[X+]\nLD YH,[X]\n"

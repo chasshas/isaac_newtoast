@@ -165,8 +165,10 @@ def _program_raw(op):
     if op == 0x47: return e(S(ADDR="IO"), S(ADDR="IO", BUS="MEM", DEST="F"))
     # DL-014 DRAFT: TSTV [IO:k] (PROPOSED mnemonic): Z N from the byte, nothing written; setup step first (R3-B1)
     if op == 0x48: return e(S(ADDR="IO"), S(ADDR="IO", BUS="MEM", FLAG="NZ"))
-    if op == 0x50: return e(S(ADDR="PTR", BUS="MEM", DEST="A", FLAG="NZ"))
-    if op == 0x51: return e(S(ADDR="PTR", BUS="MEM", DEST="A", FLAG="NZ", COUNT="PTR+"))
+    # LD A,[p] / [p+]: address-setup step first (owner decision 2026-12-03, DL-014 option a): a pointer into
+    # the I/O page reads a port, and the port decode does not fit in the step that switches the address source.
+    if op == 0x50: return e(S(ADDR="PTR"), S(ADDR="PTR", BUS="MEM", DEST="A", FLAG="NZ"))
+    if op == 0x51: return e(S(ADDR="PTR"), S(ADDR="PTR", BUS="MEM", DEST="A", FLAG="NZ", COUNT="PTR+"))
     if op == 0x52: return e(S(ADDR="PTR", BUS="A", DEST="MEM_W"))
     if op == 0x53: return e(S(ADDR="PTR", BUS="A", DEST="MEM_W", COUNT="PTR+"))
     if op == 0x54: return e(S(ADDR="IO"), S(ADDR="IO", BUS="MEM", DEST="A", FLAG="NZ"))   # R3-B1 setup step

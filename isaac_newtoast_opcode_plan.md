@@ -133,4 +133,5 @@ Status: designer proposal (rev 3 + WAI). Encodings in `isaac_newtoast.isa` are t
 
 ## DL-014 DRAFT (2026-12-03, not decided)
 - 0x78-0x7F LD r,[p], 0x80-0x87 LD r,[p+] (r in opcode b2-b0, operand b0 = pointer, 4 steps with an address-setup step, flags unchanged); 0x48 TSTV [IO:k] (mnemonic PROPOSED; Z N from the byte, 4 steps). Only new microcode ROM rows; no hardware change. Reserved opcodes 0x17, 0x1C-0x1E, 0x57 are untouched.
+- Owner decision 2026-12-03 (option a): LD A,[p] / [p+] (0x50/0x51) get an address-setup step, 3 -> 4 steps, semantics unchanged.
 - Counts: 114 instruction lines, 51 mnemonics, 115/256 opcodes.

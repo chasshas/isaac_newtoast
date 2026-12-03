@@ -582,21 +582,27 @@ After DL-011 and DL-012, a review listed what can still be added with new microc
 | Hardware | None. Counts with the draft: 114 instruction lines, 51 mnemonics (+TSTV), 115/256 opcodes, 28,912/65,536 encodings |
 
 ### Rationale
-- **LD r,[p]:** one instruction instead of `LD [p]` + `TAR r` (3 + 3 steps), keeps A and the flags, and loads a pointer from a table in two instructions (`LD YL,[X+]` / `LD YH,[X+]`). The register cannot go in operand b5–b3 as for ST r,[p]: the WR field has no operand-middle select, so r sits in the opcode (16 opcodes).
+- **LD r,[p]:** one instruction instead of `LD [p]` + `TAR r` (4 + 3 steps with the option (a) setup step), keeps A and the flags, and loads a pointer from a table in two instructions (`LD YL,[X+]` / `LD YH,[X+]`). The register cannot go in operand b5–b3 as for ST r,[p]: the WR field has no operand-middle select, so r sits in the opcode (16 opcodes).
 - **Setup step from the start:** a pointer into the I/O page reads a port. Without the setup step that read is the failing path found in the DL-011 amendment (294/250 ns with the modelled hole decode); with it, the read step is the existing 173 ns port read.
 - **TSTV:** busy-waits and joystick tests (`w: TSTV [IO:STATUS]` / `BMI w`) without destroying A. It saves no steps against `LD [IO:k]` (both 4); the gain is the A reload it avoids.
 - **Timing** (`tests/timing_b2.py`, required rows, address set up one step earlier, figures from `tests/datasheets/`): RAM -> register R0–R3 45 + 45 + 23 + 23 + 50 (CS18LV02565-70 tOE) + 25 (574 setup) = 211/250 ns; RAM -> pointer byte XL..YH 45 + 45 + 23 + 23 + 50 + 38 (SN74HC161 data setup before CLK) = 224 (+26); flash table -> pointer byte 45 + 45 + 23 + 23 + 35 (SST39SF010A TOE) + 38 = 209; fast RAM -> flags 211 (74HC74 setup 25); port -> flags 45 + 45 + 58 + 25 = 173. Same RAM /OE gating assumption as the DL-011 amendment (two gate levels). Flash /OE gating is not decided anywhere: the flash row assumes the same two gate levels (conservative, since flash needs no I/O-hole term). For XL..YH the destination is the pointer counter's parallel load: SN74HC161 (TI SCLS297D, saved in `tests/datasheets/`) at 4.5 V, −40..85 °C: data setup 38 ns, /LOAD setup 34 ns (decode path, not critical), hold 0 ns. The same figure applied to existing loads into the pointers: POP p (0x67, RAM read right after the address switch to SP) 45 + 58 + 23 + 70 + 38 = 234/250 (+16; 243, +7, with the address bus at 150 pF); LD XL..YH,[IO:k] from a port 45 + 45 + 58 + 38 = 186. All pass; rows added to `tests/timing_b2.py`.
 
-### Open question for review: setup step for LD A,[p] / [p+] (0x50/0x51)
-The existing 3-step `LD A,[p]` reading the I/O page through a pointer fails timing with the modelled hole decode (294/250 ns; lower bound 248 if the hole decode were one gate level). Measured on the emulator (dynamic counts, main program, `tools`-style profile of the full runs):
+### Owner decision 2026-12-03: setup step for LD A,[p] / [p+] (0x50/0x51), option (a)
+**Decided by the owner** (the rest of this entry is still a draft). `LD A,[p]` / `[p+]` get the address-setup step: `ADDR=PTR`, then `ADDR=PTR BUS=MEM DEST=A FLAG=NZ` (0x51 counts in the read step). 3 -> 4 steps; semantics and flags unchanged. After this, every read through a pointer or `[IO:k]` has a setup step (R3-B1 rule, no exceptions; stack reads through SP are not affected, the stack never lives in the I/O page).
 
-| Run | Clock steps | 0x50/0x51 executed | +1 setup step | `LD [p]; TAR r` pairs | LD r,[p] saving (2 steps each, upper bound) |
+Why: the old 3-step `LD A,[p]` reading the I/O page through a pointer fails timing with the modelled hole decode (294/250 ns; even a one-level hole decode gives 248, +2). With the setup step: port -> A 173/250 ns, RAM -> A 211/250 ns (required rows in `tests/timing_b2.py`). Measured on the emulator before the change (dynamic counts, main program, full runs):
+
+| Run | Clock steps (3-step LD A,[p]) | 0x50/0x51 executed | +1 setup step | `LD [p]; TAR r` pairs | LD r,[p] saving (3 steps per pair after this change, upper bound) |
 |---|---|---|---|---|---|
-| doom8 | 12,205,586 | 422,807 | +3.46 % | 113,108 | −1.85 % |
-| doom8v3 | 159,344,041 | 5,707,525 | +3.58 % | 2,108,724 | −2.65 % |
+| doom8 | 12,205,586 | 422,807 | +3.46 % | 113,108 | −2.78 % |
+| doom8v3 | 159,344,041 | 5,707,525 | +3.58 % | 2,108,724 | −3.97 % |
 | game_sim (snake loop) | 3,799 | 2 | +0.05 % | 0 | 0 |
 
-With both changes and the pairs rewritten (each rewritten pair also drops one 0x50 setup step), doom8v3 nets about −0.4 % and doom8 about +0.7 %. The rewrites are hand edits in the game sources (only where A and Z N are dead after the pair), so the savings are upper bounds. Options: (a) add the setup step to 0x50/0x51 (4 steps, safe for any pointer); (b) keep 3 steps and add a programming rule that ports are read only through `[IO:k]`, never through a pointer (the emulator does not enforce it today; `LD [X]` in 0xFF00–0xFF1F is documented as reading a port); (c) defer until the I/O-hole decode circuit exists and its real delay is known.
+Rewriting the pairs to LD r,[p] (hand edits in the game sources, only where A and Z N are dead afterwards) nets doom8v3 about −0.4 % and doom8 about +0.7 % against the old totals. The same runs had **zero** pointer reads or writes into 0xFF00–0xFF1F, and no source sets a pointer to a port address, so no program changes behaviour; but `PEEK(addr)` with a variable address, NTF pointers and assembly routines can still produce such reads.
+
+Verified after the change: doom8 12,628,393 clock steps (+422,807, exactly one per 0x50/0x51), doom8v3 165,051,566 (+5,707,525); same instruction counts, both games `PROBLEMS: 0`, microcode lockstep OK. Stdlib `puts`: 699 -> 705 steps for 5 characters (`ASSEMBLER.md`); the measured NTF figures in `FORTRAN.md` execute no `LD [p]` and are unchanged.
+
+Rejected: (b) keep 3 steps with a rule "ports only through `[IO:k]`": cannot be checked at assembly or compile time, and a violation fails silently on the hardware (wrong byte, brief RAM/port driver overlap). (c) defer until the I/O-hole decode exists: even a one-level decode leaves +2 ns, so it would end in (a) or (b) after the ROMs are burned.
 
 ### Rejected alternatives
 - **LD r,[p] without a setup step** (3 steps): fails on an I/O-page pointer, same as 0x50/0x51 today.
@@ -605,7 +611,8 @@ With both changes and the pairs rewritten (each rewritten pair also drops one 0x
 - **TSTV r, TSTV [p], PUSH #imm, ALU A,POP, JMP [p+]:** possible with ROM rows only, but few or no uses in existing code (static hits: TSTV r 3, TSTV [p] 14, PUSH #imm 4, ALU A,POP 0; JMP [p+] not counted, jump tables are covered by LD r,[p+]). Not in this draft.
 
 ### Consequences / follow-ups (if accepted)
-- Reprogram the microcode flash from the new images (rom0..rom3 change).
+- Reprogram the microcode flash from the new images (rom0..rom3 change; the 0x50/0x51 rows change with option (a) too).
+- Open: pointer writes into the I/O page (`ST [p]`, `ST r,[p]`) have the same structure (the write strobe would start before the port decode settles). Not modelled yet; zero such writes in the measured runs.
 - Updated in the draft: `isaac_newtoast.isa`, `isaac_newtoast.py` (decode, execute, assembler checks, flag lint), `microcode.py`, `tools/disasm.py`, `tests/test_cpu.py` (3 new `test_dl014_*`), `tests/spec_probe.py`, `tests/timing_b2.py`, `ASSEMBLER.md`, `isaac_newtoast_opcode_plan.md`, `isaac_newtoast_isa_rev3_decisions.md`, registry, README, hand-over, `build/` images and tables.
 - Backlog: NTF and the games can use LD r,[p] and TSTV (not done in the draft).
 - Done 2026-12-03 (review item): TI SN74HC161 datasheet saved in `tests/datasheets/sn74hc161.txt`; the XL..YH load rows now use its 38 ns data setup (margin 26 ns, was a 25 ns placeholder).
