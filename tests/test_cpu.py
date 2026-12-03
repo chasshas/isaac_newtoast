@@ -1186,6 +1186,31 @@ def test_dl014_microcode_rows_and_lockstep():
     assert mc.lockstep(img, 100, lambda c: setattr(c, "C", 1)) is None
 
 
+def test_dl015_port_writes_need_io_address():
+    # DL-015 (w2): port write strobes are qualified with ADDR=IO, so only [IO:k] stores reach a port;
+    # pointer stores and stack pushes into 0xFF00-0xFF1F have no effect (RAM is off there)
+    src = ("LDP X,#0xFF02\nLDI A,#0x41\nST [X]\nST [X+]\nLDI R1,#0x42\nST R1,[X]\nST R1,[X+]\n"
+           "LDP Y,#0xFF20\nST [Y]\nST [IO:0x02]\nSTF [IO:0x03]\n"
+           "LDP X,#0xFF04\nMOV SP,X\nPUSH A\nPUSHF\nHLT\n")
+    mem, labels, _ = cpu.assemble(src)
+    k = cpu.CPU(); k.load(mem); log = []
+    k.port_write = lambda p, v: log.append((p, v)); k.run()
+    assert log == [(0x02, 0x41), (0x03, k.flags_byte())], log
+    assert k.dropped_store == (6, 0xFF02), k.dropped_store
+    assert k.mem[0xFF20] == 0x41 and (k.R[5] << 8 | k.R[4]) == 0xFF04 and k.SP == 0xFF02
+    c, _, _ = cpu.run_source("LDI A,#1\nST [IO:0x02]\nLDP X,#0xFF20\nST [X]\nHLT\n")
+    assert c.dropped_store is None
+    import microcode as mc
+    img = bytearray(65536)
+    for a, v in mem.items(): img[a] = v
+    logs = {}
+    def setup(c):
+        logs[type(c).__name__] = lg = []
+        c.port_write = lambda p, v: lg.append((p, v))
+    assert mc.lockstep(img, 100, setup) is None
+    assert logs["CPU"] == logs["MicroCPU"] == log, logs
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

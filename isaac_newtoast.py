@@ -835,6 +835,8 @@ class CPU:
         self.illegal = None    # (pc, op, operand) of the last unused opcode hit
         self.odd_fetch = None  # first odd PC fetched (JMP/CALL p or RET to an odd address); hardware runs on misaligned
         self.undefined = None  # first (pc, op, operand) of an undefined encoding (DL-014: LD XL/XH,[X+], LD YL/YH,[Y+])
+        self.dropped_store = None  # first (pc, addr) of a pointer or stack store into the port range (DL-015: no effect)
+        self.ipc = 0           # address of the instruction being executed
         self.sp_init = False   # S5: becomes True after MOV SP,X
         self.uninit_sp_uses = 0  # S5: stack ops done before any SP load
         self.cycles = 0        # clock steps, from steps= in the ISA
@@ -878,9 +880,16 @@ class CPU:
             return self.port_read(a - self.io_base) & 0xFF
         return self.mem[a]
 
-    def wr(self, a, v):
+    def wr(self, a, v, io=False):
+        # io=True only for [IO:k] stores (address source ADDR=IO). DL-015 (w2): port write strobes are
+        # qualified with the ADDR=IO decode, and RAM is off in the port range, so any other store
+        # (pointer, stack push, interrupt entry) into 0xFF00-0xFF1F has no effect.
         a &= 0xFFFF
         if self.io_base <= a < self.io_base + IO_PORT_COUNT:
+            if not io:
+                if self.dropped_store is None:
+                    self.dropped_store = (self.ipc, a)
+                return
             k = a - self.io_base
             if k == IRQ_ACK_PORT:
                 self.irq_sources &= ~v & 0xFF   # R2-S2: clear selected sources
@@ -969,6 +978,7 @@ class CPU:
             self._enter_interrupt(VEC_IRQ)
             return
         pc = self.pc
+        self.ipc = pc
         if pc & 1 and self.odd_fetch is None:
             self.odd_fetch = pc   # debug aid only: execution continues as the hardware would
         op, o = self.rd(pc), self.rd(pc + 1)
@@ -1038,7 +1048,7 @@ class CPU:
         elif mn == "TAF":   # DL-011: F <- A, Z C N and I
             self.set_flags_byte(self.A)
         elif mn == "STF":   # DL-012: [IO:k] <- F (b4-b7 = 0), flags unchanged
-            self.wr(self.io_base + a["k"], self.flags_byte())
+            self.wr(self.io_base + a["k"], self.flags_byte(), io=True)
         elif mn == "LDF":   # DL-012: F <- [IO:k], loads Z C N and I
             self.set_flags_byte(self.rd(self.io_base + a["k"]))
         elif mn == "TSTV":  # DL-014: Z N from [IO:k]; A, C, I unchanged
@@ -1080,7 +1090,7 @@ class CPU:
             self._zn(self.A)   # F1
         elif mn == "ST":
             if a["mode"] == "IO":
-                self.wr(self.io_base + a["k"], self.A)
+                self.wr(self.io_base + a["k"], self.A, io=True)
             elif a["mode"] in ("RP", "RQ"):   # DL-011: [p] <- r (value before any post-increment)
                 addr = self.ptr(a["p"])
                 self.wr(addr, self.R[a["r"]])

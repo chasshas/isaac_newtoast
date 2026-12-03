@@ -113,10 +113,14 @@ PORT_TO_PTR = IO_READ[:-1] + [MEM_TO_PTR_SET_UP[-1]]
 # [IO:k] stores (setup step): address and I/O-hole decode settled in the previous step; only the pipeline -> 138 path.
 IO_WRITE_SELECT = [("574 CLK->Q (pipeline)", 45, "sn74hc574"), ("138 port write select A->Y", 45, "sn74hc138")]
 # Pointer stores (0x52/0x53, 0x58/0x59) and SP pushes (0x19 0x1A 0x60 0x62 0x64 0x66 0xFE, interrupt entry) switch
-# the address source in the write step itself: the I/O-hole decode settles inside the strobe window. REPORT ONLY:
-# no program stores into 0xFF00-0xFF1F through a pointer, but the hole decode can also glitch during the address
-# change of any such store (hazards on multi-bit changes), which a phase-qualified port strobe would pass.
+# the address source in the write step itself: the I/O-hole decode settles inside the strobe window (211 ns) and can
+# glitch during the address change. DL-015 (w2): port write strobes are also qualified with the ADDR=IO enable, so
+# these stores never strobe a port; the row below is informational only.
 PTR_WRITE_SELECT = ADDR_VALID + IO_HOLE_DECODE + [("138 enable->Y (port write select)", 39, "sn74hc138")]
+# DL-015 (w2): the ADDR=IO enable must be valid before the 2nd-half strobe and stays stable for the whole step.
+# Same pre-decoded ADDR enables as ADDR_VALID (one 574 output). If it were decoded after the pipeline register
+# instead, one 138 level adds 45 ns: 90/125, still a pass.
+ADDR_IO_ENABLE = [ADDR_VALID[0]]
 WRITE_DATA = [("574 CLK->Q (pipeline)", 45, "sn74hc574"), ("138 BUS decode A->Y", 45, "sn74hc138"),
               ("245 OE->bus (A drives data)", 58, "sn74hc245"),
               ("CS18LV02565-70 tDW data to end of write", 30, "cs18lv02565")]
@@ -198,8 +202,10 @@ def main():
     res["io_read"] = show("I/O read (address set up one step earlier)", IO_READ, BUDGET)
     res["io_write_select"] = show("[IO:k] store: port write select settled before 2nd-half strobe",
                                   IO_WRITE_SELECT, HALF)
-    print("REPORT ONLY (open item, not a required pass): store that switches the address source in the write step")
-    show("  pointer store / SP push: port write select settled before 2nd-half strobe", PTR_WRITE_SELECT, HALF)
+    res["addr_io_enable"] = show("DL-015 ADDR=IO enable for port write strobes settled before 2nd-half strobe",
+                                 ADDR_IO_ENABLE, HALF)
+    print("INFORMATIONAL (DL-015: port strobe gated off by ADDR=IO, no port write): pointer store / SP push")
+    show("  port write select settled before 2nd-half strobe", PTR_WRITE_SELECT, HALF)
     print("\n-- DL-011 ALU A,[p] / [p+] (0x22/0x23): memory -> 86 -> B latch --")
     res["alu_mem_to_B"] = show("RAM -> 86 -> B latch, address already set up (5-step form, used)",
                                ALU_MEM_5STEP, BUDGET)

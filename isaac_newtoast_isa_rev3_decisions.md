@@ -424,3 +424,6 @@ New microcode ROM rows only (no new control signal, field or part).
 - Timing (tests/timing_b2.py, address set up one step earlier): RAM -> R0-R3 211/250 ns, RAM -> XL..YH 224 (SN74HC161 data setup 38 ns), flash table -> XL..YH 209, fast RAM -> flags 211, port -> flags 173. Existing POP p into XL/YL: 234 (243 at 150 pF).
 - Decided by the owner 2026-12-03 (option a): LD A,[p] / [p+] (0x50/0x51) get an address-setup step, 3 -> 4 steps; the old 3-step read of a port through a pointer was 294/250 ns, now 173 (RAM 211). See DL-014 in claude/decision-log.md.
 
+## Port writes only from [IO:k] stores 2026-12-04 (DL-015, owner option w2)
+- Port write strobes are qualified with the pre-decoded ADDR=IO enable (45/125 ns, tests/timing_b2.py required row). Pointer stores (0x52, 0x53, 0x58, 0x59) and SP pushes into 0xFF00-0xFF1F no longer strobe a port and have no effect; the hole-decode glitch during their address change cannot strobe a port either. Freeze note 11. No step, encoding or ROM change. See DL-015 in claude/decision-log.md.
+

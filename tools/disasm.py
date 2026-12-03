@@ -142,8 +142,8 @@ class Debugger:
         self.hit = None
         orig_wr = cpu.wr
 
-        def wr(addr, v):
-            orig_wr(addr, v)
+        def wr(addr, v, io=False):
+            orig_wr(addr, v, io)
             if addr in dbg.watch:
                 dbg.hit = f"watch {addr:04X} <- {v:02X} (pc {cpu.pc - 2:04X})"
         cpu.wr = wr
