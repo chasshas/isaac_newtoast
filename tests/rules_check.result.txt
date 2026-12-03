@@ -1,0 +1,5 @@
+instruction lines: 73  mnemonics: 46
+opcodes used: 71/256  raw encodings (overlap-free): 18000/65536
+ROM budget: irq_row 1 + opcode 8 + step 4 = 13 of 17 address bits
+WARN L140 LDI: register field r in opcode bits [8, 9, 10] (costs opcodes)
+result: PASS

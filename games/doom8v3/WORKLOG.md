@@ -1,0 +1,24 @@
+# DOOM8 v3 worklog
+Task: games/doom8/TASK_V3.md. v2 untouched in games/doom8. (Run 2 started 2026-12-03 after API-limit stop; nothing from run 1 existed.)
+## Design decisions (fixed)
+- Memory: code/tables < 0x8000 (ROM region), RAM variables fast page 0x20-0xEF, call page 0x8000 (stdlib + helpers), column/FB/objects in 0x82xx-0xAxxx.
+- Player pos 8.8 per axis (cell, frac); 64 angles (0=E, y down, +1 = turn right); things pos = 1/8-cell bytes.
+- Ray tables per (angle, column): rayDir x/y (int8, scale 80), deltaDist x/y (units 1/8 cell, 640/|rd|, clamp 255); DDA in asm; t = perpendicular dist in 1/8 cell (camera-plane method, no fisheye).
+- Glyph 0 blank; region A glyphs 1..48 = per-level wall set (also overlaid with text font on intermission/death); region B = game common; 255 reserved.
+- Wall glyph = GTAB[(cell<<5)|(u<<4)|(v<<3)|shade]; cell type = texture id (1 brick 2 tech 3 exit 4 door 5 blue door 6/7 door ajar).
+- Sprites opaque 8x8 tiles (no per-pixel transparency: blank tile = skipped), id buffer per column for shotgun/pistol hitscan.
+## Plan (stages)
+1 font/art generator (gen_v3.py)                [ ]
+2 free movement + DDA ray cast                   [ ]
+3 gameplay                                       [ ]
+4 harness run_doom8v3.py + loop stage + lockstep [ ]
+5 visual check                                   [ ]
+6 decisions doc section, REPORT.md               [ ]
+## Log
+- 2026-12-03 run 2: stage 1 DONE (art_v3.py, glyphs_v3.py, gen_v3.py -> font/glyphs/sprites/tables/levels .inc; region B 205/206 glyphs, walls 46/45 of 48, text 43 of 48).
+- stage 2 DONE: DDA ray cast bit-exact against gen_v3.refcast (32/32 columns), 64 angles, strafe, wall sliding; ~27 fps CPU-bound measured.
+- stage 3 mostly DONE: imps (state machine, LOS, greedy chase), fireballs, shotgun/pistol pellets via id buffer, items, doors, blue key, 2 maps, intermission, death screen, TONE.
+- stage 4 in progress: run_doom8v3.py (device, bot, renders, contact sheet, video, lockstep); loop.sh stage added.
+- remaining: full bot run through both maps, video, lockstep, decisions doc, REPORT.md (Korean), loop + tests/test_cpu.py.
+- Bot completes both maps (1254 frames, HP 100, 10/10 kills, all sounds); contact sheet + video + 4 lockstep runs OK on run 2. Fixed intermission text (string pointer in Y). Remaining: confirm final run, loop.sh, tests, REPORT.md.
+- DONE: final run PROBLEMS 0, loop 11/11 PASS, REPORT.md written.

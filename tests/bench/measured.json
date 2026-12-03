@@ -1,0 +1,9 @@
+{
+  "_note": "Fill in measured worst-case delays in ns (null = use datasheet). Measured with the 8-ch 24 MHz logic analyzer is too coarse (41.7 ns/sample); use the clock-sweep method in BENCH_PLAN.md.",
+  "max_pass_clock_khz": null,
+  "alu_to_A_via_bus_ns": null,
+  "reg_to_B_bus_phase_ns": null,
+  "shift_bus_phase_ns": null,
+  "z_next_ns": null,
+  "sram_store_ok_at_4mhz": null
+}

@@ -1,0 +1,117 @@
+# isaac_newtoast control unit: sequencer, ROM map and control-word bit map (rev 4)
+
+Term: in this file "word" = one 32-bit microcode word (control-ROM entry), not the 8-bit data word or the 16-bit instruction.
+
+Status: PROPOSED (R3-B2, R3-S3, R3-S5). Checked in software by the pipeline model
+`PipeCPU` in `microcode.py`, which runs from the real ROM images. Hardware leads
+may change the circuit, but the ROM image and this map must change together.
+
+## 1. Blocks
+
+```
+            +-----------------------------------------------+
+ IR_H[7:0] -+-> A11-A4                                       |
+ next_step -+-> A3-A0     4 x SST39SF010A    D[7:0] x4       |
+ irq_row  --+-> A12       (microcode ROM) ----------------+  |
+ GND      ----> A16-A13                                   |  |
+                                ADDR field -> 74HC139 ----+  |  (R3-B1 fix 1: pre-decoded)
+                                                          v  |
+                              pipeline register: 5 x 74HC574 |
+                              (4 x control bytes + 1 x ADDR enables)
+                                       |                     |
+             field decoders (138/139) <+  SEQ field --> next-step logic
+```
+
+- The ROM is read one step ahead. During step k the pipeline register holds
+  word k, and the ROM address points at word k+1 of the same opcode row.
+- Step counter: 4-bit 74HC161 (synchronous load and clear).
+
+## 2. ROM address pin map
+
+| ROM pin | Signal |
+|---|---|
+| A0-A3 | next step number (0-15) |
+| A4-A11 | IR_H (opcode) as it was at the START of the current step |
+| A12 | irq_row (1 = interrupt-entry rows) |
+| A13-A16 | tied low |
+
+Address = irq_row << 12 | opcode << 4 | step. Every unused step holds the HALT
+word; every unused opcode holds the HLT sequence.
+
+## 3. Next-step rule
+
+| SEQ field of the word in the pipeline register | Next step | Notes |
+|---|---|---|
+| NONE | counter + 1 | normal |
+| END | 0 | instruction boundary: sample NMI / synchronized IRQ, set irq_row |
+| HALT | frozen | counter and pipeline register hold; NMI restarts at irq row step 0 |
+| WAIT | frozen | WAI; wake on NMI or IRQ level (phase 2 hardware) |
+
+- Step 0 and step 1 words (fetch) are identical in every opcode row, so it does
+  not matter that the row still uses the OLD opcode while fetching.
+- Step 2 is prefetched during step 1, after IR_H was loaded at the end of step 0.
+- The step counter overflowing past 15 is a microcode bug; the generator rejects it.
+
+## 4. Reset
+
+- Hold the /OE of all pipeline 574s high while reset is asserted.
+- Pull resistors on the 574 outputs give every field its inactive value
+  (BUS = NONE, DEST = NONE, COUNT = NONE, SEQ = NONE, strobes inactive).
+- On reset release: step counter = 0, irq_row = 0, the pipeline register is
+  loaded with word 0 (FETCH0), PC = 0x0000.
+
+## 5. Phase-qualification rule (R3-S3, requirement H7)
+
+Decoder outputs (74HC138/139) glitch while their select inputs change after the
+clock edge. These inputs must only see a decoded line ANDed with a stable clock
+phase, or a synchronous enable:
+
+| Input | Rule |
+|---|---|
+| Data-bus source enables (BUS decode, register read select -> 245 /OE) | NOT phase-gated: full step. Half-clock gating fails the register -> B latch path (259 ns / 250). Risk: brief overlap of two drivers while the decoders settle after the edge (no damage expected at HC drive levels; check on the bench) |
+| SRAM /WE, port write strobes | decoded line AND second half of the step |
+| 74HC193 UP/DOWN (SP+, SP-) | decoded line AND clock phase |
+| 74HC74 /PRE, /CLR (EI, DI, CLC, SEC) | do not use; load the flag D input through a mux and clock it |
+| PCH constant page (PCHC) | D-input mux on PCH (2 x 74HC157: bus / constant page), never 74HC161 /CLR |
+| 574 loads (A, B, registers, F) | clock gated by a stable phase, or a 157 recirculation mux |
+
+## 6. Control word bit map (31 of 32 bits, bit 31 spare)
+
+| ROM | Bits | Fields |
+|---|---|---|
+| ROM0 | 0-7 | BUS 0-3, DEST 4-7 |
+| ROM1 | 8-15 | ADDR 8-9, RD 10-11, WR 12-13, ALU 14-15 |
+| ROM2 | 16-23 | ALU 16-17, ALU_OP 18, COUNT 19-21, PCHC 22-23 |
+| ROM3 | 24-31 | FLAG 24-26, PUSH_B 27, COND 28, SEQ 29-30, spare 31 |
+
+Field values are listed in `microcode.py` (BUS, DEST, ADDR, RD, WR, COUNT, PCHC,
+FLAG, SEQ lists; index = encoded value).
+
+- ISTART (instruction-step button, DL-006) = DEST decoder output for IR_H. It is
+  active only in fetch step 0. No ROM bit.
+- The ADDR field (bits 8-9) is decoded by a 74HC139 BEFORE the extra pipeline
+  574, so the address-source 245 enables come straight from a register (R3-B1).
+
+## 7. Interrupt entry (phase 2 hardware)
+
+- irq_row is set at an END boundary from NMI (edge latch) or the synchronized
+  IRQ level with I = 1. It selects rows 0x1000-0x1FFF; entry = 4 steps.
+- The VEC bus driver puts the vector low byte on the bus (0x08 IRQ, 0x10 NMI),
+  PCH gets constant page 0x00.
+
+## 8. Part estimate for the control unit (R3-S6, ESTIMATE, not a netlist count)
+
+| Part | Use | Count |
+|---|---|---|
+| SST39SF010A | microcode | 4 |
+| 74HC574 | pipeline (4) + pre-decoded ADDR (1) | 5 |
+| 74HC161 | step counter | 1 |
+| 74HC138 | BUS 2, DEST 2, COUNT 1, FLAG 1 | 6 |
+| 74HC139 | ADDR (pre-pipeline), RD, WR, PCHC, SEQ | 3 packages (5 halves) |
+| 74HC157 | PCH constant-page mux | 2 |
+| 74HC245 | data-bus drivers about 17, address-bus drivers 10 | about 27 |
+
+Order (12-01): 74HC138 x10 (7 planned elsewhere), 74HC139 x4 (1 planned),
+74HC245 x35 (30 planned, much of it for the video card, LED buffers and input
+ports). The 138 and 245 counts are probably short. A real netlist count is
+needed before 2026-12-04. Owner decision 2026-12-03: buy 74HC245 x10 (ordered 45, spare about 2).

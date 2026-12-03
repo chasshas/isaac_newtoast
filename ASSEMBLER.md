@@ -1,0 +1,56 @@
+# Isaac Newtoast assembler reference (isaac_newtoast.py)
+
+Usage: `python3 isaac_newtoast.py asm FILE.asm [OUT.bin] [--steps]` and `python3 isaac_newtoast.py run FILE.asm [--max-steps N]`.
+`--steps` adds each instruction's clock steps (today's microcode; steps are not part of the ISA).
+
+## Lines
+- `label: instruction ; comment`. Labels and mnemonics are case-insensitive for mnemonics, case-sensitive for labels.
+- Reserved names (any case, cannot be labels or EQU names): A F X Y SP PC R0-R3 XL XH YL YH.
+- Every instruction is 16 bits (2 bytes) at an even address.
+
+## Expressions
+Numbers `42`, `0x2A`, `0b101010`; characters `'*'`, `'\n'`; symbols; `$` = address of the current line; `hi(e)`, `lo(e)`; parentheses.
+Operators, low to high precedence: `|`, `^`, `&`, `<< >>`, `+ -`, `* / %`, unary `- ~ +`.
+Immediates take `#`: `LDI A,#W*2+1`.
+
+## Directives
+| Directive | Meaning |
+|---|---|
+| `NAME EQU expr` | Constant. May use labels (resolved after pass 1) |
+| `ORG expr` | Set the address |
+| `ALIGN n` | Next multiple of n (power of two) |
+| `DB e, "text", 'c'` | Bytes; strings give one byte per character (no terminator added) |
+| `DW e, ...` | 16-bit values, low byte first (matches PCL/PCH order) |
+| `DS n [,fill]` | Reserve n bytes; without fill nothing is written to the image |
+| `INCLUDE "file"` | Insert a file (path relative to the including file) |
+| `MACRO NAME p1, p2` ... `ENDM` | User macro. Parameters are replaced as whole words; `\@` is a unique number per expansion |
+
+## Local labels
+`.name` belongs to the last global label: `.loop` after `draw:` is the symbol `draw.loop`. Inside a macro use `.name\@` for a unique label per expansion.
+
+## Built-in macros (expand to ordinary instructions)
+`INC A`, `DEC A`, `NOT A`; `JMPF t` (clobbers X); `BEQF BNEF BCSF BCCF BMIF BPLF BRAF BHSF BLOF t` (long branch, clobbers X); `BHS`/`BLO` (= BCS/BCC); `BHI`/`BLS` t (unsigned >, <= after CMP, in-page); `INCR r`, `DECR r` (clobber A); `ADDP X|Y` (p += A, clobbers A); `LDP p,#addr16`; `BRK` = `BRK #0`.
+
+## Warnings (stderr)
+WAI (no wake source in exhibition 1); a conditional branch with no flag-setting instruction earlier in the same straight-line block.
+
+## Standard library (lib/stdlib.asm, call page 0x80)
+`INCLUDE "stdlib.asm"` (path relative to your file; copy or point base_dir at `lib/`), then `CALLP sl_init` once. A and flags are always clobbered; X caller-saved; Y never touched. Fast page 0xF0-0xFF is reserved for the library. The whole library is 0x8000-0x80AB (172 bytes), leaving 84 bytes of the call page for game helpers.
+
+| Routine | In | Out / clobbers | Steps (no BUSY wait) |
+|---|---|---|---|
+| sl_init | - | cursor 0, seed 0xA5 | |
+| vwait | - | waits for STATUS b7 = 0 | |
+| gotoxy | R0 = x, R1 = y (0-63) | cursor = y*64 + x | 53 |
+| putc | A = char | at cursor, cursor + 1 | 126 |
+| puts | X = 0-terminated string | X after the 0 | 699 for 5 chars |
+| puthex | A = byte | two hex digits | 321 |
+| mul8 | R0, R1 | R3:R2 = R0*R1; clobbers R0 | 587 (255*255) |
+| rand | - | A = 8-bit LFSR, period 255, never 0 | 31 |
+
+Verified by tests (text output positions, 25 multiplications incl. 255*255, full rand period) and by emulator vs microcode lockstep.
+
+## Disassembler and debugger (tools/disasm.py)
+- `python3 tools/disasm.py FILE.bin [--org ADDR]` or `--asm SOURCE.asm` (uses its labels).
+- Output always assembles back to the same bytes (checked for all 65,536 words in tests/disasm_check.py). Unused opcodes, undocumented ALU_R combinations and words with reserved bits set are printed as `DB` with the nearest instruction in a comment.
+- `python3 tools/disasm.py debug SOURCE.asm [-x SCRIPT]`, commands: `b ADDR|LABEL` breakpoint, `w ADDR` stop on write, `s [N]` step, `c` continue, `r` registers, `m ADDR [N]` memory, `d [ADDR] [N]` disassemble, `q` quit. Local labels are written `global.local`.

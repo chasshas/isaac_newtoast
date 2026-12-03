@@ -1,0 +1,177 @@
+"""DOOM8 data generator (run before assembling doom8.asm).
+
+Writes in games/doom8/:
+  tables.inc   ray templates (4 facings x 32 columns x 8 cells): offset, wall half-height, shaded char
+  map.inc      16x16 map (1 wall, 3 exit), START_POS, imp objects
+  sprites.inc  imp frames (Doom TROO states: walk A/B, attack E-G, pain H, death I-L, corpse M),
+               4 sizes each; pistol frames (idle, fire with muzzle flash, recoil);
+               projection tables PROJ (screen x of a sprite), SCL, BOT, HZ by distance.
+The CPU casts the rays, places and scales the sprites, depth-tests them
+against the walls and animates them every frame; this file only provides the
+fixed geometry and the art.
+"""
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+COLS, ENTRIES, HALF = 32, 8, 8
+SHADE = ["#H+=-", "%X*:~"]          # x-side faces, y-side faces; near -> far
+
+MAP = """\
+################
+#P....#........#
+#.###.#.######.#
+#.#.......M....#
+#.#.#####.####.#
+#...#...#....#.#
+###.#.#.####.#.#
+#...#.#......#.#
+#.###.######.#.#
+#.....#....M.#.#
+#####.#.####.#.#
+#.....#.#....#.#
+#.#####.#.####.#
+#.M.....#..M...#
+#.#########.##E#
+################"""
+CELL = {"#": 1, "E": 3, ".": 0, "P": 0, "M": 0}
+FWD = [(0, -1), (1, 0), (0, 1), (-1, 0)]
+RIGHT = [(1, 0), (0, 1), (-1, 0), (0, -1)]
+IMP_HP = 3          # Doom: 60 HP vs pistol 5-15; scaled to 3 HP vs 1-2 per shot
+
+
+def h_of(dist):
+    return min(HALF, max(1, round(6.0 / max(dist, 0.05))))
+
+
+def ray_cells(col):
+    px = (2 * col + 1) / COLS - 1.0        # camera plane, FOV 90 degrees
+    dx, dy = px, 1.0
+    x = y = 0
+    ddx = abs(1 / dx) if dx else 1e30
+    ddy = abs(1 / dy)
+    stepx = 1 if dx > 0 else -1
+    sx, sy = 0.5 * ddx, 0.5 * ddy
+    out = []
+    while len(out) < ENTRIES:
+        if sx < sy:
+            sx += ddx; x += stepx; side = 0; perp = sx - ddx
+        else:
+            sy += ddy; y += 1; side = 1; perp = sy - ddy
+        band = 0 if perp < 1 else 1 if perp < 2 else 2 if perp < 3 else 3 if perp < 5 else 4
+        out.append((x, y, h_of(perp), side, band))
+    return out
+
+
+# ---------------------------------------------------------------- art (space = transparent)
+IMP = {
+    "walkA": [" ^       ^ ", " |\\(o o)/| ", "  \\ \\w/ /  ", " /|&&&&&|\\ ", "/ |&&&&&| \\",
+              "  |&&v&&|  ", "  /&/ \\&\\  ", " /&/   \\&\\ ", " |_|   |_| "],
+    "walkB": [" ^       ^ ", "  \\(o o)/  ", "   \\_w_/   ", "  /&&&&&\\  ", " | &&&&& | ",
+              " | &&v&& | ", "   &| |&   ", "   &| |&   ", "   |_|_|   "],
+    "atk1":  [" ^      (@)", " |\\(O O)/| ", "  \\ \\w/ /  ", " /|&&&&&|/ ", "/ |&&&&&|  ",
+              "  |&&v&&|  ", "  /&/ \\&\\  ", " /&/   \\&\\ ", " |_|   |_| "],
+    "atk2":  [" ^       ^ ", " |\\(O O)/| ", "  \\ \\O/ /  ", "  |&&@@@@  ", "  |&@@@@@@ ",
+              "  |&&@@@@  ", "  /&/ \\&\\  ", " /&/   \\&\\ ", " |_|   |_| "],
+    "pain":  ["           ", " ^\\(x x)/^ ", "   \\ w /   ", " __|&&&|__ ", "   |&&&|   ",
+              "   |&v&|   ", "   /& &\\   ", "  /&   &\\  ", "  |_   _|  "],
+    "die1":  ["           ", "           ", "  \\(x x)/  ", "   \\&&&/   ", " ,,|&&&|,, ",
+              "   |&&&|   ", "   /&&&\\   ", "  /&   &\\  ", "  |_   _|  "],
+    "die2":  ["           ", "           ", "           ", "           ", "  (x x)    ",
+              " /&&&&&\\_  ", "|&&&v&&&|\\ ", " \\&&&&&/ \\ ", "  vvvvvvv  "],
+    "corpse": ["           "] * 7 + ["   ,(x_x), ", " vv&&&&&&vv"],
+}
+IMP_FRAMES = ["walkA", "walkB", "atk1", "atk2", "pain", "die1", "die2", "corpse"]
+SMALL = {   # hand-drawn 5x4 and 3x3 versions (nearest sampling loses the shape)
+    "alive": (["^o o^", " &&& ", " &v& ", " / \\ "], ["o^o", "&&&", "/ \\"]),
+    "atk":   (["^O O@", " &&@@", " &v& ", " / \\ "], ["O^@", "&@@", "/ \\"]),
+    "pain":  (["\\x x/", " &&& ", " &v& ", " / \\ "], ["x^x", "&&&", "/ \\"]),
+    "dead":  (["     ", "     ", "(x x)", "vv&vv"], ["   ", "x x", "v&v"]),
+}
+SMALL_OF = {"walkA": "alive", "walkB": "alive", "atk1": "atk", "atk2": "atk", "pain": "pain",
+            "die1": "pain", "die2": "dead", "corpse": "dead"}
+GUN = {
+    "idle":   ["   _n_   ", "  [___]  ", "  |   |  ", " /|___|\\ ", "(_______)", "|_______|"],
+    "fire":   [" \\ @@@ / ", "  @@@@@  ", "   _n_   ", "  [___]  ", "  |   |  ", " /|___|\\ ",
+               "(_______)", "|_______|"],
+    "recoil": ["   _n_   ", "  [___]  ", "  |   |  ", " /|___|\\ ", "(_______)", "|_______|", "         "],
+}
+
+
+def sample(art, w, h):
+    H, W = len(art), len(art[0])
+    return ["".join(art[min(H - 1, int((r + 0.5) * H / h))][min(W - 1, int((c + 0.5) * W / w))]
+                    for c in range(w)) for r in range(h)]
+
+
+def sprite_db(label, art):
+    w, h = len(art[0]), len(art)
+    assert all(len(r) == w for r in art), label
+    vals = [str(w), str(h), str(w // 2)]
+    for row in art:
+        vals += ["0" if ch == " " else str(ord(ch)) for ch in row]
+    return [f"{label}:", "        DB " + ",".join(vals)]
+
+
+def main():
+    lines = ["; generated by gen_tables.py - ray templates"]
+    for f in range(4):
+        lines.append(f"        ORG TAB + 0x{f * 0x400:04X}")
+        lines.append(f"tab_f{f}:")
+        for col in range(COLS):
+            row = []
+            for (lx, ly, h, side, band) in ray_cells(col):
+                mx = lx * RIGHT[f][0] + ly * FWD[f][0]
+                my = lx * RIGHT[f][1] + ly * FWD[f][1]
+                off = (my * 16 + mx) & 0xFF
+                mside = side if f in (0, 2) else 1 - side
+                row += [f"0x{off:02X}", str(h), f"'{SHADE[mside][band]}'"]
+            lines.append("        DB " + ",".join(row))
+    (HERE / "tables.inc").write_text("\n".join(lines) + "\n")
+
+    rows = MAP.splitlines()
+    assert len(rows) == 16 and all(len(r) == 16 for r in rows)
+    start = next(y * 16 + x for y, r in enumerate(rows) for x, ch in enumerate(r) if ch == "P")
+    imps = [y * 16 + x for y, r in enumerate(rows) for x, ch in enumerate(r) if ch == "M"]
+    assert len(imps) <= 4
+    m = ["; generated by gen_tables.py", f"START_POS EQU 0x{start:02X}", "        ORG MAPPG << 8", "map:"]
+    m += ["        DB " + ",".join(str(CELL[ch]) for ch in r) for r in rows]
+    m += ["        ORG OBJ", "objs:"]
+    for i in range(4):
+        if i < len(imps):
+            m.append(f"        DB 0x{imps[i]:02X},1,{3 * i},{IMP_HP},0,0,0,0")
+        else:
+            m.append("        DB 0,0,0,0,0,0,0,0")
+    (HERE / "map.inc").write_text("\n".join(m) + "\n")
+
+    s = ["; generated by gen_tables.py - sprites: DB w, h, w/2, then rows (0 = transparent)"]
+    s += ["        ALIGN 256", "PROJ:"]
+    proj = []
+    for f in range(16):
+        for li in range(16):
+            l = li - 8
+            proj.append(0xFF if f == 0 or f > 7 or abs(l) > f else max(0, min(63, round(32 + 32 * l / f))))
+    for k in range(0, 256, 32):
+        s.append("        DB " + ",".join(str(v) for v in proj[k:k + 32]))
+    scl = [0, 0, 1, 2, 3, 3, 3, 3]
+    hz = [8] + [h_of(f) for f in range(1, 8)]
+    bot = [15] + [min(15, 7 + hz[f]) for f in range(1, 8)]
+    s += ["SCL:    DB " + ",".join(map(str, scl)), "HZ:     DB " + ",".join(map(str, hz)),
+          "BOT:    DB " + ",".join(map(str, bot))]
+    ptrs = []
+    for name in IMP_FRAMES:
+        big = IMP[name]
+        small5, small3 = SMALL[SMALL_OF[name]]
+        for sc, art in enumerate([big, sample(big, 7, 6), small5, small3]):
+            lab = f"spr_{name}_{sc}"
+            s += sprite_db(lab, art)
+            ptrs.append(lab)
+    for name in ("idle", "fire", "recoil"):
+        s += sprite_db(f"gun_{name}", GUN[name])
+    s += ["        ALIGN 2", "SPRT:"] + [f"        DW {p}" for p in ptrs]
+    s += ["GUNT:", "        DW gun_idle, gun_fire, gun_recoil, gun_recoil"]
+    (HERE / "sprites.inc").write_text("\n".join(s) + "\n")
+    print(f"tables.inc, map.inc, sprites.inc written; start 0x{start:02X}, imps {[hex(i) for i in imps]}")
+
+
+if __name__ == "__main__":
+    main()

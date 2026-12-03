@@ -1,0 +1,50 @@
+8000  5407  vwait:  LD   A, [IO:STATUS]  ; F1: N = b7 = BUSY
+8002  1500  BMI  vwait
+8004  0500  RET
+0200  1A00  CALLP vwait
+0202  4300  LDI  A, #0x00
+0204  5500  ST   A, [IO:VADDR_L]
+0206  1A00  CALLP vwait
+0208  4380  LDI  A, #0x80
+020A  5501  ST   A, [IO:VADDR_H]
+020C  0D40  LDI  XH, #hi(FONT)
+020E  0C00  LDI  XL, #0x00
+0210  1A00  loop:   CALLP vwait
+0212  5100  LD   A, [X+]
+0214  5502  ST   A, [IO:VDATA]
+0216  4005  MOV  A, XH
+0218  2F48  CMP  A, #hi(FONT)+8
+021A  1210  BNE  loop
+021C  0500  RET
+0300  0D07  LDI  XH, #hi(SCORE)
+0302  0C04  LDI  XL, #lo(SCORE)
+0304  5000  LD   A, [X]
+0306  280A  ADD  A, #10
+0308  5300  ST   A, [X+]
+030A  5000  LD   A, [X]
+030C  2900  ADC  A, #0
+030E  5200  ST   A, [X]
+0310  0500  RET
+0400  4003  rand:   MOV  A, R3
+0402  3900  SHR  A
+0404  1408  BCC  noflip
+0406  2EB8  XOR  A, #0xB8
+0408  4103  noflip: MOV  R3, A
+040A  0500  RET
+0500  3800  jtab:   SHL  A            ; x2  (was ADD A,A in the document)
+0502  0D07  LDI  XH, #hi(STATES)
+0504  4104  MOV  XL, A
+0506  5100  LD   A, [X+]
+0508  4100  MOV  R0, A
+050A  5000  LD   A, [X]
+050C  4105  MOV  XH, A
+050E  4000  MOV  A, R0
+0510  4104  MOV  XL, A
+0512  1800  JMP  X
+0600  0D30  farjmp: JMPF far_target
+0602  0C00  farjmp: JMPF far_target
+0604  1800  farjmp: JMPF far_target
+0700  10 00 20 00  STATES: DB 0x10, 0x00, 0x20, 0x00      ; index 0 -> 0x0010, index 1 -> 0x0020
+0704  F6 00     SCORE:  DB 0xF6, 0x00                  ; 246 (+10 = 256, carry into high byte)
+3000  FF00  HLT
+4000  00        FONT:   DB 0x00                        ; placeholder (2 KB font in real image)

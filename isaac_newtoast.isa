@@ -1,0 +1,235 @@
+; =====================================================================
+; MACROHARD - first machine (exhibition 1) - ISA rev 4 (Isaac Newtoast)
+; File:    isaac_newtoast.isa
+; Status:  rev 4 FREEZE CANDIDATE 2026-12-03 (owner sign-off pending).
+;          After freeze: changes only into reserved opcodes / reserved bits,
+;          each with a new ISA revision number and a decision-log entry.
+; Basis:   decision log DL-001..DL-006, drafts DL-007/DL-008, requirements
+;          document "1호기 ISA 요구사항" (2026-12-02). Reasoning and review
+;          history: isaac_newtoast_isa_rev3_decisions.md.
+;
+;   - data word = 8 bits (registers, ALU, data bus); addresses = 16 bits
+;   - instruction = 16 bits (2 bytes) = 8-bit opcode | 8-bit operand,
+;     fetched as two bytes, even-aligned; the next instruction is at PC + 2
+;     FIXED LENGTH, ALWAYS: no variable-length instructions and no
+;     instructions longer than 2 bytes (owner rule)
+;   Terms: "word" in tools and tests (e.g. "65,536 words", steps_for_word)
+;   means one 16-bit instruction encoding, not the 8-bit data word.
+;   "Microcode word" (SEQUENCER.md) = one 32-bit control-ROM entry.
+;   - accumulator A is implicit and never in a register set
+;   - register field = R0 R1 R2 R3 XL XH YL YH (3 bits)
+;   - X, Y = 16-bit pointers, count up only; SP = 16-bit, up/down
+;   - branches are in-page (target page = page of the next instruction)
+;   - memory-mapped I/O page [IO:k]: ports k < 0x20, fast RAM k >= 0x20
+;   - flags Z C N + I. No V. C = no borrow after SUB/SBC/CMP
+;
+; FREEZE NOTES
+;  1. Step counts (steps=N) describe today's microcode, NOT the ISA.
+;     Programs take timing from VBLANK, never from counting steps.
+;  2. Reset: PC = 0x0000, I = 0. A, R0-R3, X, Y, SP, Z/C/N are undefined;
+;     set SP (MOV SP,X) before any stack use.
+;  3. Flag byte (PUSHF/POPF/interrupts): Z b0, C b1, N b2, I b3;
+;     b4 = 1 only in the copy BRK pushes; b5-b7 read as 0.
+;     BRK #k: k is a software service code (0-255); "BRK" alone = BRK #0.
+;     The handler finds k at (stacked return address - 1).
+;  4. Flags (F1): every instruction that writes A sets Z and N, C unchanged
+;     (TRA, LDI A, LD A,[p] / [p+] / [IO:k], POP A, ALU, shifts).
+;     TAR, ST, MOV, LDI r, INC p, POP r, PUSH, JMP/CALL leave all flags.
+;     ALU arithmetic sets C; logic ops clear C; SHR/ROR: C = old A0;
+;     SHL/ROL: C = old A7.
+;  5. Reserved (programs must not use): undocumented ALU_R combinations
+;     (raw ORN/XNOR, logic ops with c = 1), nonzero "-" operand bits,
+;     and all unused opcodes (they currently execute HLT).
+;  6. WAI is defined but has no wake source in exhibition 1 (DL-008);
+;     the assembler warns.
+;  7. Frozen with the ISA: memory map (ROM 0x0000-0x7FFF, RAM 0x8000-0xFEFF,
+;     ports 0xFF00-0xFF1F, fast page 0xFF20-0xFFFF), IO_BASE 0xFF00,
+; 12. JMP p, CALL p and RET to an odd address are undefined (instructions
+;     are fetched as misaligned pairs). Pointers used as code addresses must
+;     be even; the emulator reports the first odd fetch (CPU.odd_fetch).
+; 11. Pointer post-increment ([p+], INC p) runs past 0xFEFF into the I/O
+;     window: no buffer may end at 0xFEFF (stack top is there anyway).
+;     CALLP page 0x80 (RAM 0x8000-0x80FF: hot helpers, the loader or monitor
+;     fills it; ROM services use BRK #k), vectors RESET 0x0000 / IRQ 0x0008 / NMI 0x0010,
+;     X caller-saved / Y callee-saved.
+;     STATUS (+0x07): b0 TXBUSY, b1 RXRDY, b2 VBLANK, b3 ERR, b4 VBUSY,
+;     b7 BUSY = TXBUSY | VBUSY (wait loop: LD A,[IO:STATUS] / BMI wait).
+;  8. Canonical assembler syntax: "ST [IO:k]", "TST #imm", "SHL" style
+;     forms in tests/examples_1isa.asm; other accepted spellings
+;     (ST A,[IO:k], TST A,#imm, SHL A, MOV A,r) are aliases.
+;  9. INC p carries into the high byte (no 256-byte wrap).
+; 10. The monitor fills unused RAM with 0xFF (HLT) at boot, so a crash
+;     halts instead of sliding into the I/O page.
+;
+; Opcode map (high nibble = group, fixed bits high, variable bits low)
+;   0x00-0x07  control (WAI 0x07)        0x08-0x0F  LDI r,#imm
+;   0x10-0x16  conditional branches       0x18-0x1B  JMP, CALL, CALLP, SP
+;   0x20       ALU A,r  (operand-direct)  0x21       TST #imm
+;   0x28-0x2F  ALU A,#imm                 0x30-0x37  ALU r,r -> A
+;   0x38-0x3C  shifts / swap on A         0x40-0x43  transfers, LDI A
+;   0x50-0x56  memory, I/O page, INC p    0x60-0x67  stack
+;   0xFE BRK   0xFF HLT
+;   Reserved for later: 0x17 BVS/BVC, 0x1C-0x1D far jump via page latch,
+;   0x1E MOV p,SP, 0x57 DEC p. Everything else free.
+; =====================================================================
+
+clock 4                                   ; MHz (DL-001 committed target)
+
+; ---------------------------------------------------------------------
+; Register sets. Order = encoding. A is NOT here (requirement rule).
+; ---------------------------------------------------------------------
+reg rsel   = R0 R1 R2 R3 XL XH YL YH       ; 8 entries -> 3-bit field
+reg ptr    = X Y                           ; [X], [Y]
+reg ptrinc = X Y                           ; [X+], [Y+]  (post-increment)
+
+; ---------------------------------------------------------------------
+; Field types. Letters are case-sensitive.
+; ---------------------------------------------------------------------
+field r = rsel        ; one register operand, operand b2-b0
+field d = rsel        ; first register (MOV dest, ALU left),  b5-b3
+field s = rsel        ; second register (MOV source, ALU right), b2-b0
+field p = ptr         ; address register, operand b0
+field q = ptrinc      ; address register with post-increment, operand b0
+field i = imm         ; 8-bit immediate
+field t = addr        ; branch target: PC low byte in the page of the
+                      ; NEXT instruction's address [Q1]
+field c = addr        ; CALLP entry: low byte in the fixed call page [Q4]
+field k = port        ; I/O page offset: address = {IO page, k} [Q6]
+
+; ---------------------------------------------------------------------
+; Formats. "direct" = operand bits are wired straight to the register
+; decoder (74HC138) or the ALU control lines, always gated by a
+; microcode enable (requirements doc, gating rule).
+; ---------------------------------------------------------------------
+format CTL            = 0000 0fff | ---- ----   ; implied, no operand
+format LDI_R          = 0000 1rrr | iiii iiii   ; register in OPCODE [Q2]
+format BR             = 0001 0ccc | tttt tttt   ; ccc -> 74HC151 select
+format JMPP    direct = 0001 10ff | ---- ---p   ; PC or SP <- pointer
+; ALU A,r: one opcode, operand-direct (requirements doc, DL-007 draft, not logged)
+;   b7-b6 result select (74HC153): 00 ADD, 01 AND, 10 OR, 11 XOR
+;   b5    invert B (74HC86)
+;   b4    carry-in from C  (b4 = 0: carry-in = b5)
+;   b3    inhibit A write (CMP, TST)
+;   b2-b0 register
+format ALU_R   direct = 0010 0000 | ffff frrr
+format ALU_I          = 0010 1fff | iiii iiii   ; function from microcode
+format ALU_RR  direct = 0011 0fff | --dd dsss   ; A <- d op s, A destroyed
+format SHF            = 0011 1fff | ---- ----   ; A <- shift/swap A
+format XFR     direct = 0100 000f | ---- -rrr   ; A <-> r
+format MEM_P   direct = 0101 00f0 | ---- ---p   ; [p]
+format MEM_Q   direct = 0101 00f1 | ---- ---q   ; [p+]
+format MEM_IO         = 0101 010f | kkkk kkkk   ; [IO:k]
+format STK_R   direct = 0110 000f | ---- -rrr   ; push/pop r
+format STK            = 0110 0fff | ---- ----   ; push/pop A and F
+
+; =====================================================================
+; Instructions
+; =====================================================================
+
+; --- Control (0x00-0x07) ---------------------------------------------
+NOP   CTL f=000  steps=3                  ; 0x00 (requirement)
+EI    CTL f=001  steps=3                  ; I <- 1
+DI    CTL f=010  steps=3                  ; I <- 0
+CLC   CTL f=011  steps=3                  ; C <- 0
+SEC   CTL f=100  steps=3                  ; C <- 1
+RET   CTL f=101  steps=5                  ; pop PCL, pop PCH (read + SP+ in one step)
+RTI   CTL f=110  steps=6                  ; pop F, PCL, PCH; I restored from F [Q9, B1]
+WAI   CTL f=111  steps=3                  ; idle until IRQ/NMI request (Q15, see decisions)
+
+; --- Load immediate (0x08-0x0F, 0x43) --------------------------------
+LDI   LDI_R      steps=3                  ; r <- #imm   (8 opcodes) [Q2]
+LDI   0100 0011 | iiii iiii  steps=3      ; A <- #imm   (LDI A,#imm)  [F1: Z N]
+
+; --- In-page conditional branches (0x10-0x16) [Q1][Q3] ---------------
+; PC low byte <- t when the condition is true. The page is the page of
+; the address after the branch; the assembler rejects other targets.
+BRA   BR c=000   steps=3                  ; always (151 input 0 = high)
+BEQ   BR c=001   steps=3                  ; Z = 1
+BNE   BR c=010   steps=3                  ; Z = 0
+BCS   BR c=011   steps=3                  ; C = 1
+BCC   BR c=100   steps=3                  ; C = 0
+BMI   BR c=101   steps=3                  ; N = 1
+BPL   BR c=110   steps=3                  ; N = 0
+;           c=111 (0x17) reserved: BVS/BVC only if V is built [Q3]
+
+; --- Jumps, calls, stack pointer (0x18-0x1B) -------------------------
+JMP   JMPP f=00  steps=4                  ; PC <- p      (JMP X / JMP Y)
+CALL  JMPP f=01  steps=8                  ; push PC, PC <- p [tWR hold]
+CALLP 0001 1010 | cccc cccc  steps=7      ; push PC, PC <- {call page, c} [Q4] [tWR hold]
+MOV   JMPP f=11  steps=4                  ; SP <- p      (MOV SP,X) [Q14]
+
+; B2 (rev 4): B operand latched (74HC574) before the adders. ALU_R/ALU_I/TST = 4 steps,
+; ALU_RR = 5 steps. SHL/ROL 4 steps (adder path), SHR/ROR/SWAP 3 steps (wired 245).
+; --- ALU A,r: one opcode 0x20, operand-direct (DL-007 draft) [Q5] ----
+;              ss i c w
+ADD   ALU_R f=00000 steps=4               ; A <- A + r
+ADC   ALU_R f=00010 steps=4               ; A <- A + r + C
+SUB   ALU_R f=00100 steps=4               ; A <- A + ~r + 1
+SBC   ALU_R f=00110 steps=4               ; A <- A + ~r + C  (C = no borrow)
+CMP   ALU_R f=00101 steps=4               ; flags of SUB, A kept
+AND   ALU_R f=01000 steps=4
+TST   ALU_R f=01001 steps=4               ; flags of AND, A kept
+BIC   ALU_R f=01100 steps=4               ; A <- A AND NOT r (free combo)
+OR    ALU_R f=10000 steps=4
+XOR   ALU_R f=11000 steps=4
+TST   0010 0001 | iiii iiii  steps=4      ; flags of A AND #imm, A kept
+
+; --- ALU A,#imm (0x28-0x2F), function set by microcode ---------------
+ADD   ALU_I f=000 steps=4
+ADC   ALU_I f=001 steps=4
+SUB   ALU_I f=010 steps=4
+SBC   ALU_I f=011 steps=4
+AND   ALU_I f=100 steps=4
+OR    ALU_I f=101 steps=4
+XOR   ALU_I f=110 steps=4
+CMP   ALU_I f=111 steps=4
+
+; --- Two-register ALU, result in A (0x30-0x37) [Q13] -----------------
+; step 2: A <- d (flags kept); step 3: A <- A op s, flags.
+; A is always destroyed, also by CMP.
+ADD   ALU_RR f=000 steps=5                ; A <- d + s
+ADC   ALU_RR f=001 steps=5
+SUB   ALU_RR f=010 steps=5
+SBC   ALU_RR f=011 steps=5
+AND   ALU_RR f=100 steps=5
+OR    ALU_RR f=101 steps=5
+XOR   ALU_RR f=110 steps=5
+CMP   ALU_RR f=111 steps=5                ; flags of d - s, A <- d
+
+; --- Shifts and swap on A (0x38-0x3C) [Q7] ---------------------------
+SHL   SHF f=000  steps=4                  ; C <- A7, A <- A << 1
+SHR   SHF f=001  steps=3                  ; C <- A0, A <- A >> 1 (logical)
+ROL   SHF f=010  steps=4                  ; through carry
+ROR   SHF f=011  steps=3                  ; through carry
+SWAP  SHF f=100  steps=3                  ; A <- nibbles swapped
+;           0x3D-0x3F free. INC A, DEC A, NOT, NEG are assembler macros
+;           (ADD #1, SUB #1, XOR #0xFF, XOR #0xFF + ADD #1).
+
+; --- Register transfers (0x40-0x42) [Q14, U1] ----------------------------
+TRA   XFR f=0    steps=3                  ; A <- r   (MOV A,r)  [F1: Z N]
+TAR   XFR f=1    steps=3                  ; r <- A   (MOV r,A)
+MOV   0100 0010 | --sss ddd  direct steps=3   ; d <- s  (U1: d in b2-b0, s in b5-b3)
+
+; --- Memory and I/O page (0x50-0x56) ---------------------------------
+LD    MEM_P  f=0 steps=3                  ; A <- [p]  [F1: Z N]
+LD    MEM_Q  f=0 steps=3                  ; A <- [p], p <- p + 1  [F1: Z N]
+ST    MEM_P  f=1 steps=4                  ; [p] <- A           [Q10] [tWR hold]
+ST    MEM_Q  f=1 steps=4                  ; [p] <- A, p <- p + 1 [tWR hold]
+LD    MEM_IO f=0 steps=4                  ; A <- [IO:k]  (STATUS, JOY...) +1 address-setup step [R3-B1]  [F1: Z N]
+ST    MEM_IO f=1 steps=5                  ; [IO:k] <- A  (VDATA, TONE...) +1 address-setup step [R3-B1] [tWR hold]
+INC   0101 0110 | ---- ---p  direct steps=3   ; p <- p + 1 (161 count) [Q8]
+
+; --- Stack (0x60-0x65): grows down, SP = next free byte [Q9] ---------
+PUSH  STK_R f=0  steps=4                  ; [SP] <- r, SP <- SP - 1 [tWR hold]
+POP   STK_R f=1  steps=4                  ; SP <- SP + 1, r <- [SP]
+PUSH  STK f=010  steps=4                  ; PUSH A [tWR hold]
+POP   STK f=011  steps=4                  ; POP A  [F1: Z N]
+PUSHF STK f=100  steps=4                  ; PUSH F [tWR hold]
+POPF  STK f=101  steps=4                  ; POP F
+PUSH  0110 0110 | ---- ---p  direct steps=6   ; push p: high byte, then low [rev4, doc 4] [tWR hold]
+POP   0110 0111 | ---- ---p  direct steps=5   ; pop p: low byte, then high [rev4, doc 4]
+
+; --- Halt (0xFF, requirement: erased flash / floating bus) -----------
+HLT   1111 1111 | ---- ----  steps=3
+; INTERRUPT ENTRY (no fetch, IRQ ROM rows): 7 steps = 3 x (push + tWR hold), PC <- vector + I <- 0
+BRK   1111 1110 | iiii iiii  steps=9   ; software interrupt: IRQ vector, I<-0 [rev4, doc 6 optional] [tWR hold] ; operand = service code k (handler reads it at [return address - 1])

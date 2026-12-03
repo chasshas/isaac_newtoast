@@ -1,0 +1,843 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import isaac_newtoast as cpu  # noqa: E402
+
+
+def test_isa_parse_counts():
+    assert len(cpu.INSTRS) == 73, len(cpu.INSTRS)
+    names = {i.name for i in cpu.INSTRS}
+    assert len(names) == 46, len(names)
+
+
+def test_no_overlaps():
+    ins = cpu.INSTRS
+    for i in range(len(ins)):
+        for j in range(i + 1, len(ins)):
+            a, b = ins[i], ins[j]
+            common = a.mask & b.mask
+            assert (a.match & common) != (b.match & common), (a, b)
+
+
+def test_add_immediate():
+    c, _, _ = cpu.run_source("""
+        LDI A,#7
+        ADD A,#1
+        HLT
+    """)
+    assert c.A == 8 and c.halted
+
+
+def test_loop_and_branch():
+    c, labels, _ = cpu.run_source("""
+        LDI R0,#3
+    loop:
+        TRA R0
+        SUB A,#1
+        TAR R0
+        BNE loop
+        HLT
+    """)
+    assert c.R[0] == 0 and c.Z == 1 and c.halted
+
+
+def test_io_store():
+    # port 0 (0xFF00) is a device port now (option A): goes to the port hook
+    mem, _, _ = cpu.assemble("LDI A,#0x5A\nST [IO:0]\nHLT\n")
+    seen = []
+    c = cpu.CPU(); c.load(mem)
+    c.port_write = lambda k, v: seen.append((k, v))
+    c.run()
+    assert seen == [(0, 0x5A)] and c.halted
+
+
+def test_subroutine_call_ret():
+    # CALLP target = {call page, c}; use page 0 so the label is in range
+    c, labels, _ = cpu.run_source("""
+        CALLP sub
+        HLT
+    sub:
+        LDI A,#9
+        RET
+    """, call_page=0)
+    assert c.A == 9 and c.halted
+
+
+def test_irq_entry_and_rti():
+    src = """
+        EI
+        NOP
+        NOP
+        HLT
+        ORG 0x0008
+        LDI A,#1
+        ST [IO:0x0F]
+        LDI R0,#0x55
+        RTI
+    """
+    mem, _, _ = cpu.assemble(src)
+    c = cpu.CPU()
+    c.load(mem)
+    c.irq_line = True
+    c.run()
+    assert c.R[0] == 0x55 and c.halted and c.I == 1
+
+
+def test_nmi_entry_ignores_I():
+    src = """
+        HLT
+        ORG 0x0010
+        LDI A,#0x77
+        HLT
+    """
+    mem, _, _ = cpu.assemble(src)
+    c = cpu.CPU()
+    c.load(mem)
+    c.nmi_req = True
+    c.run()
+    assert c.A == 0x77
+    assert c.SP == cpu.DEFAULT_SP - 3  # PCH, PCL, F pushed
+
+
+def test_cmp_sets_carry_no_borrow():
+    # Q5: C = 1 means no borrow after CMP/SUB
+    c, _, _ = cpu.run_source("""
+        LDI A,#5
+        CMP A,#3
+        HLT
+    """)
+    assert c.A == 5 and c.C == 1 and c.Z == 0
+    c, _, _ = cpu.run_source("""
+        LDI A,#3
+        CMP A,#5
+        HLT
+    """)
+    assert c.A == 3 and c.C == 0 and c.N == 1
+
+
+def test_logic_op_clears_carry():
+    # Q11: AND/OR/XOR clear C
+    c, _, _ = cpu.run_source("""
+        SEC
+        LDI A,#0xF0
+        AND A,#0x0F
+        HLT
+    """)
+    assert c.A == 0 and c.C == 0 and c.Z == 1
+
+
+def test_shl_sets_carry():
+    c, _, _ = cpu.run_source("""
+        LDI A,#0x81
+        SHL
+        HLT
+    """)
+    assert c.A == 0x02 and c.C == 1
+
+
+def test_store_indirect_via_X():
+    # ST [X] writes A to the address held in XL/XH
+    src = """
+        ORG 0x0100
+        LDI A,#0x33
+        ST [X]
+        HLT
+    """
+    mem, _, _ = cpu.assemble(src)
+    c = cpu.CPU()
+    c.load(mem)
+    c.pc = 0x0100
+    c.R[4], c.R[5] = 0x00, 0x02   # XL, XH = 0x0200
+    c.run()
+    assert c.mem[0x0200] == 0x33
+
+
+def test_wai_wakes_on_irq_with_I():
+    mem, _, _ = cpu.assemble("""
+        EI
+        WAI
+        HLT
+        ORG 0x0008
+        LDI A,#1
+        ST [IO:0x0F]
+        LDI R0,#0x33
+        RTI
+    """)
+    c = cpu.CPU()
+    c.load(mem)
+    while not c.waiting:
+        c.step()
+    assert c.pc == 0x0004  # after WAI
+    c.irq_line = True
+    c.run()
+    assert c.R[0] == 0x33 and c.halted and c.I == 1
+
+
+def test_wai_irq_masked_continues():
+    mem, _, _ = cpu.assemble("""
+        WAI
+        LDI A,#5
+        HLT
+    """)
+    c = cpu.CPU()
+    c.load(mem)
+    while not c.waiting:
+        c.step()
+    c.irq_line = True  # I = 0: WAI ends, level stays pending (no ack)
+    c.run()
+    assert c.A == 5 and c.irq_line is True and c.halted
+
+
+def test_push_pop_pointer_roundtrip():
+    mem, _, _ = cpu.assemble("PUSH X\nLDI XL,#0\nLDI XH,#0\nPOP X\nHLT\n")
+    c = cpu.CPU(); c.load(mem)
+    c.R[4], c.R[5] = 0x34, 0x12   # X = 0x1234
+    c.run()
+    assert c.ptr(0) == 0x1234 and c.SP == cpu.DEFAULT_SP
+
+
+def test_brk_enters_irq_vector():
+    mem, _, _ = cpu.assemble("""
+        BRK
+        HLT
+        ORG 0x0008
+        LDI A,#1
+        ST [IO:0x0F]
+        LDI R0,#0x44
+        RTI
+    """)
+    c = cpu.CPU(); c.load(mem)
+    c.run()
+    assert c.R[0] == 0x44 and c.halted and c.I == 0   # I restored from stacked F (B1)
+
+
+def test_inc_dec_not_macros():
+    c, _, _ = cpu.run_source("LDI A,#5\nINC A\nDEC A\nHLT\n")
+    assert c.A == 5
+    c, _, _ = cpu.run_source("LDI A,#0x0F\nNOT A\nHLT\n")
+    assert c.A == 0xF0
+
+
+def test_nmi_releases_hlt():
+    mem, _, _ = cpu.assemble("HLT\nHLT\nORG 0x0010\nLDI A,#0x21\nHLT\n")
+    c = cpu.CPU(); c.load(mem)
+    c.run()
+    assert c.halted and c.A == 0
+    c.nmi_req = True
+    c.step()                 # NMI releases HLT and enters vector
+    assert not c.halted and c.pc == 0x0010
+    c.run()
+    assert c.A == 0x21 and c.halted
+
+
+def test_alu_or_not_and_xnor_raw():
+    # ALU_R raw: 0x20, operand ss i c w rrr. ss=10 i=1 -> A OR NOT R0
+    mem = {0: 0x20, 1: 0xA0}
+    c = cpu.CPU(); c.load(mem); c.pc = 0
+    c.A = 0x0F; c.R[0] = 0x0F; c.mem[2] = 0x76
+    c.step()
+    assert c.A == 0xFF
+    # ss=11 i=1 -> A XOR NOT R0 (XNOR)
+    c = cpu.CPU(); c.load({0: 0x20, 1: 0xE0}); c.pc = 0
+    c.A = 0x0F; c.R[0] = 0x3C
+    c.step()
+    assert c.A == 0x0F ^ 0xC3
+
+
+def test_assembler_rejects_odd_targets():
+    for src in ["ORG 0x0101\nHLT\n",         "BRA odd\nHLT\nDB 0\nodd: HLT\n", "CALLP odd\nHLT\nDB 0\nodd: HLT\n"]:
+        try:
+            cpu.assemble(src, call_page=0)
+            raise AssertionError("no error for: " + src)
+        except cpu.AsmError:
+            pass
+
+
+def test_nmi_inside_di_keeps_I_clear():
+    mem, _, _ = cpu.assemble("""
+        DI
+        HLT
+        ORG 0x0010
+        RET
+    """)
+    # handler returns via RTI: stacked F has I=0, so I must stay 0
+    mem2, _, _ = cpu.assemble("""
+        DI
+        NOP
+        HLT
+        ORG 0x0010
+        RTI
+    """)
+    c = cpu.CPU(); c.load(mem2)
+    c.step()                     # DI
+    c.nmi_req = True
+    c.step()                     # NMI entry, pushes F with I=0
+    c.run()                      # RTI
+    assert c.I == 0
+
+
+def test_cycle_count_from_steps():
+    # LDI A,#1 (3 steps) ; ADD A,#1 (4 steps) ; HLT (3 steps) -> 10 clock steps
+    c, _, _ = cpu.run_source("LDI A,#1\nADD A,#1\nHLT\n")
+    assert c.steps == 3 and c.cycles == 3 + 4 + 3
+
+
+def test_label_named_like_register_rejected():
+    for name in ["x", "Y", "R0", "sp"]:
+        try:
+            cpu.assemble(name + ": HLT\n")
+            raise AssertionError("accepted " + name)
+        except cpu.AsmError:
+            pass
+
+
+def test_io_window_ports_vs_variables():
+    seen = []
+    mem, _, _ = cpu.assemble("""
+        LDI A,#0x5A
+        ST [IO:0x05]        ; port 0x05 -> device hook
+        ST [IO:0x20]        ; fast variable at 0xFF20 (RAM)
+        LD [IO:0x20]
+        HLT
+    """)
+    c = cpu.CPU(); c.load(mem)
+    c.port_write = lambda k, v: seen.append((k, v))
+    c.run()
+    assert seen == [(0x05, 0x5A)]
+    assert c.mem[0xFF20] == 0x5A and c.A == 0x5A
+    assert c.R[4] == 0 and c.R[5] == 0      # X not clobbered
+
+
+def test_io_offset_range_rejected():
+    try:
+        cpu.assemble("ST [IO:0x100]\n")
+        raise AssertionError("accepted 0x100")
+    except cpu.AsmError:
+        pass
+
+
+def test_irq_level_without_ack_reenters():
+    mem, _, _ = cpu.assemble("""
+        EI
+        NOP
+        NOP
+        HLT
+        ORG 0x0008
+        LDI R0,#1
+        RTI
+    """)
+    c = cpu.CPU(); c.load(mem)
+    c.irq_line = True
+    try:
+        c.run(max_steps=500)
+        raise AssertionError("expected re-entry loop")
+    except RuntimeError:
+        pass
+    assert c.R[0] == 1   # entered the handler repeatedly, never halted
+
+
+def test_irq_ack_port_clears_level_once():
+    mem, _, _ = cpu.assemble("""
+        EI
+        NOP
+        NOP
+        HLT
+        ORG 0x0008
+        LDI A,#1
+        ST [IO:0x0F]
+        LDI R0,#0x55
+        RTI
+    """)
+    seen = []
+    c = cpu.CPU(); c.load(mem)
+    c.port_write = lambda k, v: seen.append(k)
+    c.irq_line = True
+    c.run()
+    assert c.R[0] == 0x55 and c.halted and c.irq_line is False
+    assert seen == [0x0F]
+
+
+def test_irq_synchronizer_one_boundary_delay():
+    mem, _, _ = cpu.assemble("EI\nNOP\nNOP\nHLT\nORG 0x0008\nLDI A,#0\nST [IO:0x0F]\nRTI\n")
+    c = cpu.CPU(); c.load(mem)
+    c.step()                 # EI
+    c.irq_line = True
+    c.step()                 # NOP at 0x0002: synchronizer still sees old level
+    assert c.pc == 0x0004 and c.irq_sync is True and c.steps == 2
+    c.step()                 # NOP at 0x0004: synchronized level taken
+    assert c.pc == 0x0008
+
+
+def test_memory_map_constants():
+    assert cpu.VEC_RESET == 0x0000 and cpu.VEC_IRQ == 0x0008 and cpu.VEC_NMI == 0x0010
+    assert cpu.ROM_TOP == 0x7FFF and cpu.RAM_LO == 0x8000 and cpu.RAM_HI == 0xFEFF
+    assert cpu.DEFAULT_IO_BASE == 0xFF00 and cpu.FAST_VAR_LO == 0xFF20
+    assert cpu.DEFAULT_SP == cpu.RAM_HI and cpu.IRQ_ACK_PORT == 0x0F
+
+
+def test_mov_register_operand_order():
+    # U1: MOV R1,R2 -> d=R1 in b2-b0, s=R2 in b5-b3 ; R1 <- R2
+    mem, _, _ = cpu.assemble("MOV R1,R2\nHLT\n")
+    assert mem[0] == 0x42 and mem[1] == (0x02 << 3) | 0x01
+    c = cpu.CPU(); c.load(mem)
+    c.R[2] = 0x9C
+    c.run()
+    assert c.R[1] == 0x9C and c.R[2] == 0x9C
+
+
+def test_uninit_sp_detected():
+    # S5: a CALL before any MOV SP,X is counted
+    c, _, _ = cpu.run_source("CALLP sub\nHLT\nsub: RET\n", call_page=0)
+    assert c.uninit_sp_uses >= 1
+    c, _, _ = cpu.run_source("MOV SP,X\nCALLP sub\nHLT\nsub: RET\n", call_page=0)
+    assert c.uninit_sp_uses == 0
+
+
+def test_irq_stub_callp_dispatch():
+    # U2: vector stub = CALLP irq_dispatch / RTI ; dispatcher in call page
+    src = """
+        EI
+        NOP
+        NOP
+        HLT
+        ORG 0x0008
+        CALLP disp
+        RTI
+        ORG 0x8000
+    disp:
+        LDI A,#1
+        ST [IO:0x0F]
+        LDI R0,#0x77
+        RET
+    """
+    mem, _, _ = cpu.assemble(src)
+    c = cpu.CPU(); c.load(mem)
+    c.irq_line = True
+    c.run()
+    assert c.R[0] == 0x77 and c.halted and c.irq_line is False
+
+
+def test_brk_pushes_break_flag():
+    mem, _, _ = cpu.assemble("BRK\nHLT\nORG 0x0008\nRTI\n")
+    c = cpu.CPU(); c.load(mem)
+    c.step()  # BRK -> vector
+    assert c.mem[c.SP + 1] & 0x10          # stacked F has bit 4 (break)
+    assert c.pc == 0x0008
+
+
+def test_shift_step_counts_r2b1():
+    steps = {i.name: i.steps for i in cpu.INSTRS if i.name in ("SHL", "ROL", "SHR", "ROR", "SWAP")}
+    assert steps == {"SHL": 4, "ROL": 4, "SHR": 3, "ROR": 3, "SWAP": 3}, steps
+
+
+def test_bic_register_form_runs():
+    # found by tests/simulate.py: BIC A,r crashed the emulator ("unhandled BIC")
+    c, _, _ = cpu.run_source("LDI A,#0xFF\nLDI R1,#0x0F\nBIC A,R1\nHLT\n")
+    assert c.A == 0xF0 and c.C == 0
+
+
+def test_unused_opcode_halts():
+    c = cpu.CPU(); c.load({0: 0x98, 1: 0x00})
+    c.run()
+    assert c.halted and c.illegal == (0, 0x98, 0)
+
+
+def test_stack_access_in_io_window_hits_ports():
+    # sim finding: hardware decodes every address; a pop from 0xFF00 reads port 0
+    c = cpu.CPU()
+    c.load({0: 0x63, 1: 0x00, 2: 0xFF, 3: 0x00})   # POP A ; HLT
+    c.SP = 0xFEFF; c.sp_init = True
+    c.port_read = lambda k: 0x5C if k == 0 else 0
+    c.run()
+    assert c.A == 0x5C and c.SP == 0xFF00
+
+
+def test_steps_per_opcode_not_per_word():
+    # undocumented ALU_R word must cost the same steps as documented ones
+    assert cpu.steps_for_word(0x201C) == cpu.steps_for_word(0x2000) == 4
+
+
+def test_irq_ack_clears_only_selected_sources():
+    # R2-S2: two sources pending; ack bit 0 leaves source 1 asserted
+    c = cpu.CPU()
+    c.irq_sources = 0b11
+    c.load({0: 0x43, 1: 0x01, 2: 0x55, 3: 0x0F, 4: 0xFF, 5: 0x00})  # LDI A,#1 ; ST [IO:0x0F] ; HLT
+    c.run()
+    assert c.irq_sources == 0b10 and c.irq_line
+
+
+def test_irq_ack_zero_clears_nothing():
+    c = cpu.CPU(); c.irq_sources = 1
+    c.load({0: 0x43, 1: 0x00, 2: 0x55, 3: 0x0F, 4: 0xFF, 5: 0x00})
+    c.run()
+    assert c.irq_line
+
+
+def test_dec_p_opcode_stays_reserved():
+    # decision 2026-12-02: DEC p not in exhibition 1; 0x57 reserved, runs HLT
+    assert cpu.decode(0x57, 0)[0] == "ILLEGAL"
+    c = cpu.CPU(); c.load({0: 0x57, 1: 0x00}); c.run()
+    assert c.halted and c.illegal == (0, 0x57, 0)
+
+
+def test_every_write_has_hold_step():
+    # tWR fix: a MEM_W step never counts or ends, and the next step keeps ADDR and BUS without WE
+    import microcode as mc
+    seqs = [mc.program(op) for op in range(256) if mc.program(op)] + [mc.INT_ENTRY]
+    n = 0
+    for seq in seqs:
+        for i, st in enumerate(seq):
+            if st.get("DEST") == "MEM_W":
+                n += 1
+                nxt = seq[i + 1]
+                assert "COUNT" not in st and "SEQ" not in st
+                assert nxt.get("DEST", "NONE") == "NONE"
+                assert nxt.get("ADDR", "PC") == st.get("ADDR", "PC") and nxt.get("BUS") == st.get("BUS")
+    assert n > 0
+
+
+def test_assembler_never_crashes_on_bad_input():
+    # fuzz findings: "MOV X,SP" raised ValueError, "ORG #hi(lab)," recursed forever
+    import random
+    rng = random.Random(5)
+    mn = sorted({i.name for i in cpu.INSTRS}) + ["JMPF", "DB", "ORG", "EQU", "INC", "FOO"]
+    ops = ["A", "R0", "XL", "X", "Y", "SP", "#0", "#0x1FF", "#lab", "#hi(lab)", "[X]", "[Y+]",
+           "[X+R0]", "[IO:0x0F]", "[IO:]", "lab", "0x11", "", ",", "#", "[", "hi(", "lo(lab"]
+    for _ in range(3000):
+        line = (rng.choice(mn) + " " + ",".join(rng.choice(ops) for _ in range(rng.randrange(4)))).strip()
+        try:
+            cpu.assemble("lab: NOP\n" + line + "\nHLT\n")
+        except cpu.AsmError:
+            pass
+    for bad in ("MOV X,SP", "ORG #hi(lab),"):
+        try:
+            cpu.assemble("lab: NOP\n" + bad + "\nHLT\n")
+        except cpu.AsmError:
+            continue
+        raise AssertionError(f"accepted {bad!r}")
+
+
+def test_long_branch_macros():
+    src = """
+        LDI A,#0
+        CMP A,#0
+        BEQF far        ; taken, crosses pages
+        LDI R0,#0xEE
+        HLT
+        ORG 0x0300
+    far:
+        LDI R0,#0x11
+        CMP A,#1
+        BEQF never      ; not taken
+        LDI R1,#0x22
+        HLT
+    never:
+        LDI R1,#0xEE
+        HLT
+    """
+    c, _, _ = cpu.run_source(src)
+    assert c.R[0] == 0x11 and c.R[1] == 0x22
+
+
+def test_incr_decr_addp_macros():
+    src = """
+        LDI R0,#3
+        LDI XH,#0x80
+        LDI XL,#0xF0
+    l:  DECR R0
+        BNE l
+        INCR R1
+        LDI A,#0x20
+        ADDP X          ; 0x80F0 + 0x20 = 0x8110
+        HLT
+    """
+    c, _, _ = cpu.run_source(src)
+    assert c.R[0] == 0 and c.R[1] == 1 and (c.R[5] << 8 | c.R[4]) == 0x8110
+
+
+def test_f1_loads_and_transfers_set_zn():
+    # review F1: TRA XL as a loop counter used to hang (BNE read stale Z)
+    src = """
+        LDI XH,#0x80
+        LDI XL,#0xFC
+        LDI YH,#0x90
+        LDI YL,#0x00
+    l:  LD [X+]
+        ST [Y+]
+        TRA XL
+        BNE l
+        HLT
+    """
+    c, _, _ = cpu.run_source(src)
+    assert c.halted and c.R[4] == 0x00 and c.R[6] == 0x04
+    c, _, _ = cpu.run_source("SEC\nLDI A,#0x80\nHLT\n")
+    assert c.N == 1 and c.Z == 0 and c.C == 1        # C unchanged
+    c, _, _ = cpu.run_source("LDI A,#1\nLDI R0,#0\nHLT\n")
+    assert c.Z == 0                                  # LDI r leaves flags
+
+
+def test_assembler_aliases_align_ldp_and_warnings():
+    mem, lab, _ = cpu.assemble("LDP Y,#0x8123\nALIGN 256\nt: BHS t2\nt2: HLT\nWAI\n")
+    c = cpu.CPU(); c.load(mem); c.step(); c.step()
+    assert (c.R[7] << 8 | c.R[6]) == 0x8123 and lab["t"] == 0x0100
+    assert mem[0x100] == 0x13                       # BHS = BCS
+    assert any("WAI" in w for w in cpu.WARNINGS)
+    assert any("BCS reads flags" in w for w in cpu.WARNINGS)
+    cpu.assemble("LDI A,#1\nl: DECR R0\nBNE l\nHLT\n")
+    assert not cpu.WARNINGS
+
+
+def test_status_b7_busy_wait_loop():
+    # STATUS b7 = BUSY: LD sets N (F1), BMI loops while busy
+    mem, _, _ = cpu.assemble("w: LD [IO:0x07]\nBMI w\nHLT\n")
+    c = cpu.CPU(); c.load(mem)
+    seq = iter([0x80, 0x91, 0x80, 0x11])          # busy, busy, busy, free (other bits set)
+    c.port_read = lambda k: next(seq)
+    c.run(100)
+    assert c.halted and c.steps == 9              # 4 x (LD, BMI) + HLT
+
+
+def test_brk_service_code_readable_by_handler():
+    src = """
+        LDI XH,#0xFE
+        LDI XL,#0xFF
+        MOV SP,X
+        BRK #0x2A
+        HLT
+        ORG 0x0008
+        ; handler: return address = [SP+2] (PCL) / [SP+3] (PCH); code at return - 1
+        HLT
+    """
+    mem, _, _ = cpu.assemble(src)
+    c = cpu.CPU(); c.load(mem); c.sp_init = True
+    for _ in range(4): c.step()
+    ret = c.mem[c.SP + 2] | c.mem[c.SP + 3] << 8
+    assert c.mem[ret - 1] == 0x2A and c.pc == 0x0008
+    assert cpu.assemble("BRK\n")[0][1] == 0x00
+
+
+def test_bhi_bls_unsigned_macros():
+    for a, x, hi in ((5, 3, 1), (3, 3, 0), (2, 3, 0), (0xFF, 0x01, 1)):
+        src = f"LDI A,#{a}\nCMP A,#{x}\nBHI h\nLDI R0,#0\nHLT\nh: LDI R0,#1\nHLT\n"
+        c, _, _ = cpu.run_source(src)
+        assert c.R[0] == hi, (a, x)
+        src = f"LDI A,#{a}\nCMP A,#{x}\nBLS l\nLDI R0,#0\nHLT\nl: LDI R0,#1\nHLT\n"
+        c, _, _ = cpu.run_source(src)
+        assert c.R[0] == 1 - hi, (a, x)
+
+
+def test_callp_reaches_ram_call_page():
+    c, _, _ = cpu.run_source("LDI XH,#0xFE\nLDI XL,#0xFF\nMOV SP,X\nCALLP fn\nHLT\nORG 0x8000\nfn: LDI R0,#9\nRET\n")
+    assert c.R[0] == 9 and c.halted
+
+
+def test_odd_jump_target_is_reported():
+    mem, _, _ = cpu.assemble("LDI XH,#0x00\nLDI XL,#0x09\nJMP X\nORG 0x08\nHLT\nHLT\n")
+    c = cpu.CPU(); c.load(mem)
+    for _ in range(4):
+        c.step()
+    assert c.odd_fetch == 0x0009
+
+
+def test_asm_expressions_chars_strings_data():
+    src = """
+    W    EQU 64
+    ROWB EQU W*2 + (3 << 1)       ; 134
+    END_ EQU tab_end - tab        ; uses labels: resolved after pass 1
+        LDI A,#ROWB
+        LDI R0,#'*'
+        LDI R1,#lo(tab) + 1
+        LDI R2,#END_
+        LDI R3,#~0x0F & 0xFF
+        HLT
+    tab: DB "HI;",0,'!'
+         DW tab, 0x1234, $
+    buf: DS 3
+         DS 2, 0xEE
+    tab_end:
+    """
+    mem, lab, _ = cpu.assemble(src)
+    c = cpu.CPU(); c.load(mem); c.run(10)
+    assert c.A == 134 and c.R[0] == 0x2A and c.R[1] == (lab["tab"] & 0xFF) + 1 and c.R[3] == 0xF0
+    t = lab["tab"]
+    assert [mem[t + k] for k in range(5)] == [ord("H"), ord("I"), ord(";"), 0, ord("!")]
+    assert mem[t + 5] | mem[t + 6] << 8 == t and mem[t + 7] == 0x34 and mem[t + 8] == 0x12
+    assert mem[t + 9] | mem[t + 10] << 8 == t + 5                 # $ = address of the DW line
+    assert lab["buf"] == t + 11 and (t + 11) not in mem          # DS without fill emits nothing
+    assert mem[t + 14] == mem[t + 15] == 0xEE and lab["tab_end"] == t + 16
+    assert c.R[2] == 16
+    # regressions found while writing DOOM8: "x + 0" crashed (eager division), ORG could not use a label above
+    m2, l2, _ = cpu.assemble("a1: NOP\nORG a1 + 0\nORG a1 + 0x10\nb1: HLT\n")
+    assert l2["b1"] == 0x10 and cpu._eval_expr("7 - 0") == 7
+
+
+def test_asm_macros_and_local_labels():
+    src = r"""
+    MACRO WAITBUSY
+    .w\@: LD [IO:0x07]
+         BMI .w\@
+    ENDM
+    MACRO ADDI r, k
+         TRA r
+         ADD A,#k
+         TAR r
+    ENDM
+    first:
+         ADDI R0, 5
+         ADDI R0, 'A'
+         WAITBUSY
+         WAITBUSY
+    .done: BRA .done2
+    .done2: HLT
+    second:
+    .done: HLT
+    """
+    mem, lab, _ = cpu.assemble(src)
+    assert "first.done" in lab and "second.done" in lab and lab["first.done"] != lab["second.done"]
+    c = cpu.CPU(); c.load(mem); c.port_read = lambda k: 0; c.run(100)
+    assert c.R[0] == 5 + 65 and c.halted
+
+
+def test_asm_include_and_errors(tmp_path=None):
+    import tempfile, os
+    d = tempfile.mkdtemp()
+    with open(os.path.join(d, "lib.asm"), "w") as f:
+        f.write("MACRO NOP2\nNOP\nNOP\nENDM\nlibfn: RET\n")
+    mem, lab, _ = cpu.assemble('INCLUDE "lib.asm"\nstart: NOP2\nHLT\n', base_dir=d)
+    assert lab["libfn"] == 0 and lab["start"] == 2 and mem[6] == 0xFF
+    for bad, msg in (("f: NOP", "register name"), ("LDI A,#nope", "undefined symbol"),
+                     ("LDI A,#(1+2", "missing )"), ("MACRO M a\nNOP\nENDM\nM", "argument"),
+                     ('INCLUDE "missing.asm"', "not found"), (".x: NOP", "local label before")):
+        try:
+            cpu.assemble(bad + "\n", base_dir=d)
+        except cpu.AsmError as e:
+            assert msg in str(e), (bad, str(e))
+            continue
+        raise AssertionError(f"accepted {bad!r}")
+
+
+def _stdlib_run(body, setup=None, max_steps=200000):
+    import os
+    lib = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib")
+    src = 'INCLUDE "stdlib.asm"\n        ORG 0x0000\n        LDP X,#0xFEFF\n        MOV SP,X\n        CALLP sl_init\n' + body + "\n        HLT\n"
+    mem, lab, _ = cpu.assemble(src, base_dir=lib)
+    c = cpu.CPU(); c.load(mem)
+    vram, va, polls = {}, [0], [0]
+    def rd(k):
+        if k == 0x07:
+            polls[0] += 1
+            return 0x80 if polls[0] % 2 else 0x00       # busy every other poll
+        return 0
+    def wr(k, v):
+        if k == 0: va[0] = (va[0] & 0xFF00) | v
+        elif k == 1: va[0] = (va[0] & 0xFF) | v << 8
+        elif k == 2: vram[va[0]] = v
+    c.port_read, c.port_write = rd, wr
+    if setup: setup(c)
+    c.run(max_steps)
+    assert c.halted and c.odd_fetch is None and c.illegal is None and not c.uninit_sp_uses
+    return c, vram, lab
+
+
+def test_stdlib_text_output():
+    c, vram, lab = _stdlib_run("""
+        LDI R0,#3
+        LDI R1,#2
+        CALLP gotoxy
+        LDP X,#msg
+        CALLP puts
+        LDI A,#0x3C
+        CALLP puthex
+        LDI R0,#63
+        LDI R1,#63
+        CALLP gotoxy
+        LDI A,#'Z'
+        CALLP putc
+        HLT
+msg:    DB "HI!",0
+""")
+    base = 2 * 64 + 3
+    assert [vram.get(base + k) for k in range(5)] == [ord(ch) for ch in "HI!3C"]
+    assert vram[63 * 64 + 63] == ord("Z") and len(vram) == 6
+    assert lab["sl_end"] <= 0x8100                      # whole library inside call page 0x80
+
+
+def test_stdlib_mul8_and_rand():
+    import random
+    rng = random.Random(3)
+    for a, b in [(0, 0), (1, 255), (255, 255), (16, 16), (200, 3)] + [(rng.randrange(256), rng.randrange(256)) for _ in range(20)]:
+        c, _, _ = _stdlib_run(f"LDI R0,#{a}\nLDI R1,#{b}\nCALLP mul8")
+        assert c.R[3] << 8 | c.R[2] == a * b, (a, b)
+    seen = []
+    body = "LDP Y,#0x9000\nLDI R0,#255\nl: CALLP rand\nST [Y+]\nDECR R0\nBNE l"
+    c, _, _ = _stdlib_run(body, max_steps=20000)
+    seen = [c.mem[0x9000 + k] for k in range(255)]
+    assert len(set(seen)) == 255 and 0 not in seen     # full period, never 0
+
+
+def _disasm():
+    import importlib, os
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+    return importlib.import_module("disasm")
+
+
+def test_disasm_roundtrip_byte_exact():
+    D = _disasm()
+    for w in list(range(0, 65536, 7)) + [0x5002, 0x2050, 0x1001, 0xFE42, 0x9800]:
+        pc = 0x1000
+        mem, _, _ = cpu.assemble(f"ORG 0x{pc:04X}\n{D.disasm_word(w, pc)}\n")
+        assert mem[pc] << 8 | mem[pc + 1] == w, (hex(w), D.disasm_word(w, pc))
+    assert D.disasm_word(0x9800).startswith("DB") and "reserved" in D.disasm_word(0x5002)
+    # whole program with labels: disassemble, reassemble, same bytes
+    import os
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "game_sim.asm")).read()
+    mem, lab, _ = cpu.assemble(src)
+    img = bytearray(65536)
+    for k, v in mem.items():
+        img[k] = v
+    code = [a for a in sorted(mem) if a % 2 == 0 and a < 0x0400 or 0x8000 <= a < 0x8100 and a % 2 == 0]
+    for a in code:
+        w = img[a] << 8 | img[a + 1]
+        txt = D.disasm_word(w, a, lab)
+        m2, _, _ = cpu.assemble("".join(f"{k} EQU 0x{v:04X}\n" for k, v in lab.items() if "." not in k and not k.startswith("__"))
+                                + f"ORG 0x{a:04X}\n{txt}\n")
+        assert m2[a] << 8 | m2[a + 1] == w, (hex(a), txt)
+
+
+def test_debugger_script():
+    import os, io, contextlib
+    D = _disasm()
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "game_sim.asm")
+    dbg = D.Debugger(path)
+    dbg.cpu.port_read = lambda k: 1 if k == 5 else 0
+    with contextlib.redirect_stdout(io.StringIO()):
+        for line in ["b draw_head", "c", "d draw_head 2", "w 0xFF23", "c", "m 0xFF20 5", "s 3", "q"]:
+            if not dbg.command(line):
+                break
+    out = "\n".join(dbg.out)
+    assert f"break at {lab_of(path, 'draw_head'):04X}" in out
+    assert "draw_head:" in out and "PUSH Y" in out
+    assert "watch FF23 <- 01" in out          # FRAMES 0 -> 1
+    assert "FF20: 0B 05 03 01 00" in out      # HEADX 11 after one move right
+
+
+def lab_of(path, name):
+    return cpu.assemble(open(path).read())[1][name]
+
+
+def test_io_base_not_stack():
+    assert cpu.DEFAULT_SP < cpu.DEFAULT_IO_BASE
+
+
+if __name__ == "__main__":
+    fails = 0
+    for name, fn in list(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            try:
+                fn()
+                print("PASS", name)
+            except Exception as e:  # noqa: BLE001
+                fails += 1
+                print("FAIL", name, type(e).__name__, e)
+    sys.exit(1 if fails else 0)
