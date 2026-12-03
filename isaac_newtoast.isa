@@ -16,7 +16,10 @@
 ;          LD A,[p] / [p+] (0x50/0x51) get an address-setup step, 3 -> 4 steps
 ;          (owner decision 2026-12-03, DL-014 option a): same semantics.
 ;          Only [IO:k] stores write a port (DL-015, 2026-12-04): note 11.
-; Basis:   decision log DL-001..DL-006 and DL-008..DL-015, DL-007 draft
+;          DL-016 (2026-12-04): ports only through [IO:k] (reads too), port
+;          select from IRL; 0xFF00-0xFF1F is RAM for pointers and SP; the
+;          setup steps of LD A,[p], LD r,[p], LD/ST [IO:k], LD F, ST F, TSTV go.
+; Basis:   decision log DL-001..DL-006 and DL-008..DL-016, DL-007 draft
 ;          (decision-log-with-dl007.md, not yet in claude/decision-log.md), requirements
 ;          document "1호기 ISA 요구사항" (2026-12-02). Reasoning and review
 ;          history: isaac_newtoast_isa_rev3_decisions.md.
@@ -83,10 +86,12 @@
 ;     halts instead of sliding into the I/O page.
 ; 11. Pointer post-increment ([p+], INC p) runs past 0xFEFF into the I/O
 ;     window: no buffer may end at 0xFEFF (stack top is there anyway).
-;     DL-015: only [IO:k] stores (ST [IO:k], ST F,[IO:k]) write a port. A
-;     store through a pointer or SP into 0xFF00-0xFF1F has no effect (port
-;     write strobes are qualified with ADDR=IO; RAM is off in the I/O hole).
-;     Reads through a pointer still read the port.
+;     DL-016 (replaces the DL-015 wording): only [IO:k] instructions with
+;     k < 0x20 reach a port, for reads and writes. Every access through a
+;     pointer, SP or PC goes to memory: 0xFF00-0xFF1F is 32 bytes of ordinary
+;     RAM there, and [IO:k] with k < 0x20 never touches that RAM. So a [p+]
+;     run past 0xFEFF reads and writes RAM, never a port; the emulator still
+;     records the first such access in CPU.port_range_ptr (likely a bug).
 ; 12. JMP p, CALL p and RET to an odd address are undefined (instructions
 ;     are fetched as misaligned pairs). Pointers used as code addresses must
 ;     be even; the emulator reports the first odd fetch (CPU.odd_fetch).
@@ -302,17 +307,17 @@ TFA   0100 0100 | ---- ----  steps=3      ; A <- F (Z b0, C b1, N b2, I b3, b4-b
 TAF   0100 0101 | ---- ----  steps=3      ; F <- A: Z C N AND I all loaded from A b0-b3 (DL-011)
 
 ; DL-012: flags byte to / from the I/O page (port or fast RAM). Operand = k.
-STF   0100 0110 | kkkk kkkk  steps=5      ; 0x46  ST F,[IO:k]  [IO:k] <- F (Z b0, C b1, N b2, I b3, b4-b7 = 0); flags unchanged [R3-B1] [tWR hold]
-LDF   0100 0111 | kkkk kkkk  steps=4      ; 0x47  LD F,[IO:k]  F <- [IO:k]: loads Z C N and I (like POPF) [R3-B1]
-TSTV  0100 1000 | kkkk kkkk  steps=4      ; 0x48  Z N from [IO:k]; A, C, I unchanged (DL-014) [R3-B1]
+STF   0100 0110 | kkkk kkkk  steps=4      ; 0x46  ST F,[IO:k]  [IO:k] <- F (Z b0, C b1, N b2, I b3, b4-b7 = 0); flags unchanged [DL-016] [tWR hold]
+LDF   0100 0111 | kkkk kkkk  steps=3      ; 0x47  LD F,[IO:k]  F <- [IO:k]: loads Z C N and I (like POPF) [DL-016]
+TSTV  0100 1000 | kkkk kkkk  steps=3      ; 0x48  Z N from [IO:k]; A, C, I unchanged (DL-014) [DL-016]
 
 ; --- Memory and I/O page (0x50-0x56, 0x58-0x59) ---------------------
-LD    MEM_P  f=0 steps=4                  ; A <- [p]  +1 address-setup step (DL-014 option a)  [F1: Z N]
-LD    MEM_Q  f=0 steps=4                  ; A <- [p], p <- p + 1  +1 address-setup step (DL-014 option a)  [F1: Z N]
+LD    MEM_P  f=0 steps=3                  ; A <- [p]  (DL-016: no setup step)  [F1: Z N]
+LD    MEM_Q  f=0 steps=3                  ; A <- [p], p <- p + 1  (DL-016: no setup step)  [F1: Z N]
 ST    MEM_P  f=1 steps=4                  ; [p] <- A           [Q10] [tWR hold]
 ST    MEM_Q  f=1 steps=4                  ; [p] <- A, p <- p + 1 [tWR hold]
-LD    MEM_IO f=0 steps=4                  ; A <- [IO:k]  (STATUS, JOY...) +1 address-setup step [R3-B1]  [F1: Z N]
-ST    MEM_IO f=1 steps=5                  ; [IO:k] <- A  (VDATA, TONE...) +1 address-setup step [R3-B1] [tWR hold]
+LD    MEM_IO f=0 steps=3                  ; A <- [IO:k]  (STATUS, JOY...) (DL-016: port select from IRL)  [F1: Z N]
+ST    MEM_IO f=1 steps=4                  ; [IO:k] <- A  (VDATA, TONE...) (DL-016: port select from IRL) [tWR hold]
 INC   0101 0110 | ---- ---p  direct steps=3   ; p <- p + 1 (161 count) [Q8]
 ; DL-011: store a register through a pointer (pointer address path is the ADDR
 ; field, independent of the register read select RD). ST XL,[X+] stores the
@@ -332,9 +337,9 @@ POP   0110 0111 | ---- ---p  direct steps=5   ; pop p: low byte, then high [rev4
 
 ; --- Register loads (0x68-0x6F, 0x78-0x87) ---------------------------
 ; DL-011: load a register from the I/O page / fast RAM. Flags unchanged.
-LD    LD_RIO steps=4                      ; 0x68-0x6F  r <- [IO:k] +1 address-setup step [R3-B1]
-LD    LD_RP  steps=4                      ; 0x78-0x7F  r <- [p], flags unchanged, +1 address-setup step (DL-014)
-LD    LD_RQ  steps=4                      ; 0x80-0x87  r <- [p], p <- p + 1; r must not be a byte of p (DL-014)
+LD    LD_RIO steps=3                      ; 0x68-0x6F  r <- [IO:k] (DL-016: no setup step)
+LD    LD_RP  steps=3                      ; 0x78-0x7F  r <- [p], flags unchanged (DL-014; DL-016: no setup step)
+LD    LD_RQ  steps=3                      ; 0x80-0x87  r <- [p], p <- p + 1; r must not be a byte of p (DL-014)
 
 ; --- Halt (0xFF, requirement: erased flash / floating bus) and BRK (0xFE)
 HLT   1111 1111 | ---- ----  steps=3

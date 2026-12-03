@@ -85,8 +85,8 @@ def check_file(path):
         return f"{name}: did not halt (pc={cpu.pc:04X})"
     if cpu.illegal or cpu.odd_fetch is not None or cpu.undefined is not None:
         return f"{name}: illegal opcode / odd fetch / undefined encoding {cpu.illegal} {cpu.odd_fetch} {cpu.undefined}"
-    if cpu.dropped_store is not None:
-        return f"{name}: store into the port range without [IO:k] (DL-015: no effect) {cpu.dropped_store}"
+    if cpu.port_range_ptr is not None:
+        return f"{name}: pointer or stack access to 0xFF00-0xFF1F (DL-016: RAM, not a port) {cpu.port_range_ptr}"
     if exp["EXPECT"] is not None:
         want = [(parse_num(a), parse_num(b) & 0xFF) for a, b in (p.split("=") for p in exp["EXPECT"].split())]
         got = [(k, v) for k, v in ports.writes if not (name.startswith("print") or k in (0, 1, 2) and exp["SCREEN"])]

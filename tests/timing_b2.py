@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Timing check, rev 4 (R2-B1, R2-B2, R3-B1, R3-S1, R3-S4, DL-011, DL-014).
+"""Timing check, rev 4 (R2-B1, R2-B2, R3-B1, R3-S1, R3-S4, DL-011, DL-014, DL-016).
 
 Delays: TI SN74HC family, VCC 4.5 V, -40..85 C MAX column, CL 50 pF unless a
 row says otherwise. Datasheet text in tests/datasheets/. Rows marked
@@ -46,7 +46,9 @@ Z_NEXT = [("574 CLK->Q (result latch)", 45, "sn74hc574"), ("74HC02 NOR2", 23, "s
 
 # ---------------------------------------------------------------- memory (R3-B1, fixes 1+2)
 # Fix 1: ADDR field decoded BEFORE the pipeline register -> address-source enables come from a 574.
-# Fix 2: flash /CE = A15; RAM /CE = NOT A15 (one gate); I/O hole gates RAM /OE and /WE, not /CE.
+# Fix 2: flash /CE = A15; RAM /CE = NOT A15 (one gate); the port qualifier gates RAM /OE and /WE, not /CE.
+# DL-016: the port qualifier is PORT = ADDR=IO AND k < 0x20, from the pre-decoded address-source enable and IRL
+# (the instruction's low byte, static since the fetch); no address-bus I/O-hole decode.
 ADDR_VALID = [("574 CLK->Q (pre-decoded ADDR enables)", 45, "sn74hc574"),
               ("245 OE->address bus (ten)", 58, "sn74hc245")]
 RAM_READ = ADDR_VALID + [("74HC00 as inverter, RAM /CE", 23, "sn74hc00"),
@@ -54,8 +56,15 @@ RAM_READ = ADDR_VALID + [("74HC00 as inverter, RAM /CE", 23, "sn74hc00"),
                          ("574 setup (destination)", 25, "sn74hc574")]
 FLASH_READ = ADDR_VALID + [("SST39SF010A-55 TAA", 55, "sst39sf010a"),
                            ("574 setup (destination)", 25, "sn74hc574")]
-# I/O: address set up one step earlier (LD/ST [IO:k] = 4 steps), so only the strobe path counts
-IO_READ = [("574 CLK->Q (pipeline)", 45, "sn74hc574"), ("138 port read select A->Y", 45, "sn74hc138"),
+# DL-016 port qualifier: the 574 holding the pre-decoded ADDR enables gives /ADDR_IO (active low, it also drives
+# the IO address 245's /OE). The static term "k >= 0x20" (IRL b7-b5 not all zero; split by IRL b3 for the two port
+# 138s) is settled since the fetch, so the only timed level is one 74HC02 NOR2 -> PORT (active high).
+PORT_QUAL = [("574 CLK->Q (pre-decoded /ADDR_IO)", 45, "sn74hc574"),
+             ("74HC02 NOR2 (/ADDR_IO, static k >= 0x20) -> PORT", 23, "sn74hc02")]
+# Port read, no setup step (DL-016): port read 138 has A-C = IRL b2-b0 (static), G1 = PORT (68 ns),
+# /G2A = /MEMRD from the BUS decode (90 ns, the later one), /G2B = static IRL b3 split.
+IO_READ = [("574 CLK->Q (pipeline BUS field)", 45, "sn74hc574"), ("138 A->Y (BUS decode, /MEMRD)", 45, "sn74hc138"),
+           ("138 enable->Y (port read select)", 39, "sn74hc138"),
            ("device 245 OE->bus (ten)", 58, "sn74hc245"), ("574 setup (A)", 25, "sn74hc574")]
 # ---------------------------------------------------------------- DL-011 ALU A,[p] (amended 2026-12-03)
 # First instruction that reads memory into the B latch, which loads through the 74HC86.
@@ -63,11 +72,11 @@ IO_READ = [("574 CLK->Q (pipeline)", 45, "sn74hc574"), ("138 port read select A-
 ALU_MEM_4STEP = RAM_READ[:-1] + [("86 invert B", 25, "sn74hc86"), ("574 setup (B latch)", 25, "sn74hc574")]
 ALU_MEM_4STEP_150 = ([ADDR_VALID[0], ("245 OE->address bus (ten) @150 pF", 67, "sn74hc245")]
                      + ALU_MEM_4STEP[2:])
-# 5-step form (used): ADDR=PTR in a setup step, so address, RAM /CE (tACE) and the I/O-hole decode
-# settle a full step before the read step. In the read step only BUS=MEM -> RAM /OE -> tOE counts.
-# /OE gating model (R3-B1 fix 2, "the I/O hole gates RAM /OE and /WE"): RAM /OE = /MEMRD OR HOLE.
+# 5-step form (used): ADDR=PTR in a setup step, so address and RAM /CE (tACE) settle a full step before the
+# read step. In the read step only BUS=MEM -> RAM /OE -> tOE counts.
+# /OE gating model (R3-B1 fix 2, DL-016): RAM /OE = /MEMRD OR PORT.
 # The BUS 138 gives /MEMRD active low; with only 74HC00/02 (saved datasheets) that is two gate levels:
-# NOR2(/MEMRD, HOLE) = OE (active high), then a 74HC00 inverter. HOLE is assumed settled in the setup step.
+# NOR2(/MEMRD, PORT) = OE (active high), then a 74HC00 inverter. PORT settles at 68 ns, before /MEMRD (90 ns).
 ALU_MEM_5STEP = [("574 CLK->Q (pipeline BUS field)", 45, "sn74hc574"),
                  ("138 A->Y (BUS decode, /MEMRD)", 45, "sn74hc138"),
                  ("74HC02 NOR2 (/MEMRD, I/O hole) -> OE", 23, "sn74hc02"),
@@ -75,29 +84,20 @@ ALU_MEM_5STEP = [("574 CLK->Q (pipeline BUS field)", 45, "sn74hc574"),
                  ("CS18LV02565-70 tOE (OE valid -> data)", 50, "cs18lv02565"),
                  ("86 invert B", 25, "sn74hc86"),
                  ("574 setup (B latch)", 25, "sn74hc574")]
-# I/O page (0xFF00-0xFF1F) read through a pointer. The old 3-step LD A,[p] (0x50/0x51, no setup step) is shown
-# for the record; since DL-014 option (a) (owner decision 2026-12-03) LD A,[p] has an address-setup step.
-# The I/O-hole decode circuit is not designed yet. Model: A15-A8 all ones by NAND2 -> NOR2 -> NAND2
-# (3 gate levels) into a port-select 138 enable; A7-A5 zero on the other enables (in parallel, shorter).
-IO_HOLE_DECODE = [("74HC00 NAND2 (A15..A8 pairs)", 23, "sn74hc00"), ("74HC02 NOR2", 23, "sn74hc02"),
-                  ("74HC00 NAND2 -> /HOLE", 23, "sn74hc00")]
-IO_PTR_READ = ADDR_VALID + IO_HOLE_DECODE + [("138 enable->Y (port read select)", 39, "sn74hc138"),
-                                             ("device 245 OE->bus (ten)", 58, "sn74hc245"),
-                                             ("574 setup (A)", 25, "sn74hc574")]
-# Lower bound: the whole hole decode as one gate level (not buildable with 2-input gates for 11 bits).
-IO_PTR_READ_MIN = ADDR_VALID + IO_HOLE_DECODE[-1:] + IO_PTR_READ[-3:]
-IO_PTR_ALU_4STEP = IO_PTR_READ[:-1] + [("86 invert B", 25, "sn74hc86"), ("574 setup (B latch)", 25, "sn74hc574")]
-IO_PTR_ALU_5STEP = IO_READ[:-1] + [("86 invert B", 25, "sn74hc86"), ("574 setup (B latch)", 25, "sn74hc574")]
+# DL-012 ALU A,[IO:k] on a port (k < 0x20): port -> 86 -> B latch (5-step form keeps its setup step).
+PORT_ALU_5STEP = IO_READ[:-1] + [("86 invert B", 25, "sn74hc86"), ("574 setup (B latch)", 25, "sn74hc574")]
 # ---------------------------------------------------------------- DL-014: LD r,[p] / [p+], TSTV [IO:k]
-# Both have an address-setup step, so the read step sees only the read-enable path (same /OE model as above).
+# DL-016 removed their setup steps: the read step sees both the address path (RAM_READ, tACE) and the read-enable
+# path (/MEMRD -> RAM /OE -> tOE, same /OE model as above). Both are required rows; the *_SET_UP lists below are
+# the read-enable path (names kept from DL-014).
 # Destination: register file 574 (R0-R3) or, for XL..YH, the pointer counter's parallel load
 # (SN74HC161 tsu A-D before CLK 38 ns at 4.5 V, -40..85 C; /LOAD tsu 34 ns is on the decode path, not the data path).
 MEM_TO_REG_SET_UP = ALU_MEM_5STEP[:5] + [("574 setup (register R0-R3)", 25, "sn74hc574")]
 MEM_TO_PTR_SET_UP = ALU_MEM_5STEP[:5] + [("161 tsu A-D (pointer byte XL..YH, parallel load)", 38, "sn74hc161")]
 MEM_TO_FLAGS_SET_UP = ALU_MEM_5STEP[:5] + [("74HC74 setup (N; Z via result latch 574 setup, same figure)", 25, "sn74hc74")]
 PORT_TO_FLAGS = IO_READ[:-1] + [("74HC74 setup (N)", 25, "sn74hc74")]
-# Tables in flash read through a pointer: flash /CE = A15 settled in the setup step; flash /OE gating assumed
-# to be the same two gate levels as RAM /OE (conservative: the flash needs no I/O-hole term).
+# Tables in flash read through a pointer: flash /OE gating assumed to be the same two gate levels as RAM /OE
+# (conservative: the flash needs no PORT term).
 FLASH_TO_REG_SET_UP = ALU_MEM_5STEP[:2] + [("74HC02 NOR2 (assumed flash /OE gating, level 1)", 23, "sn74hc02"),
                                            ("74HC00 as inverter -> flash /OE (assumed, level 2)", 23, "sn74hc00"),
                                            ("SST39SF010A-55 TOE (OE valid -> data)", 35, "sst39sf010a"),
@@ -106,21 +106,19 @@ FLASH_TO_REG_SET_UP = ALU_MEM_5STEP[:2] + [("74HC02 NOR2 (assumed flash /OE gati
 # POP p (0x67) reads the low byte right after the address source switches to SP (no setup step).
 POP_P_TO_PTR = RAM_READ[:-1] + [MEM_TO_PTR_SET_UP[-1]]
 POP_P_TO_PTR_150 = [ADDR_VALID[0], ("245 OE->address bus (ten) @150 pF", 67, "sn74hc245")] + POP_P_TO_PTR[2:]
-# LD XL..YH,[IO:k] (0x6C-0x6F) from a port, address set up one step earlier.
+# LD XL..YH,[IO:k] (0x6C-0x6F) from a port (DL-016: no setup step, port select from IRL).
 PORT_TO_PTR = IO_READ[:-1] + [MEM_TO_PTR_SET_UP[-1]]
+# DL-016 address paths (no setup step): the read starts with the address-source change.
+MEM_TO_REG = RAM_READ[:-1] + [("574 setup (register R0-R3 / A)", 25, "sn74hc574")]
+MEM_TO_FLAGS = RAM_READ[:-1] + [("74HC74 setup (N; Z via result latch 574 setup, same figure)", 25, "sn74hc74")]
+FLASH_TO_PTR = FLASH_READ[:-1] + [MEM_TO_PTR_SET_UP[-1]]
 # Port write select vs the 2nd-half write strobe (R3-S3: a phase-qualified strobe needs its decoded select settled
 # before the phase starts, i.e. by HALF = 125 ns).
-# [IO:k] stores (setup step): address and I/O-hole decode settled in the previous step; only the pipeline -> 138 path.
-IO_WRITE_SELECT = [("574 CLK->Q (pipeline)", 45, "sn74hc574"), ("138 port write select A->Y", 45, "sn74hc138")]
-# Pointer stores (0x52/0x53, 0x58/0x59) and SP pushes (0x19 0x1A 0x60 0x62 0x64 0x66 0xFE, interrupt entry) switch
-# the address source in the write step itself: the I/O-hole decode settles inside the strobe window (211 ns) and can
-# glitch during the address change. DL-015 (w2): port write strobes are also qualified with the ADDR=IO enable, so
-# these stores never strobe a port; the row below is informational only.
-PTR_WRITE_SELECT = ADDR_VALID + IO_HOLE_DECODE + [("138 enable->Y (port write select)", 39, "sn74hc138")]
-# DL-015 (w2): the ADDR=IO enable must be valid before the 2nd-half strobe and stays stable for the whole step.
-# Same pre-decoded ADDR enables as ADDR_VALID (one 574 output). If it were decoded after the pipeline register
-# instead, one 138 level adds 45 ns: 90/125, still a pass.
-ADDR_IO_ENABLE = [ADDR_VALID[0]]
+# [IO:k] stores, no setup step (DL-016): port write 138 with A-C = IRL b2-b0 (static), G1 = PORT (PORT_QUAL, 68 ns),
+# /G2A = /MEMW from the DEST decode, /G2B = second-half phase (the strobe itself). Every input except the phase must
+# be settled before the phase starts at 125 ns; /MEMW is the later one. RAM /WE is gated with NOT PORT (68 ns).
+# Pointer and SP stores never strobe a port (PORT needs ADDR=IO), so the address change cannot glitch a strobe.
+IO_WRITE_SELECT = [("574 CLK->Q (pipeline DEST field)", 45, "sn74hc574"), ("138 A->Y (DEST decode, /MEMW)", 45, "sn74hc138")]
 WRITE_DATA = [("574 CLK->Q (pipeline)", 45, "sn74hc574"), ("138 BUS decode A->Y", 45, "sn74hc138"),
               ("245 OE->bus (A drives data)", 58, "sn74hc245"),
               ("CS18LV02565-70 tDW data to end of write", 30, "cs18lv02565")]
@@ -143,6 +141,8 @@ SRAM_WRITE = [  # (name, available ns, required ns)
 # ~17 tri-state drivers + ~30 inputs: > 150 pF. SN74HC245 150 pF table: tpd 34, ten 67 (SCLS131F).
 ALU_TO_A_150 = ALU_TO_A_BUS[:4] + [("245 A->B tpd @150 pF", 34, "sn74hc245"), ("574 setup (A)", 25, "sn74hc574")]
 REG_TO_B_150 = REG_SELECT + [("245 OE->bus (ten) @150 pF", 67, "sn74hc245")] + REG_TO_B[-2:]
+# DL-016: the port device's 245 drives the heavy data bus into the B latch (ALU A,[IO:k] on a port).
+PORT_TO_B_150 = PORT_ALU_5STEP[:3] + [("device 245 OE->bus (ten) @150 pF", 67, "sn74hc245")] + PORT_ALU_5STEP[-2:]
 
 
 def total(rows):
@@ -199,47 +199,43 @@ def main():
     # no WE, counts moved there). Address and data stay valid a full step after WE ends.
     hold = BUDGET
     print(f"  PASS  tWR address hold after WE end: {hold} ns (hold step), 0 required")
-    res["io_read"] = show("I/O read (address set up one step earlier)", IO_READ, BUDGET)
-    res["io_write_select"] = show("[IO:k] store: port write select settled before 2nd-half strobe",
+    print("\n-- DL-016: port select from IRL (PORT = ADDR=IO AND k < 0x20), no I/O-hole decode, no setup steps --")
+    res["port_qual"] = show("PORT qualifier settled before the 2nd-half strobe (port write 138 G1, RAM /WE gate)",
+                            PORT_QUAL, HALF)
+    res["io_write_select"] = show("[IO:k] store: /MEMW at the port write 138 settled before the 2nd-half strobe",
                                   IO_WRITE_SELECT, HALF)
-    res["addr_io_enable"] = show("DL-015 ADDR=IO enable for port write strobes settled before 2nd-half strobe",
-                                 ADDR_IO_ENABLE, HALF)
-    print("INFORMATIONAL (DL-015: port strobe gated off by ADDR=IO, no port write): pointer store / SP push")
-    show("  port write select settled before 2nd-half strobe", PTR_WRITE_SELECT, HALF)
-    print("\n-- DL-011 ALU A,[p] / [p+] (0x22/0x23): memory -> 86 -> B latch --")
+    res["io_read"] = show("port -> A ([IO:k], k < 0x20)", IO_READ, BUDGET)
+    res["port_to_flags"] = show("port -> N/Z flags (TSTV / LD F [IO:k], k < 0x20)", PORT_TO_FLAGS, BUDGET)
+    res["port_to_ptr"] = show("port -> pointer byte (LD XL..YH,[IO:k], 161 load)", PORT_TO_PTR, BUDGET)
+    res["port_alu_to_B"] = show("port -> 86 -> B latch (ALU A,[IO:k], 5-step form)", PORT_ALU_5STEP, BUDGET)
+    print("  RAM, address path (LD A,[p], LD r,[p], [IO:k] with k >= 0x20; address changes in the read step):")
+    res["mem_to_reg"] = show("  RAM -> A / R0-R3", MEM_TO_REG, BUDGET)
+    res["mem_to_flags"] = show("  RAM -> N/Z flags (TSTV / LD F on fast RAM)", MEM_TO_FLAGS, BUDGET)
+    res["mem_to_ptr"] = show("  RAM -> pointer byte XL..YH (161 load) = POP p path", POP_P_TO_PTR, BUDGET)
+    res["mem_to_ptr_150pF"] = show("  same, address bus @150 pF", POP_P_TO_PTR_150, BUDGET)
+    res["flash_to_ptr"] = show("  flash table -> pointer byte (LD r,[p] on ROM)", FLASH_TO_PTR, BUDGET)
+    print("  RAM, read-enable path in the same step (/MEMRD -> RAM /OE -> tOE):")
+    res["oe_mem_to_reg"] = show("  RAM -> register R0-R3 / A", MEM_TO_REG_SET_UP, BUDGET)
+    res["oe_mem_to_ptr"] = show("  RAM -> pointer byte XL..YH", MEM_TO_PTR_SET_UP, BUDGET)
+    res["oe_flash_to_ptr"] = show("  flash -> pointer byte (assumed flash /OE gating)", FLASH_TO_REG_SET_UP, BUDGET)
+    res["oe_mem_to_flags"] = show("  fast RAM -> N/Z flags", MEM_TO_FLAGS_SET_UP, BUDGET)
+    print("  Pointer and SP accesses to 0xFF00-0xFF1F are RAM accesses (PORT = 0): covered by the RAM rows.")
+    print("\n-- DL-011 ALU A,[p] / [p+] (0x22/0x23) and ALU A,[IO:k] on fast RAM: memory -> 86 -> B latch --")
     res["alu_mem_to_B"] = show("RAM -> 86 -> B latch, address already set up (5-step form, used)",
                                ALU_MEM_5STEP, BUDGET)
-    print("  /OE model: RAM /OE = /MEMRD OR HOLE, 2 gate levels (74HC02 + 74HC00); HOLE settled in the setup step.")
+    print("  /OE model: RAM /OE = /MEMRD OR PORT, 2 gate levels (74HC02 + 74HC00); PORT settles before /MEMRD.")
     print("  RAM /CE (NOT A15) and the address are valid from the setup step, so tACE/tAA are not in this path.")
     print("  RAM tOE is quoted at the datasheet AC test load; data-bus loading beyond it is not modelled.")
-    print("  Same path: DL-012 ALU A,[IO:k] on fast RAM (k >= 0x20), which has the setup step too.")
-    print("\n-- DL-014: LD r,[p] / [p+] (0x78-0x87), TSTV [IO:k] (0x48), address set up one step earlier --")
-    res["dl014_mem_to_reg"] = show("RAM -> register R0-R3 (LD r,[p] / [p+])", MEM_TO_REG_SET_UP, BUDGET)
-    res["dl014_mem_to_ptr"] = show("RAM -> pointer byte XL..YH (LD r,[p] / [p+], 161 load)", MEM_TO_PTR_SET_UP, BUDGET)
-    res["dl014_flash_to_reg"] = show("flash -> pointer byte (LD r,[p] on a ROM table, worst destination)",
-                                     FLASH_TO_REG_SET_UP, BUDGET)
-    res["dl014_mem_to_flags"] = show("fast RAM -> N/Z flags (TSTV [IO:k], k >= 0x20)", MEM_TO_FLAGS_SET_UP, BUDGET)
-    res["dl014_port_to_flags"] = show("port -> N/Z flags (TSTV [IO:k], k < 0x20)", PORT_TO_FLAGS, BUDGET)
-    print("  LD r,[p] into a port through a pointer reads like the 0x68-0x6F I/O row (173 ns): the setup step covers it.")
-    print("INFORMATIONAL (not used; shows why the setup step exists, not a required pass):")
+    print("INFORMATIONAL (not used; shows why ALU A,[p] keeps its setup step, not a required pass):")
     show("  RAM -> 86 -> B latch after address change (4-step form)", ALU_MEM_4STEP, BUDGET)
     show("  same, address bus @150 pF", ALU_MEM_4STEP_150, BUDGET)
-    print("\n-- LD A,[p] / [p+] (0x50/0x51), 4 steps with an address-setup step (DL-014 option a) --")
-    res["ld_a_p_ram"] = show("RAM -> A, address set up one step earlier", MEM_TO_REG_SET_UP, BUDGET)
-    res["ld_a_p_port"] = show("port -> A through a pointer, address set up one step earlier", IO_READ, BUDGET)
-    print("INFORMATIONAL (old 3-step forms, replaced; not a required pass): I/O page read through a pointer")
-    print("  hole decode not designed yet; model = 3 x 2-input gate levels into the port-select 138 enable")
-    show("  LD A,[p] old 3-step form (no setup step) after address change", IO_PTR_READ, BUDGET)
-    show("  same, lower bound (hole decode = 1 gate level)", IO_PTR_READ_MIN, BUDGET)
-    show("  ALU A,[p] 4-step form (not used) after address change", IO_PTR_ALU_4STEP, BUDGET)
-    show("  ALU A,[p] 5-step form (used), address set up one step earlier", IO_PTR_ALU_5STEP, BUDGET)
     print("\n-- existing loads into the pointer counters (SN74HC161 data setup 38 ns) --")
     res["pop_p_to_ptr"] = show("POP p: RAM -> XL/YL after address change to SP", POP_P_TO_PTR, BUDGET)
     res["pop_p_to_ptr_150pF"] = show("same, address bus @150 pF", POP_P_TO_PTR_150, BUDGET)
-    res["port_to_ptr"] = show("LD XL..YH,[IO:k] from a port (setup step)", PORT_TO_PTR, BUDGET)
     print("\n-- heavy data bus (>150 pF): required, near-zero margin --")
     res["alu_to_A_150pF"] = show("step N+1 @150 pF", ALU_TO_A_150, BUDGET)
     res["reg_to_B_150pF"] = show("register -> B latch @150 pF", REG_TO_B_150, BUDGET)
+    res["port_to_B_150pF"] = show("port -> 86 -> B latch @150 pF (DL-016)", PORT_TO_B_150, BUDGET)
     print("\nAll rows from saved datasheets (tests/datasheets/). SRAM figures are 0..70 C (commercial part).")
     print("Breadboard wiring capacitance is not included. The bench clock sweep decides.")
     bad = [k for k, v in res.items() if not v]

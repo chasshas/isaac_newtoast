@@ -588,6 +588,8 @@ After DL-011 and DL-012, a review listed what can still be added with new microc
 - **Timing** (`tests/timing_b2.py`, required rows, address set up one step earlier, figures from `tests/datasheets/`): RAM -> register R0–R3 45 + 45 + 23 + 23 + 50 (CS18LV02565-70 tOE) + 25 (574 setup) = 211/250 ns; RAM -> pointer byte XL..YH 45 + 45 + 23 + 23 + 50 + 38 (SN74HC161 data setup before CLK) = 224 (+26); flash table -> pointer byte 45 + 45 + 23 + 23 + 35 (SST39SF010A TOE) + 38 = 209; fast RAM -> flags 211 (74HC74 setup 25); port -> flags 45 + 45 + 58 + 25 = 173. Same RAM /OE gating assumption as the DL-011 amendment (two gate levels). Flash /OE gating is not decided anywhere: the flash row assumes the same two gate levels (conservative, since flash needs no I/O-hole term). For XL..YH the destination is the pointer counter's parallel load: SN74HC161 (TI SCLS297D, saved in `tests/datasheets/`) at 4.5 V, −40..85 °C: data setup 38 ns, /LOAD setup 34 ns (decode path, not critical), hold 0 ns. The same figure applied to existing loads into the pointers: POP p (0x67, RAM read right after the address switch to SP) 45 + 58 + 23 + 70 + 38 = 234/250 (+16; 243, +7, with the address bus at 150 pF); LD XL..YH,[IO:k] from a port 45 + 45 + 58 + 38 = 186. All pass; rows added to `tests/timing_b2.py`.
 
 ### Owner decision 2026-12-03: setup step for LD A,[p] / [p+] (0x50/0x51), option (a)
+**Reversed by DL-016 (2026-12-04):** ports are selected from IRL, a pointer never reads a port, and these setup steps (and those of LD r,[p] and the `[IO:k]` loads and stores) are removed.
+
 **Decided by the owner** (the rest of this entry was accepted on 2026-12-04). `LD A,[p]` / `[p+]` get the address-setup step: `ADDR=PTR`, then `ADDR=PTR BUS=MEM DEST=A FLAG=NZ` (0x51 counts in the read step). 3 -> 4 steps; semantics and flags unchanged. After this, every read through a pointer or `[IO:k]` has a setup step (R3-B1 rule, no exceptions; stack reads through SP are not affected, the stack never lives in the I/O page).
 
 Why: the old 3-step `LD A,[p]` reading the I/O page through a pointer fails timing with the modelled hole decode (294/250 ns; even a one-level hole decode gives 248, +2). With the setup step: port -> A 173/250 ns, RAM -> A 211/250 ns (required rows in `tests/timing_b2.py`). Measured on the emulator before the change (dynamic counts, main program, full runs):
@@ -621,6 +623,8 @@ Rejected: (b) keep 3 steps with a rule "ports only through `[IO:k]`": cannot be 
 ---
 
 ## DL-015 — 2026-12-04 — Isaac Newtoast: only [IO:k] stores write a port (port write strobe qualified with ADDR=IO)
+
+**Partly replaced by DL-016 (2026-12-04):** the `ADDR=IO` requirement stays (now inside PORT); pointer and stack accesses to 0xFF00–0xFF1F now reach RAM instead of having no effect, and pointer reads no longer read ports. `CPU.dropped_store` became `CPU.port_range_ptr`.
 
 **Components:** Isaac Newtoast (ISA), CPU board (port write strobe logic, alias TBD), assembler/emulator (alias TBD), microcode model, NTF Fortran-subset compiler (working name, alias TBD), first machine (alias TBD)
 
@@ -657,12 +661,76 @@ The owner chose option **w2** on 2026-12-04.
 
 ---
 
+## DL-016 — 2026-12-04 — Isaac Newtoast: ports only through [IO:k], port select from IRL (no I/O-hole decode)
+
+**Components:** Isaac Newtoast (ISA), CPU board (port select and RAM gating, alias TBD), microcode image (alias TBD), assembler/emulator (alias TBD), NTF Fortran-subset compiler (working name, alias TBD), first machine (alias TBD)
+
+### Context
+Hardware review on 2026-12-04 (owner request: changes that add a part or two, or take some space, but simplify the circuit a lot). Ports were selected from the address bus: an I/O-hole decode of A15–A5 (0xFF00–0xFF1F) enabled the port 138s and gated RAM /OE and /WE. That decode was never designed; `tests/timing_b2.py` modelled it as 3 gate levels (69 ns). Because it sits after the address bus, every port access and every pointer read that could hit a port needed an address-setup step (R3-B1, DL-014 option (a)), and DL-015 had to block pointer stores from the port strobes.
+
+`[IO:k]` instructions already carry k in IRL, the instruction's low byte, which is static from the fetch. The address-source decode already gives `ADDR=IO` from the pipeline (pre-decoded, R3-B1). Together they select a port without looking at the address bus.
+
+The owner approved the change on 2026-12-04, including the partial reversal of DL-014 option (a) and DL-015 below.
+
+### Decided
+
+| Item | Decision |
+|---|---|
+| Port qualifier | **PORT = `ADDR=IO` AND k < 0x20.** One 74HC02 NOR2 per port 138 half: (pre-decoded `/ADDR_IO`, static IRL term "k >= 0x20", split by IRL b3). Valid 68 ns after the edge (574 45 + NOR2 23), stable for the step |
+| Port read select | 74HC138: A–C = IRL b2–b0, G1 = PORT, /G2A = /MEMRD (BUS decode). Not phase-gated (R3-S3 rule for data-bus sources) |
+| Port write strobe | 74HC138: A–C = IRL b2–b0, G1 = PORT, /G2A = /MEMW (DEST decode), /G2B = second-half phase. Includes the DL-015 `ADDR=IO` requirement |
+| RAM gating | RAM /OE = /MEMRD OR PORT; RAM /WE gated with NOT PORT. RAM /CE unchanged (NOT A15). **No address-bus I/O-hole decode** |
+| ISA behaviour | Only `[IO:k]` instructions with k < 0x20 reach a port, **reads and writes**. Every pointer, stack or fetch access to 0xFF00–0xFF1F is an ordinary RAM access (32 bytes of RAM). `[IO:k]` with k < 0x20 never touches that RAM. Freeze note 11 |
+| Steps | Address-setup step removed: `LD A,[p]` / `[p+]` (0x50/0x51), `LD r,[p]` / `[p+]` (0x78–0x87), `LD A,[IO:k]` (0x54), `LD r,[IO:k]` (0x68–0x6F), `LD F,[IO:k]` (0x47), `TSTV [IO:k]` (0x48): 4 -> 3. `ST [IO:k]` (0x55), `ST F,[IO:k]` (0x46): 5 -> 4. `ALU A,[p]` (0x22/0x23) and `ALU A,[IO:k]` (0x70–0x77) keep theirs: the RAM -> 86 -> B latch path after an address change is 246/250 ns and fails at 150 pF (DL-011 amendment) |
+| Emulator | `CPU.rd(a, io=False)` / `CPU.wr(a, v, io=False)`: only the `[IO:k]` paths pass `io=True` and reach `port_read` / `port_write`; everything else is memory. The first pointer or stack access to 0xFF00–0xFF1F is recorded in `CPU.port_range_ptr` (pc, address) as a debug aid (it is legal, but probably meant a port); replaces `CPU.dropped_store`. `tests/game_sim.py` and `tests/ntf_check.py` fail on it |
+| Microcode | ROM rows of the opcodes above lose their `ADDR` setup step. **All four ROM images change** (re-burn if already programmed) |
+| NTF | No code-generation change. Port variables, `INP`, `OUTP`, and `PEEK` / `POKE` with a constant address use `[IO:k]`. `PEEK` / `POKE` with a variable address go through a pointer and reach RAM, never a port (`FORTRAN.md`) |
+| Revision | Folded into rev 4 before the owner's sign-off, as DL-014 and DL-015. No opcode or encoding change |
+
+**Reverses in part:** DL-014 option (a) (setup step on 0x50/0x51, "a pointer into the I/O page reads a port") and the DL-015 wording ("a pointer or stack store into the port range has no effect; reads through a pointer still read the port"). The DL-015 hardware requirement (port write strobes need `ADDR=IO`) is kept; it is now part of PORT.
+
+### Rationale
+- **Fewer steps.** Measured on the emulator, main program, full runs, 2026-12-04: doom8 12,628,393 -> 11,736,471 clock steps (−891,922, **−7.06 %**), doom8v3 165,051,566 -> 152,955,939 (−12,095,627, **−7.33 %**); same instruction counts. NTF snake (opcode histogram on the old microcode) 14,750 -> −964 (**−6.54 %**). Stdlib routines, measured CALLP to return: puts (5 chars) 804 -> 723, putc 147 -> 132, puthex 363 -> 333, mul8 (255*255) 581 -> 564.
+- **Simpler circuit (estimate, no netlist).** The hole decode needs an 11-input match on A15–A5 (about 10 two-input gates, 3 packages) wired to 11 address-bus lines. PORT needs the static IRL term (b7–b5, b3 split) and one NOR2 per port 138 half: about 6 gates, 2 packages, 5 IRL lines. Saves about 1–2 packages and the address-bus taps; no new part type (74HC00/02/138 only).
+- **No bus overlap from a pointer.** The DL-014 rejection of a "ports only through `[IO:k]`" rule (option b) named two hardware faults: a wrong byte and a brief RAM/port driver overlap. With PORT the overlap cannot happen: a pointer access never enables a port driver, and an `[IO:k]` port access disables RAM /OE (PORT 68 ns, before /MEMRD at 90 ns). What remains of option (b)'s objection: a pointer access meant for a port cannot be found at assembly or compile time and reads or writes RAM instead. Measured: no program does it (below), and the emulator reports it at run time.
+- **Freeze note 11 gets simpler:** a `[p+]` run past 0xFEFF reaches RAM, not a port, so the "no buffer may end at 0xFEFF" restriction is gone.
+
+Timing (`tests/timing_b2.py`, required rows, TI SN74HC 4.5 V −40..85 °C maxima and CS18LV02565-70 / SST39SF010A-55 from `tests/datasheets/`):
+
+| Path | Rows | Total / budget |
+|---|---|---|
+| PORT before the second-half strobe | 574 45 + 74HC02 23 | 68 / 125 |
+| /MEMW at the port write 138 before the strobe | 574 45 + 138 45 | 90 / 125 |
+| port -> A | 574 45 + 138 BUS decode 45 + 138 enable->Y 39 + device 245 ten 58 + 574 setup 25 | 212 / 250 |
+| port -> N/Z flags (TSTV, LD F) | as above, 74HC74 setup 25 | 212 / 250 |
+| port -> XL..YH | as above, SN74HC161 data setup 38 | 225 / 250 |
+| port -> 86 -> B (ALU A,[IO:k], keeps its setup step) | 45 + 45 + 39 + 58 + 25 + 25 | 237 / 250 (246 at 150 pF) |
+| RAM -> A / R0–R3 after the address change | 574 45 + 245 ten 58 + 74HC00 23 (RAM /CE) + tACE 70 + 574 setup 25 | 221 / 250 |
+| RAM -> XL..YH after the address change (= POP p) | 45 + 58 + 23 + 70 + 38 | 234 / 250 (243 at 150 pF) |
+| flash table -> XL..YH after the address change | 45 + 58 + TAA 55 + 38 | 196 / 250 |
+| read-enable paths in the same step (/MEMRD -> RAM /OE -> tOE) | 45 + 45 + 23 + 23 + 50 + setup | 211–224 / 250 (flash 209) |
+
+Assumptions: peripheral boards receive per-port strobes from the CPU board's port 138s (DL-002 latch-and-flag interface) and do not decode the address bus themselves; RAM /OE uses two gate levels (74HC02 + 74HC00, no 74HC32 datasheet saved); flash /OE gating is assumed equal to RAM /OE; breadboard wiring capacitance is not included. The bench clock sweep decides.
+
+### Rejected alternatives
+- **Keep the address-bus hole decode and the setup steps** (status quo): more gates on the address bus and 7 % more clock steps, for pointer access to ports that no program uses.
+- **Faster hole decode instead** (one gate level): not buildable for 11 bits with 2-input gates, and even one level leaves the old 3-step pointer read at 248/250 ns (DL-014).
+- **Also drop the setup step of ALU A,[p] / ALU A,[IO:k]:** RAM -> 86 -> B after the address change is 246/250 ns and fails at 150 pF (255).
+
+### Consequences / follow-ups
+- Schematics (CPU board): PORT gates as above; no hole decoder. Peripheral boards take port strobes only.
+- Microcode ROM images: all four changed; burn these, or re-burn if the DL-015 images were already programmed.
+- Updated: `isaac_newtoast.isa` (step counts, freeze note 11, header), `microcode.py`, `isaac_newtoast.py`, `tests/test_cpu.py` (`test_dl016_ports_only_through_io`, `test_stack_access_in_io_window_reads_ram`, step counts in the DL-011/012/014 tests), `tests/timing_b2.py`, `tests/game_sim.py`, `tests/ntf_check.py`, `ASSEMBLER.md` (DL-016 rule, step counts, stdlib table re-measured), `FORTRAN.md` (PEEK/POKE; measured runtime figures marked as pre-DL-016 upper bounds), `SEQUENCER.md` (PORT row), `isaac_newtoast_opcode_plan.md`, `isaac_newtoast_isa_rev3_decisions.md`, registry, README, hand-over, `build/` images and table.
+- Verified (software, 2026-12-04, Linux): no pointer or stack access to 0xFF00–0xFF1F (`CPU.port_range_ptr` stays empty) in doom8 (2 CPU instances) and doom8v3 (5, including the lockstep snapshots); both `PROBLEMS: 0`, microcode lockstep OK; `tests/game_sim.py` and `tests/ntf_check.py` check it in `tools/loop.sh`.
+
+---
+
 ## Open items (not yet decided)
 
 - Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).
 - Palette entry format for the full card (phase-1 card: RGB332, DL-006).
 - ~~**Port write strobe vs address change (found 2026-12-03, owner decision needed).** Stores that switch the address source in the write step: pointer stores `ST [p]` / `[p+]`, `ST r,[p]` / `[p+]` (0x52, 0x53, 0x58, 0x59) and SP pushes (0x19 CALL p, 0x1A CALLP, 0x60 PUSH r, 0x62 PUSH A, 0x64 PUSHF, 0x66 PUSH p, 0xFE BRK, interrupt entry). The second-half write strobe (R3-S3) needs the port write select settled by 125 ns; with the address valid at 103 ns, the modelled I/O-hole decode (3 gate levels, 69 ns) and the port 138 (39 ns) it settles at 211 ns (`tests/timing_b2.py`, report-only row, −86 ns). Two consequences: a pointer store into 0xFF00–0xFF1F gets a late, short strobe; and during the address change of *any* such store the hole decode can glitch (several address bits change at once, e.g. code at 0x7Fxx storing to 0xFF20), and a phase-qualified strobe passes the glitch, so a port (e.g. VDATA with auto-increment) could see a spurious write. `[IO:k]` stores have a setup step and pass (90/125 ns). Measured: no pointer store into the port range in doom8, doom8v3 or the snake loop. Options: (w1) address-setup step for the four pointer stores (4 -> 5 steps; +1.42 % clock steps in doom8, +1.21 % in doom8v3), which leaves the push glitch risk; (w2) hardware requirement: qualify port write strobes also with the pre-decoded `ADDR=IO` enable (valid 45 ns after the edge, stable for the step), so only `[IO:k]` stores can write a port; no step cost, removes the glitch risk for pushes too, but pointer stores into 0xFF00–0xFF1F no longer reach a port (spec change: freeze note 11, emulator, `ST [X]` behaviour); (w3) both. Not caused by DL-014.~~ **Resolved by DL-015 (option w2).**
-- ISA: Isaac Newtoast rev 4 is a freeze candidate (alignment, opcode map, addressing modes, instruction-start bit all specified; register shifts added by DL-010, memory ALU forms, TFA/TAF, ST r,[p], LD r,[IO:k] added by DL-011; ALU A,[IO:k], ST F / LD F added by DL-012; LD r,[p] / [p+], TSTV [IO:k] and the 0x50/0x51 setup step by DL-014); owner sign-off and DL-007 pending (DL-009). Changes after the freeze follow DL-010.
+- ISA: Isaac Newtoast rev 4 is a freeze candidate (alignment, opcode map, addressing modes, instruction-start bit all specified; register shifts added by DL-010, memory ALU forms, TFA/TAF, ST r,[p], LD r,[IO:k] added by DL-011; ALU A,[IO:k], ST F / LD F added by DL-012; LD r,[p] / [p+], TSTV [IO:k] by DL-014; port writes only from [IO:k] by DL-015; ports only through [IO:k] with the port select from IRL and the pointer and [IO:k] setup steps removed by DL-016); owner sign-off and DL-007 pending (DL-009). Changes after the freeze follow DL-010.
 - Memory map, including vector locations and IO_BASE (proposed in Isaac Newtoast rev 4; logged with DL-007).
 - Interrupt sources, IRQ acknowledge format and bus pins for phase 2 (DL-008 reserves them).
 - Program delivery: monitor, loader and RAM program format (needed by NTF and the games; DL-002 storage commands).

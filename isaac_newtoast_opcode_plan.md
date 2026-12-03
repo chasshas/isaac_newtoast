@@ -132,6 +132,7 @@ Status: designer proposal (rev 3 + WAI). Encodings in `isaac_newtoast.isa` are t
 - Counts then: 111 lines, 50 mnemonics, 98 opcodes.
 
 ## DL-014 (2026-12-03, accepted by the owner 2026-12-04)
-- 0x78-0x7F LD r,[p], 0x80-0x87 LD r,[p+] (r in opcode b2-b0, operand b0 = pointer, 4 steps with an address-setup step, flags unchanged); 0x48 TSTV [IO:k] (Z N from the byte, 4 steps). Only new microcode ROM rows; no hardware change. Reserved opcodes 0x17, 0x1C-0x1E, 0x57 are untouched.
-- Owner decision 2026-12-03 (option a): LD A,[p] / [p+] (0x50/0x51) get an address-setup step, 3 -> 4 steps, semantics unchanged.
+- 0x78-0x7F LD r,[p], 0x80-0x87 LD r,[p+] (r in opcode b2-b0, operand b0 = pointer, flags unchanged); 0x48 TSTV [IO:k] (Z N from the byte). 3 steps each since DL-016 (4 with the address-setup step before). Only new microcode ROM rows; no hardware change. Reserved opcodes 0x17, 0x1C-0x1E, 0x57 are untouched.
+- Owner decision 2026-12-03 (option a): LD A,[p] / [p+] (0x50/0x51) get an address-setup step, 3 -> 4 steps, semantics unchanged. Reversed by DL-016 (2026-12-04): 3 steps again.
+- DL-016 (2026-12-04): ports only through [IO:k] (port select from IRL); no address-setup step on LD A,[p], LD r,[p], LD/ST [IO:k], LD r,[IO:k], LD F / ST F [IO:k], TSTV. No opcode or encoding change.
 - Counts: 114 instruction lines, 51 mnemonics, 115/256 opcodes.

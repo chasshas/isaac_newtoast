@@ -1,2 +1,2 @@
-halted after 16 instructions, 53 clock steps, PC=0010
+halted after 16 instructions, 52 clock steps, PC=0010
 A=42 R0=00 R1=00 R2=00 R3=00 XL=00 XH=00 YL=00 YH=00 SP=FEFF Z=0 C=1 N=0
