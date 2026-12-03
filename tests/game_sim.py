@@ -58,8 +58,8 @@ if cpu.illegal:
     problems.append(f"illegal opcode {cpu.illegal}")
 if cpu.undefined is not None:
     problems.append(f"undefined encoding at {cpu.undefined[0]:04X}")
-if cpu.dropped_store is not None:
-    problems.append(f"store into the port range without [IO:k] at {cpu.dropped_store[0]:04X} (DL-015: no effect)")
+if cpu.port_range_ptr is not None:
+    problems.append(f"pointer or stack access to 0xFF00-0xFF1F at {cpu.port_range_ptr[0]:04X} (DL-016: RAM, not a port)")
 if cpu.odd_fetch is not None:
     problems.append(f"odd fetch at {cpu.odd_fetch:04X}")
 if cpu.uninit_sp_uses:

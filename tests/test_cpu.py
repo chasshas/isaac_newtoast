@@ -467,14 +467,15 @@ def test_unused_opcode_halts():
     assert c.halted and c.illegal == (0, 0x98, 0)
 
 
-def test_stack_access_in_io_window_hits_ports():
-    # sim finding: hardware decodes every address; a pop from 0xFF00 reads port 0
+def test_stack_access_in_io_window_reads_ram():
+    # DL-016 (replaces an earlier sim finding): ports are selected from IRL, so a pop from 0xFF00 reads RAM,
+    # not port 0, and the emulator records the access
     c = cpu.CPU()
     c.load({0: 0x63, 1: 0x00, 2: 0xFF, 3: 0x00})   # POP A ; HLT
-    c.SP = 0xFEFF; c.sp_init = True
+    c.SP = 0xFEFF; c.sp_init = True; c.mem[0xFF00] = 0x27
     c.port_read = lambda k: 0x5C if k == 0 else 0
     c.run()
-    assert c.A == 0x5C and c.SP == 0xFF00
+    assert c.A == 0x27 and c.SP == 0xFF00 and c.port_range_ptr == (0, 0xFF00)
 
 
 def test_steps_per_opcode_not_per_word():
@@ -977,7 +978,7 @@ def test_dl011_ld_register_from_io():
     # flags unchanged (a zero value does not set Z, a high value not N), A unchanged
     assert (c.R[2], c.R[4], c.A) == (0x00, 0x9C, 0x11)
     assert (c.Z, c.C, c.N, c.I) == (0, 1, 0, 1)
-    assert c.cycles == 3 + 3 + 3 + 4 + 4 + 3
+    assert c.cycles == 3 + 3 + 3 + 3 + 3 + 3   # DL-016: no address-setup step
     # fast RAM k >= 0x20
     c, _, _ = cpu.run_source("LDI A,#0x5C\nST [IO:0x40]\nLD R3,[IO:0x40]\nHLT\n")
     assert c.R[3] == 0x5C
@@ -993,7 +994,7 @@ def test_dl011_ld_register_from_io():
 def test_dl011_microcode_rows_and_lockstep():
     import microcode as mc
     # microcode rows: step lists and no new signals
-    assert [len(mc.program(op)) for op in (0x22, 0x23, 0x44, 0x45, 0x58, 0x59, 0x68, 0x6F)] == [5, 5, 3, 3, 4, 4, 4, 4]
+    assert [len(mc.program(op)) for op in (0x22, 0x23, 0x44, 0x45, 0x58, 0x59, 0x68, 0x6F)] == [5, 5, 3, 3, 4, 4, 3, 3]
     # ALU A,[p]: step 2 = address setup only (no bus source, no count), PTR+ in the read step 3
     for op in (0x22, 0x23):
         assert mc.program(op)[2] == {"ADDR": "PTR"}, hex(op)
@@ -1056,7 +1057,7 @@ def test_dl012_st_ld_flags_io():
     c.load(cpu.assemble("SEC\nLDI A,#0x80\nEI\nST F,[IO:0x05]\nST F,[IO:0x40]\nHLT\n")[0]); c.run()
     assert writes == [(5, 0b1110)] and c.mem[0xFF40] == 0b1110
     assert (c.Z, c.C, c.N, c.I, c.A) == (0, 1, 1, 1, 0x80)
-    assert c.cycles == 3 + 3 + 3 + 5 + 5 + 3
+    assert c.cycles == 3 + 3 + 3 + 4 + 4 + 3   # DL-016: no address-setup step
     # LD F loads Z C N I (like POPF), A unchanged; from a port and from fast RAM
     c = cpu.CPU(); c.port_read = lambda k: 0xF5 if k == 3 else 0
     c.load(cpu.assemble("LDI A,#9\nLD F,[IO:0x03]\nHLT\n")[0]); c.run()
@@ -1064,7 +1065,7 @@ def test_dl012_st_ld_flags_io():
     c, _, _ = cpu.run_source("LDI A,#0x0A\nST [IO:0x60]\nLDI A,#0\nLD F,[IO:0x60]\nHLT\n")
     assert (c.Z, c.C, c.N, c.I) == (0, 1, 0, 1)
     c = cpu.CPU(); c.load(cpu.assemble("LD F,[IO:0x60]\nHLT\n")[0]); c.run()
-    assert c.cycles == 4 + 3
+    assert c.cycles == 3 + 3
     # save / restore flags round trip through fast RAM, including I
     c, _, _ = cpu.run_source("SEC\nEI\nLDI A,#0\nST F,[IO:0x61]\nCLC\nDI\nLD F,[IO:0x61]\nHLT\n")
     assert (c.Z, c.C, c.N, c.I) == (1, 1, 0, 1)   # LDI A,#0 set Z before the save
@@ -1073,9 +1074,10 @@ def test_dl012_st_ld_flags_io():
 def test_dl012_microcode_rows_and_lockstep():
     import microcode as mc
     ops = [0x46, 0x47] + list(range(0x70, 0x78))
-    assert [len(mc.program(op)) for op in ops] == [5, 4] + [5] * 8   # fetch (2) + setup + access (+ hold / ALU)
-    # every access starts with the R3-B1 address-setup step: no bus source, no destination
-    for op in ops:
+    assert [len(mc.program(op)) for op in ops] == [4, 3] + [5] * 8   # fetch (2) + (setup) + access (+ hold / ALU)
+    # DL-016: ST F / LD F access in the first execute step; ALU A,[IO:k] keeps its setup step (B latch timing)
+    assert mc.program(0x46)[2].get("DEST") == "MEM_W" and mc.program(0x47)[2].get("BUS") == "MEM"
+    for op in ops[2:]:
         seq = mc.program(op)
         first_exec = [st for st in seq if st.get("ADDR") == "IO"][0]
         assert first_exec.get("BUS", "NONE") in ("NONE", None) and first_exec.get("DEST", "NONE") in ("NONE", None), hex(op)
@@ -1116,14 +1118,14 @@ def test_dl014_ld_register_through_pointer():
     # LD XH,[X]: the load lands after the read (same edge as any register load)
     c, _, _ = cpu.run_source("LDP X,#0x8200\nLDI A,#0x33\nST [X]\nLD XH,[X]\nHLT\n")
     assert (c.R[4], c.R[5]) == (0x00, 0x33)
-    # a pointer into the I/O page reads the port (memory-mapped)
+    # DL-016: a pointer into 0xFF00-0xFF1F reads RAM, not the port
     m, _, _ = cpu.assemble("LDP X,#0xFF05\nLD R1,[X]\nHLT\n")
-    k = cpu.CPU(); k.load(m); k.port_read = lambda p: 0xA5 if p == 5 else 0; k.run()
-    assert k.R[1] == 0xA5
-    # cycle count: 4 steps each
+    k = cpu.CPU(); k.load(m); k.mem[0xFF05] = 0x3C; k.port_read = lambda p: 0xA5 if p == 5 else 0; k.run()
+    assert k.R[1] == 0x3C and k.port_range_ptr == (4, 0xFF05)
+    # cycle count: 3 steps each (DL-016)
     m, _, _ = cpu.assemble("LD R0,[X]\nLD R1,[Y+]\nHLT\n")
     k = cpu.CPU(); k.load(m); k.run()
-    assert k.cycles == 4 + 4 + 3
+    assert k.cycles == 3 + 3 + 3
     import tools.disasm as dis
     assert dis.disasm_word(0x8100) == "LD R1,[X+]" and dis.disasm_word(0x8400).startswith("DB")
     assert "undefined" in dis.disasm_word(0x8701) and "undefined" not in dis.disasm_word(0x2204)
@@ -1152,7 +1154,7 @@ def test_dl014_tstv_io():
     polls = iter([0x80, 0x80, 0x00])
     m, _, _ = cpu.assemble("w: TSTV [IO:0x05]\nBMI w\nHLT\n")
     k = cpu.CPU(); k.load(m); k.port_read = lambda p: next(polls) if p == 5 else 0; k.run()
-    assert k.halted and k.cycles == 3 * (4 + 3) + 3
+    assert k.halted and k.cycles == 3 * (3 + 3) + 3
     import tools.disasm as dis
     assert dis.disasm_word(0x4805) == "TSTV [IO:0x05]"
 
@@ -1160,22 +1162,22 @@ def test_dl014_tstv_io():
 def test_dl014_microcode_rows_and_lockstep():
     import microcode as mc
     ops = [0x48] + list(range(0x78, 0x88))
-    assert [len(mc.program(op)) for op in ops] == [4] * 17
-    for op in ops:   # address-setup step first: address source only, no bus source, no destination
-        assert mc.program(op)[2] in ({"ADDR": "IO"}, {"ADDR": "PTR"}), hex(op)
+    assert [len(mc.program(op)) for op in ops] == [3] * 17
+    for op in ops:   # DL-016: the read is the first execute step (no address-setup step)
+        assert mc.program(op)[2].get("BUS") == "MEM" and mc.program(op)[2].get("ADDR") in ("IO", "PTR"), hex(op)
         assert cpu.steps_for_word(op << 8) == len(mc.program(op)), hex(op)
-    assert mc.program(0x48)[3] == {"ADDR": "IO", "BUS": "MEM", "FLAG": "NZ", "SEQ": "END"}
-    # option (a), owner decision 2026-12-03: LD A,[p] / [p+] get the same address-setup step; PTR+ stays in the read step
+    assert mc.program(0x48)[2] == {"ADDR": "IO", "BUS": "MEM", "FLAG": "NZ", "SEQ": "END"}
+    # LD A,[p] / [p+]: DL-016 removes the DL-014 option (a) setup step; PTR+ in the read step
     for op in (0x50, 0x51):
-        assert len(mc.program(op)) == 4 and mc.program(op)[2] == {"ADDR": "PTR"}, hex(op)
-        assert mc.program(op)[3].get("DEST") == "A" and mc.program(op)[3].get("FLAG") == "NZ", hex(op)
-        assert cpu.steps_for_word(op << 8) == 4, hex(op)
-    assert mc.program(0x51)[3].get("COUNT") == "PTR+" and "COUNT" not in mc.program(0x50)[3]
+        assert len(mc.program(op)) == 3 and mc.program(op)[2].get("ADDR") == "PTR", hex(op)
+        assert mc.program(op)[2].get("DEST") == "A" and mc.program(op)[2].get("FLAG") == "NZ", hex(op)
+        assert cpu.steps_for_word(op << 8) == 3, hex(op)
+    assert mc.program(0x51)[2].get("COUNT") == "PTR+" and "COUNT" not in mc.program(0x50)[2]
     m, _, _ = cpu.assemble("LD [X]\nLD [Y+]\nHLT\n")
     k = cpu.CPU(); k.load(m); k.run()
-    assert k.cycles == 4 + 4 + 3
-    assert mc.program(0x7A)[3].get("WR") == "OPC" and "COUNT" not in mc.program(0x7A)[3]
-    assert mc.program(0x82)[3].get("COUNT") == "PTR+" and mc.program(0x82)[3].get("DEST") == "REG"
+    assert k.cycles == 3 + 3 + 3
+    assert mc.program(0x7A)[2].get("WR") == "OPC" and "COUNT" not in mc.program(0x7A)[2]
+    assert mc.program(0x82)[2].get("COUNT") == "PTR+" and mc.program(0x82)[2].get("DEST") == "REG"
     src = ("LDP X,#0x8000\nLDP Y,#0x8100\nLD R0,[X]\nLD R1,[X+]\nLD R2,[Y+]\nLD R3,[Y]\nLD YL,[X+]\nLD YH,[X]\n"
            "LD XL,[Y+]\nLD XH,[Y]\nTSTV [IO:0x40]\nTSTV [IO:0x05]\nLD R1,[X+]\nHLT\n")
     mem, _, _ = cpu.assemble(src)
@@ -1186,20 +1188,22 @@ def test_dl014_microcode_rows_and_lockstep():
     assert mc.lockstep(img, 100, lambda c: setattr(c, "C", 1)) is None
 
 
-def test_dl015_port_writes_need_io_address():
-    # DL-015 (w2): port write strobes are qualified with ADDR=IO, so only [IO:k] stores reach a port;
-    # pointer stores and stack pushes into 0xFF00-0xFF1F have no effect (RAM is off there)
+def test_dl016_ports_only_through_io():
+    # DL-016: ports are selected from IRL (ADDR=IO and k < 0x20), for reads and writes. Pointer and stack
+    # accesses to 0xFF00-0xFF1F are ordinary RAM; [IO:k] with k < 0x20 never touches that RAM.
     src = ("LDP X,#0xFF02\nLDI A,#0x41\nST [X]\nST [X+]\nLDI R1,#0x42\nST R1,[X]\nST R1,[X+]\n"
            "LDP Y,#0xFF20\nST [Y]\nST [IO:0x02]\nSTF [IO:0x03]\n"
-           "LDP X,#0xFF04\nMOV SP,X\nPUSH A\nPUSHF\nHLT\n")
+           "LDP X,#0xFF04\nMOV SP,X\nPUSH A\nPUSHF\n"
+           "LDP X,#0xFF02\nLD R2,[X]\nLD R3,[IO:0x02]\nHLT\n")
     mem, labels, _ = cpu.assemble(src)
     k = cpu.CPU(); k.load(mem); log = []
-    k.port_write = lambda p, v: log.append((p, v)); k.run()
+    k.port_write = lambda p, v: log.append((p, v)); k.port_read = lambda p: 0x90 + p; k.run()
     assert log == [(0x02, 0x41), (0x03, k.flags_byte())], log
-    assert k.dropped_store == (6, 0xFF02), k.dropped_store
-    assert k.mem[0xFF20] == 0x41 and (k.R[5] << 8 | k.R[4]) == 0xFF04 and k.SP == 0xFF02
-    c, _, _ = cpu.run_source("LDI A,#1\nST [IO:0x02]\nLDP X,#0xFF20\nST [X]\nHLT\n")
-    assert c.dropped_store is None
+    assert k.port_range_ptr == (6, 0xFF02), k.port_range_ptr
+    assert (k.mem[0xFF02], k.mem[0xFF03], k.mem[0xFF04], k.mem[0xFF20]) == (0x41, k.flags_byte(), 0x41, 0x41)
+    assert k.SP == 0xFF02 and (k.R[2], k.R[3]) == (0x41, 0x92)
+    c, _, _ = cpu.run_source("LDI A,#1\nST [IO:0x02]\nLD A,[IO:0x02]\nLDP X,#0xFF20\nST [X]\nHLT\n")
+    assert c.port_range_ptr is None and c.mem[0xFF02] == 0
     import microcode as mc
     img = bytearray(65536)
     for a, v in mem.items(): img[a] = v
@@ -1207,6 +1211,7 @@ def test_dl015_port_writes_need_io_address():
     def setup(c):
         logs[type(c).__name__] = lg = []
         c.port_write = lambda p, v: lg.append((p, v))
+        c.port_read = lambda p: 0x90 + p
     assert mc.lockstep(img, 100, setup) is None
     assert logs["CPU"] == logs["MicroCPU"] == log, logs
 

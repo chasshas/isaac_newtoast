@@ -79,7 +79,7 @@ Statement functions, arithmetic IF, computed GOTO, `ENTRY`, `EQUIVALENCE`, forma
 is plain 16-bit arithmetic. *Pointer-walk loops:* in a `DO` loop whose body touches a scalar 1-byte pointee exactly once in
 a top-level assignment and ends its pointer use with `p = p + 1` (no `EXIT/CYCLE/GOTO/ASM` in the body), the compiler
 keeps `p` in Y and emits `LD [Y+]` / `ST [Y+]` (Y is saved with `PUSH Y`/`POP Y` in subprograms, and `p` is written back after the loop).
-**PEEK/POKE.** `PEEK(addr)` returns a `BYTE`; `CALL POKE(addr, v)`. Constant addresses in the fast page / port page use `[IO:k]`. `POKE` with a variable address stores through a pointer, which cannot reach a port (DL-015: such a store into 0xFF00-0xFF1F has no effect); use `OUTP` or a constant address for ports.
+**PEEK/POKE.** `PEEK(addr)` returns a `BYTE`; `CALL POKE(addr, v)`. Constant addresses in the fast page / port page use `[IO:k]`. `PEEK` and `POKE` with a variable address go through a pointer, which never reaches a port (DL-016: such an access to 0xFF00-0xFF1F reads or writes RAM there); use `INP` / `OUTP` or a constant address for ports.
 **Ports.** `INP(k)` and `CALL OUTP(k, v)` with a constant `k` in 0..0x1F. `INTEGER*1, PORT(0x02) :: vdata`
 makes the variable a port: `vdata = c` is `ST [IO:2]`, reading it is `LD [IO:2]`. Port variables are 8-bit scalars.
 **Placement.** `INTEGER*1, FAST :: hp` forces a scalar (or small array) into the fast page; `INTEGER*1, AT(0x8300) :: map(256)`
@@ -142,7 +142,8 @@ The cursor is the stdlib cursor (`0xF0/0xF1`); use `CALL GOTOXY` to position it.
 * Runtime routines (all in `lib/ntf_rt.asm`, called with `CALLF`, scratch bytes 0xFFE8-0xFFEF): `ntf_mul16` (R3:A * R2:R1, three `mul8`
   calls), `ntf_divs16` (signed divide/mod), `ntf_divmod10`, `ntf_putdec`, `ntf_newline`, `ntf_ishft`, `ntf_copy`. 8-bit `*` is `mul8` from the stdlib.
   Measured on the emulator (steps include the operand loads and the store): 16-bit `+` 55, 16-bit `*` 1667, 16-bit `/` 1665,
-  `PRINT *, a` of a 4-digit value 4181.
+  `PRINT *, a` of a 4-digit value 4181. These figures predate DL-016 (2026-12-04), which removed one step from every
+  `[IO:k]` load and store and from `LD [p]` / `LD r,[p]`; read them as upper bounds until re-measured.
 
 ## 7. Memory layout of a compiled program
 | Address | Contents |

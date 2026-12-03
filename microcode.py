@@ -160,19 +160,19 @@ def _program_raw(op):
     if op == 0x43: return e(S(BUS="IMM", DEST="A", FLAG="NZ"))
     if op == 0x44: return e(S(BUS="F", DEST="A", FLAG="NZ"))   # DL-011 TFA
     if op == 0x45: return e(S(BUS="A", DEST="F"))              # DL-011 TAF (loads Z C N and I)
-    # DL-012: flags byte to / from the I/O page; R3-B1 address-setup step first
-    if op == 0x46: return e(S(ADDR="IO"), S(ADDR="IO", BUS="F", DEST="MEM_W"))
-    if op == 0x47: return e(S(ADDR="IO"), S(ADDR="IO", BUS="MEM", DEST="F"))
-    # DL-014: TSTV [IO:k]: Z N from the byte, nothing written; setup step first (R3-B1)
-    if op == 0x48: return e(S(ADDR="IO"), S(ADDR="IO", BUS="MEM", FLAG="NZ"))
-    # LD A,[p] / [p+]: address-setup step first (owner decision 2026-12-03, DL-014 option a): a pointer into
-    # the I/O page reads a port, and the port decode does not fit in the step that switches the address source.
-    if op == 0x50: return e(S(ADDR="PTR"), S(ADDR="PTR", BUS="MEM", DEST="A", FLAG="NZ"))
-    if op == 0x51: return e(S(ADDR="PTR"), S(ADDR="PTR", BUS="MEM", DEST="A", FLAG="NZ", COUNT="PTR+"))
+    # DL-012: flags byte to / from the I/O page. DL-016: no address-setup step (port select from IRL)
+    if op == 0x46: return e(S(ADDR="IO", BUS="F", DEST="MEM_W"))
+    if op == 0x47: return e(S(ADDR="IO", BUS="MEM", DEST="F"))
+    # DL-014: TSTV [IO:k]: Z N from the byte, nothing written
+    if op == 0x48: return e(S(ADDR="IO", BUS="MEM", FLAG="NZ"))
+    # LD A,[p] / [p+]: DL-016 removes the DL-014 option (a) setup step: a pointer never reaches a port and the
+    # RAM /OE gating no longer waits for an address-bus I/O-hole decode.
+    if op == 0x50: return e(S(ADDR="PTR", BUS="MEM", DEST="A", FLAG="NZ"))
+    if op == 0x51: return e(S(ADDR="PTR", BUS="MEM", DEST="A", FLAG="NZ", COUNT="PTR+"))
     if op == 0x52: return e(S(ADDR="PTR", BUS="A", DEST="MEM_W"))
     if op == 0x53: return e(S(ADDR="PTR", BUS="A", DEST="MEM_W", COUNT="PTR+"))
-    if op == 0x54: return e(S(ADDR="IO"), S(ADDR="IO", BUS="MEM", DEST="A", FLAG="NZ"))   # R3-B1 setup step
-    if op == 0x55: return e(S(ADDR="IO"), S(ADDR="IO", BUS="A", DEST="MEM_W"))  # R3-B1 setup step
+    if op == 0x54: return e(S(ADDR="IO", BUS="MEM", DEST="A", FLAG="NZ"))   # DL-016: no setup step
+    if op == 0x55: return e(S(ADDR="IO", BUS="A", DEST="MEM_W"))            # DL-016: no setup step
     if op == 0x56: return e(S(COUNT="PTR+"))
     # DL-011: ST r,[p] / [p+]: ADDR (pointer counters) and RD (register-file read select) are separate fields
     if op == 0x58: return e(S(ADDR="PTR", BUS="REG", RD="OPMID", DEST="MEM_W"))
@@ -184,11 +184,11 @@ def _program_raw(op):
     if op == 0x64: return e(push("F"))
     if op == 0x65: return e(S(COUNT="SP+"), S(ADDR="SP", BUS="MEM", DEST="F"))
     # DL-014: LD r,[p] / [p+]: r in the opcode (WR=OPC) like LD r,[IO:k]; pointer = operand b0.
-    # Address-setup step first, so a pointer into the I/O page meets the port-read timing (R3-B1).
-    if 0x78 <= op <= 0x7F: return e(S(ADDR="PTR"), S(ADDR="PTR", BUS="MEM", DEST="REG", WR="OPC"))
-    if 0x80 <= op <= 0x87: return e(S(ADDR="PTR"), S(ADDR="PTR", BUS="MEM", DEST="REG", WR="OPC", COUNT="PTR+"))
-    if 0x68 <= op <= 0x6F:   # DL-011 LD r,[IO:k]: r in the opcode like LDI r, address-setup step first (R3-B1)
-        return e(S(ADDR="IO"), S(ADDR="IO", BUS="MEM", DEST="REG", WR="OPC"))
+    # DL-016: no address-setup step (same read path as POP r).
+    if 0x78 <= op <= 0x7F: return e(S(ADDR="PTR", BUS="MEM", DEST="REG", WR="OPC"))
+    if 0x80 <= op <= 0x87: return e(S(ADDR="PTR", BUS="MEM", DEST="REG", WR="OPC", COUNT="PTR+"))
+    if 0x68 <= op <= 0x6F:   # DL-011 LD r,[IO:k]: r in the opcode like LDI r; DL-016: no setup step
+        return e(S(ADDR="IO", BUS="MEM", DEST="REG", WR="OPC"))
     if op == 0x66: return e(push("REG", RD="PTRH"), push("REG", RD="PTRL"))
     if op == 0x67: return e(S(COUNT="SP+"), S(ADDR="SP", BUS="MEM", DEST="REG", WR="PTRL", COUNT="SP+"),
                             S(ADDR="SP", BUS="MEM", DEST="REG", WR="PTRH"))
@@ -255,17 +255,17 @@ class MicroCPU:
         return {"OPLO": self.IRL & 7, "OPC": self.IRH & 7,
                 "PTRL": self.ptr_idx(0), "PTRH": self.ptr_idx(1)}[sel]
 
-    def mread(self, a):
-        if 0xFF00 <= a < 0xFF00 + d.IO_PORT_COUNT:
+    def mread(self, a, io):
+        # DL-016: ports are selected from IRL in a step with ADDR=IO (k < 0x20); every other access,
+        # 0xFF00-0xFF1F included, is memory.
+        if io and a - 0xFF00 < d.IO_PORT_COUNT:
             return self.port_read(a - 0xFF00) & 0xFF
         return self.mem[a]
 
     def mwrite(self, a, v, io):
-        # DL-015 (w2): the port write strobe is qualified with the ADDR=IO decode; RAM is off in the
-        # port range, so a store into it through any other address source has no effect.
-        if 0xFF00 <= a < 0xFF00 + d.IO_PORT_COUNT:
-            if not io:
-                return
+        # DL-015 / DL-016: only a step with ADDR=IO and k < 0x20 strobes a port (RAM /WE is off then);
+        # a store through any other address source writes RAM, 0xFF00-0xFF1F included.
+        if io and a - 0xFF00 < d.IO_PORT_COUNT:
             if a - 0xFF00 == d.IRQ_ACK_PORT:
                 self.irq_sources &= ~v & 0xFF
             self.port_write(a - 0xFF00, v)
@@ -295,7 +295,7 @@ class MicroCPU:
         src = st.get("BUS", "NONE")
         alu_c = alu_nw = None
         if src == "NONE": bus = None
-        elif src == "MEM": bus = self.mread(addr)
+        elif src == "MEM": bus = self.mread(addr, st.get("ADDR", "PC") == "IO")
         elif src == "REG": bus = self.R[self.rd(st.get("RD", "OPLO"))]
         elif src == "A": bus = self.A
         elif src == "ALU": bus, alu_c, alu_nw = self.alu(st)

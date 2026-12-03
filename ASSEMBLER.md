@@ -40,10 +40,10 @@ Example, R1:R0 >>= 1: `SHR R1` / `TAR R1` / `ROR R0` / `TAR R0` (TAR keeps C).
 - `ADD ADC SUB SBC CMP AND TST BIC OR XOR A,[X]` / `[Y]` / `[X+]` / `[Y+]` (opcodes 0x22 / 0x23): A <- A op memory, flags as the register form (CMP, TST keep A). `[X+]` / `[Y+]` add 1 to the pointer after the read. 5 steps (an address-setup step before the read; DL-011, amended 2026-12-03). The brackets are required (`ADD A,X` is an error).
 - `TFA` (0x44): A <- flags byte (Z b0, C b1, N b2, I b3); Z and N are set from that value (N is always 0), C is kept. `TAF` (0x45): flags <- A b0-b3; **TAF loads I as well**, so it can enable or disable interrupts. 3 steps each. `TFA` / `TAF` round-trips the flags.
 - `ST r,[X]` / `[Y]` / `[X+]` / `[Y+]` (0x58 / 0x59, r = R0-R3 XL XH YL YH): memory <- r, flags unchanged, 4 steps. `ST XL,[X+]` stores XL before the increment.
-- **DL-015: only `[IO:k]` stores write a port.** `ST [p]`, `ST r,[p]` and pushes into 0xFF00-0xFF1F have no effect (no port strobe, no RAM there); the emulator records the first one in `CPU.dropped_store`. Write ports with `ST [IO:k]` / `ST F,[IO:k]`. Reading a port through a pointer still works.
-- `LD r,[IO:k]` (0x68-0x6F): r <- port or fast-RAM byte, flags unchanged, 4 steps. `LD A,[IO:k]` keeps its own opcode (0x54) and sets Z N.
-- **DL-014:** `LD r,[X]` / `[Y]` (0x78-0x7F) and `LD r,[X+]` / `[Y+]` (0x80-0x87): r <- [p] (`[p+]` adds 1 to the pointer after the read), flags and A unchanged, 4 steps (address-setup step first). `LD A,[p]` keeps 0x50/0x51 and sets Z N; since the owner decision of 2026-12-03 it also has the address-setup step (4 steps, was 3). Brackets are required (`LD R0,X` is an error), and loading a byte of the pointer that counts (`LD XL,[X+]`) is an error. Typical use: load a pointer from a table, `LD YL,[X+]` / `LD YH,[X+]`.
-- **DL-014:** `TSTV [IO:k]` (0x48): Z N from the port or fast-RAM byte; A, C and I unchanged; nothing written. 4 steps. Busy-wait without losing A: `w: TSTV [IO:STATUS]` / `BMI w`. The port is still read, so a port with read side effects (one that clears or advances on read) sees the read, exactly as with `LD [IO:k]`.
+- **DL-016: ports only through `[IO:k]`** (reads and writes; replaces the DL-015 rule). Ports are selected from the instruction (`ADDR=IO` and k < 0x20), not from the address bus. Every pointer, stack or fetch access to 0xFF00-0xFF1F is ordinary RAM: `ST [p]`, `ST r,[p]`, pushes, `LD [p]`, `LD r,[p]`, `ALU A,[p]` and pops there read and write 32 bytes of RAM, never a port, and `[IO:k]` with k < 0x20 never touches that RAM. The emulator records the first such pointer or stack access in `CPU.port_range_ptr` (pc, address); `tests/game_sim.py` and `tests/ntf_check.py` fail on it.
+- `LD r,[IO:k]` (0x68-0x6F): r <- port or fast-RAM byte, flags unchanged, 3 steps (DL-016). `LD A,[IO:k]` keeps its own opcode (0x54) and sets Z N.
+- **DL-014:** `LD r,[X]` / `[Y]` (0x78-0x7F) and `LD r,[X+]` / `[Y+]` (0x80-0x87): r <- [p] (`[p+]` adds 1 to the pointer after the read), flags and A unchanged, 3 steps (DL-016 removed the address-setup step). `LD A,[p]` keeps 0x50/0x51 and sets Z N, 3 steps (the 2026-12-03 setup step was removed by DL-016). Brackets are required (`LD R0,X` is an error), and loading a byte of the pointer that counts (`LD XL,[X+]`) is an error. Typical use: load a pointer from a table, `LD YL,[X+]` / `LD YH,[X+]`.
+- **DL-014:** `TSTV [IO:k]` (0x48): Z N from the port or fast-RAM byte; A, C and I unchanged; nothing written. 3 steps (DL-016). Busy-wait without losing A: `w: TSTV [IO:STATUS]` / `BMI w`. The port is still read, so a port with read side effects (one that clears or advances on read) sees the read, exactly as with `LD [IO:k]`.
 
 ## I/O-page ALU operand and flag transfers (DL-012)
 - `ADD ADC SUB SBC AND OR XOR CMP A,[IO:k]` (0x70-0x77): A <- A op [IO:k], flags as `ALU A,#imm` (CMP keeps A). k < 0x20 reads a port, k >= 0x20 fast RAM. 5 steps. `TST` and `BIC` have no `[IO:k]` form.
@@ -55,16 +55,16 @@ WAI (no wake source in exhibition 1); a conditional branch with no flag-setting 
 ## Standard library (lib/stdlib.asm, call page 0x80)
 `INCLUDE "stdlib.asm"` (path relative to your file; copy or point base_dir at `lib/`), then `CALLP sl_init` once. A and flags are always clobbered; X caller-saved; Y never touched. Fast page 0xF0-0xFF is reserved for the library. The whole library is 0x8000-0x80AB (172 bytes), leaving 84 bytes of the call page for game helpers.
 
-| Routine | In | Out / clobbers | Steps (no BUSY wait) |
+| Routine | In | Out / clobbers | Steps (CALLP to return, no BUSY wait; measured 2026-12-04 after DL-016) |
 |---|---|---|---|
 | sl_init | - | cursor 0, seed 0xA5 | |
 | vwait | - | waits for STATUS b7 = 0 | |
-| gotoxy | R0 = x, R1 = y (0-63) | cursor = y*64 + x | 53 |
-| putc | A = char | at cursor, cursor + 1 | 126 |
-| puts | X = 0-terminated string | X after the 0 | 705 for 5 chars |
-| puthex | A = byte | two hex digits | 321 |
-| mul8 | R0, R1 | R3:R2 = R0*R1; clobbers R0 | 587 (255*255) |
-| rand | - | A = 8-bit LFSR, period 255, never 0 | 31 |
+| gotoxy | R0 = x, R1 = y (0-63) | cursor = y*64 + x | 51 |
+| putc | A = char | at cursor, cursor + 1 | 132 |
+| puts | X = 0-terminated string | X after the 0 | 723 for 5 chars |
+| puthex | A = byte | two hex digits | 333 |
+| mul8 | R0, R1 | R3:R2 = R0*R1; clobbers R0 | 564 (255*255) |
+| rand | - | A = 8-bit LFSR, period 255, never 0 | 29 |
 
 Verified by tests (text output positions, 25 multiplications incl. 255*255, full rand period) and by emulator vs microcode lockstep.
 
