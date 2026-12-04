@@ -768,7 +768,7 @@ Assumptions: peripheral boards receive per-port strobes from the CPU board's por
 
 ## DL-017 — 2026-12-04 — Isaac Newtoast control unit: step-1 decode (branches 2 steps, ALU A,#imm 3 steps)
 
-**Status: PROPOSED** (chosen in the 2026-12-04 working session; owner approval at PR review).
+**Status: accepted by the owner 2026-12-04** (chosen in the 2026-12-04 working session, merged as PR #10, approved by the owner afterwards).
 
 **Components:** CPU board (control unit, alias TBD), microcode image (alias TBD), Isaac Newtoast (step counts only), assembler/emulator (alias TBD), first machine (alias TBD)
 

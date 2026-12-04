@@ -20,7 +20,7 @@
 ;          select from IRL; 0xFF00-0xFF1F is RAM for pointers and SP; the
 ;          setup steps of LD A,[p], LD r,[p], LD/ST [IO:k], LD F, ST F, TSTV go.
 ;          Signed off by the owner 2026-12-04 (DL-007).
-;          DL-017 (2026-12-04, PROPOSED): step-1 decode in the control unit.
+;          DL-017 (2026-12-04, accepted by the owner): step-1 decode in the control unit.
 ;          Branches 3 -> 2 steps, ALU A,#imm 4 -> 3 steps. Encodings and
 ;          semantics unchanged; step counts are microcode (note 1).
 ; Basis:   decision log DL-001..DL-017 (DL-007 = the freeze; its 2026-12-02
