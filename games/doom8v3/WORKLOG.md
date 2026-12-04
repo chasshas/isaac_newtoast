@@ -26,3 +26,4 @@ Task: games/doom8/TASK_V3.md. v2 untouched in games/doom8. (Run 2 started 2026-1
   (A and Z/N written before read on every path, calls followed); 4 pairs left (label on TAR, A read after, blit).
   blit: `TAR R2; LD [Y]; CMP A,R2` -> `CMP A,[Y]`, `TAR R2` moved to the changed-cell path. Port-write trace identical
   (400 scripted frames, 189,963 writes; full bot run 766,949 writes); gameplay steps avg -7.44 %. loop 15/15 PASS.
+- 2026-12-04: merged as PR #8; approved by the owner.
