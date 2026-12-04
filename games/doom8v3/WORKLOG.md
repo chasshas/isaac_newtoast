@@ -27,3 +27,7 @@ Task: games/doom8/TASK_V3.md. v2 untouched in games/doom8. (Run 2 started 2026-1
   blit: `TAR R2; LD [Y]; CMP A,R2` -> `CMP A,[Y]`, `TAR R2` moved to the changed-cell path. Port-write trace identical
   (400 scripted frames, 189,963 writes; full bot run 766,949 writes); gameplay steps avg -7.44 %. loop 15/15 PASS.
 - 2026-12-04: merged as PR #8; approved by the owner.
+- 2026-12-04: loop counters from pointer low bytes. blit: VADDR_L = YL (SHADOW 256-aligned, 64-cell rows), row end
+  `TRA YL; AND A,#63; BNE` instead of the R1 column counter; R1/R3 row setup removed. fill: row end `TRA XL; AND A,#63;
+  BNE` instead of `DECR R1` (FB 256-aligned). The two loops held 85 % of the INCR/DECR steps (15 % of all steps).
+  Port-write trace identical (full run, 766,949 writes); gameplay steps avg 117,872 -> 107,169 (-9.08 %).

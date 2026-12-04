@@ -29,6 +29,10 @@ ISA·마이크로코드·CPU 의미론은 변경하지 않았고, 어셈블러�
 6. **결정 문서**: 위에 적은 대로 추가했다.
 
 ## 측정 결과
+- **Update 2026-12-04 (English), loop counters:** blit and fill end their rows on the pointer low byte (`AND A,#63`)
+  instead of an R1 counter (`INCR R1` / `DECR R1`); blit takes VADDR_L straight from YL. Default run, DL-017 microcode:
+  gameplay frames 117,872 -> 107,169 clock steps avg (-9.08 %), max 165,852 -> 151,614; 33.9 -> 37.3 fps average at
+  4 MHz. Port-write trace identical (766,949 writes).
 - **Update 2026-12-04 (English):** the code now uses `LD r,[m]` (DL-011, DL-014) for 113 former `LD [m]` + `TAR r`
   pairs and `CMP A,[Y]` (DL-011) in the blit loop. Full bot run, current microcode (DL-016): gameplay frames
   139,135 -> 128,785 clock steps avg (-7.44 %), max 191,417 -> 180,306; 28.7 -> 31.1 fps average, slowest frame
