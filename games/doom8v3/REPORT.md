@@ -29,6 +29,11 @@ ISA·마이크로코드·CPU 의미론은 변경하지 않았고, 어셈블러�
 6. **결정 문서**: 위에 적은 대로 추가했다.
 
 ## 측정 결과
+- **Update 2026-12-04 (English):** the code now uses `LD r,[m]` (DL-011, DL-014) for 113 former `LD [m]` + `TAR r`
+  pairs and `CMP A,[Y]` (DL-011) in the blit loop. Full bot run, current microcode (DL-016): gameplay frames
+  139,135 -> 128,785 clock steps avg (-7.44 %), max 191,417 -> 180,306; 28.7 -> 31.1 fps average, slowest frame
+  20.9 -> 22.2 fps at 4 MHz. Same 1254 frames, kills, items, sounds and 766,949 port writes. Call page now ends at
+  0x80E4. The Korean figures below predate DL-016 and this change.
 - **프레임 속도**: 게임플레이 1090프레임에서 평균 144,904 clock step(최대 202,189).
   - CPU 한계(4 MHz): 평균 27.6 fps, 가장 느린 프레임 19.8 fps. 목표 10 fps 이상을 충족한다.
   - 포트 쓰기 한계(ASSUMED 30,000 writes/s): 프레임당 평균 685회 쓰기 → 43.8 fps. 최대 2,452회 쓰기 프레임은 약 12 fps다.

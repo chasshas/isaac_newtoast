@@ -22,8 +22,7 @@ hud:
         ADD  A,#lo(LOOKT)
         TAR  XL
         LDI  XH,#hi(LOOKT)
-        LD   [X]
-        TAR  R1                  ; looking left / centre / right
+        LD   R1,[X]              ; looking left / centre / right
         LD   [IO:HP]
         CMP  A,#67
         BCS  .b0
@@ -42,33 +41,27 @@ hud:
         BRA  .ca
 .pa:    LD   [IO:AMMO]
 .ca:    ST   [IO:TMP6]
-        LD   [IO:HP]
-        TAR  R0
+        LD   R0,[IO:HP]
         LD   [IO:HUDK0]
         CMP  A,R0
         BNE  .redraw
-        LD   [IO:TMP6]
-        TAR  R0
+        LD   R0,[IO:TMP6]
         LD   [IO:HUDK1]
         CMP  A,R0
         BNE  .redraw
-        LD   [IO:WEAP]
-        TAR  R0
+        LD   R0,[IO:WEAP]
         LD   [IO:HUDK2]
         CMP  A,R0
         BNE  .redraw
-        LD   [IO:HAVESG]
-        TAR  R0
+        LD   R0,[IO:HAVESG]
         LD   [IO:HUDK3]
         CMP  A,R0
         BNE  .redraw
-        LD   [IO:KEYS]
-        TAR  R0
+        LD   R0,[IO:KEYS]
         LD   [IO:HUDK4]
         CMP  A,R0
         BNE  .redraw
-        LD   [IO:HUDF]
-        TAR  R0
+        LD   R0,[IO:HUDF]
         LD   [IO:HUDK5]
         CMP  A,R0
         BNE  .redraw
@@ -222,13 +215,11 @@ put_digit:
         ADD  A,#lo(DIGT)
         TAR  XL
         LDI  XH,#hi(DIGT)
-        LD   [X]
-        TAR  R1
+        LD   R1,[X]
         TRA  R0
         ADD  A,#lo(DIGB)
         TAR  XL
-        LD   [X]
-        TAR  R2
+        LD   R2,[X]
 .w:     TRA  R1
         ST   [Y]
         TRA  YL
@@ -337,8 +328,7 @@ pct:    LD   [IO:TMP2]
         LDI  A,#100
         RET
 .go:    TAR  R2
-        LD   [IO:TMP1]
-        TAR  R3
+        LD   R3,[IO:TMP1]
         LDI  R0,#0
         LDI  A,#0
         ST   [IO:TMP3]
@@ -439,10 +429,8 @@ intermission:
         ALIGN 256
 intermission2:
         ; seconds = frames / 10 (ASSUMED 10 frames per second)
-        LD   [IO:FRAMEL]
-        TAR  R0
-        LD   [IO:FRAMEH]
-        TAR  R1
+        LD   R0,[IO:FRAMEL]
+        LD   R1,[IO:FRAMEH]
         LDI  A,#0
         ST   [IO:TMP5]
 .ds:    TRA  R1

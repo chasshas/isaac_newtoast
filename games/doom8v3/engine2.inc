@@ -3,10 +3,8 @@
 ; 4 timer, 5 hp / vx, 6 cooldown / vy, 7 aux, 8 depth, 9 screen x + 32, 10 scale, 11 bottom row, 12 frame
         ALIGN 256
 objload:
-        LD   [IO:CURL]
-        TAR  YL
-        LD   [IO:CURH]
-        TAR  YH
+        LD   YL,[IO:CURL]
+        LD   YH,[IO:CURH]
         LD   [Y+]
         ST   [IO:O_K]
         LD   [Y+]
@@ -35,10 +33,8 @@ objload:
         ST   [IO:O_FR]
         RET
 objsave:
-        LD   [IO:CURL]
-        TAR  YL
-        LD   [IO:CURH]
-        TAR  YH
+        LD   YL,[IO:CURL]
+        LD   YH,[IO:CURH]
         LD   [IO:O_K]
         ST   [Y+]
         LD   [IO:O_X]
@@ -96,15 +92,13 @@ smul:
         CALLP qmul
         LD   [IO:T1]
         BPL  .a
-        LD   [IO:T2]
-        TAR  R0
+        LD   R0,[IO:T2]
         TRA  R3
         SUB  A,R0
         TAR  R3
 .a:     LD   [IO:T2]
         BPL  .b
-        LD   [IO:T1]
-        TAR  R0
+        LD   R0,[IO:T1]
         TRA  R3
         SUB  A,R0
         TAR  R3
@@ -135,33 +129,25 @@ project:
 ; projA: dx, dy and depth (O_DEP = 0 when behind / too far)
         ALIGN 256
 projA:
-        LD   [IO:O_X]
-        TAR  R0
-        LD   [IO:PXW]
-        TAR  R1
+        LD   R0,[IO:O_X]
+        LD   R1,[IO:PXW]
         TRA  R0
         SUB  A,R1
         ST   [IO:TMP1]           ; dx (signed)
-        LD   [IO:O_Y]
-        TAR  R0
-        LD   [IO:PYW]
-        TAR  R1
+        LD   R0,[IO:O_Y]
+        LD   R1,[IO:PYW]
         TRA  R0
         SUB  A,R1
         ST   [IO:TMP2]           ; dy
-        LD   [IO:TMP1]
-        TAR  R0
-        LD   [IO:CS]
-        TAR  R1
+        LD   R0,[IO:TMP1]
+        LD   R1,[IO:CS]
         CALLR smul
         TRA  R2
         ST   [IO:TMP3]
         TRA  R3
         ST   [IO:TMP4]           ; dx * cos
-        LD   [IO:TMP2]
-        TAR  R0
-        LD   [IO:SN]
-        TAR  R1
+        LD   R0,[IO:TMP2]
+        LD   R1,[IO:SN]
         CALLR smul
         LD   [IO:TMP3]
         ADD  A,R2
@@ -194,19 +180,15 @@ projA:
 ; projB: lateral position -> screen column, scale, bottom row, visible list
         ALIGN 256
 projB:
-        LD   [IO:TMP2]
-        TAR  R0
-        LD   [IO:CS]
-        TAR  R1
+        LD   R0,[IO:TMP2]
+        LD   R1,[IO:CS]
         CALLR smul
         TRA  R2
         ST   [IO:TMP3]
         TRA  R3
         ST   [IO:TMP4]           ; dy * cos
-        LD   [IO:TMP1]
-        TAR  R0
-        LD   [IO:SN]
-        TAR  R1
+        LD   R0,[IO:TMP1]
+        LD   R1,[IO:SN]
         CALLR smul
         LD   [IO:TMP3]
         SUB  A,R2
@@ -240,19 +222,16 @@ projB:
         SHL  A
         CMP  A,R0
         BCC  .out                ; outside +-63 degrees
-        LD   [IO:O_DEP]
-        TAR  XL
+        LD   XL,[IO:O_DEP]
         LDI  XH,#hi(RECT)
         LD   [X]
         ST   [IO:T6]
         TAR  R1
-        LD   [IO:TMP4]
-        TAR  R0
+        LD   R0,[IO:TMP4]
         CALLP qmul
         LD   [IO:TMP4]
         BPL  .lp
-        LD   [IO:T6]
-        TAR  R0
+        LD   R0,[IO:T6]
         TRA  R3
         SUB  A,R0
         TAR  R3
@@ -272,8 +251,7 @@ projB:
         OR   A,R1
         ADD  A,#64
         ST   [IO:O_SX]
-        LD   [IO:O_DEP]
-        TAR  XL
+        LD   XL,[IO:O_DEP]
         LDI  XH,#hi(WHT)
         LD   [X]
         ST   [IO:T7]             ; half height at this depth
@@ -324,16 +302,14 @@ drawthings:
         ST   [IO:PASS]
 .pass:  LDI  A,#0
         ST   [IO:T8]
-.li:    LD   [IO:NVIS]
-        TAR  R0
+.li:    LD   R0,[IO:NVIS]
         LD   [IO:T8]
         CMP  A,R0
         BCS  .np
         ADD  A,#0x20+lo(VISL)
         TAR  XL
         LDI  XH,#hi(VISL)
-        LD   [X]                 ; bucket
-        TAR  R1
+        LD   R1,[X]              ; bucket
         LD   [IO:PASS]
         CMP  A,R1
         BNE  .nx
@@ -408,16 +384,13 @@ drawone:
         LDI  A,#hi(FBT)
         ADC  A,#0
         TAR  XH
-.ptr:   LD   [X+]
-        TAR  YL
-        LD   [X]
-        TAR  YH
+.ptr:   LD   YL,[X+]
+        LD   YH,[X]
         LD   [Y+]
         ST   [IO:SPW]
         LD   [Y+]
         ST   [IO:SPH]
-        LD   [Y+]
-        TAR  R0                  ; centre column offset
+        LD   R0,[Y+]             ; centre column offset
         LD   [IO:O_SX]
         SUB  A,#32
         SUB  A,R0
@@ -425,8 +398,7 @@ drawone:
         LD   [IO:O_K]
         CMP  A,#3
         BCS  .fire
-        LD   [IO:SPH]            ; things standing on the floor
-        TAR  R0
+        LD   R0,[IO:SPH]         ; things standing on the floor
         LD   [IO:O_BOT]
         SUB  A,R0
         ADD  A,#1
@@ -447,14 +419,11 @@ drawone:
 ; ---------------------------------------------------------------- drawspr: Y -> glyph cells; SPXL SPYT SPW SPH SPZ CURID
         ALIGN 256
 drawspr:
-        LD   [IO:SPZ]
-        TAR  R0
-        LD   [IO:SPYT]
-        TAR  R2
+        LD   R0,[IO:SPZ]
+        LD   R2,[IO:SPYT]
         LD   [IO:SPH]
         ST   [IO:ROWC]
-.row:   LD   [IO:SPXL]
-        TAR  R1
+.row:   LD   R1,[IO:SPXL]
         LD   [IO:SPW]
         ST   [IO:COLC]
 .px:    LD   [Y+]

@@ -218,10 +218,8 @@ douse:
         TAR  XL
         LD   [X]
         ST   [IO:T2]
-        LD   [IO:PXL]
-        TAR  R0
-        LD   [IO:PXH]
-        TAR  R1
+        LD   R0,[IO:PXL]
+        LD   R1,[IO:PXH]
         LDI  R2,#3
 .lx:    LD   [IO:T1]
         ADD  A,R0
@@ -236,10 +234,8 @@ douse:
 .dx:    TAR  R1
         DECR R2
         BNE  .lx
-        LD   [IO:PYL]
-        TAR  R0
-        LD   [IO:PYH]
-        TAR  R3
+        LD   R0,[IO:PYL]
+        LD   R3,[IO:PYH]
         LDI  R2,#3
 .ly:    LD   [IO:T2]
         ADD  A,R0
@@ -288,8 +284,7 @@ douse:
         ST   [Y+]
         LDI  A,#1
         ST   [Y]
-        LD   [IO:T3]
-        TAR  XL
+        LD   XL,[IO:T3]
         LDI  A,#6
         ST   [X]                 ; door starts to open
         LDI  A,#SOUND_DOOR
@@ -324,22 +319,18 @@ drawgun:
         LDI  A,#hi(GUNT)
         ADC  A,#0
         TAR  XH
-        LD   [X+]
-        TAR  YL
-        LD   [X]
-        TAR  YH
+        LD   YL,[X+]
+        LD   YH,[X]
         LD   [Y+]
         ST   [IO:SPW]
         LD   [Y+]
         ST   [IO:SPH]
-        LD   [Y+]
-        TAR  R0
+        LD   R0,[Y+]
         LD   [IO:BOB]
         ADD  A,#32
         SUB  A,R0
         ST   [IO:SPXL]
-        LD   [IO:SPH]
-        TAR  R0
+        LD   R0,[IO:SPH]
         LDI  A,#16
         SUB  A,R0
         TAR  R0

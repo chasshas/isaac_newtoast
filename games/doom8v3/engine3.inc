@@ -58,10 +58,8 @@ setrec: ST   [IO:T1]
 ; ---------------------------------------------------------------- imp line of sight: A = 1 when the player can be seen
         ALIGN 256
 imp_los:
-        LD   [IO:PXW]
-        TAR  R0
-        LD   [IO:O_X]
-        TAR  R1
+        LD   R0,[IO:PXW]
+        LD   R1,[IO:O_X]
         TRA  R0
         SUB  A,R1                ; dx
         ST   [IO:TMP1]
@@ -96,10 +94,8 @@ imp_los:
 .xp:    TRA  R0
         ST   [IO:TMP3]           ; step high
         ; y
-        LD   [IO:PYW]
-        TAR  R0
-        LD   [IO:O_Y]
-        TAR  R1
+        LD   R0,[IO:PYW]
+        LD   R1,[IO:O_Y]
         TRA  R0
         SUB  A,R1
         ST   [IO:TMP1]
@@ -133,14 +129,10 @@ imp_los:
         TAR  R0
 .yp:    TRA  R0
         ST   [IO:T7]             ; ystep high
-        LD   [IO:TMP6]
-        TAR  R0
-        LD   [IO:TMP5]
-        TAR  R1
-        LD   [IO:TMP8]
-        TAR  R2
-        LD   [IO:TMP7]
-        TAR  R3
+        LD   R0,[IO:TMP6]
+        LD   R1,[IO:TMP5]
+        LD   R2,[IO:TMP8]
+        LD   R3,[IO:TMP7]
         LDI  A,#7
         ST   [IO:T8]
 .st:    LD   [IO:TMP2]
@@ -173,32 +165,26 @@ imp_los:
 ; ---------------------------------------------------------------- imp movement one step toward the player
         ALIGN 256
 imp_move:
-        LD   [IO:PXW]
-        TAR  R0
-        LD   [IO:O_X]
-        TAR  R1
+        LD   R0,[IO:PXW]
+        LD   R1,[IO:O_X]
         TRA  R0
         SUB  A,R1
         ST   [IO:TMP1]           ; dx
         ABSA
         ST   [IO:TMP3]           ; |dx|
-        LD   [IO:PYW]
-        TAR  R0
-        LD   [IO:O_Y]
-        TAR  R1
+        LD   R0,[IO:PYW]
+        LD   R1,[IO:O_Y]
         TRA  R0
         SUB  A,R1
         ST   [IO:TMP2]           ; dy
         ABSA
         ST   [IO:TMP4]           ; |dy|
-        LD   [IO:TMP3]
-        TAR  R0
+        LD   R0,[IO:TMP3]
         LD   [IO:TMP4]
         ADD  A,R0
         CMP  A,#14
         BCC  .stay               ; close enough
-        LD   [IO:TMP3]
-        TAR  R0
+        LD   R0,[IO:TMP3]
         LD   [IO:TMP4]
         CMP  A,R0
         BHI  .ydom               ; |dy| > |dx|
@@ -278,17 +264,13 @@ imp_stepy:
 ; ---------------------------------------------------------------- spawn a fireball from the imp in O_* toward the player
         ALIGN 256
 spawn_fb:
-        LD   [IO:PXW]
-        TAR  R0
-        LD   [IO:O_X]
-        TAR  R1
+        LD   R0,[IO:PXW]
+        LD   R1,[IO:O_X]
         TRA  R0
         SUB  A,R1
         ST   [IO:TMP1]           ; dx
-        LD   [IO:PYW]
-        TAR  R0
-        LD   [IO:O_Y]
-        TAR  R1
+        LD   R0,[IO:PYW]
+        LD   R1,[IO:O_Y]
         TRA  R0
         SUB  A,R1
         ST   [IO:TMP2]           ; dy
@@ -309,8 +291,7 @@ spawn_fb:
         LD   [IO:TMP4]
         CALLR fbq
         ST   [IO:TMP7]           ; |vy|
-        LD   [IO:TMP6]
-        TAR  R0
+        LD   R0,[IO:TMP6]
         LD   [IO:TMP7]
         OR   A,R0
         BNE  .nz
@@ -318,15 +299,13 @@ spawn_fb:
         ST   [IO:TMP6]
 .nz:    LD   [IO:TMP1]
         BPL  .sx
-        LD   [IO:TMP6]
-        TAR  R0
+        LD   R0,[IO:TMP6]
         LDI  A,#0
         SUB  A,R0
         ST   [IO:TMP6]
 .sx:    LD   [IO:TMP2]
         BPL  .sy
-        LD   [IO:TMP7]
-        TAR  R0
+        LD   R0,[IO:TMP7]
         LDI  A,#0
         SUB  A,R0
         ST   [IO:TMP7]
@@ -482,15 +461,13 @@ imp_ai:
         AND  A,#1
         BNE  .awake
         ; asleep: wake when the player is near and visible
-        LD   [IO:PXW]
-        TAR  R0
+        LD   R0,[IO:PXW]
         LD   [IO:O_X]
         SUB  A,R0
         ABSA
         CMP  A,#72
         BCS  .ret
-        LD   [IO:PYW]
-        TAR  R0
+        LD   R0,[IO:PYW]
         LD   [IO:O_Y]
         SUB  A,R0
         ABSA
@@ -508,15 +485,13 @@ imp_ai:
         SUB  A,#1
         ST   [IO:O_VY]
         BRA  .chase
-.try:   LD   [IO:PXW]
-        TAR  R0
+.try:   LD   R0,[IO:PXW]
         LD   [IO:O_X]
         SUB  A,R0
         ABSA
         CMP  A,#88
         BCS  .chase
-        LD   [IO:PYW]
-        TAR  R0
+        LD   R0,[IO:PYW]
         LD   [IO:O_Y]
         SUB  A,R0
         ABSA
@@ -546,29 +521,25 @@ upd_fb:
         LDI  A,#0
         ST   [IO:O_K]
         RET
-.mv:    LD   [IO:O_HP]
-        TAR  R0
+.mv:    LD   R0,[IO:O_HP]
         LD   [IO:O_X]
         ADD  A,R0
         ST   [IO:O_X]
         ST   [IO:FX]
-        LD   [IO:O_VY]
-        TAR  R0
+        LD   R0,[IO:O_VY]
         LD   [IO:O_Y]
         ADD  A,R0
         ST   [IO:O_Y]
         ST   [IO:FY]
         CALLR wfree
         BNE  .boom
-        LD   [IO:PXW]
-        TAR  R0
+        LD   R0,[IO:PXW]
         LD   [IO:O_X]
         SUB  A,R0
         ADD  A,#3
         CMP  A,#7
         BCS  .r
-        LD   [IO:PYW]
-        TAR  R0
+        LD   R0,[IO:PYW]
         LD   [IO:O_Y]
         SUB  A,R0
         ADD  A,#3
@@ -595,15 +566,13 @@ upd_boom:
 
 ; upd_item: pick up when the player is within half a cell
 upd_item:
-        LD   [IO:PXW]
-        TAR  R0
+        LD   R0,[IO:PXW]
         LD   [IO:O_X]
         SUB  A,R0
         ADD  A,#4
         CMP  A,#9
         BCS  .r
-        LD   [IO:PYW]
-        TAR  R0
+        LD   R0,[IO:PYW]
         LD   [IO:O_Y]
         SUB  A,R0
         ADD  A,#4
