@@ -518,7 +518,6 @@ fill:
         SHL  A
         TAR  YL
         LDI  YH,#hi(COLE)
-        LDI  R1,#32
 .c:     LD   [Y+]
         CMP  A,R2
         BHI  .w
@@ -528,7 +527,8 @@ fill:
 .w:     LD   [Y+]
 .put:   ST   [X+]
         ST   [X+]
-        DECR R1
+        TRA  XL                  ; FB is 256-aligned, 64-byte rows: end of row when XL & 63 = 0
+        AND  A,#63
         BNE  .c
         INCR R0
         CMP  A,#16
@@ -542,34 +542,25 @@ blit:
         LDP  Y,#SHADOW
         LDI  A,#0
         TAR  R0
-.row:   TRA  R0
-        AND  A,#3
-        SWAP A
-        SHL  A
-        SHL  A
-        TAR  R3
-        WAITB
+.row:   WAITB
         TRA  R0
         SHR  A
         SHR  A
         ST   [IO:VADDR_H]
-        LDI  A,#0
-        TAR  R1
 .c:     LD   [X+]
         CMP  A,[Y]               ; frame buffer cell vs shadow (DL-011)
         BEQ  .same
         TAR  R2
         ST   [Y]
         WAITB
-        TRA  R1
-        OR   A,R3
+        TRA  YL                  ; SHADOW is 256-aligned, 64-cell rows: YL = (row & 3) << 6 | column
         ST   [IO:VADDR_L]
         WAITB
         TRA  R2
         ST   [IO:VDATA]
 .same:  INC  Y
-        INCR R1
-        CMP  A,#64
+        TRA  YL
+        AND  A,#63               ; end of the 64-cell row (replaces the R1 column counter)
         BNE  .c
         INCR R0
         CMP  A,#19

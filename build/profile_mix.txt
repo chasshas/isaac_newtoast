@@ -1,82 +1,82 @@
-DOOM8 v3, 30 frames: 1,291,758 instructions, 4,508,260 steps, CPI 3.49
+DOOM8 v3, 30 frames: 1,069,369 instructions, 3,351,069 steps, CPI 3.13
 
 top by steps (share, count, steps/instr):
-   13.0%    195,471  3.0  TAR r
-    9.6%    108,243  4.0  LD [IO:k]
-    8.4%    125,834  3.0  TRA r
-    8.1%     72,916  5.0  ST [IO:k]
-    5.5%     62,399  4.0  CMP A,r
-    5.2%     58,889  4.0  ADD A,#imm
-    4.3%     65,362  3.0  BNE addr
-    4.1%     46,105  4.0  CMP A,#imm
-    3.9%     59,161  3.0  BEQ addr
-    3.8%     56,643  3.0  LD [Y+]
-    3.1%     35,340  4.0  ST [X+]
-    2.6%     39,766  3.0  LDI r,#imm
-    2.5%     37,440  3.0  LD [Y]
-    2.4%     36,681  3.0  LD [X+]
-    2.4%     36,504  3.0  INC Y
-    2.0%     29,918  3.0  LD [X]
-    1.8%     27,469  3.0  BCS addr
-    1.7%     19,097  4.0  SUB A,#imm
-    1.6%     24,482  3.0  BMI addr
-    1.4%     15,464  4.0  ADD A,r
-    1.3%      7,478  8.0  CALL X
-    1.3%     11,633  5.0  RET
-    1.1%     12,396  4.0  OR A,r
-    0.9%     10,416  4.0  SUB A,r
-    0.8%     12,233  3.0  BRA addr
-    0.8%      8,455  4.0  SHL
-    0.7%     11,179  3.0  SHR
-    0.7%      8,085  4.0  ST [Y]
-    0.7%     10,604  3.0  BCC addr
-    0.7%      7,800  4.0  ST [Y+]
+   10.5%    117,203  3.0  TRA r
+    8.7%     72,916  4.0  ST [IO:k]
+    7.5%     83,876  3.0  LD [IO:k]
+    5.9%     66,064  3.0  TAR r
+    5.4%     36,480  5.0  CMP A,[Y]
+    5.1%     56,454  3.0  LD [Y+]
+    4.9%     54,545  3.0  AND A,#imm
+    4.2%     35,340  4.0  ST [X+]
+    3.9%     65,362  2.0  BNE addr
+    3.5%     59,161  2.0  BEQ addr
+    3.5%     39,286  3.0  LDI r,#imm
+    3.3%     36,504  3.0  INC Y
+    3.3%     36,492  3.0  LD [X+]
+    3.1%     25,919  4.0  CMP A,r
+    2.2%     24,367  3.0  LD r,[IO:k]
+    2.1%     23,263  3.0  LD r,[X]
+    2.0%     22,409  3.0  ADD A,#imm
+    1.8%     15,464  4.0  ADD A,r
+    1.8%      7,478  8.0  CALL X
+    1.7%     11,633  5.0  RET
+    1.6%     27,469  2.0  BCS addr
+    1.5%     24,482  2.0  BMI addr
+    1.2%     10,416  4.0  SUB A,r
+    1.0%     11,179  3.0  SHR
+    1.0%      8,085  4.0  ST [Y]
+    0.9%      7,800  4.0  ST [Y+]
+    0.9%      7,315  4.0  SHL
+    0.9%      4,155  7.0  CALLP addr
+    0.9%      9,625  3.0  CMP A,#imm
+    0.7%     12,233  2.0  BRA addr
 
 top pairs (share of instructions):
-    4.1%  ADD A,#imm  ->  TAR r
-    4.0%  CMP A,r  ->  BEQ addr
-    3.4%  TRA r  ->  ADD A,#imm
-    3.2%  CMP A,#imm  ->  BNE addr
-    2.9%  TAR r  ->  CMP A,#imm
-    2.9%  TAR r  ->  LD [Y]
-    2.9%  TAR r  ->  LD [IO:k]
-    2.8%  LD [X+]  ->  TAR r
-    2.8%  LD [Y]  ->  CMP A,r
-    2.8%  INC Y  ->  TRA r
-    2.8%  BNE addr  ->  LD [X+]
-    2.2%  BEQ addr  ->  INC Y
-    1.9%  LD [Y+]  ->  ST [IO:k]
-    1.9%  LD [IO:k]  ->  TAR r
-    1.9%  LD [IO:k]  ->  BMI addr
-    1.8%  LD [X]  ->  TAR r
-    1.8%  TAR r  ->  LDI r,#imm
-    1.8%  ST [IO:k]  ->  LD [Y+]
-    1.7%  TAR r  ->  TRA r
-    1.5%  ST [X+]  ->  TRA r
-    1.4%  ST [IO:k]  ->  LD [IO:k]
-    1.3%  SUB A,#imm  ->  TAR r
-    1.3%  TRA r  ->  SUB A,#imm
-    1.3%  TAR r  ->  BNE addr
-    1.3%  BMI addr  ->  TRA r
+    4.9%  TRA r  ->  AND A,#imm
+    4.9%  AND A,#imm  ->  BNE addr
+    3.4%  LD [X+]  ->  CMP A,[Y]
+    3.4%  CMP A,[Y]  ->  BEQ addr
+    3.4%  INC Y  ->  TRA r
+    3.4%  BNE addr  ->  LD [X+]
+    2.7%  BEQ addr  ->  INC Y
+    2.3%  LD [Y+]  ->  ST [IO:k]
+    2.3%  LD [IO:k]  ->  BMI addr
+    2.2%  TRA r  ->  ST [IO:k]
+    2.1%  ST [IO:k]  ->  LD [Y+]
+    1.8%  ST [X+]  ->  TRA r
+    1.6%  BMI addr  ->  TRA r
+    1.5%  ST [X+]  ->  ST [X+]
+    1.5%  ST [IO:k]  ->  LD [IO:k]
+    1.5%  ADD A,#imm  ->  TAR r
+    1.4%  TAR r  ->  LDI r,#imm
+    1.4%  LD [Y+]  ->  CMP A,r
+    1.4%  CMP A,r  ->  BEQ addr
+    1.4%  BNE addr  ->  LD [Y+]
+    1.3%  BEQ addr  ->  BCS addr
+    1.3%  BCS addr  ->  LD [Y+]
+    1.3%  LD r,[X]  ->  TRA r
+    1.2%  LDI r,#imm  ->  LD r,[X]
+    1.2%  TAR r  ->  LD [IO:k]
 
 top triples:
-    3.4%  TRA r -> ADD A,#imm -> TAR r
-    2.9%  ADD A,#imm -> TAR r -> CMP A,#imm
-    2.9%  TAR r -> CMP A,#imm -> BNE addr
-    2.8%  LD [X+] -> TAR r -> LD [Y]
-    2.8%  TAR r -> LD [Y] -> CMP A,r
-    2.8%  LD [Y] -> CMP A,r -> BEQ addr
-    2.8%  INC Y -> TRA r -> ADD A,#imm
-    2.8%  CMP A,#imm -> BNE addr -> LD [X+]
-    2.8%  BNE addr -> LD [X+] -> TAR r
-    2.2%  CMP A,r -> BEQ addr -> INC Y
-    2.2%  BEQ addr -> INC Y -> TRA r
-    1.7%  LD [Y+] -> ST [IO:k] -> LD [Y+]
-    1.7%  ST [IO:k] -> LD [Y+] -> ST [IO:k]
-    1.3%  TRA r -> SUB A,#imm -> TAR r
-    1.3%  SUB A,#imm -> TAR r -> BNE addr
-    1.3%  ST [X+] -> TRA r -> SUB A,#imm
-    1.3%  LD [IO:k] -> BMI addr -> TRA r
-    1.3%  ST [X+] -> ST [X+] -> TRA r
-    1.2%  LD [Y+] -> CMP A,r -> BEQ addr
-    1.2%  TAR r -> BNE addr -> LD [Y+]
+    4.8%  TRA r -> AND A,#imm -> BNE addr
+    3.4%  LD [X+] -> CMP A,[Y] -> BEQ addr
+    3.4%  INC Y -> TRA r -> AND A,#imm
+    3.4%  AND A,#imm -> BNE addr -> LD [X+]
+    3.4%  BNE addr -> LD [X+] -> CMP A,[Y]
+    2.7%  CMP A,[Y] -> BEQ addr -> INC Y
+    2.7%  BEQ addr -> INC Y -> TRA r
+    2.1%  LD [Y+] -> ST [IO:k] -> LD [Y+]
+    2.1%  ST [IO:k] -> LD [Y+] -> ST [IO:k]
+    1.6%  LD [IO:k] -> BMI addr -> TRA r
+    1.5%  ST [X+] -> ST [X+] -> TRA r
+    1.5%  BMI addr -> TRA r -> ST [IO:k]
+    1.4%  LD [Y+] -> CMP A,r -> BEQ addr
+    1.4%  ST [X+] -> TRA r -> AND A,#imm
+    1.4%  AND A,#imm -> BNE addr -> LD [Y+]
+    1.4%  BNE addr -> LD [Y+] -> CMP A,r
+    1.3%  CMP A,r -> BEQ addr -> BCS addr
+    1.3%  BEQ addr -> BCS addr -> LD [Y+]
+    0.9%  TRA r -> ST [IO:k] -> LD [IO:k]
+    0.9%  ST [IO:k] -> LD [IO:k] -> BMI addr
