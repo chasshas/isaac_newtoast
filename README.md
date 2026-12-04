@@ -46,7 +46,7 @@ keyboard, two joysticks and TUI games.
 | `lib/` | Standard library and NTF runtime (assembly) |
 | `examples/` | Fortran examples (`snake.f90`, `bench.f90`) |
 | `games/` | `doom8`, `doom8v3` |
-| `tests/` | Test suites, benchmarks, timing analysis, component datasheets (`tests/datasheets/`) |
+| `tests/` | Test suites, benchmarks, timing analysis, component datasheets (`tests/datasheets/`), diagnostic ROM programs for bring-up (`tests/diag/`) |
 | `tools/` | Profilers, disassembler, bug-hunting and loop scripts |
 | `claude/` | Decision log, component registry, hand-over (see "Documents and naming") |
 | `docs/` | Parts order and other project documents |
@@ -60,6 +60,7 @@ python3 compiler/ntf.py examples/snake.f90 -o build/snake.asm --run
 python3 tests/test_cpu.py             # unit tests
 python3 tests/doccheck.py             # numbers quoted in docs vs. the tools
 tools/loop.sh                         # every stage; the doom8v3 stage takes about 4 minutes
+python3 tests/diag/run_diag.py        # diagnostic ROM programs, both CPU models, fault injection (tests/diag/README.md)
 ```
 
 `tools/loop.sh` exits with the number of failing stages and writes `tests/results/<timestamp>/` (git-ignored).

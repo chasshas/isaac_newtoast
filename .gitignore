@@ -5,3 +5,4 @@ __pycache__/
 Thumbs.db
 tests/results/
 build/*_screens.png
+build/diag/

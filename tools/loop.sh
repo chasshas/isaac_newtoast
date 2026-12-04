@@ -30,6 +30,7 @@ run ntf            python3 tests/ntf_check.py
 run spec_probe     python3 tests/spec_probe.py
 run bughunt_mc     python3 tools/bughunt_mc.py 1000 4243
 run bughunt        python3 tools/bughunt.py 100 2027 300
+run diag           python3 tests/diag/run_diag.py --quick
 
 # counts come from the tool, not from docs
 python3 - > "$OUT/counts.txt" 2>&1 <<'PY'
