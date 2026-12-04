@@ -184,13 +184,11 @@ qmul:   TRA  R0
         LDI  XH,#hi(SQLO)
         BCC  .nc
         LDI  XH,#hi(SQLO) + 1
-.nc:    LD   [X]
-        TAR  R2
+.nc:    LD   R2,[X]
         TRA  XH
         ADD  A,#2
         TAR  XH
-        LD   [X]
-        TAR  R3
+        LD   R3,[X]
         TRA  R0
         SUB  A,R1
         BCS  .pos
@@ -198,11 +196,9 @@ qmul:   TRA  R0
         ADD  A,#1
 .pos:   TAR  XL
         LDI  XH,#hi(SQLO)
-        LD   [X]
-        TAR  R0
+        LD   R0,[X]
         LDI  XH,#hi(SQLO) + 2
-        LD   [X]
-        TAR  R1
+        LD   R1,[X]
         TRA  R2
         SUB  A,R0
         TAR  R2

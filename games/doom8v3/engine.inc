@@ -49,8 +49,7 @@ upload_font:
         SHR  A
         ST   [IO:T2]
 .g:     LDI  R2,#8
-.r:     LD   [Y+]
-        TAR  R3
+.r:     LD   R3,[Y+]
         WAITB
         LD   [IO:T1]
         ST   [IO:VADDR_L]
@@ -130,10 +129,8 @@ loadlevel:
         LD   [IO:LEVEL]
         ST   [IO:FONTSET]
         ; copy the map to RAM
-        LD   [IO:T3]
-        TAR  YL
-        LD   [IO:T4]
-        TAR  YH
+        LD   YL,[IO:T3]
+        LD   YH,[IO:T4]
         LDP  X,#MAPR
         LDI  R1,#0
 .cm:    LD   [Y+]
@@ -153,10 +150,8 @@ loadlevel2:
         DECR R0
         BNE  .ct
         ; place things: (kind, x, y, subtype) -> record
-        LD   [IO:T5]
-        TAR  YL
-        LD   [IO:T6]
-        TAR  YH
+        LD   YL,[IO:T5]
+        LD   YH,[IO:T6]
         LDP  X,#THG
 .pt:    LD   [IO:T1]
         BEQ  .ptd
@@ -213,10 +208,8 @@ loadlevel2:
         DECR R1
         BNE  .cs
         ; wall font of this level (glyphs 0..48)
-        LD   [IO:T7]
-        TAR  YL
-        LD   [IO:T8]
-        TAR  YH
+        LD   YL,[IO:T7]
+        LD   YH,[IO:T8]
         LDI  R0,#0
         LDI  R1,#A_GLYPHS
         CALLR upload_font
@@ -238,8 +231,7 @@ trymove:
         LD   [X]
         ST   [IO:T2]             ; mvy
         ; ---- x axis
-        LD   [IO:T1]
-        TAR  R0
+        LD   R0,[IO:T1]
         LD   [IO:PXL]
         ADD  A,R0
         TAR  R1                  ; new low byte
@@ -275,8 +267,7 @@ trymove:
         LDI  A,#1
         ST   [IO:MOVED]
 .xb:    ; ---- y axis
-        LD   [IO:T2]
-        TAR  R0
+        LD   R0,[IO:T2]
         LD   [IO:PYL]
         ADD  A,R0
         TAR  R1
@@ -336,8 +327,7 @@ castray:
         ST   [IO:STEPX]
         LD   [IO:PXL]
 .xd:    TAR  R0
-        LD   [IO:DDX]
-        TAR  R1
+        LD   R1,[IO:DDX]
         CALLP qmul
         TRA  R3
         ST   [IO:SX]
@@ -352,8 +342,7 @@ castray:
         ST   [IO:STEPY]
         LD   [IO:PYL]
 .yd:    TAR  R0
-        LD   [IO:DDY]
-        TAR  R1
+        LD   R1,[IO:DDY]
         CALLP qmul
         TRA  R3
         ST   [IO:SY]
@@ -364,14 +353,10 @@ castray:
         OR   A,R0
         TAR  XL
         LDI  XH,#MAPHI
-        LD   [IO:SX]
-        TAR  R0
-        LD   [IO:SY]
-        TAR  R1
-        LD   [IO:DDX]
-        TAR  R2
-        LD   [IO:DDY]
-        TAR  R3
+        LD   R0,[IO:SX]
+        LD   R1,[IO:SY]
+        LD   R2,[IO:DDX]
+        LD   R3,[IO:DDY]
 .dda:   TRA  R0
         CMP  A,R1
         BCS  .ys
@@ -405,25 +390,21 @@ castray:
         ST   [IO:SIDE]
 .fin:   LD   [IO:SIDE]
         BNE  .fy
-        LD   [IO:RDY]
-        TAR  XL
+        LD   XL,[IO:RDY]
         LD   [IO:PYL]
         BRA  .sl
-.fy:    LD   [IO:RDX]
-        TAR  XL
+.fy:    LD   XL,[IO:RDX]
         LD   [IO:PXL]
 .sl:    ST   [IO:BASE]
         LDI  XH,#hi(SLTT)
         LD   [X]
         ST   [IO:SLQ]
         TAR  R1
-        LD   [IO:TT]
-        TAR  R0
+        LD   R0,[IO:TT]
         CALLP qmul               ; R3:R2 = t * (slq & 255)
         LD   [IO:SLQ]
         BPL  .sp
-        LD   [IO:TT]
-        TAR  R0
+        LD   R0,[IO:TT]
         TRA  R3
         SUB  A,R0
         TAR  R3
@@ -437,11 +418,9 @@ castray:
         AND  A,#0x20
         SHR  A                   ; u bit -> 0x10
         TAR  R0
-        LD   [IO:TT]
-        TAR  XL
+        LD   XL,[IO:TT]
         LDI  XH,#hi(DBANDT)
-        LD   [X]
-        TAR  R1
+        LD   R1,[X]
         LD   [IO:SIDE]
         ADD  A,R1
         CMP  A,#4
@@ -454,20 +433,15 @@ castray:
         SHL  A
         OR   A,R0
         TAR  XL                  ; (cell<<5 | u<<4 | shade)
-        LD   [IO:GTABHI]
-        TAR  XH
-        LD   [X]
-        TAR  R2                  ; glyph, even rows
+        LD   XH,[IO:GTABHI]
+        LD   R2,[X]              ; glyph, even rows
         TRA  XL
         ADD  A,#8
         TAR  XL
-        LD   [X]
-        TAR  R3                  ; glyph, odd rows
-        LD   [IO:TT]
-        TAR  XL
+        LD   R3,[X]              ; glyph, odd rows
+        LD   XL,[IO:TT]
         LDI  XH,#hi(WHT)
-        LD   [X]
-        TAR  R1                  ; half height
+        LD   R1,[X]              ; half height
         LD   [IO:COLN]
         SHL  A
         TAR  XL
@@ -582,11 +556,9 @@ blit:
         LDI  A,#0
         TAR  R1
 .c:     LD   [X+]
-        TAR  R2
-        LD   [Y]
-        CMP  A,R2
+        CMP  A,[Y]               ; frame buffer cell vs shadow (DL-011)
         BEQ  .same
-        TRA  R2
+        TAR  R2
         ST   [Y]
         WAITB
         TRA  R1

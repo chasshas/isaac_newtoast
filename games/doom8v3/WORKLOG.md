@@ -22,3 +22,7 @@ Task: games/doom8/TASK_V3.md. v2 untouched in games/doom8. (Run 2 started 2026-1
 - remaining: full bot run through both maps, video, lockstep, decisions doc, REPORT.md (Korean), loop + tests/test_cpu.py.
 - Bot completes both maps (1254 frames, HP 100, 10/10 kills, all sounds); contact sheet + video + 4 lockstep runs OK on run 2. Fixed intermission text (string pointer in Y). Remaining: confirm final run, loop.sh, tests, REPORT.md.
 - DONE: final run PROBLEMS 0, loop 11/11 PASS, REPORT.md written.
+- 2026-12-04: use DL-011/DL-014 forms. 113 `LD [m]; TAR r` pairs -> `LD r,[m]`, each checked by a forward liveness walk
+  (A and Z/N written before read on every path, calls followed); 4 pairs left (label on TAR, A read after, blit).
+  blit: `TAR R2; LD [Y]; CMP A,R2` -> `CMP A,[Y]`, `TAR R2` moved to the changed-cell path. Port-write trace identical
+  (400 scripted frames, 189,963 writes; full bot run 766,949 writes); gameplay steps avg -7.44 %. loop 15/15 PASS.
