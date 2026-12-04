@@ -20,7 +20,10 @@
 ;          select from IRL; 0xFF00-0xFF1F is RAM for pointers and SP; the
 ;          setup steps of LD A,[p], LD r,[p], LD/ST [IO:k], LD F, ST F, TSTV go.
 ;          Signed off by the owner 2026-12-04 (DL-007).
-; Basis:   decision log DL-001..DL-016 (DL-007 = the freeze; its 2026-12-02
+;          DL-017 (2026-12-04, PROPOSED): step-1 decode in the control unit.
+;          Branches 3 -> 2 steps, ALU A,#imm 4 -> 3 steps. Encodings and
+;          semantics unchanged; step counts are microcode (note 1).
+; Basis:   decision log DL-001..DL-017 (DL-007 = the freeze; its 2026-12-02
 ;          draft is kept in decision-log-with-dl007.md), requirements
 ;          document "1호기 ISA 요구사항" (2026-12-02). Reasoning and review
 ;          history: isaac_newtoast_isa_rev3_decisions.md.
@@ -193,13 +196,14 @@ LDI   0100 0011 | iiii iiii  steps=3      ; A <- #imm   (LDI A,#imm)  [F1: Z N]
 ; --- In-page conditional branches (0x10-0x16) [Q1][Q3] ---------------
 ; PC low byte <- t when the condition is true. The page is the page of
 ; the address after the branch; the assembler rejects other targets.
-BRA   BR c=000   steps=3                  ; always (151 input 0 = high)
-BEQ   BR c=001   steps=3                  ; Z = 1
-BNE   BR c=010   steps=3                  ; Z = 0
-BCS   BR c=011   steps=3                  ; C = 1
-BCC   BR c=100   steps=3                  ; C = 0
-BMI   BR c=101   steps=3                  ; N = 1
-BPL   BR c=110   steps=3                  ; N = 0
+; DL-017: decided during the operand fetch (step-1 decode), 2 steps.
+BRA   BR c=000   steps=2                  ; always (151 input 0 = high)
+BEQ   BR c=001   steps=2                  ; Z = 1
+BNE   BR c=010   steps=2                  ; Z = 0
+BCS   BR c=011   steps=2                  ; C = 1
+BCC   BR c=100   steps=2                  ; C = 0
+BMI   BR c=101   steps=2                  ; N = 1
+BPL   BR c=110   steps=2                  ; N = 0
 ;           c=111 (0x17) reserved: BVS/BVC only if V is built [Q3]
 
 ; --- Jumps, calls, stack pointer (0x18-0x1B) -------------------------
@@ -208,7 +212,8 @@ CALL  JMPP f=01  steps=8                  ; push PC, PC <- p [tWR hold]
 CALLP 0001 1010 | cccc cccc  steps=7      ; push PC, PC <- {call page, c} [Q4] [tWR hold]
 MOV   JMPP f=11  steps=4                  ; SP <- p      (MOV SP,X) [Q14]
 
-; B2 (rev 4): B operand latched (74HC574) before the adders. ALU_R/ALU_I/TST = 4 steps,
+; B2 (rev 4): B operand latched (74HC574) before the adders. ALU_R/TST #imm = 4 steps,
+; ALU_I = 3 steps (DL-017: B <- operand during the operand fetch, step-1 decode),
 ; ALU_RR = 5 steps. SHL/ROL 4 steps (adder path), SHR/ROR/SWAP 3 steps (wired 245),
 ; SHR/ROR/SWAP r 4 steps (A <- r, then the A form).
 ; --- ALU A,r: one opcode 0x20, operand-direct (DL-007) [Q5]
@@ -251,14 +256,14 @@ OR    ALU_Q f=10000 steps=5
 XOR   ALU_Q f=11000 steps=5
 
 ; --- ALU A,#imm (0x28-0x2F), function set by microcode ---------------
-ADD   ALU_I f=000 steps=4
-ADC   ALU_I f=001 steps=4
-SUB   ALU_I f=010 steps=4
-SBC   ALU_I f=011 steps=4
-AND   ALU_I f=100 steps=4
-OR    ALU_I f=101 steps=4
-XOR   ALU_I f=110 steps=4
-CMP   ALU_I f=111 steps=4
+ADD   ALU_I f=000 steps=3
+ADC   ALU_I f=001 steps=3
+SUB   ALU_I f=010 steps=3
+SBC   ALU_I f=011 steps=3
+AND   ALU_I f=100 steps=3
+OR    ALU_I f=101 steps=3
+XOR   ALU_I f=110 steps=3
+CMP   ALU_I f=111 steps=3
 
 ; --- ALU A,[IO:k] (0x70-0x77) (DL-012) -------------------------------
 ; Function from the opcode, same order as ALU A,#imm (0x28-0x2F). Step 2 is the

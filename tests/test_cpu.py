@@ -278,9 +278,9 @@ def test_nmi_inside_di_keeps_I_clear():
 
 
 def test_cycle_count_from_steps():
-    # LDI A,#1 (3 steps) ; ADD A,#1 (4 steps) ; HLT (3 steps) -> 10 clock steps
+    # LDI A,#1 (3 steps) ; ADD A,#1 (3 steps, DL-017) ; HLT (3 steps) -> 9 clock steps
     c, _, _ = cpu.run_source("LDI A,#1\nADD A,#1\nHLT\n")
-    assert c.steps == 3 and c.cycles == 3 + 4 + 3
+    assert c.steps == 3 and c.cycles == 3 + 3 + 3
 
 
 def test_label_named_like_register_rejected():
@@ -1037,7 +1037,8 @@ def test_dl012_alu_a_io():
                 # reference: the same function with an immediate operand (ALU A,#imm)
                 r = cpu.CPU(); r.load(cpu.assemble(f"{'SEC' if cin else 'CLC'}\nLDI A,#{a}\n{n} A,#{b}\nHLT\n")[0]); r.run()
                 assert (c.A, c.Z, c.C, c.N) == (r.A, r.Z, r.C, r.N), (n, k, a, b, cin)
-                assert c.cycles == r.cycles + 1, (n, c.cycles, r.cycles)   # one address-setup step more than ALU_I
+                # ALU_K: address-setup step and B <- [IO:k] step; ALU_I loads B in the operand fetch (DL-017)
+                assert c.cycles == r.cycles + 2, (n, c.cycles, r.cycles)
     # CMP keeps A, ADD writes A
     c, _, _ = cpu.run_source("LDI A,#5\nST [IO:0x30]\nCMP A,[IO:0x30]\nHLT\n")
     assert c.A == 5 and c.Z == 1 and c.C == 1
@@ -1154,7 +1155,7 @@ def test_dl014_tstv_io():
     polls = iter([0x80, 0x80, 0x00])
     m, _, _ = cpu.assemble("w: TSTV [IO:0x05]\nBMI w\nHLT\n")
     k = cpu.CPU(); k.load(m); k.port_read = lambda p: next(polls) if p == 5 else 0; k.run()
-    assert k.halted and k.cycles == 3 * (3 + 3) + 3
+    assert k.halted and k.cycles == 3 * (3 + 2) + 3     # TSTV 3 + BMI 2 (DL-017), three polls, HLT
     import tools.disasm as dis
     assert dis.disasm_word(0x4805) == "TSTV [IO:0x05]"
 
@@ -1214,6 +1215,43 @@ def test_dl016_ports_only_through_io():
         c.port_read = lambda p: 0x90 + p
     assert mc.lockstep(img, 100, setup) is None
     assert logs["CPU"] == logs["MicroCPU"] == log, logs
+
+
+def test_dl017_step1_decode():
+    # DL-017: in the operand fetch (step 1, control bit S1) the hardware decodes IR_H. Branches load PCL and
+    # end after step 1 (2 steps); ALU A,#imm loads B there (3 steps). Semantics unchanged.
+    import microcode as mc
+    for op in range(0x10, 0x17):
+        assert mc.program(op) == mc.FETCH and cpu.steps_for_word(op << 8) == 2, hex(op)
+    for op in range(0x28, 0x30):
+        seq = mc.program(op)
+        assert len(seq) == 3 and cpu.steps_for_word(op << 8) == 3, hex(op)
+        assert seq[2]["BUS"] == "ALU" and seq[2]["SEQ"] == "END" and "DEST" in seq[2], hex(op)
+    assert mc.FETCH[1].get("S1") == 1 and not mc.FETCH[0].get("S1")
+    assert all(not st.get("S1") for st in mc.INT_ENTRY)
+    assert mc.program(0x21)[2].get("DEST") == "B"            # TST #imm keeps its B step (not decoded)
+    # taken branch whose operand byte is the last byte of a page: target is in the page of the next instruction
+    mem, _, _ = cpu.assemble("JMP Y\n")
+    img = bytearray(65536)
+    for a, v in mem.items(): img[a] = v
+    img[0x80FE], img[0x80FF] = 0x10, 0x10       # BRA -> 0x8110
+    img[0x8110], img[0x8111] = 0xFF, 0x00       # HLT
+    def setup(c):
+        c.R[6], c.R[7] = 0xFE, 0x80             # Y = 0x80FE
+    assert mc.lockstep(img, 50, setup) is None
+    k = cpu.CPU(); k.mem[:] = img; setup(k); k.run()
+    assert k.halted and k.pc == 0x8112, hex(k.pc)   # halted after the HLT at 0x8110
+    # SUB, SBC and CMP #imm get the inverted operand in step 1; flags and A as before
+    for n, a, b, cin, want in (("SUB", 5, 3, 1, (2, 0, 1)), ("SBC", 5, 3, 0, (1, 0, 1)),
+                               ("CMP", 3, 5, 1, (3, 0, 0)), ("ADD", 0xFF, 1, 0, (0, 1, 1))):
+        c, _, _ = cpu.run_source(f"{'SEC' if cin else 'CLC'}\nLDI A,#{a}\n{n} A,#{b}\nHLT\n")
+        assert (c.A, c.Z, c.C) == want, (n, c.A, c.Z, c.C)
+    # reserved 0x17 is excluded from the decode and still halts (emulator, micro-step and ROM pipeline)
+    words = mc.load_words(mc.ROOT / "build")
+    p = mc.PipeCPU(words); p.mem[0], p.mem[1] = 0x17, 0x40
+    for _ in range(8): p.clock()
+    k = cpu.CPU(); k.mem[0], k.mem[1] = 0x17, 0x40; k.run()
+    assert p.halted and k.halted and p.pc == k.pc == 2
 
 
 if __name__ == "__main__":

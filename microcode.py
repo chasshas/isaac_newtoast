@@ -10,6 +10,8 @@ Hardware model (rev 4, R2-B1 / R2-B2):
   - B latch (74HC574) loads from the bus THROUGH the 74HC86 inverter, so the
     inv control must be valid in the step that loads B.
   - fetch: step 0 opcode, step 1 operand, execute from step 2
+  - DL-017: in step 1 a hardware decode of IR_H (enabled by control bit S1) finishes
+    branches (2 steps) and loads B for ALU A,#imm (3 steps)
   - interrupt entry uses the ROM rows with the IRQ address bit set (no fetch)
   - microcode ROM: SST39SF010A (128K x 8, 17 address bits); control word width
     must fit the number of microcode ROM chips (assumed 4 -> 32 bits)
@@ -45,10 +47,19 @@ FIELDS = [  # name, width, value list (None = raw bits)
     ("ALU_OP", 1, None),     # 1: ALU control from operand bits (0x20)
     ("COUNT", 3, COUNT), ("PCHC", 2, PCHC), ("FLAG", 3, FLAG),
     ("PUSH_B", 1, None), ("COND", 1, None), ("SEQ", 2, SEQ),
+    ("S1", 1, None),         # DL-017: set only in the fetch step-1 word (operand fetch) of every row
 ]
 # ISTART (instruction boundary, DL-006 step button) is NOT a ROM bit (R3-S5):
 # it is the DEST decoder line DEST=IR_H, which is active only in fetch step 0.
-# Bit 31 stays spare.
+# Bit 31 = S1 (DL-017, was spare). S1 enables the step-1 decode of IR_H (hardware, not ROM rows):
+#   0x10-0x16 (branches): PCL <- operand if the condition holds, and the sequencer ends the
+#                         instruction (END) after step 1: 2 steps.
+#   0x28-0x2F (ALU A,#imm): B latch <- operand through the 74HC86, inverted for SUB, SBC, CMP;
+#                         the ROM row's step 2 is the ALU -> A step: 3 steps.
+# The step-1 word itself is identical in every row (it is prefetched with the OLD opcode).
+S1_BRANCH = range(0x10, 0x17)      # 0x17 (reserved) is excluded by the decode and still halts
+S1_ALU_IMM = range(0x28, 0x30)
+S1_INV = (2, 3, 7)                 # IR_H b2-b0 of SUB, SBC, CMP #imm: B is inverted
 WIDTH = sum(w for _, w, _ in FIELDS)
 
 ALU_CTL = {  # name -> (ss, inv, cuse)
@@ -63,7 +74,7 @@ def S(**kw):
 
 
 FETCH = [S(ADDR="PC", BUS="MEM", DEST="IR_H", COUNT="PC+"),
-         S(ADDR="PC", BUS="MEM", DEST="IR_L", COUNT="PC+")]
+         S(ADDR="PC", BUS="MEM", DEST="IR_L", COUNT="PC+", S1=1)]
 HLT_SEQ = FETCH + [S(SEQ="HALT")]
 
 
@@ -110,7 +121,8 @@ def _program_raw(op):
                  S(ADDR="SP", BUS="MEM", DEST="PCL", COUNT="SP+"), S(ADDR="SP", BUS="MEM", DEST="PCH"))
     if op == 0x07: return e(S(SEQ="WAIT"))
     if 0x08 <= op <= 0x0F: return e(S(BUS="IMM", DEST="REG", WR="OPC"))
-    if 0x10 <= op <= 0x16: return e(S(BUS="IMM", DEST="PCL", COND=1))
+    # DL-017: the step-1 decode loads PCL (condition true) and ends the instruction; no ROM step of its own
+    if op in S1_BRANCH: return list(FETCH)
     if op == 0x18: return e(S(BUS="REG", RD="PTRL", DEST="PCL"), S(BUS="REG", RD="PTRH", DEST="PCH"))
     if op == 0x19: return e(push("PCH"), push("PCL"),
                             S(BUS="REG", RD="PTRL", DEST="PCL"), S(BUS="REG", RD="PTRH", DEST="PCH"))
@@ -126,11 +138,10 @@ def _program_raw(op):
     if op == 0x21:  # TST #imm
         return e(S(BUS="IMM", DEST="B", ALU=alu_bits("AND")),
                  S(BUS="ALU", DEST="NONE", ALU=alu_bits("AND"), FLAG="ALU_NZC"))
-    if 0x28 <= op <= 0x2F:
+    if op in S1_ALU_IMM:   # DL-017: B <- operand in step 1 (step-1 decode), so only the ALU -> A step is left
         n = ALU_I_ORDER[op & 7]
         dest = "NONE" if (op & 7) == 7 else "A"
-        return e(S(BUS="IMM", DEST="B", ALU=alu_bits(n)),
-                 S(BUS="ALU", DEST=dest, ALU=alu_bits(n), FLAG="ALU_NZC"))
+        return e(S(BUS="ALU", DEST=dest, ALU=alu_bits(n), FLAG="ALU_NZC"))
     if 0x70 <= op <= 0x77:  # DL-012 ALU A,[IO:k]: function from the opcode, address-setup step first (R3-B1)
         n = ALU_I_ORDER[op & 7]
         dest = "NONE" if (op & 7) == 7 else "A"
@@ -355,7 +366,25 @@ class MicroCPU:
         elif cnt == "SP+": self.SP = (self.SP + 1) & 0xFFFF
         elif cnt == "SP-": self.SP = (self.SP - 1) & 0xFFFF
         self.cycles += 1
+        if st.get("S1"):
+            return self.step1_decode(bus, st.get("SEQ", "NONE"))
         return st.get("SEQ", "NONE")
+
+    def step1_decode(self, bus, seq):
+        """DL-017 step-1 decode: S1 AND IR_H group (74HC138 on IR_H b7-b3). IR_H holds the new
+        opcode (loaded at the end of step 0); the bus carries the operand byte (IR_L loads it too)."""
+        op = self.IRH
+        if op in S1_ALU_IMM:
+            # B latch clock = DEST=B OR IMM1; 86 invert = microcode inv XOR the 153 lookup of IR_H b2-b0
+            self.Bl = bus ^ (0xFF if (op & 7) in S1_INV else 0)
+        elif op in S1_BRANCH:
+            # PCL /LOAD (operand) overrides the PC+ count of this step; PCH has already taken the PCL carry,
+            # so the target page is the page of the next instruction, as before. 151 select = IR_H b2-b0.
+            take = [True, self.Z, not self.Z, self.C, not self.C, self.N, not self.N][op & 7]
+            if take:
+                self.pc = (self.pc & 0xFF00) | bus
+            return "END"            # END_EFF = SEQ=END OR BR1: next step 0, interrupt boundary sampled
+        return seq
 
     def run_seq(self, seq, vector=None):
         for st in seq:
@@ -592,6 +621,18 @@ def main():
             problems.append(f"opcode {op:02X}: DEST=IR_H not exclusive to step 0 (ISTART)")
     if any(st.get("DEST") == "IR_H" for st in INT_ENTRY):
         problems.append("interrupt entry uses DEST=IR_H (would fire ISTART)")
+    # Pipeline rule: steps 0 and 1 are prefetched with the OLD opcode, so they must be the same word in every row.
+    # DL-017: S1 is set in step 1 only; the step-1 decode (IR_H groups) must never see S1 anywhere else.
+    for op in range(256):
+        seq = program(op) or HLT_SEQ
+        if [encode(st) for st in seq[:2]] != [encode(st) for st in FETCH]:
+            problems.append(f"opcode {op:02X}: steps 0-1 differ from FETCH (prefetched with the old opcode)")
+        if any(st.get("S1") for st in seq[2:]):
+            problems.append(f"opcode {op:02X}: S1 outside step 1")
+        if (op in S1_BRANCH) != (len(seq) == 2):
+            problems.append(f"opcode {op:02X}: only the step-1 decode branches may end at step 1")
+    if any(st.get("S1") for st in INT_ENTRY):
+        problems.append("interrupt entry sets S1 (step-1 decode would act on a stale IR_H)")
     if len(INT_ENTRY) != d.INT_ENTRY_STEPS:
         problems.append(f"interrupt entry: microcode {len(INT_ENTRY)}, emulator INT_ENTRY_STEPS={d.INT_ENTRY_STEPS}")
     used = [op for op in range(256) if program(op) is not None]

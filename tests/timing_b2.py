@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Timing check, rev 4 (R2-B1, R2-B2, R3-B1, R3-S1, R3-S4, DL-011, DL-014, DL-016).
+"""Timing check, rev 4 (R2-B1, R2-B2, R3-B1, R3-S1, R3-S4, DL-011, DL-014, DL-016, DL-017).
 
 Delays: TI SN74HC family, VCC 4.5 V, -40..85 C MAX column, CL 50 pF unless a
 row says otherwise. Datasheet text in tests/datasheets/. Rows marked
@@ -137,6 +137,54 @@ SRAM_WRITE = [  # (name, available ns, required ns)
     ("tDW data valid to end of write", BUDGET - DATA_AT, 30),
 ]
 
+# ---------------------------------------------------------------- DL-017: step-1 decode
+# In the operand fetch (step 1) the pipeline bit S1 (control bit 31) enables a 74HC138 on IR_H: A-C = IR_H b5-b3,
+# G1 = S1, /G2A = IR_H b7, /G2B = IR_H b6. /Y2 = /BR1 (0x10-0x17), /Y5 = /IMM1 (0x28-0x2F). IR_H was loaded at the
+# end of step 0, so it is valid 45 ns into step 1 (the G1 path, 45 + 39, is shorter).
+S1_DECODE = [("574 CLK->Q (IR_H, loaded at the end of step 0)", 45, "sn74hc574"),
+             ("138 A->Y (step-1 group decode)", 45, "sn74hc138")]
+# B latch load enable = DEST=B OR IMM1 = NAND(/DEST_B, /IMM1); like every load clock it is qualified with the
+# second half of the step, so it must settle by HALF.
+S1_B_ENABLE = S1_DECODE + [("74HC00 NAND2 (/DEST_B, /IMM1) -> B load enable", 23, "sn74hc00")]
+# 86 invert control in step 1: a 74HC153 half looks up SUB/SBC/CMP from IR_H b2-b0 (select = b2 b1, C0 = 0, C1 = 1,
+# C2 = 0, C3 = b0), /G = /IMM1 so the output is 0 outside the decode; one 74HC86 gate merges it with the microcode
+# invert (never both 1). The strobe path is the late one (select: 45 + 38 = 83 ns).
+S1_INV = S1_DECODE + [("153 G->Y (invert lookup, /G = /IMM1)", 24, "sn74hc153"),
+                      ("86 XOR (microcode invert, step-1 invert)", 25, "sn74hc86"),
+                      ("86 invert B (control -> output)", 25, "sn74hc86"),
+                      ("574 setup (B latch)", 25, "sn74hc574")]
+# The operand byte in step 1: the address source stays PC (enables unchanged since step 0), the PC counter moved at
+# the edge, so the address path is 161 CLK->Q + the already enabled address 245 (tpd), then RAM tAA. /CE and /OE do
+# not change (the opcode and operand bytes are an even-aligned pair in one chip).
+OPERAND_AT = [("161 CLK->Q (PC count at the end of step 0)", 51, "sn74hc161"),
+              ("245 A->B tpd (address bus, enabled)", 26, "sn74hc245"),
+              ("CS18LV02565-70 tAA (address -> data)", 70, "cs18lv02565")]
+OPERAND_AT_150 = [OPERAND_AT[0], ("245 A->B tpd (address bus) @150 pF", 34, "sn74hc245"), OPERAND_AT[2]]
+S1_OPERAND_TO_B = OPERAND_AT + [("86 invert B", 25, "sn74hc86"), ("574 setup (B latch)", 25, "sn74hc574")]
+S1_OPERAND_TO_B_150 = OPERAND_AT_150 + S1_OPERAND_TO_B[-2:]
+S1_FLASH_OPERAND_TO_B = OPERAND_AT[:2] + [("SST39SF010A-55 TAA", 55, "sst39sf010a")] + S1_OPERAND_TO_B[-2:]
+S1_OPERAND_TO_PCL = OPERAND_AT + [("161 tsu A-D (PCL parallel load)", 38, "sn74hc161")]
+S1_OPERAND_TO_PCL_150 = OPERAND_AT_150 + [S1_OPERAND_TO_PCL[-1]]
+# Branch taken: L1 = BR1 AND condition = NOR(/BR1, W), W = complement output of the existing condition 74HC151
+# (select = IR_H b2-b0, D = flags; D7 tied low so the reserved 0x17 never loads PCL). PCL /LOAD = NOR(L0, L1),
+# L0 = the existing microcode PCL load term. /LOAD overrides the PC+ count of the step (161 synchronous load).
+# The select path is the late one: flags are 74HC74 outputs (44 ns) + D->W 49 = 93 ns.
+S1_BRANCH_LOAD = [("574 CLK->Q (IR_H)", 45, "sn74hc574"), ("151 A,B,C->W (condition select)", 63, "sn74hc151"),
+                  ("74HC02 NOR2 (/BR1, W) -> L1", 23, "sn74hc02"),
+                  ("74HC02 NOR2 (L0, L1) -> PCL /LOAD", 23, "sn74hc02"),
+                  ("161 tsu LOAD (PCL)", 34, "sn74hc161")]
+# End after step 1: BR1_OK = NOR(/BR1, EX17), EX17 = NOR(NAND(b2, b1), NOT b0) excludes the reserved 0x17 (it keeps
+# its HLT row); END_EFF = NOR(BR1_OK, END) (active low). The next-step logic is not designed yet: this row allows it
+# ONE gate level to force the ROM step address (A3-A0) to 0, then the microcode flash and the pipeline register.
+# Interrupt sampling (irq_row -> ROM A12) uses the same END_EFF and the same budget (phase 2; exhibition 1 ties
+# IRQ and NMI inactive, DL-008).
+S1_END = S1_DECODE + [("74HC02 NOR2 (/BR1, EX17) -> BR1_OK (EX17 settles at 91)", 23, "sn74hc02"),
+                      ("74HC02 NOR2 (BR1_OK, END) -> /END_EFF", 23, "sn74hc02"),
+                      ("next-step logic: one gate level (ASSUMED, 74HC00/02)", 23, "sn74hc00"),
+                      ("SST39SF010A-55 TAA (microcode, next word)", 55, "sst39sf010a"),
+                      ("574 setup (pipeline register)", 25, "sn74hc574")]
+S1_END_COUNTER = S1_END[:4] + [("161 tsu LOAD (step counter)", 34, "sn74hc161")]
+
 # ---------------------------------------------------------------- heavy bus (R3-S1)
 # ~17 tri-state drivers + ~30 inputs: > 150 pF. SN74HC245 150 pF table: tpd 34, ten 67 (SCLS131F).
 ALU_TO_A_150 = ALU_TO_A_BUS[:4] + [("245 A->B tpd @150 pF", 34, "sn74hc245"), ("574 setup (A)", 25, "sn74hc574")]
@@ -232,6 +280,22 @@ def main():
     print("\n-- existing loads into the pointer counters (SN74HC161 data setup 38 ns) --")
     res["pop_p_to_ptr"] = show("POP p: RAM -> XL/YL after address change to SP", POP_P_TO_PTR, BUDGET)
     res["pop_p_to_ptr_150pF"] = show("same, address bus @150 pF", POP_P_TO_PTR_150, BUDGET)
+    print("\n-- DL-017: step-1 decode (S1 AND IR_H group): branches end after step 1, ALU A,#imm loads B in step 1 --")
+    res["s1_b_enable"] = show("B load enable (DEST=B OR IMM1) settled before the 2nd-half clock", S1_B_ENABLE, HALF)
+    res["s1_inv"] = show("step-1 invert (SUB/SBC/CMP #imm) -> 86 -> B latch", S1_INV, BUDGET)
+    res["s1_operand_to_B"] = show("operand (RAM) -> 86 -> B latch in step 1", S1_OPERAND_TO_B, BUDGET)
+    res["s1_operand_to_B_150pF"] = show("same, address bus @150 pF", S1_OPERAND_TO_B_150, BUDGET)
+    res["s1_flash_operand_to_B"] = show("operand (flash) -> 86 -> B latch in step 1", S1_FLASH_OPERAND_TO_B, BUDGET)
+    res["s1_operand_to_PCL"] = show("operand (RAM) -> PCL parallel load in step 1 (branch taken)",
+                                    S1_OPERAND_TO_PCL, BUDGET)
+    res["s1_operand_to_PCL_150pF"] = show("same, address bus @150 pF", S1_OPERAND_TO_PCL_150, BUDGET)
+    res["s1_branch_load"] = show("branch condition -> PCL /LOAD", S1_BRANCH_LOAD, BUDGET)
+    res["s1_end"] = show("END after step 1 -> next-step address -> microcode flash -> pipeline", S1_END, BUDGET)
+    res["s1_end_counter"] = show("END after step 1 -> step counter /LOAD", S1_END_COUNTER, BUDGET)
+    print("  RAM tAA is quoted at the datasheet AC test load; data-bus loading beyond it is not modelled.")
+    print("  s1_end assumes one gate level of next-step logic; with two levels drop the 0x17 exclusion (-23 ns,")
+    print("  0x17 would then run as a 2-step no-op instead of HLT).")
+
     print("\n-- heavy data bus (>150 pF): required, near-zero margin --")
     res["alu_to_A_150pF"] = show("step N+1 @150 pF", ALU_TO_A_150, BUDGET)
     res["reg_to_B_150pF"] = show("register -> B latch @150 pF", REG_TO_B_150, BUDGET)
