@@ -1,18 +1,18 @@
-== examples/snake.f90: 1184 instructions, 4356 clock steps (emulator, today's microcode)
-   top mnemonics: LD 224 (18.9%), TAR 211 (17.8%), ST 147 (12.4%), TRA 117 (9.9%), LDI 74 (6.2%), ADD 59 (5.0%), BNE 43 (3.6%), ADC 41 (3.5%)
-   top adjacent pairs: TAR r -> TRA r 82 (6.9%); LD [IO:0X26] -> TAR r 32 (2.7%); TAR r -> LD [IO:0X25] 32 (2.7%); TAR r -> MOV r,r 25 (2.1%); TAR r -> LD [X] 18 (1.5%); LD [IO:0X07] -> TST #128 18 (1.5%)
+== examples/snake.f90: 922 instructions, 2984 clock steps (emulator, today's microcode)
+   top mnemonics: LD 224 (24.3%), ST 147 (15.9%), TAR 77 (8.4%), LDI 74 (8.0%), ADD 59 (6.4%), BNE 43 (4.7%), ADC 41 (4.4%), TRA 37 (4.0%)
+   top adjacent pairs: TAR r -> TRA r 18 (2.0%); LD [IO:0X07] -> TST #128 18 (2.0%); LD r,[IO:0X2D] -> LD [IO:0X2C] 18 (2.0%); LD [IO:0X25] -> ADD A,#255 16 (1.7%); ADD A,#255 -> TAR r 16 (1.7%); TAR r -> LD [IO:0X26] 16 (1.7%)
    memory operand idioms (dynamic counts):
    A  ALU A,[X]/[Y]  (LD [ptr]; TAR Rn ... ALU A,Rn): 0 occurrences = 0.00% of instructions; instruction savings if 1 instruction replaced it: 0 (0.00%); steps spent in the idiom's removed part: 0 (0.00% of steps)
    C  ALU A,[IO:k]   (LD [IO:k]; TAR Rn ... ALU A,Rn): 0 occurrences = 0.00% of instructions; instruction savings if 1 instruction replaced it: 0 (0.00%); steps spent in the idiom's removed part: 0 (0.00% of steps)
    B  INC/DEC r      (TRA Rn; ADD/SUB A,#1; TAR Rn): 0 occurrences = 0.00% of instructions; instruction savings if 1 instruction replaced it: 0 (0.00%); steps spent in the idiom's removed part: 0 (0.00% of steps)
-   D  CALLP latch    (LDI XH; LDI XL; CALL X): 9 occurrences = 0.76% of instructions; instruction savings if 1 instruction replaced it: 18 (1.52%); steps spent in the idiom's removed part: 126 (2.89% of steps)
-   other: memory counter 'LD [IO:k]; ADD/SUB A,#1; ST [IO:k]' 34 (not covered by INC r), CALLP calls into the stdlib page 0
-== examples/bench.f90: 72082 instructions, 257033 clock steps (emulator, today's microcode)
-   top mnemonics: TAR 17463 (24.2%), LD 12100 (16.8%), TRA 10840 (15.0%), ST 6763 (9.4%), ADD 4360 (6.0%), ADC 4336 (6.0%), LDI 3227 (4.5%), MOV 2754 (3.8%)
-   top adjacent pairs: TAR r -> TRA r 8632 (12.0%); TAR r -> MOV r,r 2753 (3.8%); LD [IO:0X21] -> TAR r 2189 (3.0%); TAR r -> LD [IO:0X20] 2189 (3.0%); TRA r -> TAR r 2151 (3.0%); TRA r -> ADC A,#0 1607 (2.2%)
+   D  CALLP latch    (LDI XH; LDI XL; CALL X): 9 occurrences = 0.98% of instructions; instruction savings if 1 instruction replaced it: 18 (1.95%); steps spent in the idiom's removed part: 126 (4.22% of steps)
+   other: memory counter 'LD [IO:k]; ADD/SUB A,#1; ST [IO:k]' 50 (not covered by INC r), CALLP calls into the stdlib page 0
+== examples/bench.f90: 47017 instructions, 150866 clock steps (emulator, today's microcode)
+   top mnemonics: LD 11738 (25.0%), TAR 7933 (16.9%), ST 6763 (14.4%), ADD 3714 (7.9%), ADC 3690 (7.8%), TRA 2899 (6.2%), LDI 2635 (5.6%), SUB 1690 (3.6%)
+   top adjacent pairs: TAR r -> TRA r 1596 (3.4%); TAR r -> LD [IO:0X21] 1545 (3.3%); ADC A,#129 -> TAR r 1339 (2.8%); LD [IO:0X21] -> ADC A,#129 1246 (2.7%); TAR r -> LD [X] 932 (2.0%); ADD A,#255 -> TAR r 812 (1.7%)
    memory operand idioms (dynamic counts):
-   A  ALU A,[X]/[Y]  (LD [ptr]; TAR Rn ... ALU A,Rn): 368 occurrences = 0.51% of instructions; instruction savings if 1 instruction replaced it: 736 (1.02%); steps spent in the idiom's removed part: 2208 (0.86% of steps)
-   C  ALU A,[IO:k]   (LD [IO:k]; TAR Rn ... ALU A,Rn): 305 occurrences = 0.42% of instructions; instruction savings if 1 instruction replaced it: 610 (0.85%); steps spent in the idiom's removed part: 2135 (0.83% of steps)
-   B  INC/DEC r      (TRA Rn; ADD/SUB A,#1; TAR Rn): 96 occurrences = 0.13% of instructions; instruction savings if 1 instruction replaced it: 192 (0.27%); steps spent in the idiom's removed part: 960 (0.37% of steps)
-   D  CALLP latch    (LDI XH; LDI XL; CALL X): 18 occurrences = 0.02% of instructions; instruction savings if 1 instruction replaced it: 36 (0.05%); steps spent in the idiom's removed part: 252 (0.10% of steps)
-   other: memory counter 'LD [IO:k]; ADD/SUB A,#1; ST [IO:k]' 1492 (not covered by INC r), CALLP calls into the stdlib page 61
+   A  ALU A,[X]/[Y]  (LD [ptr]; TAR Rn ... ALU A,Rn): 0 occurrences = 0.00% of instructions; instruction savings if 1 instruction replaced it: 0 (0.00%); steps spent in the idiom's removed part: 0 (0.00% of steps)
+   C  ALU A,[IO:k]   (LD [IO:k]; TAR Rn ... ALU A,Rn): 0 occurrences = 0.00% of instructions; instruction savings if 1 instruction replaced it: 0 (0.00%); steps spent in the idiom's removed part: 0 (0.00% of steps)
+   B  INC/DEC r      (TRA Rn; ADD/SUB A,#1; TAR Rn): 96 occurrences = 0.20% of instructions; instruction savings if 1 instruction replaced it: 192 (0.41%); steps spent in the idiom's removed part: 864 (0.57% of steps)
+   D  CALLP latch    (LDI XH; LDI XL; CALL X): 18 occurrences = 0.04% of instructions; instruction savings if 1 instruction replaced it: 36 (0.08%); steps spent in the idiom's removed part: 252 (0.17% of steps)
+   other: memory counter 'LD [IO:k]; ADD/SUB A,#1; ST [IO:k]' 2397 (not covered by INC r), CALLP calls into the stdlib page 61
