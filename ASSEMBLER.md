@@ -55,16 +55,16 @@ WAI (no wake source in exhibition 1); a conditional branch with no flag-setting 
 ## Standard library (lib/stdlib.asm, call page 0x80)
 `INCLUDE "stdlib.asm"` (path relative to your file; copy or point base_dir at `lib/`), then `CALLP sl_init` once. A and flags are always clobbered; X caller-saved; Y never touched. Fast page 0xF0-0xFF is reserved for the library. The whole library is 0x8000-0x80AB (172 bytes), leaving 84 bytes of the call page for game helpers.
 
-| Routine | In | Out / clobbers | Steps (CALLP to return, no BUSY wait; measured 2026-12-04 after DL-016) |
+| Routine | In | Out / clobbers | Steps (CALLP to return, one busy poll per port wait as in `tests/test_cpu.py`; measured 2026-12-04 after DL-017) |
 |---|---|---|---|
 | sl_init | - | cursor 0, seed 0xA5 | |
 | vwait | - | waits for STATUS b7 = 0 | |
-| gotoxy | R0 = x, R1 = y (0-63) | cursor = y*64 + x | 51 |
-| putc | A = char | at cursor, cursor + 1 | 132 |
-| puts | X = 0-terminated string | X after the 0 | 723 for 5 chars |
-| puthex | A = byte | two hex digits | 333 |
-| mul8 | R0, R1 | R3:R2 = R0*R1; clobbers R0 | 564 (255*255) |
-| rand | - | A = 8-bit LFSR, period 255, never 0 | 29 |
+| gotoxy | R0 = x, R1 = y (0-63) | cursor = y*64 + x | 50 |
+| putc | A = char | at cursor, cursor + 1 | 124 |
+| puts | X = 0-terminated string | X after the 0 | 672 for 5 chars |
+| puthex | A = byte | two hex digits | 308 |
+| mul8 | R0, R1 | R3:R2 = R0*R1; clobbers R0 | 532 (255*255) |
+| rand | - | A = 8-bit LFSR, period 255, never 0 | 27 |
 
 Verified by tests (text output positions, 25 multiplications incl. 255*255, full rand period) and by emulator vs microcode lockstep.
 

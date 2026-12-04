@@ -766,6 +766,71 @@ Assumptions: peripheral boards receive per-port strobes from the CPU board's por
 
 ---
 
+## DL-017 — 2026-12-04 — Isaac Newtoast control unit: step-1 decode (branches 2 steps, ALU A,#imm 3 steps)
+
+**Status: PROPOSED** (chosen in the 2026-12-04 working session; owner approval at PR review).
+
+**Components:** CPU board (control unit, alias TBD), microcode image (alias TBD), Isaac Newtoast (step counts only), assembler/emulator (alias TBD), first machine (alias TBD)
+
+### Context
+Hardware review on 2026-12-04, second round of the owner request "changes that add a part or two, or take some space, but help a lot" (the first round was DL-016). A clock-step profile of doom8v3 (40 gameplay frames, 5,349,485 clock steps, emulator, DL-016 microcode) showed where the time goes:
+
+| Step kind | Share |
+|---|---|
+| Fetch (step 0 opcode, step 1 operand; every instruction) | 58.5 % |
+| Execute steps | 36.7 % |
+| tWR hold steps after writes (memory 1.97 %, ports 1.86 %) | 3.8 % |
+| Address-setup steps (ALU A,[p]) | 0.9 % |
+
+So removing the hold or setup steps with extra parts gains at most about 4 %. The fetch is the large share, but its two steps are structural: the microcode ROM is read one step ahead, so the step-1 word is prefetched with the old opcode and must be the same in every row. During that step, though, IR_H already holds the new opcode and the data bus carries the operand byte. A small hardware decode of IR_H in step 1 can do the one step of work that branches and `ALU A,#imm` need after the fetch.
+
+### Decided (PROPOSED)
+
+| Item | Decision |
+|---|---|
+| S1 | Control bit 31 (was spare) is set in the step-1 word of every row. Pull-down at reset (pipeline /OE high). Never set in other steps or in the interrupt-entry rows (checked by `microcode.py`) |
+| Group decode | 74HC138: A–C = IR_H b5–b3, G1 = S1, /G2A = IR_H b7, /G2B = IR_H b6. /Y2 = /BR1 (0x10–0x17), /Y5 = /IMM1 (0x28–0x2F). Valid 90 ns into step 1 |
+| Branches 0x10–0x16 | PCL /LOAD = NOR2(L0, L1), L0 = the microcode PCL load term, L1 = NOR2(/BR1, W), W = complement output of the existing condition 74HC151 (select IR_H b2–b0). The load overrides the PC+ count of step 1 (74HC161 synchronous load); PCH still takes the PCL carry, so the target is in the page of the next instruction, as before. END_EFF = SEQ=END OR BR1_OK ends the instruction after step 1 (next step 0, interrupt sampling). **3 -> 2 steps** |
+| Reserved 0x17 | Excluded: BR1_OK = NOR2(/BR1, EX17), EX17 = NOR2(NAND2(b2, b1), NOR2(b0, b0)); 151 D7 tied low. 0x17 still runs its HLT row |
+| ALU A,#imm 0x28–0x2F | B load enable = NAND2(/DEST_B, /IMM1) (then the usual second-half qualification): B <- operand through the 74HC86 in step 1. Invert for SUB, SBC, CMP: 74HC153 half (select IR_H b2 b1; C0 = 0, C1 = 1, C2 = 0, C3 = IR_H b0; /G = /IMM1), merged with the microcode invert by one 74HC86 gate (never both 1). The ROM row keeps only the ALU -> A step. **4 -> 3 steps** |
+| Unchanged | Encodings, semantics, flags, the step-1 word itself, every other row (TST #imm 0x21 keeps 4 steps, LDI keeps 3). Isaac Newtoast stays rev 4: step counts describe the microcode, not the ISA (freeze note 1). Whether this needs an ISA revision number under DL-010 is the owner's call |
+| Parts (ESTIMATE, no netlist) | +1 74HC138, +1 74HC153 half, about 2 packages of 74HC00/74HC02 (2 NAND2, 6 NOR2), +1 74HC86 gate; the existing 74HC151 gets its W output used and D7 tied low |
+| Microcode | All four ROM images change (bit 31 and the rows 0x10–0x16, 0x28–0x2F). **Burn the DL-017 images** (re-burn if DL-016 images were programmed) |
+
+### Rationale
+- **Measured, full runs, main program, emulator, 2026-12-04** (same instruction counts, PROBLEMS: 0): doom8 11,736,471 -> 10,661,429 clock steps (−1,075,042, **−9.16 %**); doom8v3 141,623,555 -> 129,627,575 (−11,995,980, **−8.47 %**). Gameplay frames: doom8 107,996 -> 98,090 steps avg (37.0 -> 40.8 fps CPU-bound at 4 MHz); doom8v3 128,785 steps avg (31.1 fps; max 180,306) -> 117,872 (33.9 fps; max 165,852), 1090 frames, same 685 port writes avg.
+- Stdlib, CALLP to return (one busy poll per port wait, as in `tests/test_cpu.py`): gotoxy 51 -> 50, putc 132 -> 124, puts (5 chars) 723 -> 672, puthex 333 -> 308, mul8 (255*255) 564 -> 532, rand 29 -> 27.
+- About 4 packages for 9 % — more than the "one or two parts" of the request, but no other candidate came close (rejected alternatives below), and no CPU board wiring exists yet to redo.
+
+Timing (`tests/timing_b2.py`, DL-017 section; TI SN74HC 4.5 V −40..85 °C maxima, CS18LV02565-70, SST39SF010A-55; the 74HC151 datasheet was added to `tests/datasheets/` for this entry):
+
+| Path | Total / budget |
+|---|---|
+| B load enable before the second-half clock (574 45 + 138 45 + 74HC00 23) | 113 / 125 |
+| Step-1 invert -> 86 -> B (… + 153 G->Y 24 + 86 25 + 86 25 + setup 25) | 189 / 250 |
+| Operand (RAM) -> 86 -> B in step 1 (161 51 + address 245 tpd 26 + tAA 70 + 86 25 + setup 25) | 197 / 250 (205 at 150 pF) |
+| Operand (RAM) -> PCL load (… + 161 data setup 38) | 185 / 250 (193 at 150 pF) |
+| Branch condition -> PCL /LOAD (IR_H 45 + 151 select->W 63 + 2 × NOR2 23 + 161 LOAD setup 34) | 188 / 250 |
+| END after step 1 -> next-step address -> microcode flash -> pipeline (90 + 2 × NOR2 + one assumed next-step gate 23 + TAA 55 + setup 25) | 239 / 250 |
+| END after step 1 -> step counter /LOAD | 170 / 250 |
+
+The next-step logic is not designed yet; the 239 ns row allows it one gate level. With two levels, drop the 0x17 exclusion (−23 ns; 0x17 then runs as a 2-step no-op instead of HLT). Breadboard wiring capacitance is not included; the bench clock sweep decides, as for every row.
+
+### Rejected alternatives
+- **End the write strobe before the step edge** (WE in the third quarter from an 8 MHz phase clock) to drop the tWR hold steps: at most −3.8 % (doom8v3), needs an oscillator that is not in the order and a clock-module and step-button redesign, and register-source stores (`ST r,[p]`, `PUSH r`; write data at 186 ns) miss tDW 30 ns against a WE that ends near 210 ns.
+- **Drop the ALU A,[p] address-setup step** with a faster RAM /CE path: −0.9 %, and the pointer-high-byte case through a select mux still misses 250 ns.
+- **16-bit-wide instruction fetch** (two RAMs, two boot ROMs): with this pipelined sequencer step 1 still has to exist, so it gains nothing without a sequencer redesign.
+- **Also LDI r / LDI A in step 1**: 0.5–1.2 % more, three more gates to force the register-write select and DEST=REG; left for later.
+- **0x17 as a 2-step no-op** (no exclusion gates): kept only as the timing fallback above; it changes a reserved opcode's behaviour.
+
+### Consequences / follow-ups
+- Schematics (CPU board, control unit): the step-1 decode block above (`SEQUENCER.md` §9); 151 D7 tied low; S1 pull-down.
+- Microcode ROM images: all four changed; burn these.
+- Updated: `microcode.py` (S1 field, step-1 decode in the micro-step and pipeline models, branch and ALU #imm rows, fetch-word and S1 checks), `isaac_newtoast.isa` (steps 2 and 3, header), `tests/test_cpu.py` (`test_dl017_step1_decode`, three step counts), `tests/rules_check.py` (2 steps allowed for branches only), `tests/timing_b2.py` (DL-017 rows), `tests/datasheets/sn74hc151.*`, `SEQUENCER.md` (§3, §4, §6, §8, §9), `ASSEMBLER.md` (stdlib table re-measured; its header now states the busy-poll condition the figures were always measured with), `FORTRAN.md`, `isaac_newtoast_opcode_plan.md`, registry, README, hand-over, `build/` images and table.
+- Verified (software, 2026-12-04, Linux): `microcode.py` PROBLEMS 0 (7,020 single-opcode lockstep runs, 200 random programs with IRQ and NMI, pipeline lockstep from the ROM images); a deliberately broken step-1 invert is caught by the lockstep (21 of 120 runs differ); `tools/loop.sh` 15/15 stages pass (74 unit tests, 114 instruction lines, 115/256 opcodes; doom8 and doom8v3 `PROBLEMS: 0`).
+
+---
+
 ## Open items (not yet decided)
 
 - Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).

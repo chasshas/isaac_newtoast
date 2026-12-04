@@ -143,7 +143,8 @@ The cursor is the stdlib cursor (`0xF0/0xF1`); use `CALL GOTOXY` to position it.
   calls), `ntf_divs16` (signed divide/mod), `ntf_divmod10`, `ntf_putdec`, `ntf_newline`, `ntf_ishft`, `ntf_copy`. 8-bit `*` is `mul8` from the stdlib.
   Measured on the emulator (steps include the operand loads and the store): 16-bit `+` 55, 16-bit `*` 1667, 16-bit `/` 1665,
   `PRINT *, a` of a 4-digit value 4181. These figures predate DL-016 (2026-12-04), which removed one step from every
-  `[IO:k]` load and store and from `LD [p]` / `LD r,[p]`; read them as upper bounds until re-measured.
+  `[IO:k]` load and store and from `LD [p]` / `LD r,[p]`, and DL-017 (2026-12-04, PROPOSED), which removes one step
+  from every branch and every `ALU A,#imm`; read them as upper bounds until re-measured.
 
 ## 7. Memory layout of a compiled program
 | Address | Contents |

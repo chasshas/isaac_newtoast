@@ -44,12 +44,12 @@ if conds.get(0) != "BRA":
 if len({b.match >> 8 & 0xF8 for b in branches}) != 1:
     problems.append("branches do not share upper 5 bits")
 
-# Step count 3..16
+# Step count 3..16; 2 only for the branches, which the DL-017 step-1 decode ends after the operand fetch
 for i in d.INSTRS:
     if i.steps is None:
         problems.append(f"L{i.line} {i.name}: no steps=")
-    elif not 3 <= i.steps <= 16:
-        problems.append(f"L{i.line} {i.name}: steps {i.steps} outside 3..16")
+    elif not (3 <= i.steps <= 16 or (i.steps == 2 and i in branches)):
+        problems.append(f"L{i.line} {i.name}: steps {i.steps} outside 3..16 (2 only for branches, DL-017)")
 
 # Excluded instructions
 for i in d.INSTRS:
