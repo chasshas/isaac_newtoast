@@ -399,6 +399,8 @@ class Sim:
         self.by_label = {m.chip.label: m for m in self.models}
         self.max_deltas = max_deltas
         self.fixed = {self.idx["VCC"]: 1, self.idx["GND"]: 0}
+        self.now = 0              # time stamp for traces (set by the test bench; the simulator has no delays)
+        self.trace = {}           # net index -> [(now, value)], every change of a watched net
         self._index()
 
     def add(self, model):
@@ -449,9 +451,15 @@ class Sim:
             return act[0]
         return X
 
+    def watch(self, name):
+        """Record every change of net `name` as (now, value) in self.trace[index]; returns that list."""
+        return self.trace.setdefault(self.idx[name], [])
+
     def set(self, name, val):
         net = self.idx[name]
         self.fixed[net] = val
+        if net in self.trace and self.v[net] != val:
+            self.trace[net].append((self.now, val))
         self.v[net] = val
         self.settle([net])
 
@@ -487,6 +495,8 @@ class Sim:
                 if nv != v[net]:
                     v[net] = nv
                     todo.update(self.loads[net])
+                    if net in self.trace:
+                        self.trace[net].append((self.now, nv))
         return deltas
 
     def contention(self):

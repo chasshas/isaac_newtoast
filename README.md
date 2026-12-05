@@ -14,7 +14,7 @@ keyboard, two joysticks and TUI games.
 
 1. Read [`claude/handover-2026-11-30.md`](claude/handover-2026-11-30.md): current state, constraints, what is
    open. Despite the file name it is kept up to date (last update: 2026-12-05).
-2. Read [`claude/decision-log.md`](claude/decision-log.md) (DL-001 to DL-018). **The decision log wins** when it
+2. Read [`claude/decision-log.md`](claude/decision-log.md) (DL-001 to DL-019). **The decision log wins** when it
    disagrees with any other document. DL-007 is reserved for the ISA freeze sign-off; its draft is
    [`decision-log-with-dl007.md`](decision-log-with-dl007.md).
 3. Read [`claude/component-registry.md`](claude/component-registry.md): names, revisions, status.
@@ -29,9 +29,9 @@ keyboard, two joysticks and TUI games.
 |---|---|
 | Isaac Newtoast rev 4 | **Frozen 2026-12-04** (owner sign-off, DL-007). May still change after the freeze (DL-010: review, DL entry, new revision number) |
 | Last change | **DL-017 (2026-12-04, accepted by the owner):** step-1 decode in the control unit (S1 = control bit 31, one 74HC138 on IR_H during the operand fetch, about 4 packages): branches 3 -> 2 steps, `ALU A,#imm` 4 -> 3 steps, semantics unchanged (doom8 -9.16 %, doom8v3 -8.47 % clock steps); all four microcode ROM images changed. Before that, DL-007 (2026-12-04): rev 4 signed off and frozen; ports +0xA JOY, +0xB SOUND, +0xC TONE, +0xD JOY2 confirmed. Before that, DL-016 (2026-12-04): ports only through `[IO:k]`, reads too; port select from IRL (`ADDR=IO` AND k < 0x20), no address-bus I/O-hole decode; pointer and stack accesses to 0xFF00-0xFF1F are RAM; address-setup steps removed from `LD A,[p]`, `LD r,[p]`, `LD`/`ST [IO:k]`, `LD`/`ST F`, `TSTV` (doom8 -7.06 %, doom8v3 -7.33 % clock steps); all four microcode ROM images changed. Before that, DL-015 (2026-12-04, owner option w2): only `[IO:k]` stores write a port (port write strobe AND `ADDR=IO`); pointer and stack stores into 0xFF00-0xFF1F have no effect; no step, encoding or ROM change. Before that, DL-014, accepted by the owner 2026-12-04: `LD r,[p]` / `[p+]` at 0x78-0x87, `TSTV [IO:k]` at 0x48, and `LD A,[p]` / `[p+]` (0x50/0x51) with an address-setup step (3 -> 4 steps, owner decision 2026-12-03); all four ROM images change. Before that, DL-011 amended 2026-12-03: `ALU A,[p]` / `[p+]` got an address-setup step (4 -> 5 steps) for the RAM -> 74HC86 -> B latch timing; all four ROM images changed. Before that, DL-012: `ADD ADC SUB SBC AND OR XOR CMP A,[IO:k]` at 0x70-0x77, `ST F,[IO:k]` / `LD F,[IO:k]` at 0x46-0x47 (new microcode ROM rows only) |
-| Software checks | DL-018 revision 2 (CPU board fits the 12-01 order): all 17 `tools/loop.sh` stages pass, including `hw_cpu` (74 unit tests, 114 instruction lines, 115/256 opcodes), run 2026-12-05 on Linux. DL-017: all 15 `tools/loop.sh` stages pass (74 unit tests, 114 instruction lines, 115/256 opcodes), run 2026-12-04 on Linux. DL-016: all 15 `tools/loop.sh` stages pass (73 unit tests, 114 instruction lines, 115/256 opcodes), run 2026-12-04 on Linux. DL-015: all 15 `tools/loop.sh` stages pass (73 unit tests, 114 instruction lines, 115/256 opcodes), run 2026-12-04 on Linux. DL-014 (72 unit tests) passed all 15 on macOS (DejaVu Sans Mono 2.35 mapped to the Linux path the game scripts hard-code) and on Linux. doom8v3 regenerated its assets byte-identical to the committed `.inc` files |
+| Software checks | DL-019 (clock module): 16 of the 18 `tools/loop.sh` stages pass, including `hw_cpu` and the new `hw_clock` (74 unit tests, 114 instruction lines, 115/256 opcodes), run 2026-12-05 on macOS; `doom8` and `doom8v3` did not run there (Pillow and NumPy not installed; ISA, microcode and games unchanged by DL-019). Full `hardware/check_cpu.py` and `hardware/check_clock.py`: 0 failures. DL-018 revision 2 (CPU board fits the 12-01 order): all 17 `tools/loop.sh` stages pass, including `hw_cpu` (74 unit tests, 114 instruction lines, 115/256 opcodes), run 2026-12-05 on Linux. DL-017: all 15 `tools/loop.sh` stages pass (74 unit tests, 114 instruction lines, 115/256 opcodes), run 2026-12-04 on Linux. DL-016: all 15 `tools/loop.sh` stages pass (73 unit tests, 114 instruction lines, 115/256 opcodes), run 2026-12-04 on Linux. DL-015: all 15 `tools/loop.sh` stages pass (73 unit tests, 114 instruction lines, 115/256 opcodes), run 2026-12-04 on Linux. DL-014 (72 unit tests) passed all 15 on macOS (DejaVu Sans Mono 2.35 mapped to the Linux path the game scripts hard-code) and on Linux. doom8v3 regenerated its assets byte-identical to the committed `.inc` files |
 | Video card contract | DL-013 fixes the exhibition-1 port contract: VADDR_L/H, VDATA (auto-increment), VCTRL b0-b2, VBUSY polling, DL-006 address layout. +0xA JOY, +0xB SOUND, +0xC TONE, +0xD JOY2 confirmed by DL-007 |
-| Hardware | **CPU board netlist PROPOSED (DL-018, 2026-12-05):** `hardware/cpu.py` revision 2, 131 ICs, simulated in lockstep with the microcode model (`cpu_selftest` and `apps` pass on the netlist). Wire list and parts count in `build/hw/`. Fits the 12-01 order; 74HC245 is short by 5 machine-wide unless the 10 more decided on 2026-12-03 were bought. Clock module, I/O boards and video card are not netlisted yet |
+| Hardware | **CPU board netlist PROPOSED (DL-018, 2026-12-05):** `hardware/cpu.py` revision 2, 131 ICs, simulated in lockstep with the microcode model (`cpu_selftest` and `apps` pass on the netlist). Wire list and parts count in `build/hw/`. Fits the 12-01 order; 74HC245 is short by 5 machine-wide unless the 10 more decided on 2026-12-03 were bought. **Clock module and control panel netlist PROPOSED (DL-019):** `hardware/clock.py`, 15 ICs, simulated driving the CPU board netlist (`hardware/check_clock.py`); the CPU reset synchronizer now asserts through /PRE. Machine-wide parts left: `build/hw/parts_summary.md`. I/O boards and video card are not netlisted yet |
 | Parts | 76-line order planned for 2026-12-01 (462,671 KRW incl. VAT); outcome of the order is not recorded here yet |
 
 ## Layout
@@ -46,8 +46,8 @@ keyboard, two joysticks and TUI games.
 | `lib/` | Standard library and NTF runtime (assembly) |
 | `examples/` | Fortran examples (`snake.f90`, `bench.f90`) |
 | `games/` | `doom8`, `doom8v3` |
-| `hardware/` | Netlists (CPU board), part library with datasheet pinouts, logic simulator, wire-list and parts-count generator (see `hardware/README.md`) |
-| `build/hw/` | Generated wire list, net list and parts count of the CPU board |
+| `hardware/` | Netlists (CPU board, clock module), part library with datasheet pinouts, logic simulator, wire-list and parts-count generator (see `hardware/README.md`) |
+| `build/hw/` | Generated wire lists, net lists and parts counts of the CPU board and the clock module; `parts_summary.md` vs the order |
 | `tests/` | Test suites, benchmarks, timing analysis, component datasheets (`tests/datasheets/`), diagnostic ROM programs for bring-up (`tests/diag/`) |
 | `tools/` | Profilers, disassembler, bug-hunting and loop scripts |
 | `claude/` | Decision log, component registry, hand-over (see "Documents and naming") |
@@ -64,6 +64,7 @@ python3 tests/doccheck.py             # numbers quoted in docs vs. the tools
 tools/loop.sh                         # every stage; the doom8v3 stage takes about 4 minutes
 python3 tests/diag/run_diag.py        # diagnostic ROM programs, both CPU models, fault injection (tests/diag/README.md)
 python3 hardware/check_cpu.py         # CPU board netlist vs the microcode model (about 2.5 min; --quick about 40 s)
+python3 hardware/check_clock.py       # clock module driving the CPU board netlist (about 1.5 min; --quick about 20 s)
 python3 hardware/report.py            # build/hw/: wire list, net list, parts count vs the order
 ```
 

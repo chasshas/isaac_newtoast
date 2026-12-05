@@ -96,11 +96,13 @@ class Board:
         s.add(PortDevice(s, port_value, lambda k, x: self.portlog.append((k, x))))
         s.step_no = "reset"
         s.set("RST_REQ", 1)
+        s.set("nRST_REQ", 0)      # DL-019: RESET asserts through the synchronizer's /PRE
         s.set("CLK", 0)
         s.settle(full=True)
         for _ in range(3):
             s.set("CLK", 1)
             s.set("CLK", 0)
+        s.set("nRST_REQ", 1)
         s.set("RST_REQ", 0)
         s.set("CLK", 1)           # reset releases just after this edge: step 0 starts here
         s.armed = True

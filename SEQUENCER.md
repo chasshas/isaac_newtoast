@@ -62,6 +62,9 @@ word; every unused opcode holds the HLT sequence.
   (BUS = NONE, DEST = NONE, COUNT = NONE, SEQ = NONE, S1 = 0, strobes inactive).
 - On reset release: step counter = 0, irq_row = 0, the pipeline register is
   loaded with word 0 (FETCH0), PC = 0x0000.
+- Reset asserts asynchronously (the reset synchronizer's /PRE from the clock
+  module) and releases synchronously, just after a rising clock edge (DL-019).
+  The clock module keeps the clock running while RESET is high.
 
 ## 5. Phase-qualification rule (R3-S3, requirement H7)
 
@@ -92,7 +95,8 @@ Field values are listed in `microcode.py` (BUS, DEST, ADDR, RD, WR, COUNT, PCHC,
 FLAG, SEQ lists; index = encoded value).
 
 - ISTART (instruction-step button, DL-006) = DEST decoder output for IR_H. It is
-  active only in fetch step 0. No ROM bit.
+  active only in fetch step 0. No ROM bit. The clock module samples it at the
+  step edge, so an instruction step stops in fetch step 1 (DL-019).
 - The ADDR field (bits 8-9) is decoded by a 74HC139 BEFORE the extra pipeline
   574, so the address-source 245 enables come straight from a register (R3-B1).
 

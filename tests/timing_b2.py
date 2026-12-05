@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Timing check, rev 4 (R2-B1, R2-B2, R3-B1, R3-S1, R3-S4, DL-011, DL-014, DL-016, DL-017, DL-018).
+"""Timing check, rev 4 (R2-B1, R2-B2, R3-B1, R3-S1, R3-S4, DL-011, DL-014, DL-016, DL-017, DL-018, DL-019).
 
 Delays: TI SN74HC family, VCC 4.5 V, -40..85 C MAX column, CL 50 pF unless a
 row says otherwise. Datasheet text in tests/datasheets/. Rows marked
@@ -233,6 +233,32 @@ PTR_RAM_TO_PTR_150 = ([ADDR_VALID_PTR[0], ADDR_VALID_PTR[1], ("245 OE->address b
                       + PTR_RAM_TO_PTR[3:])
 PTR_FLASH_TO_PTR = ADDR_VALID_PTR + [("SST39SF010A-55 TAA", 55, "sst39sf010a"), PTR_RAM_TO_PTR[-1]]
 
+# ---------------------------------------------------------------- DL-019: clock module (hardware/clock.py)
+# TB = timebase (oscillator or 555 after the glitch-free switch); CLK = TB OR /EN; the CPU's edge is two inverter
+# levels after CLK (nCLKD1 -> CLK_SEQ / CLK_PC, hardware/cpu.py). Wiring delay between the boards not included.
+# /EN must settle while TB is still high (first half), or CLK would get a short pulse:
+CLK_GATE_ENABLE = [("74HC74 CLK->Q (STEP sync P1 / previous P2, IRUN)", 44, "sn74hc74"),
+                   ("74HC32 OR2 (P1, /P2) -> /step pulse", 25, "sn74hc32"),
+                   ("74HC08 AND2 (/step pulse, /IRUN) -> /EN", 25, "sn74hc08")]
+CPU_EDGE = [("74HC32 OR2 (TB, /EN) -> CLK", 25, "sn74hc32"), ("74HC04 CLK -> nCLKD1 (CPU board)", 24, "sn74hc04"),
+            ("74HC04 nCLKD1 -> CLK_SEQ / CLK_PC", 24, "sn74hc04")]
+# instruction step: IRUN samples ISTART (/D_IRH) of the step that is ending, at the next TB edge
+IRUN_KEEP = CPU_EDGE + [("574 CLK->Q (pipeline DEST field)", 45, "sn74hc574"),
+                        ("138 A->Y (DEST decode, /D_IRH = ISTART)", 45, "sn74hc138"),
+                        ("74HC00 NAND2 (IRUN, /D_IRH) -> /keep", 23, "sn74hc00"),
+                        ("74HC00 NAND2 -> IRUN D", 23, "sn74hc00"), ("74HC74 setup (IRUN)", 25, "sn74hc74")]
+RESET_TO_IRUN = CPU_EDGE + [("74HC74 CLK->Q (CPU reset synchronizer -> RESET)", 44, "sn74hc74"),
+                            ("74HC04 RESET -> /RESET", 24, "sn74hc04"),
+                            ("74HC10 NAND3 (RUN, pulse, reset) -> set", 24, "sn74hc10"),
+                            ("74HC04 set -> /set", 24, "sn74hc04"),
+                            ("74HC00 NAND2 -> IRUN D", 23, "sn74hc00"), ("74HC74 setup (IRUN)", 25, "sn74hc74")]
+# glitch-free switch: a source's enable changes after that source's falling edge and must settle while it is low
+SWITCH_ENABLE = [("74HC04 source -> inverted (falling edge)", 24, "sn74hc04"),
+                 ("74HC74 CLK->Q (enable sync 2)", 44, "sn74hc74")]
+# oscillator divider (debounce clock, synchronous 74HC161 chain): carry through stages 1-2 into stage 3's ENT
+DIVIDER_CARRY = [("161 CLK->RCO (stage 0)", 54, "sn74hc161"), ("161 ENT->RCO (stage 1)", 49, "sn74hc161"),
+                 ("161 ENT->RCO (stage 2)", 49, "sn74hc161"), ("161 tsu ENP, ENT (stage 3)", 43, "sn74hc161")]
+
 # ---------------------------------------------------------------- heavy bus (R3-S1)
 # ~17 tri-state drivers + ~30 inputs: > 150 pF. SN74HC245 150 pF table: tpd 34, ten 67 (SCLS131F).
 ALU_TO_A_150 = ALU_TO_A_BUS[:4] + [("245 A->B tpd @150 pF", 34, "sn74hc245"), ("574 setup (A)", 25, "sn74hc574")]
@@ -366,6 +392,21 @@ def main():
     print(f"        valid at {t} ns; RAM /WE falls 4 gate levels after the half-step point (74HC08 CLKD2, 74HC32,")
     print(f"        74HC04, 74HC10). SRAM tAS = 0 needs those 4 levels to take >= {t - HALF} ns in total. TI gives no")
     print("        minimum delays, so this is not provable from the datasheets: check address vs /WE on the bench.")
+
+    print("\n-- DL-019: clock module (hardware/clock.py), 4 MHz oscillator, 50 % duty assumed --")
+    res["clk_gate_enable"] = show("clock gate: /EN settled while TB is high (no short CLK pulse)",
+                                  CLK_GATE_ENABLE, HALF)
+    res["irun_keep"] = show("instruction step: CPU edge -> ISTART (/D_IRH) -> IRUN D before the next TB edge",
+                            IRUN_KEEP, BUDGET)
+    res["reset_to_irun"] = show("reset: CPU edge -> RESET -> IRUN D before the next TB edge", RESET_TO_IRUN, BUDGET)
+    res["switch_enable"] = show("glitch-free switch: enable settled while its source is low (oscillator)",
+                                SWITCH_ENABLE, HALF)
+    res["divider_carry"] = show("oscillator divider carry chain (74HC161 x4 at 4 MHz)", DIVIDER_CARRY, BUDGET)
+    print("  74HC161 fclock max 25 MHz and 74HC74 fclock max 25 MHz (4.5 V, -40..85 C): 4 MHz is inside both.")
+    print("  UNVERIFIED (no datasheet saved): oscillator duty cycle (every HALF row assumes 125 ns), NE555 output")
+    print("  high level and edge rate, contact bounce < 16.4 ms. Panel lines: 1k pull-up, wiring capacitance")
+    print("  assumed <= 100 pF: RC 100 ns, rise 10-90 % about 220 ns, inside the HC input transition limit")
+    print("  (500 ns at 4.5 V, SN74HC74 / SN74HC161 recommended operating conditions).")
 
     print("\n-- heavy data bus (>150 pF): required, near-zero margin --")
     res["alu_to_A_150pF"] = show("step N+1 @150 pF", ALU_TO_A_150, BUDGET)

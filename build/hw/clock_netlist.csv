@@ -1,0 +1,205 @@
+net,ref,pin,pin_name,part,function,module,breadboard
+CK555,U10,3,u1.A,74HC10,"/slow request: SLOW, RUN and fast side off; 555 gate; RUN position, instruction-step pulse or RESET",clk_sel,BB34
+CK555,U8,3,u1.A,74HC04,fast source inverted (switch flip-flops clock on its falling edge); 555 inverted (switch flip-flops clock on its falling edge); RESET inverted; nIRUN_SET,clk_sel,BB34
+CLK,U11,11,u3.Y,74HC32,"fast wanted: FAST position or STEP mode; /step pulse: pressed now, released before; /instruction-step pulse; CPU clock: TB when enabled, held high when stopped",clk_sel,BB34
+DCLK,U4,11,Q3,74HC161,oscillator divider bits 12-15,clk_div,BB33
+DCLK,U5,3,u0.CLK,74HC74,debounce: RESET; debounce: STEP,clk_div,BB33
+DCLK,U5,11,u1.CLK,74HC74,debounce: RESET; debounce: STEP,clk_div,BB33
+DCLK,U6,3,u0.CLK,74HC74,debounce: INSTRUCTION STEP; fast enable sync 1,clk_div,BB34
+DIV_RCO0,U1,15,RCO,74HC161,oscillator divider bits 0-3,clk_div,BB33
+DIV_RCO0,U2,10,ENT,74HC161,oscillator divider bits 4-7,clk_div,BB33
+DIV_RCO1,U2,15,RCO,74HC161,oscillator divider bits 4-7,clk_div,BB33
+DIV_RCO1,U3,10,ENT,74HC161,oscillator divider bits 8-11,clk_div,BB33
+DIV_RCO2,U3,15,RCO,74HC161,oscillator divider bits 8-11,clk_div,BB33
+DIV_RCO2,U4,10,ENT,74HC161,oscillator divider bits 12-15,clk_div,BB33
+FA1,U12,2,u0.D,74HC74,fast enable sync 2; slow enable sync 1 (inverted),clk_sel,BB35
+FA1,U6,9,u1.Q,74HC74,debounce: INSTRUCTION STEP; fast enable sync 1,clk_div,BB34
+FAST_WANT,U11,3,u0.Y,74HC32,"fast wanted: FAST position or STEP mode; /step pulse: pressed now, released before; /instruction-step pulse; CPU clock: TB when enabled, held high when stopped",clk_sel,BB34
+FAST_WANT,U9,1,u0.A,74HC08,fast request (slow side off); /clock enable: no step pulse and not running,clk_sel,BB34
+FEN,U12,5,u0.Q,74HC74,fast enable sync 2; slow enable sync 1 (inverted),clk_sel,BB35
+FEN,U7,2,u0.B,74HC00,fast source gate; timebase TB; /keep running: running and the step that ends is not FETCH0; IRUN next,clk_sel,BB34
+FREQ,U6,12,u1.D,74HC74,debounce: INSTRUCTION STEP; fast enable sync 1,clk_div,BB34
+FREQ,U9,3,u0.Y,74HC08,fast request (slow side off); /clock enable: no step pulse and not running,clk_sel,BB34
+GND,U1,3,D0,74HC161,oscillator divider bits 0-3,clk_div,BB33
+GND,U1,4,D1,74HC161,oscillator divider bits 0-3,clk_div,BB33
+GND,U1,5,D2,74HC161,oscillator divider bits 0-3,clk_div,BB33
+GND,U1,6,D3,74HC161,oscillator divider bits 0-3,clk_div,BB33
+GND,U1,8,GND,74HC161,oscillator divider bits 0-3,clk_div,BB33
+GND,U10,7,GND,74HC10,"/slow request: SLOW, RUN and fast side off; 555 gate; RUN position, instruction-step pulse or RESET",clk_sel,BB34
+GND,U11,7,GND,74HC32,"fast wanted: FAST position or STEP mode; /step pulse: pressed now, released before; /instruction-step pulse; CPU clock: TB when enabled, held high when stopped",clk_sel,BB34
+GND,U12,7,GND,74HC74,fast enable sync 2; slow enable sync 1 (inverted),clk_sel,BB35
+GND,U13,7,GND,74HC74,slow enable sync 2 (inverted); STEP sync,clk_sel,BB35
+GND,U14,7,GND,74HC74,STEP previous; INSTRUCTION STEP sync,clk_gate,BB35
+GND,U15,7,GND,74HC74,"INSTRUCTION STEP previous; IRUN: clock runs (RUN, instruction step, reset)",clk_gate,BB35
+GND,U2,3,D0,74HC161,oscillator divider bits 4-7,clk_div,BB33
+GND,U2,4,D1,74HC161,oscillator divider bits 4-7,clk_div,BB33
+GND,U2,5,D2,74HC161,oscillator divider bits 4-7,clk_div,BB33
+GND,U2,6,D3,74HC161,oscillator divider bits 4-7,clk_div,BB33
+GND,U2,8,GND,74HC161,oscillator divider bits 4-7,clk_div,BB33
+GND,U3,3,D0,74HC161,oscillator divider bits 8-11,clk_div,BB33
+GND,U3,4,D1,74HC161,oscillator divider bits 8-11,clk_div,BB33
+GND,U3,5,D2,74HC161,oscillator divider bits 8-11,clk_div,BB33
+GND,U3,6,D3,74HC161,oscillator divider bits 8-11,clk_div,BB33
+GND,U3,8,GND,74HC161,oscillator divider bits 8-11,clk_div,BB33
+GND,U4,3,D0,74HC161,oscillator divider bits 12-15,clk_div,BB33
+GND,U4,4,D1,74HC161,oscillator divider bits 12-15,clk_div,BB33
+GND,U4,5,D2,74HC161,oscillator divider bits 12-15,clk_div,BB33
+GND,U4,6,D3,74HC161,oscillator divider bits 12-15,clk_div,BB33
+GND,U4,8,GND,74HC161,oscillator divider bits 12-15,clk_div,BB33
+GND,U5,7,GND,74HC74,debounce: RESET; debounce: STEP,clk_div,BB33
+GND,U6,7,GND,74HC74,debounce: INSTRUCTION STEP; fast enable sync 1,clk_div,BB34
+GND,U7,7,GND,74HC00,fast source gate; timebase TB; /keep running: running and the step that ends is not FETCH0; IRUN next,clk_sel,BB34
+GND,U8,7,GND,74HC04,fast source inverted (switch flip-flops clock on its falling edge); 555 inverted (switch flip-flops clock on its falling edge); RESET inverted; nIRUN_SET,clk_sel,BB34
+GND,U8,11,u4.A,74HC04,fast source inverted (switch flip-flops clock on its falling edge); 555 inverted (switch flip-flops clock on its falling edge); RESET inverted; nIRUN_SET,clk_sel,BB34
+GND,U8,13,u5.A,74HC04,fast source inverted (switch flip-flops clock on its falling edge); 555 inverted (switch flip-flops clock on its falling edge); RESET inverted; nIRUN_SET,clk_sel,BB34
+GND,U9,7,GND,74HC08,fast request (slow side off); /clock enable: no step pulse and not running,clk_sel,BB34
+GND,U9,9,u2.A,74HC08,fast request (slow side off); /clock enable: no step pulse and not running,clk_sel,BB34
+GND,U9,10,u2.B,74HC08,fast request (slow side off); /clock enable: no step pulse and not running,clk_sel,BB34
+GND,U9,12,u3.A,74HC08,fast request (slow side off); /clock enable: no step pulse and not running,clk_sel,BB34
+GND,U9,13,u3.B,74HC08,fast request (slow side off); /clock enable: no step pulse and not running,clk_sel,BB34
+IRUN,U15,9,u1.Q,74HC74,"INSTRUCTION STEP previous; IRUN: clock runs (RUN, instruction step, reset)",clk_gate,BB35
+IRUN,U7,9,u2.A,74HC00,fast source gate; timebase TB; /keep running: running and the step that ends is not FETCH0; IRUN next,clk_sel,BB34
+IRUN_D,U15,12,u1.D,74HC74,"INSTRUCTION STEP previous; IRUN: clock runs (RUN, instruction step, reset)",clk_gate,BB35
+IRUN_D,U7,11,u3.Y,74HC00,fast source gate; timebase TB; /keep running: running and the step that ends is not FETCH0; IRUN next,clk_sel,BB34
+IRUN_SET,U10,8,u2.Y,74HC10,"/slow request: SLOW, RUN and fast side off; 555 gate; RUN position, instruction-step pulse or RESET",clk_sel,BB34
+IRUN_SET,U8,9,u3.A,74HC04,fast source inverted (switch flip-flops clock on its falling edge); 555 inverted (switch flip-flops clock on its falling edge); RESET inverted; nIRUN_SET,clk_sel,BB34
+OSC,U1,2,CLK,74HC161,oscillator divider bits 0-3,clk_div,BB33
+OSC,U2,2,CLK,74HC161,oscillator divider bits 4-7,clk_div,BB33
+OSC,U3,2,CLK,74HC161,oscillator divider bits 8-11,clk_div,BB33
+OSC,U4,2,CLK,74HC161,oscillator divider bits 12-15,clk_div,BB33
+OSC,U7,1,u0.A,74HC00,fast source gate; timebase TB; /keep running: running and the step that ends is not FETCH0; IRUN next,clk_sel,BB34
+OSC,U8,1,u0.A,74HC04,fast source inverted (switch flip-flops clock on its falling edge); 555 inverted (switch flip-flops clock on its falling edge); RESET inverted; nIRUN_SET,clk_sel,BB34
+P1,U11,4,u1.A,74HC32,"fast wanted: FAST position or STEP mode; /step pulse: pressed now, released before; /instruction-step pulse; CPU clock: TB when enabled, held high when stopped",clk_sel,BB34
+P1,U13,9,u1.Q,74HC74,slow enable sync 2 (inverted); STEP sync,clk_sel,BB35
+P1,U14,2,u0.D,74HC74,STEP previous; INSTRUCTION STEP sync,clk_gate,BB35
+Q1,U11,9,u2.A,74HC32,"fast wanted: FAST position or STEP mode; /step pulse: pressed now, released before; /instruction-step pulse; CPU clock: TB when enabled, held high when stopped",clk_sel,BB34
+Q1,U14,9,u1.Q,74HC74,STEP previous; INSTRUCTION STEP sync,clk_gate,BB35
+Q1,U15,2,u0.D,74HC74,"INSTRUCTION STEP previous; IRUN: clock runs (RUN, instruction step, reset)",clk_gate,BB35
+RESET,U8,5,u2.A,74HC04,fast source inverted (switch flip-flops clock on its falling edge); 555 inverted (switch flip-flops clock on its falling edge); RESET inverted; nIRUN_SET,clk_sel,BB34
+RST_REQ,U5,6,u0.nQ,74HC74,debounce: RESET; debounce: STEP,clk_div,BB33
+SA1,U12,9,u1.Q,74HC74,fast enable sync 2; slow enable sync 1 (inverted),clk_sel,BB35
+SA1,U13,2,u0.D,74HC74,slow enable sync 2 (inverted); STEP sync,clk_sel,BB35
+SEN,U10,4,u1.B,74HC10,"/slow request: SLOW, RUN and fast side off; 555 gate; RUN position, instruction-step pulse or RESET",clk_sel,BB34
+SEN,U13,6,u0.nQ,74HC74,slow enable sync 2 (inverted); STEP sync,clk_sel,BB35
+TB,U11,12,u3.A,74HC32,"fast wanted: FAST position or STEP mode; /step pulse: pressed now, released before; /instruction-step pulse; CPU clock: TB when enabled, held high when stopped",clk_sel,BB34
+TB,U13,11,u1.CLK,74HC74,slow enable sync 2 (inverted); STEP sync,clk_sel,BB35
+TB,U14,3,u0.CLK,74HC74,STEP previous; INSTRUCTION STEP sync,clk_gate,BB35
+TB,U14,11,u1.CLK,74HC74,STEP previous; INSTRUCTION STEP sync,clk_gate,BB35
+TB,U15,3,u0.CLK,74HC74,"INSTRUCTION STEP previous; IRUN: clock runs (RUN, instruction step, reset)",clk_gate,BB35
+TB,U15,11,u1.CLK,74HC74,"INSTRUCTION STEP previous; IRUN: clock runs (RUN, instruction step, reset)",clk_gate,BB35
+TB,U7,6,u1.Y,74HC00,fast source gate; timebase TB; /keep running: running and the step that ends is not FETCH0; IRUN next,clk_sel,BB34
+TB_A,U7,3,u0.Y,74HC00,fast source gate; timebase TB; /keep running: running and the step that ends is not FETCH0; IRUN next,clk_sel,BB34
+TB_A,U7,4,u1.A,74HC00,fast source gate; timebase TB; /keep running: running and the step that ends is not FETCH0; IRUN next,clk_sel,BB34
+TB_B,U10,6,u1.Y,74HC10,"/slow request: SLOW, RUN and fast side off; 555 gate; RUN position, instruction-step pulse or RESET",clk_sel,BB34
+TB_B,U7,5,u1.B,74HC00,fast source gate; timebase TB; /keep running: running and the step that ends is not FETCH0; IRUN next,clk_sel,BB34
+VCC,R1,2,2,R1K,pull-up nBTN_RST,clk_div,BB33
+VCC,R2,2,2,R1K,pull-up nBTN_STEP,clk_div,BB33
+VCC,R3,2,2,R1K,pull-up nBTN_IST,clk_div,BB34
+VCC,R4,2,2,R1K,pull-up nSW_RUN,clk_sel,BB34
+VCC,R5,2,2,R1K,pull-up nSW_STEP,clk_sel,BB34
+VCC,R6,2,2,R1K,pull-up nSW_FAST,clk_sel,BB34
+VCC,R7,2,2,R1K,pull-up nSW_SLOW,clk_sel,BB34
+VCC,U1,1,CLR,74HC161,oscillator divider bits 0-3,clk_div,BB33
+VCC,U1,7,ENP,74HC161,oscillator divider bits 0-3,clk_div,BB33
+VCC,U1,10,ENT,74HC161,oscillator divider bits 0-3,clk_div,BB33
+VCC,U1,9,LOAD,74HC161,oscillator divider bits 0-3,clk_div,BB33
+VCC,U1,16,VCC,74HC161,oscillator divider bits 0-3,clk_div,BB33
+VCC,U10,14,VCC,74HC10,"/slow request: SLOW, RUN and fast side off; 555 gate; RUN position, instruction-step pulse or RESET",clk_sel,BB34
+VCC,U10,5,u1.C,74HC10,"/slow request: SLOW, RUN and fast side off; 555 gate; RUN position, instruction-step pulse or RESET",clk_sel,BB34
+VCC,U11,14,VCC,74HC32,"fast wanted: FAST position or STEP mode; /step pulse: pressed now, released before; /instruction-step pulse; CPU clock: TB when enabled, held high when stopped",clk_sel,BB34
+VCC,U12,14,VCC,74HC74,fast enable sync 2; slow enable sync 1 (inverted),clk_sel,BB35
+VCC,U12,1,u0.CLR,74HC74,fast enable sync 2; slow enable sync 1 (inverted),clk_sel,BB35
+VCC,U12,4,u0.PRE,74HC74,fast enable sync 2; slow enable sync 1 (inverted),clk_sel,BB35
+VCC,U12,13,u1.CLR,74HC74,fast enable sync 2; slow enable sync 1 (inverted),clk_sel,BB35
+VCC,U12,10,u1.PRE,74HC74,fast enable sync 2; slow enable sync 1 (inverted),clk_sel,BB35
+VCC,U13,14,VCC,74HC74,slow enable sync 2 (inverted); STEP sync,clk_sel,BB35
+VCC,U13,1,u0.CLR,74HC74,slow enable sync 2 (inverted); STEP sync,clk_sel,BB35
+VCC,U13,4,u0.PRE,74HC74,slow enable sync 2 (inverted); STEP sync,clk_sel,BB35
+VCC,U13,13,u1.CLR,74HC74,slow enable sync 2 (inverted); STEP sync,clk_sel,BB35
+VCC,U13,10,u1.PRE,74HC74,slow enable sync 2 (inverted); STEP sync,clk_sel,BB35
+VCC,U14,14,VCC,74HC74,STEP previous; INSTRUCTION STEP sync,clk_gate,BB35
+VCC,U14,1,u0.CLR,74HC74,STEP previous; INSTRUCTION STEP sync,clk_gate,BB35
+VCC,U14,4,u0.PRE,74HC74,STEP previous; INSTRUCTION STEP sync,clk_gate,BB35
+VCC,U14,13,u1.CLR,74HC74,STEP previous; INSTRUCTION STEP sync,clk_gate,BB35
+VCC,U14,10,u1.PRE,74HC74,STEP previous; INSTRUCTION STEP sync,clk_gate,BB35
+VCC,U15,14,VCC,74HC74,"INSTRUCTION STEP previous; IRUN: clock runs (RUN, instruction step, reset)",clk_gate,BB35
+VCC,U15,1,u0.CLR,74HC74,"INSTRUCTION STEP previous; IRUN: clock runs (RUN, instruction step, reset)",clk_gate,BB35
+VCC,U15,4,u0.PRE,74HC74,"INSTRUCTION STEP previous; IRUN: clock runs (RUN, instruction step, reset)",clk_gate,BB35
+VCC,U15,13,u1.CLR,74HC74,"INSTRUCTION STEP previous; IRUN: clock runs (RUN, instruction step, reset)",clk_gate,BB35
+VCC,U15,10,u1.PRE,74HC74,"INSTRUCTION STEP previous; IRUN: clock runs (RUN, instruction step, reset)",clk_gate,BB35
+VCC,U2,1,CLR,74HC161,oscillator divider bits 4-7,clk_div,BB33
+VCC,U2,7,ENP,74HC161,oscillator divider bits 4-7,clk_div,BB33
+VCC,U2,9,LOAD,74HC161,oscillator divider bits 4-7,clk_div,BB33
+VCC,U2,16,VCC,74HC161,oscillator divider bits 4-7,clk_div,BB33
+VCC,U3,1,CLR,74HC161,oscillator divider bits 8-11,clk_div,BB33
+VCC,U3,7,ENP,74HC161,oscillator divider bits 8-11,clk_div,BB33
+VCC,U3,9,LOAD,74HC161,oscillator divider bits 8-11,clk_div,BB33
+VCC,U3,16,VCC,74HC161,oscillator divider bits 8-11,clk_div,BB33
+VCC,U4,1,CLR,74HC161,oscillator divider bits 12-15,clk_div,BB33
+VCC,U4,7,ENP,74HC161,oscillator divider bits 12-15,clk_div,BB33
+VCC,U4,9,LOAD,74HC161,oscillator divider bits 12-15,clk_div,BB33
+VCC,U4,16,VCC,74HC161,oscillator divider bits 12-15,clk_div,BB33
+VCC,U5,14,VCC,74HC74,debounce: RESET; debounce: STEP,clk_div,BB33
+VCC,U5,1,u0.CLR,74HC74,debounce: RESET; debounce: STEP,clk_div,BB33
+VCC,U5,4,u0.PRE,74HC74,debounce: RESET; debounce: STEP,clk_div,BB33
+VCC,U5,13,u1.CLR,74HC74,debounce: RESET; debounce: STEP,clk_div,BB33
+VCC,U5,10,u1.PRE,74HC74,debounce: RESET; debounce: STEP,clk_div,BB33
+VCC,U6,14,VCC,74HC74,debounce: INSTRUCTION STEP; fast enable sync 1,clk_div,BB34
+VCC,U6,1,u0.CLR,74HC74,debounce: INSTRUCTION STEP; fast enable sync 1,clk_div,BB34
+VCC,U6,4,u0.PRE,74HC74,debounce: INSTRUCTION STEP; fast enable sync 1,clk_div,BB34
+VCC,U6,13,u1.CLR,74HC74,debounce: INSTRUCTION STEP; fast enable sync 1,clk_div,BB34
+VCC,U6,10,u1.PRE,74HC74,debounce: INSTRUCTION STEP; fast enable sync 1,clk_div,BB34
+VCC,U7,14,VCC,74HC00,fast source gate; timebase TB; /keep running: running and the step that ends is not FETCH0; IRUN next,clk_sel,BB34
+VCC,U8,14,VCC,74HC04,fast source inverted (switch flip-flops clock on its falling edge); 555 inverted (switch flip-flops clock on its falling edge); RESET inverted; nIRUN_SET,clk_sel,BB34
+VCC,U9,14,VCC,74HC08,fast request (slow side off); /clock enable: no step pulse and not running,clk_sel,BB34
+nBTN_IST,R3,1,1,R1K,pull-up nBTN_IST,clk_div,BB34
+nBTN_IST,U6,2,u0.D,74HC74,debounce: INSTRUCTION STEP; fast enable sync 1,clk_div,BB34
+nBTN_RST,R1,1,1,R1K,pull-up nBTN_RST,clk_div,BB33
+nBTN_RST,U5,2,u0.D,74HC74,debounce: RESET; debounce: STEP,clk_div,BB33
+nBTN_STEP,R2,1,1,R1K,pull-up nBTN_STEP,clk_div,BB33
+nBTN_STEP,U5,12,u1.D,74HC74,debounce: RESET; debounce: STEP,clk_div,BB33
+nCK5,U12,11,u1.CLK,74HC74,fast enable sync 2; slow enable sync 1 (inverted),clk_sel,BB35
+nCK5,U13,3,u0.CLK,74HC74,slow enable sync 2 (inverted); STEP sync,clk_sel,BB35
+nCK5,U8,4,u1.Y,74HC04,fast source inverted (switch flip-flops clock on its falling edge); 555 inverted (switch flip-flops clock on its falling edge); RESET inverted; nIRUN_SET,clk_sel,BB34
+nCKF,U12,3,u0.CLK,74HC74,fast enable sync 2; slow enable sync 1 (inverted),clk_sel,BB35
+nCKF,U6,11,u1.CLK,74HC74,debounce: INSTRUCTION STEP; fast enable sync 1,clk_div,BB34
+nCKF,U8,2,u0.Y,74HC04,fast source inverted (switch flip-flops clock on its falling edge); 555 inverted (switch flip-flops clock on its falling edge); RESET inverted; nIRUN_SET,clk_sel,BB34
+nD_IRH,U7,10,u2.B,74HC00,fast source gate; timebase TB; /keep running: running and the step that ends is not FETCH0; IRUN next,clk_sel,BB34
+nEN,U11,13,u3.B,74HC32,"fast wanted: FAST position or STEP mode; /step pulse: pressed now, released before; /instruction-step pulse; CPU clock: TB when enabled, held high when stopped",clk_sel,BB34
+nEN,U9,6,u1.Y,74HC08,fast request (slow side off); /clock enable: no step pulse and not running,clk_sel,BB34
+nFEN,U10,13,u0.C,74HC10,"/slow request: SLOW, RUN and fast side off; 555 gate; RUN position, instruction-step pulse or RESET",clk_sel,BB34
+nFEN,U12,6,u0.nQ,74HC74,fast enable sync 2; slow enable sync 1 (inverted),clk_sel,BB35
+nIP,U10,10,u2.B,74HC10,"/slow request: SLOW, RUN and fast side off; 555 gate; RUN position, instruction-step pulse or RESET",clk_sel,BB34
+nIP,U11,8,u2.Y,74HC32,"fast wanted: FAST position or STEP mode; /step pulse: pressed now, released before; /instruction-step pulse; CPU clock: TB when enabled, held high when stopped",clk_sel,BB34
+nIRUN,U15,8,u1.nQ,74HC74,"INSTRUCTION STEP previous; IRUN: clock runs (RUN, instruction step, reset)",clk_gate,BB35
+nIRUN,U9,5,u1.B,74HC08,fast request (slow side off); /clock enable: no step pulse and not running,clk_sel,BB34
+nIRUN_KEEP,U7,8,u2.Y,74HC00,fast source gate; timebase TB; /keep running: running and the step that ends is not FETCH0; IRUN next,clk_sel,BB34
+nIRUN_KEEP,U7,13,u3.B,74HC00,fast source gate; timebase TB; /keep running: running and the step that ends is not FETCH0; IRUN next,clk_sel,BB34
+nIRUN_SET,U7,12,u3.A,74HC00,fast source gate; timebase TB; /keep running: running and the step that ends is not FETCH0; IRUN next,clk_sel,BB34
+nIRUN_SET,U8,8,u3.Y,74HC04,fast source inverted (switch flip-flops clock on its falling edge); 555 inverted (switch flip-flops clock on its falling edge); RESET inverted; nIRUN_SET,clk_sel,BB34
+nIST_DB,U14,12,u1.D,74HC74,STEP previous; INSTRUCTION STEP sync,clk_gate,BB35
+nIST_DB,U6,5,u0.Q,74HC74,debounce: INSTRUCTION STEP; fast enable sync 1,clk_div,BB34
+nP2,U11,5,u1.B,74HC32,"fast wanted: FAST position or STEP mode; /step pulse: pressed now, released before; /instruction-step pulse; CPU clock: TB when enabled, held high when stopped",clk_sel,BB34
+nP2,U14,6,u0.nQ,74HC74,STEP previous; INSTRUCTION STEP sync,clk_gate,BB35
+nQ2,U11,10,u2.B,74HC32,"fast wanted: FAST position or STEP mode; /step pulse: pressed now, released before; /instruction-step pulse; CPU clock: TB when enabled, held high when stopped",clk_sel,BB34
+nQ2,U15,6,u0.nQ,74HC74,"INSTRUCTION STEP previous; IRUN: clock runs (RUN, instruction step, reset)",clk_gate,BB35
+nRESET_IN,U10,11,u2.C,74HC10,"/slow request: SLOW, RUN and fast side off; 555 gate; RUN position, instruction-step pulse or RESET",clk_sel,BB34
+nRESET_IN,U8,6,u2.Y,74HC04,fast source inverted (switch flip-flops clock on its falling edge); 555 inverted (switch flip-flops clock on its falling edge); RESET inverted; nIRUN_SET,clk_sel,BB34
+nRST_REQ,U5,5,u0.Q,74HC74,debounce: RESET; debounce: STEP,clk_div,BB33
+nSEN,U13,5,u0.Q,74HC74,slow enable sync 2 (inverted); STEP sync,clk_sel,BB35
+nSEN,U9,2,u0.B,74HC08,fast request (slow side off); /clock enable: no step pulse and not running,clk_sel,BB34
+nSP,U11,6,u1.Y,74HC32,"fast wanted: FAST position or STEP mode; /step pulse: pressed now, released before; /instruction-step pulse; CPU clock: TB when enabled, held high when stopped",clk_sel,BB34
+nSP,U9,4,u1.A,74HC08,fast request (slow side off); /clock enable: no step pulse and not running,clk_sel,BB34
+nSREQ,U10,12,u0.Y,74HC10,"/slow request: SLOW, RUN and fast side off; 555 gate; RUN position, instruction-step pulse or RESET",clk_sel,BB34
+nSREQ,U12,12,u1.D,74HC74,fast enable sync 2; slow enable sync 1 (inverted),clk_sel,BB35
+nSTEP_DB,U13,12,u1.D,74HC74,slow enable sync 2 (inverted); STEP sync,clk_sel,BB35
+nSTEP_DB,U5,9,u1.Q,74HC74,debounce: RESET; debounce: STEP,clk_div,BB33
+nSW_FAST,R6,1,1,R1K,pull-up nSW_FAST,clk_sel,BB34
+nSW_FAST,U10,1,u0.A,74HC10,"/slow request: SLOW, RUN and fast side off; 555 gate; RUN position, instruction-step pulse or RESET",clk_sel,BB34
+nSW_RUN,R4,1,1,R1K,pull-up nSW_RUN,clk_sel,BB34
+nSW_RUN,U10,9,u2.A,74HC10,"/slow request: SLOW, RUN and fast side off; 555 gate; RUN position, instruction-step pulse or RESET",clk_sel,BB34
+nSW_RUN,U11,2,u0.B,74HC32,"fast wanted: FAST position or STEP mode; /step pulse: pressed now, released before; /instruction-step pulse; CPU clock: TB when enabled, held high when stopped",clk_sel,BB34
+nSW_SLOW,R7,1,1,R1K,pull-up nSW_SLOW,clk_sel,BB34
+nSW_SLOW,U11,1,u0.A,74HC32,"fast wanted: FAST position or STEP mode; /step pulse: pressed now, released before; /instruction-step pulse; CPU clock: TB when enabled, held high when stopped",clk_sel,BB34
+nSW_STEP,R5,1,1,R1K,pull-up nSW_STEP,clk_sel,BB34
+nSW_STEP,U10,2,u0.B,74HC10,"/slow request: SLOW, RUN and fast side off; 555 gate; RUN position, instruction-step pulse or RESET",clk_sel,BB34
