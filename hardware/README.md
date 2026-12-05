@@ -1,20 +1,23 @@
 # Hardware netlists (first machine, exhibition 1)
 
-Status: **PROPOSED** (CPU board DL-018, clock module and control panel DL-019, I/O board DL-020). Not reviewed by
-the owner, not built. Netlisted so far: the CPU board, the clock module and the I/O board.
+Status: **PROPOSED** (CPU board DL-018, clock module and control panel DL-019, I/O board DL-020, inter-board
+connectors DL-021). Not reviewed by the owner, not built. Netlisted so far: the CPU board, the clock module and the
+I/O board, and the connectors between them.
 
 | File | Contents |
 |---|---|
 | `cpu.py` | CPU board netlist: the source of truth for its wiring. Function-level Python: chips by function, gates packed into packages automatically |
 | `clock.py` | Clock module and control panel netlist (DL-019): oscillator, 555 switch, step, instruction step, reset debounce |
 | `ioboard.py` | I/O board netlist (DL-020): ESP32 link, STATUS, keyboard, joysticks, beeper, tone generator |
+| `connectors.py` | Inter-board connector pinout (DL-021): clock link, clock-to-I/O link, I/O bus |
 | `parts.py` | Part library: DIP pinouts (each checked against the datasheet in `tests/datasheets/`) and the logic models |
 | `netlist.py` | Netlist builder: nets, chips, gate packing, unused-input tie-off, LEDs and pull resistors, static checks |
 | `sim.py` | Delta-cycle logic simulator (zero delay per part, bus contention and undefined-value checks) |
 | `check_cpu.py` | Runs the netlist from the real microcode ROM images in lockstep with `microcode.PipeCPU` |
 | `check_clock.py` | Clock module driving the CPU board netlist: panel scenarios with bouncing buttons, glitch check, lockstep |
 | `check_io.py` | I/O board: connector names against the CPU board and clock module, the board alone (tone, flags), and a program on the CPU board netlist using every I/O port |
-| `report.py` | Writes `build/hw/<board>_wirelist.md`, `<board>_netlist.csv`, `<board>_parts.md` (cpu, clock, io) and `parts_summary.md` |
+| `check_connectors.py` | The three boards in one netlist: every shared net is on a connector, drivers match the pinout, only the video card's nets stay undriven |
+| `report.py` | Writes `build/hw/<board>_wirelist.md`, `<board>_netlist.csv`, `<board>_parts.md` (cpu, clock, io), `parts_summary.md` and `connectors.md` |
 
 ```
 python3 hardware/check_cpu.py            # full check, about 2.5 minutes
@@ -22,7 +25,8 @@ python3 hardware/check_cpu.py --quick    # what tools/loop.sh runs, about 40 s
 python3 hardware/check_clock.py          # clock module + CPU board, about 1.5 minutes
 python3 hardware/check_clock.py --quick  # what tools/loop.sh runs, about 20 s
 python3 hardware/check_io.py             # I/O board, about 6 s (--quick: tone N = 255, 254, 240 only)
-python3 hardware/report.py               # wire lists, net lists, parts count vs the order
+python3 hardware/check_connectors.py     # connector pinout against the three boards, under 1 s
+python3 hardware/report.py               # wire lists, net lists, parts count vs the order, connectors
 ```
 
 ## What the check proves, and what it does not
@@ -161,6 +165,24 @@ contention; the board alone checks the tone frequency for several N, the flags, 
 Nine injected wiring faults were caught (two by the static check only). Not covered: the ESP32 firmware, analog
 levels (dividers, audio mix), metastability of the asynchronous flags.
 
+## Inter-board connectors (DL-021)
+
+Three connectors, named by function; pin numbers are the contract (`connectors.py`), the tap pins on each board are
+in `build/hw/connectors.md`.
+
+| Connector | Boards | Pins |
+|---|---|---|
+| clock link | CPU board <-> clock module | 1 GND, 2 CLK, 3 GND, 4 RST_REQ, 5 nRST_REQ, 6 nD_IRH, 7 RESET, 8 GND |
+| clock-to-I/O link | clock module -> I/O board | 1 GND, 2 CLK, 3 GND, 4 OSC, 5 GND, 6 DIV_RCO1, 7 GND |
+| I/O bus | CPU board -> I/O board, video card | 1 GND, 2-9 DB0-7, 10 GND, 11-13 AB0-2, 14 RESET, 15 GND, 16-19 nPW0-3, 20 GND, 21-24 nPW4-7, 25 GND, 26-29 nPW8-11, 30 GND, 31-34 nPW12-15, 35 GND, 36-39 nPR0-3, 40 GND, 41-44 nPR4-7, 45 GND, 46 VBLANK, 47 VBUSY, 48 nIRQ (reserved), 49 nNMI (reserved), 50 GND |
+
+Exhibition 1 builds each pin as one jumper wire (no headers on the order); a GND pin is a wire between the two
+boards' GND rails, bundled with its signals; a pin with no load on the far board stays unwired but keeps its number.
+CLK reaches the I/O board straight from the clock module. `check_connectors.py` builds the three boards into one
+netlist (gates packed per board, `Design.board`) and checks that every net on two boards is on a connector joining
+them, that each pin's driver is the only board driving it (DB0-7 three-state) and that only VBLANK and VBUSY stay
+undriven. Not covered: wiring capacitance and delay (bench items in DL-021).
+
 ## Not netlisted yet
 
-Video card (it drives `VBLANK` and `VBUSY` to the I/O board), inter-board connector pinout, power distribution.
+Video card (it drives `VBLANK` and `VBUSY` to the I/O board and adds its taps on the I/O bus), power distribution.

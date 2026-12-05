@@ -19,6 +19,7 @@ class Chip:
         self.units = []         # unit index -> label or None
         self.ref = None
         self.rom = None         # ROM image name for memories
+        self.board = None       # board key when several boards are built into one design (Design.board)
 
     def pin_net(self):
         """{pin number: net} for every connected pin."""
@@ -37,6 +38,7 @@ class Design:
         self.externals = {}               # net -> description (driven from outside the board)
         self._n = 0
         self.module = "misc"
+        self.board = None                 # set when several boards share one design: packing stays per board
 
     # ---------------------------------------------------------------- basics
     def fresh(self, stem):
@@ -51,6 +53,7 @@ class Design:
 
     def chip(self, ptype, label, module=None, **conns):
         c = Chip(ptype, label, module or self.module)
+        c.board = self.board
         self.chips.append(c)
         for pin, net in conns.items():
             self.connect(c, pin, net)
@@ -74,7 +77,8 @@ class Design:
     def _unit(self, ptype, label, shared=None, module=None):
         """Free unit of a package: same module first, then a package in the previous or next module of
         `self.order` (neighbouring breadboards), then any partly used package of the board (stock is short:
-        fewest packages wins over short wires), else a new package."""
+        fewest packages wins over short wires), else a new package. Only packages of the same board
+        (`self.board`) are shared when several boards are built into one design."""
         module = module or self.module
         nunits = len(PARTS[ptype]["units"])
         order = getattr(self, "order", [])
@@ -84,7 +88,7 @@ class Design:
             near |= set(order[max(0, i - 1):i + 2])
         for pass_ in (lambda c: c.module == module, lambda c: c.module in near, lambda c: True):
             for c in self.chips:
-                if c.ptype != ptype or not pass_(c) or None not in c.units:
+                if c.ptype != ptype or c.board != self.board or not pass_(c) or None not in c.units:
                     continue
                 if shared is not None and getattr(c, "shared_nets", None) != shared:
                     continue
@@ -92,6 +96,7 @@ class Design:
                 c.units[k] = label
                 return c, k
         c = Chip(ptype, f"{ptype} ({module})", module)
+        c.board = self.board
         c.units = [None] * nunits
         self.chips.append(c)
         if shared is not None:
