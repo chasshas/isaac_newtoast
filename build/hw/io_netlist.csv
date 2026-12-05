@@ -1,0 +1,500 @@
+net,ref,pin,pin_name,part,function,module,breadboard
+AB0,U5,3,D0,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
+AB1,U5,4,D1,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
+AB2,U5,7,D2,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
+ALL1,U18,1,u0.A,74HC00,tone reload: divider at 255 on a tick,io_sound,BB39
+ALL1,U20,15,RCO,74HC161,tone divider bits 4-7,io_sound,BB39
+ALL1,U21,10,ENT,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+AUDIO,J2,IN,IN,HDR,LM386 amplifier module input (on the 12-01 order),io_sound,
+AUDIO,R56,2,2,R3K3,mix resistor: beeper (level into the LM386 module UNVERIFIED),io_sound,BB40
+AUDIO,R57,2,2,R3K3,mix resistor: tone (level into the LM386 module UNVERIFIED),io_sound,BB40
+AUDIO,SW1,1,1,TOGGLE,"MUTE toggle, control panel (closed = mute)",io_sound,BB40
+BUSY,U10,3,u0.Y,74HC32,STATUS b7 BUSY = TXBUSY OR VBUSY (DL-013),io_status,BB37
+BUSY,U11,9,D7,74HC574,STATUS (sampled at every step edge),io_status,BB38
+CLK,U11,11,CLK,74HC574,STATUS (sampled at every step edge),io_status,BB38
+CLK,U7,11,u1.CLK,74HC74,"TXBUSY (set by a write to ports 0-6); RXRDY (set by the ESP32, cleared at the end of a DDATA read step)",io_esp,BB37
+DB0,U11,19,Q0,74HC574,STATUS (sampled at every step edge),io_status,BB38
+DB0,U14,18,B0,74HC245,KCOL -> data bus,io_keys,BB38
+DB0,U15,18,B0,74HC245,JOY -> data bus,io_keys,BB38
+DB0,U16,18,B0,74HC245,JOY2 -> data bus,io_keys,BB39
+DB0,U17,2,D0,74HC574,KROW (keyboard row latch),io_keys,BB39
+DB0,U22,2,D0,74HC574,TONE latch (reload value N),io_sound,BB40
+DB0,U23,2,u0.D,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
+DB0,U4,3,D0,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+DB0,U6,19,Q0,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+DB1,U11,18,Q1,74HC574,STATUS (sampled at every step edge),io_status,BB38
+DB1,U14,17,B1,74HC245,KCOL -> data bus,io_keys,BB38
+DB1,U15,17,B1,74HC245,JOY -> data bus,io_keys,BB38
+DB1,U16,17,B1,74HC245,JOY2 -> data bus,io_keys,BB39
+DB1,U17,3,D1,74HC574,KROW (keyboard row latch),io_keys,BB39
+DB1,U22,3,D1,74HC574,TONE latch (reload value N),io_sound,BB40
+DB1,U4,4,D1,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+DB1,U6,18,Q1,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+DB2,U11,17,Q2,74HC574,STATUS (sampled at every step edge),io_status,BB38
+DB2,U14,16,B2,74HC245,KCOL -> data bus,io_keys,BB38
+DB2,U15,16,B2,74HC245,JOY -> data bus,io_keys,BB38
+DB2,U16,16,B2,74HC245,JOY2 -> data bus,io_keys,BB39
+DB2,U17,4,D2,74HC574,KROW (keyboard row latch),io_keys,BB39
+DB2,U22,4,D2,74HC574,TONE latch (reload value N),io_sound,BB40
+DB2,U4,7,D2,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+DB2,U6,17,Q2,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+DB3,U11,16,Q3,74HC574,STATUS (sampled at every step edge),io_status,BB38
+DB3,U14,15,B3,74HC245,KCOL -> data bus,io_keys,BB38
+DB3,U15,15,B3,74HC245,JOY -> data bus,io_keys,BB38
+DB3,U16,15,B3,74HC245,JOY2 -> data bus,io_keys,BB39
+DB3,U17,5,D3,74HC574,KROW (keyboard row latch),io_keys,BB39
+DB3,U22,5,D3,74HC574,TONE latch (reload value N),io_sound,BB40
+DB3,U4,8,D3,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+DB3,U6,16,Q3,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+DB4,U11,15,Q4,74HC574,STATUS (sampled at every step edge),io_status,BB38
+DB4,U14,14,B4,74HC245,KCOL -> data bus,io_keys,BB38
+DB4,U15,14,B4,74HC245,JOY -> data bus,io_keys,BB38
+DB4,U16,14,B4,74HC245,JOY2 -> data bus,io_keys,BB39
+DB4,U17,6,D4,74HC574,KROW (keyboard row latch),io_keys,BB39
+DB4,U22,6,D4,74HC574,TONE latch (reload value N),io_sound,BB40
+DB4,U4,13,D4,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+DB4,U6,15,Q4,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+DB5,U11,14,Q5,74HC574,STATUS (sampled at every step edge),io_status,BB38
+DB5,U14,13,B5,74HC245,KCOL -> data bus,io_keys,BB38
+DB5,U15,13,B5,74HC245,JOY -> data bus,io_keys,BB38
+DB5,U16,13,B5,74HC245,JOY2 -> data bus,io_keys,BB39
+DB5,U17,7,D5,74HC574,KROW (keyboard row latch),io_keys,BB39
+DB5,U22,7,D5,74HC574,TONE latch (reload value N),io_sound,BB40
+DB5,U4,14,D5,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+DB5,U6,14,Q5,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+DB6,U11,13,Q6,74HC574,STATUS (sampled at every step edge),io_status,BB38
+DB6,U14,12,B6,74HC245,KCOL -> data bus,io_keys,BB38
+DB6,U15,12,B6,74HC245,JOY -> data bus,io_keys,BB38
+DB6,U16,12,B6,74HC245,JOY2 -> data bus,io_keys,BB39
+DB6,U17,8,D6,74HC574,KROW (keyboard row latch),io_keys,BB39
+DB6,U22,8,D6,74HC574,TONE latch (reload value N),io_sound,BB40
+DB6,U4,17,D6,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+DB6,U6,13,Q6,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+DB7,U11,12,Q7,74HC574,STATUS (sampled at every step edge),io_status,BB38
+DB7,U14,11,B7,74HC245,KCOL -> data bus,io_keys,BB38
+DB7,U15,11,B7,74HC245,JOY -> data bus,io_keys,BB38
+DB7,U16,11,B7,74HC245,JOY2 -> data bus,io_keys,BB39
+DB7,U17,9,D7,74HC574,KROW (keyboard row latch),io_keys,BB39
+DB7,U22,9,D7,74HC574,TONE latch (reload value N),io_sound,BB40
+DB7,U4,18,D7,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+DB7,U6,12,Q7,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+DIV_RCO1,U18,2,u0.B,74HC00,tone reload: divider at 255 on a tick,io_sound,BB39
+DIV_RCO1,U19,7,ENP,74HC161,tone divider bits 0-3,io_sound,BB39
+DIV_RCO1,U20,7,ENP,74HC161,tone divider bits 4-7,io_sound,BB39
+DIV_RCO1,U21,7,ENP,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+D_RXRDY,U2,8,u2.Y,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
+D_RXRDY,U7,12,u1.D,74HC74,"TXBUSY (set by a write to ports 0-6); RXRDY (set by the ESP32, cleared at the end of a DDATA read step)",io_esp,BB37
+ERR,U11,5,D3,74HC574,STATUS (sampled at every step edge),io_status,BB38
+ERR,U9,16,B2,74HCT245,ESP32 flags -> 5 V (always enabled),io_esp,BB37
+ERR_3V,J1,ERR_3V,ERR_3V,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+ERR_3V,R29,1,1,R3K3,ERR pull-down (ESP32 absent: no error),io_esp,BB37
+ERR_3V,U9,4,A2,74HCT245,ESP32 flags -> 5 V (always enabled),io_esp,BB37
+GND,J1,GND,GND,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+GND,J2,GND,GND,HDR,LM386 amplifier module input (on the 12-01 order),io_sound,
+GND,J3,GND,GND,HDR,"piezo beeper NPN stage (on hand, DL-005)",io_sound,BB40
+GND,R14,2,2,R1K5,divider bottom: TXD0 -> ESP32,io_esp,BB36
+GND,R15,2,2,R1K5,divider bottom: TXD1 -> ESP32,io_esp,BB36
+GND,R16,2,2,R1K5,divider bottom: TXD2 -> ESP32,io_esp,BB36
+GND,R17,2,2,R1K5,divider bottom: TXD3 -> ESP32,io_esp,BB36
+GND,R18,2,2,R1K5,divider bottom: TXD4 -> ESP32,io_esp,BB36
+GND,R19,2,2,R1K5,divider bottom: TXD5 -> ESP32,io_esp,BB36
+GND,R20,2,2,R1K5,divider bottom: TXD6 -> ESP32,io_esp,BB36
+GND,R21,2,2,R1K5,divider bottom: TXD7 -> ESP32,io_esp,BB36
+GND,R22,2,2,R1K5,divider bottom: TXID0 -> ESP32,io_esp,BB36
+GND,R23,2,2,R1K5,divider bottom: TXID1 -> ESP32,io_esp,BB36
+GND,R24,2,2,R1K5,divider bottom: TXID2 -> ESP32,io_esp,BB36
+GND,R25,2,2,R1K5,divider bottom: TXBUSY -> ESP32,io_esp,BB37
+GND,R26,2,2,R1K5,divider bottom: RXRDY -> ESP32,io_esp,BB36
+GND,R27,2,2,R3K3,nTXACK pull-down (ESP32 absent: TXBUSY held clear),io_esp,BB37
+GND,R29,2,2,R3K3,ERR pull-down (ESP32 absent: no error),io_esp,BB37
+GND,R30,2,2,R3K3,RXD0 pull-down (ESP32 absent: no floating HCT input),io_esp,BB37
+GND,R31,2,2,R3K3,RXD1 pull-down (ESP32 absent: no floating HCT input),io_esp,BB37
+GND,R32,2,2,R3K3,RXD2 pull-down (ESP32 absent: no floating HCT input),io_esp,BB37
+GND,R33,2,2,R3K3,RXD3 pull-down (ESP32 absent: no floating HCT input),io_esp,BB37
+GND,R34,2,2,R3K3,RXD4 pull-down (ESP32 absent: no floating HCT input),io_esp,BB37
+GND,R35,2,2,R3K3,RXD5 pull-down (ESP32 absent: no floating HCT input),io_esp,BB37
+GND,R36,2,2,R3K3,RXD6 pull-down (ESP32 absent: no floating HCT input),io_esp,BB37
+GND,R37,2,2,R3K3,RXD7 pull-down (ESP32 absent: no floating HCT input),io_esp,BB37
+GND,SW1,2,2,TOGGLE,"MUTE toggle, control panel (closed = mute)",io_sound,BB40
+GND,U1,7,GND,74HC04,RESET inverted (flag clears); RX byte latch clock (falling edge of nRXSET),io_esp,BB36
+GND,U1,5,u2.A,74HC04,RESET inverted (flag clears); RX byte latch clock (falling edge of nRXSET),io_esp,BB36
+GND,U1,9,u3.A,74HC04,RESET inverted (flag clears); RX byte latch clock (falling edge of nRXSET),io_esp,BB36
+GND,U1,11,u4.A,74HC04,RESET inverted (flag clears); RX byte latch clock (falling edge of nRXSET),io_esp,BB36
+GND,U1,13,u5.A,74HC04,RESET inverted (flag clears); RX byte latch clock (falling edge of nRXSET),io_esp,BB36
+GND,U10,7,GND,74HC32,STATUS b7 BUSY = TXBUSY OR VBUSY (DL-013),io_status,BB37
+GND,U10,4,u1.A,74HC32,STATUS b7 BUSY = TXBUSY OR VBUSY (DL-013),io_status,BB37
+GND,U10,5,u1.B,74HC32,STATUS b7 BUSY = TXBUSY OR VBUSY (DL-013),io_status,BB37
+GND,U10,9,u2.A,74HC32,STATUS b7 BUSY = TXBUSY OR VBUSY (DL-013),io_status,BB37
+GND,U10,10,u2.B,74HC32,STATUS b7 BUSY = TXBUSY OR VBUSY (DL-013),io_status,BB37
+GND,U10,12,u3.A,74HC32,STATUS b7 BUSY = TXBUSY OR VBUSY (DL-013),io_status,BB37
+GND,U10,13,u3.B,74HC32,STATUS b7 BUSY = TXBUSY OR VBUSY (DL-013),io_status,BB37
+GND,U11,7,D5,74HC574,STATUS (sampled at every step edge),io_status,BB38
+GND,U11,8,D6,74HC574,STATUS (sampled at every step edge),io_status,BB38
+GND,U11,10,GND,74HC574,STATUS (sampled at every step edge),io_status,BB38
+GND,U12,7,GND,74HC125,keyboard row 0 driver (low or open); keyboard row 1 driver (low or open); keyboard row 2 driver (low or open); keyboard row 3 driver (low or open),io_keys,BB38
+GND,U12,2,u0.A,74HC125,keyboard row 0 driver (low or open); keyboard row 1 driver (low or open); keyboard row 2 driver (low or open); keyboard row 3 driver (low or open),io_keys,BB38
+GND,U12,5,u1.A,74HC125,keyboard row 0 driver (low or open); keyboard row 1 driver (low or open); keyboard row 2 driver (low or open); keyboard row 3 driver (low or open),io_keys,BB38
+GND,U12,9,u2.A,74HC125,keyboard row 0 driver (low or open); keyboard row 1 driver (low or open); keyboard row 2 driver (low or open); keyboard row 3 driver (low or open),io_keys,BB38
+GND,U12,12,u3.A,74HC125,keyboard row 0 driver (low or open); keyboard row 1 driver (low or open); keyboard row 2 driver (low or open); keyboard row 3 driver (low or open),io_keys,BB38
+GND,U13,7,GND,74HC125,keyboard row 4 driver (low or open); keyboard row 5 driver (low or open); keyboard row 6 driver (low or open); keyboard row 7 driver (low or open),io_keys,BB38
+GND,U13,2,u0.A,74HC125,keyboard row 4 driver (low or open); keyboard row 5 driver (low or open); keyboard row 6 driver (low or open); keyboard row 7 driver (low or open),io_keys,BB38
+GND,U13,5,u1.A,74HC125,keyboard row 4 driver (low or open); keyboard row 5 driver (low or open); keyboard row 6 driver (low or open); keyboard row 7 driver (low or open),io_keys,BB38
+GND,U13,9,u2.A,74HC125,keyboard row 4 driver (low or open); keyboard row 5 driver (low or open); keyboard row 6 driver (low or open); keyboard row 7 driver (low or open),io_keys,BB38
+GND,U13,12,u3.A,74HC125,keyboard row 4 driver (low or open); keyboard row 5 driver (low or open); keyboard row 6 driver (low or open); keyboard row 7 driver (low or open),io_keys,BB38
+GND,U14,10,GND,74HC245,KCOL -> data bus,io_keys,BB38
+GND,U15,10,GND,74HC245,JOY -> data bus,io_keys,BB38
+GND,U16,10,GND,74HC245,JOY2 -> data bus,io_keys,BB39
+GND,U17,10,GND,74HC574,KROW (keyboard row latch),io_keys,BB39
+GND,U17,1,OE,74HC574,KROW (keyboard row latch),io_keys,BB39
+GND,U18,7,GND,74HC00,tone reload: divider at 255 on a tick,io_sound,BB39
+GND,U18,4,u1.A,74HC00,tone reload: divider at 255 on a tick,io_sound,BB39
+GND,U18,5,u1.B,74HC00,tone reload: divider at 255 on a tick,io_sound,BB39
+GND,U18,9,u2.A,74HC00,tone reload: divider at 255 on a tick,io_sound,BB39
+GND,U18,10,u2.B,74HC00,tone reload: divider at 255 on a tick,io_sound,BB39
+GND,U18,12,u3.A,74HC00,tone reload: divider at 255 on a tick,io_sound,BB39
+GND,U18,13,u3.B,74HC00,tone reload: divider at 255 on a tick,io_sound,BB39
+GND,U19,8,GND,74HC161,tone divider bits 0-3,io_sound,BB39
+GND,U2,7,GND,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
+GND,U2,12,u3.A,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
+GND,U2,13,u3.B,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
+GND,U20,8,GND,74HC161,tone divider bits 4-7,io_sound,BB39
+GND,U21,3,D0,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+GND,U21,4,D1,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+GND,U21,5,D2,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+GND,U21,6,D3,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+GND,U21,8,GND,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+GND,U22,10,GND,74HC574,TONE latch (reload value N),io_sound,BB40
+GND,U22,1,OE,74HC574,TONE latch (reload value N),io_sound,BB40
+GND,U23,7,GND,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
+GND,U23,11,u1.CLK,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
+GND,U23,12,u1.D,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
+GND,U3,7,GND,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
+GND,U4,10,GND,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+GND,U5,8,D3,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
+GND,U5,13,D4,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
+GND,U5,14,D5,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
+GND,U5,17,D6,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
+GND,U5,18,D7,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
+GND,U5,10,GND,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
+GND,U6,10,GND,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+GND,U7,7,GND,74HC74,"TXBUSY (set by a write to ports 0-6); RXRDY (set by the ESP32, cleared at the end of a DDATA read step)",io_esp,BB37
+GND,U8,10,GND,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+GND,U8,19,OE,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+GND,U9,5,A3,74HCT245,ESP32 flags -> 5 V (always enabled),io_esp,BB37
+GND,U9,6,A4,74HCT245,ESP32 flags -> 5 V (always enabled),io_esp,BB37
+GND,U9,7,A5,74HCT245,ESP32 flags -> 5 V (always enabled),io_esp,BB37
+GND,U9,8,A6,74HCT245,ESP32 flags -> 5 V (always enabled),io_esp,BB37
+GND,U9,9,A7,74HCT245,ESP32 flags -> 5 V (always enabled),io_esp,BB37
+GND,U9,10,GND,74HCT245,ESP32 flags -> 5 V (always enabled),io_esp,BB37
+GND,U9,19,OE,74HCT245,ESP32 flags -> 5 V (always enabled),io_esp,BB37
+JOY2_DOWN,R52,1,1,R10K,pull-up JOY2_DOWN,io_keys,BB39
+JOY2_DOWN,U16,3,A1,74HC245,JOY2 -> data bus,io_keys,BB39
+JOY2_FIRE,R55,1,1,R10K,pull-up JOY2_FIRE,io_keys,BB39
+JOY2_FIRE,U16,6,A4,74HC245,JOY2 -> data bus,io_keys,BB39
+JOY2_LEFT,R53,1,1,R10K,pull-up JOY2_LEFT,io_keys,BB39
+JOY2_LEFT,U16,4,A2,74HC245,JOY2 -> data bus,io_keys,BB39
+JOY2_RIGHT,R54,1,1,R10K,pull-up JOY2_RIGHT,io_keys,BB39
+JOY2_RIGHT,U16,5,A3,74HC245,JOY2 -> data bus,io_keys,BB39
+JOY2_UP,R51,1,1,R10K,pull-up JOY2_UP,io_keys,BB39
+JOY2_UP,U16,2,A0,74HC245,JOY2 -> data bus,io_keys,BB39
+JOY_DOWN,R47,1,1,R10K,pull-up JOY_DOWN,io_keys,BB38
+JOY_DOWN,U15,3,A1,74HC245,JOY -> data bus,io_keys,BB38
+JOY_FIRE,R50,1,1,R10K,pull-up JOY_FIRE,io_keys,BB38
+JOY_FIRE,U15,6,A4,74HC245,JOY -> data bus,io_keys,BB38
+JOY_LEFT,R48,1,1,R10K,pull-up JOY_LEFT,io_keys,BB38
+JOY_LEFT,U15,4,A2,74HC245,JOY -> data bus,io_keys,BB38
+JOY_RIGHT,R49,1,1,R10K,pull-up JOY_RIGHT,io_keys,BB38
+JOY_RIGHT,U15,5,A3,74HC245,JOY -> data bus,io_keys,BB38
+JOY_UP,R46,1,1,R10K,pull-up JOY_UP,io_keys,BB38
+JOY_UP,U15,2,A0,74HC245,JOY -> data bus,io_keys,BB38
+KCOL0,R38,1,1,R10K,pull-up KCOL0,io_keys,BB38
+KCOL0,U14,2,A0,74HC245,KCOL -> data bus,io_keys,BB38
+KCOL1,R39,1,1,R10K,pull-up KCOL1,io_keys,BB38
+KCOL1,U14,3,A1,74HC245,KCOL -> data bus,io_keys,BB38
+KCOL2,R40,1,1,R10K,pull-up KCOL2,io_keys,BB38
+KCOL2,U14,4,A2,74HC245,KCOL -> data bus,io_keys,BB38
+KCOL3,R41,1,1,R10K,pull-up KCOL3,io_keys,BB38
+KCOL3,U14,5,A3,74HC245,KCOL -> data bus,io_keys,BB38
+KCOL4,R42,1,1,R10K,pull-up KCOL4,io_keys,BB38
+KCOL4,U14,6,A4,74HC245,KCOL -> data bus,io_keys,BB38
+KCOL5,R43,1,1,R10K,pull-up KCOL5,io_keys,BB38
+KCOL5,U14,7,A5,74HC245,KCOL -> data bus,io_keys,BB38
+KCOL6,R44,1,1,R10K,pull-up KCOL6,io_keys,BB38
+KCOL6,U14,8,A6,74HC245,KCOL -> data bus,io_keys,BB38
+KCOL7,R45,1,1,R10K,pull-up KCOL7,io_keys,BB38
+KCOL7,U14,9,A7,74HC245,KCOL -> data bus,io_keys,BB38
+KROW0,U12,3,u0.Y,74HC125,keyboard row 0 driver (low or open); keyboard row 1 driver (low or open); keyboard row 2 driver (low or open); keyboard row 3 driver (low or open),io_keys,BB38
+KROW1,U12,6,u1.Y,74HC125,keyboard row 0 driver (low or open); keyboard row 1 driver (low or open); keyboard row 2 driver (low or open); keyboard row 3 driver (low or open),io_keys,BB38
+KROW2,U12,8,u2.Y,74HC125,keyboard row 0 driver (low or open); keyboard row 1 driver (low or open); keyboard row 2 driver (low or open); keyboard row 3 driver (low or open),io_keys,BB38
+KROW3,U12,11,u3.Y,74HC125,keyboard row 0 driver (low or open); keyboard row 1 driver (low or open); keyboard row 2 driver (low or open); keyboard row 3 driver (low or open),io_keys,BB38
+KROW4,U13,3,u0.Y,74HC125,keyboard row 4 driver (low or open); keyboard row 5 driver (low or open); keyboard row 6 driver (low or open); keyboard row 7 driver (low or open),io_keys,BB38
+KROW5,U13,6,u1.Y,74HC125,keyboard row 4 driver (low or open); keyboard row 5 driver (low or open); keyboard row 6 driver (low or open); keyboard row 7 driver (low or open),io_keys,BB38
+KROW6,U13,8,u2.Y,74HC125,keyboard row 4 driver (low or open); keyboard row 5 driver (low or open); keyboard row 6 driver (low or open); keyboard row 7 driver (low or open),io_keys,BB38
+KROW7,U13,11,u3.Y,74HC125,keyboard row 4 driver (low or open); keyboard row 5 driver (low or open); keyboard row 6 driver (low or open); keyboard row 7 driver (low or open),io_keys,BB38
+KRQ0,U12,1,u0.OE,74HC125,keyboard row 0 driver (low or open); keyboard row 1 driver (low or open); keyboard row 2 driver (low or open); keyboard row 3 driver (low or open),io_keys,BB38
+KRQ0,U17,19,Q0,74HC574,KROW (keyboard row latch),io_keys,BB39
+KRQ1,U12,4,u1.OE,74HC125,keyboard row 0 driver (low or open); keyboard row 1 driver (low or open); keyboard row 2 driver (low or open); keyboard row 3 driver (low or open),io_keys,BB38
+KRQ1,U17,18,Q1,74HC574,KROW (keyboard row latch),io_keys,BB39
+KRQ2,U12,10,u2.OE,74HC125,keyboard row 0 driver (low or open); keyboard row 1 driver (low or open); keyboard row 2 driver (low or open); keyboard row 3 driver (low or open),io_keys,BB38
+KRQ2,U17,17,Q2,74HC574,KROW (keyboard row latch),io_keys,BB39
+KRQ3,U12,13,u3.OE,74HC125,keyboard row 0 driver (low or open); keyboard row 1 driver (low or open); keyboard row 2 driver (low or open); keyboard row 3 driver (low or open),io_keys,BB38
+KRQ3,U17,16,Q3,74HC574,KROW (keyboard row latch),io_keys,BB39
+KRQ4,U13,1,u0.OE,74HC125,keyboard row 4 driver (low or open); keyboard row 5 driver (low or open); keyboard row 6 driver (low or open); keyboard row 7 driver (low or open),io_keys,BB38
+KRQ4,U17,15,Q4,74HC574,KROW (keyboard row latch),io_keys,BB39
+KRQ5,U13,4,u1.OE,74HC125,keyboard row 4 driver (low or open); keyboard row 5 driver (low or open); keyboard row 6 driver (low or open); keyboard row 7 driver (low or open),io_keys,BB38
+KRQ5,U17,14,Q5,74HC574,KROW (keyboard row latch),io_keys,BB39
+KRQ6,U13,10,u2.OE,74HC125,keyboard row 4 driver (low or open); keyboard row 5 driver (low or open); keyboard row 6 driver (low or open); keyboard row 7 driver (low or open),io_keys,BB38
+KRQ6,U17,13,Q6,74HC574,KROW (keyboard row latch),io_keys,BB39
+KRQ7,U13,13,u3.OE,74HC125,keyboard row 4 driver (low or open); keyboard row 5 driver (low or open); keyboard row 6 driver (low or open); keyboard row 7 driver (low or open),io_keys,BB38
+KRQ7,U17,12,Q7,74HC574,KROW (keyboard row latch),io_keys,BB39
+LO_ALL1,U19,15,RCO,74HC161,tone divider bits 0-3,io_sound,BB39
+LO_ALL1,U20,10,ENT,74HC161,tone divider bits 4-7,io_sound,BB39
+OSC,U19,2,CLK,74HC161,tone divider bits 0-3,io_sound,BB39
+OSC,U20,2,CLK,74HC161,tone divider bits 4-7,io_sound,BB39
+OSC,U21,2,CLK,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+RESET,U1,1,u0.A,74HC04,RESET inverted (flag clears); RX byte latch clock (falling edge of nRXSET),io_esp,BB36
+RXB0,U6,2,D0,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+RXB0,U8,18,B0,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+RXB1,U6,3,D1,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+RXB1,U8,17,B1,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+RXB2,U6,4,D2,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+RXB2,U8,16,B2,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+RXB3,U6,5,D3,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+RXB3,U8,15,B3,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+RXB4,U6,6,D4,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+RXB4,U8,14,B4,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+RXB5,U6,7,D5,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+RXB5,U8,13,B5,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+RXB6,U6,8,D6,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+RXB6,U8,12,B6,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+RXB7,U6,9,D7,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+RXB7,U8,11,B7,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+RXD0,J1,RXD0,RXD0,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+RXD0,R30,1,1,R3K3,RXD0 pull-down (ESP32 absent: no floating HCT input),io_esp,BB37
+RXD0,U8,2,A0,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+RXD1,J1,RXD1,RXD1,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+RXD1,R31,1,1,R3K3,RXD1 pull-down (ESP32 absent: no floating HCT input),io_esp,BB37
+RXD1,U8,3,A1,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+RXD2,J1,RXD2,RXD2,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+RXD2,R32,1,1,R3K3,RXD2 pull-down (ESP32 absent: no floating HCT input),io_esp,BB37
+RXD2,U8,4,A2,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+RXD3,J1,RXD3,RXD3,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+RXD3,R33,1,1,R3K3,RXD3 pull-down (ESP32 absent: no floating HCT input),io_esp,BB37
+RXD3,U8,5,A3,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+RXD4,J1,RXD4,RXD4,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+RXD4,R34,1,1,R3K3,RXD4 pull-down (ESP32 absent: no floating HCT input),io_esp,BB37
+RXD4,U8,6,A4,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+RXD5,J1,RXD5,RXD5,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+RXD5,R35,1,1,R3K3,RXD5 pull-down (ESP32 absent: no floating HCT input),io_esp,BB37
+RXD5,U8,7,A5,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+RXD6,J1,RXD6,RXD6,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+RXD6,R36,1,1,R3K3,RXD6 pull-down (ESP32 absent: no floating HCT input),io_esp,BB37
+RXD6,U8,8,A6,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+RXD7,J1,RXD7,RXD7,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+RXD7,R37,1,1,R3K3,RXD7 pull-down (ESP32 absent: no floating HCT input),io_esp,BB37
+RXD7,U8,9,A7,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+RXRDY,R13,1,1,R1K,divider top: RXRDY -> ESP32,io_esp,BB36
+RXRDY,U11,3,D1,74HC574,STATUS (sampled at every step edge),io_status,BB38
+RXRDY,U2,9,u2.A,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
+RXRDY,U7,9,u1.Q,74HC74,"TXBUSY (set by a write to ports 0-6); RXRDY (set by the ESP32, cleared at the end of a DDATA read step)",io_esp,BB37
+RXRDY_ESP,J1,RXRDY_ESP,RXRDY_ESP,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+RXRDY_ESP,R13,2,2,R1K,divider top: RXRDY -> ESP32,io_esp,BB36
+RXRDY_ESP,R26,1,1,R1K5,divider bottom: RXRDY -> ESP32,io_esp,BB36
+RXSET,U1,4,u1.Y,74HC04,RESET inverted (flag clears); RX byte latch clock (falling edge of nRXSET),io_esp,BB36
+RXSET,U6,11,CLK,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+SPK,J3,IN,IN,HDR,"piezo beeper NPN stage (on hand, DL-005)",io_sound,BB40
+SPK,R56,1,1,R3K3,mix resistor: beeper (level into the LM386 module UNVERIFIED),io_sound,BB40
+SPK,U23,5,u0.Q,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
+TN0,U19,3,D0,74HC161,tone divider bits 0-3,io_sound,BB39
+TN0,U22,19,Q0,74HC574,TONE latch (reload value N),io_sound,BB40
+TN1,U19,4,D1,74HC161,tone divider bits 0-3,io_sound,BB39
+TN1,U22,18,Q1,74HC574,TONE latch (reload value N),io_sound,BB40
+TN2,U19,5,D2,74HC161,tone divider bits 0-3,io_sound,BB39
+TN2,U22,17,Q2,74HC574,TONE latch (reload value N),io_sound,BB40
+TN3,U19,6,D3,74HC161,tone divider bits 0-3,io_sound,BB39
+TN3,U22,16,Q3,74HC574,TONE latch (reload value N),io_sound,BB40
+TN4,U20,3,D0,74HC161,tone divider bits 4-7,io_sound,BB39
+TN4,U22,15,Q4,74HC574,TONE latch (reload value N),io_sound,BB40
+TN5,U20,4,D1,74HC161,tone divider bits 4-7,io_sound,BB39
+TN5,U22,14,Q5,74HC574,TONE latch (reload value N),io_sound,BB40
+TN6,U20,5,D2,74HC161,tone divider bits 4-7,io_sound,BB39
+TN6,U22,13,Q6,74HC574,TONE latch (reload value N),io_sound,BB40
+TN7,U20,6,D3,74HC161,tone divider bits 4-7,io_sound,BB39
+TN7,U22,12,Q7,74HC574,TONE latch (reload value N),io_sound,BB40
+TONE,R57,1,1,R3K3,mix resistor: tone (level into the LM386 module UNVERIFIED),io_sound,BB40
+TONE,U21,14,Q0,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+TXBUSY,R12,1,1,R1K,divider top: TXBUSY -> ESP32,io_esp,BB37
+TXBUSY,U10,1,u0.A,74HC32,STATUS b7 BUSY = TXBUSY OR VBUSY (DL-013),io_status,BB37
+TXBUSY,U11,2,D0,74HC574,STATUS (sampled at every step edge),io_status,BB38
+TXBUSY,U7,5,u0.Q,74HC74,"TXBUSY (set by a write to ports 0-6); RXRDY (set by the ESP32, cleared at the end of a DDATA read step)",io_esp,BB37
+TXBUSY_ESP,J1,TXBUSY_ESP,TXBUSY_ESP,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+TXBUSY_ESP,R12,2,2,R1K,divider top: TXBUSY -> ESP32,io_esp,BB37
+TXBUSY_ESP,R25,1,1,R1K5,divider bottom: TXBUSY -> ESP32,io_esp,BB37
+TXD0,R1,1,1,R1K,divider top: TXD0 -> ESP32,io_esp,BB36
+TXD0,U4,2,Q0,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+TXD0_ESP,J1,TXD0_ESP,TXD0_ESP,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+TXD0_ESP,R1,2,2,R1K,divider top: TXD0 -> ESP32,io_esp,BB36
+TXD0_ESP,R14,1,1,R1K5,divider bottom: TXD0 -> ESP32,io_esp,BB36
+TXD1,R2,1,1,R1K,divider top: TXD1 -> ESP32,io_esp,BB36
+TXD1,U4,5,Q1,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+TXD1_ESP,J1,TXD1_ESP,TXD1_ESP,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+TXD1_ESP,R15,1,1,R1K5,divider bottom: TXD1 -> ESP32,io_esp,BB36
+TXD1_ESP,R2,2,2,R1K,divider top: TXD1 -> ESP32,io_esp,BB36
+TXD2,R3,1,1,R1K,divider top: TXD2 -> ESP32,io_esp,BB36
+TXD2,U4,6,Q2,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+TXD2_ESP,J1,TXD2_ESP,TXD2_ESP,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+TXD2_ESP,R16,1,1,R1K5,divider bottom: TXD2 -> ESP32,io_esp,BB36
+TXD2_ESP,R3,2,2,R1K,divider top: TXD2 -> ESP32,io_esp,BB36
+TXD3,R4,1,1,R1K,divider top: TXD3 -> ESP32,io_esp,BB36
+TXD3,U4,9,Q3,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+TXD3_ESP,J1,TXD3_ESP,TXD3_ESP,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+TXD3_ESP,R17,1,1,R1K5,divider bottom: TXD3 -> ESP32,io_esp,BB36
+TXD3_ESP,R4,2,2,R1K,divider top: TXD3 -> ESP32,io_esp,BB36
+TXD4,R5,1,1,R1K,divider top: TXD4 -> ESP32,io_esp,BB36
+TXD4,U4,12,Q4,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+TXD4_ESP,J1,TXD4_ESP,TXD4_ESP,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+TXD4_ESP,R18,1,1,R1K5,divider bottom: TXD4 -> ESP32,io_esp,BB36
+TXD4_ESP,R5,2,2,R1K,divider top: TXD4 -> ESP32,io_esp,BB36
+TXD5,R6,1,1,R1K,divider top: TXD5 -> ESP32,io_esp,BB36
+TXD5,U4,15,Q5,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+TXD5_ESP,J1,TXD5_ESP,TXD5_ESP,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+TXD5_ESP,R19,1,1,R1K5,divider bottom: TXD5 -> ESP32,io_esp,BB36
+TXD5_ESP,R6,2,2,R1K,divider top: TXD5 -> ESP32,io_esp,BB36
+TXD6,R7,1,1,R1K,divider top: TXD6 -> ESP32,io_esp,BB36
+TXD6,U4,16,Q6,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+TXD6_ESP,J1,TXD6_ESP,TXD6_ESP,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+TXD6_ESP,R20,1,1,R1K5,divider bottom: TXD6 -> ESP32,io_esp,BB36
+TXD6_ESP,R7,2,2,R1K,divider top: TXD6 -> ESP32,io_esp,BB36
+TXD7,R8,1,1,R1K,divider top: TXD7 -> ESP32,io_esp,BB36
+TXD7,U4,19,Q7,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+TXD7_ESP,J1,TXD7_ESP,TXD7_ESP,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+TXD7_ESP,R21,1,1,R1K5,divider bottom: TXD7 -> ESP32,io_esp,BB36
+TXD7_ESP,R8,2,2,R1K,divider top: TXD7 -> ESP32,io_esp,BB36
+TXID0,R9,1,1,R1K,divider top: TXID0 -> ESP32,io_esp,BB36
+TXID0,U5,2,Q0,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
+TXID0_ESP,J1,TXID0_ESP,TXID0_ESP,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+TXID0_ESP,R22,1,1,R1K5,divider bottom: TXID0 -> ESP32,io_esp,BB36
+TXID0_ESP,R9,2,2,R1K,divider top: TXID0 -> ESP32,io_esp,BB36
+TXID1,R10,1,1,R1K,divider top: TXID1 -> ESP32,io_esp,BB36
+TXID1,U5,5,Q1,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
+TXID1_ESP,J1,TXID1_ESP,TXID1_ESP,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+TXID1_ESP,R10,2,2,R1K,divider top: TXID1 -> ESP32,io_esp,BB36
+TXID1_ESP,R23,1,1,R1K5,divider bottom: TXID1 -> ESP32,io_esp,BB36
+TXID2,R11,1,1,R1K,divider top: TXID2 -> ESP32,io_esp,BB36
+TXID2,U5,6,Q2,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
+TXID2_ESP,J1,TXID2_ESP,TXID2_ESP,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+TXID2_ESP,R11,2,2,R1K,divider top: TXID2 -> ESP32,io_esp,BB36
+TXID2_ESP,R24,1,1,R1K5,divider bottom: TXID2 -> ESP32,io_esp,BB36
+VBLANK,U11,4,D2,74HC574,STATUS (sampled at every step edge),io_status,BB38
+VBUSY,U10,2,u0.B,74HC32,STATUS b7 BUSY = TXBUSY OR VBUSY (DL-013),io_status,BB37
+VBUSY,U11,6,D4,74HC574,STATUS (sampled at every step edge),io_status,BB38
+VCC,R28,2,2,R3K3,nRXSET pull-up (ESP32 absent: inactive),io_esp,BB37
+VCC,R38,2,2,R10K,pull-up KCOL0,io_keys,BB38
+VCC,R39,2,2,R10K,pull-up KCOL1,io_keys,BB38
+VCC,R40,2,2,R10K,pull-up KCOL2,io_keys,BB38
+VCC,R41,2,2,R10K,pull-up KCOL3,io_keys,BB38
+VCC,R42,2,2,R10K,pull-up KCOL4,io_keys,BB38
+VCC,R43,2,2,R10K,pull-up KCOL5,io_keys,BB38
+VCC,R44,2,2,R10K,pull-up KCOL6,io_keys,BB38
+VCC,R45,2,2,R10K,pull-up KCOL7,io_keys,BB38
+VCC,R46,2,2,R10K,pull-up JOY_UP,io_keys,BB38
+VCC,R47,2,2,R10K,pull-up JOY_DOWN,io_keys,BB38
+VCC,R48,2,2,R10K,pull-up JOY_LEFT,io_keys,BB38
+VCC,R49,2,2,R10K,pull-up JOY_RIGHT,io_keys,BB38
+VCC,R50,2,2,R10K,pull-up JOY_FIRE,io_keys,BB38
+VCC,R51,2,2,R10K,pull-up JOY2_UP,io_keys,BB39
+VCC,R52,2,2,R10K,pull-up JOY2_DOWN,io_keys,BB39
+VCC,R53,2,2,R10K,pull-up JOY2_LEFT,io_keys,BB39
+VCC,R54,2,2,R10K,pull-up JOY2_RIGHT,io_keys,BB39
+VCC,R55,2,2,R10K,pull-up JOY2_FIRE,io_keys,BB39
+VCC,U1,14,VCC,74HC04,RESET inverted (flag clears); RX byte latch clock (falling edge of nRXSET),io_esp,BB36
+VCC,U10,14,VCC,74HC32,STATUS b7 BUSY = TXBUSY OR VBUSY (DL-013),io_status,BB37
+VCC,U11,20,VCC,74HC574,STATUS (sampled at every step edge),io_status,BB38
+VCC,U12,14,VCC,74HC125,keyboard row 0 driver (low or open); keyboard row 1 driver (low or open); keyboard row 2 driver (low or open); keyboard row 3 driver (low or open),io_keys,BB38
+VCC,U13,14,VCC,74HC125,keyboard row 4 driver (low or open); keyboard row 5 driver (low or open); keyboard row 6 driver (low or open); keyboard row 7 driver (low or open),io_keys,BB38
+VCC,U14,1,DIR,74HC245,KCOL -> data bus,io_keys,BB38
+VCC,U14,20,VCC,74HC245,KCOL -> data bus,io_keys,BB38
+VCC,U15,7,A5,74HC245,JOY -> data bus,io_keys,BB38
+VCC,U15,8,A6,74HC245,JOY -> data bus,io_keys,BB38
+VCC,U15,9,A7,74HC245,JOY -> data bus,io_keys,BB38
+VCC,U15,1,DIR,74HC245,JOY -> data bus,io_keys,BB38
+VCC,U15,20,VCC,74HC245,JOY -> data bus,io_keys,BB38
+VCC,U16,7,A5,74HC245,JOY2 -> data bus,io_keys,BB39
+VCC,U16,8,A6,74HC245,JOY2 -> data bus,io_keys,BB39
+VCC,U16,9,A7,74HC245,JOY2 -> data bus,io_keys,BB39
+VCC,U16,1,DIR,74HC245,JOY2 -> data bus,io_keys,BB39
+VCC,U16,20,VCC,74HC245,JOY2 -> data bus,io_keys,BB39
+VCC,U17,20,VCC,74HC574,KROW (keyboard row latch),io_keys,BB39
+VCC,U18,14,VCC,74HC00,tone reload: divider at 255 on a tick,io_sound,BB39
+VCC,U19,1,CLR,74HC161,tone divider bits 0-3,io_sound,BB39
+VCC,U19,10,ENT,74HC161,tone divider bits 0-3,io_sound,BB39
+VCC,U19,16,VCC,74HC161,tone divider bits 0-3,io_sound,BB39
+VCC,U2,14,VCC,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
+VCC,U20,1,CLR,74HC161,tone divider bits 4-7,io_sound,BB39
+VCC,U20,16,VCC,74HC161,tone divider bits 4-7,io_sound,BB39
+VCC,U21,1,CLR,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+VCC,U21,9,LOAD,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+VCC,U21,16,VCC,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+VCC,U22,20,VCC,74HC574,TONE latch (reload value N),io_sound,BB40
+VCC,U23,14,VCC,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
+VCC,U23,4,u0.PRE,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
+VCC,U23,13,u1.CLR,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
+VCC,U23,10,u1.PRE,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
+VCC,U3,14,VCC,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
+VCC,U3,13,u1.D,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
+VCC,U4,1,CLR,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+VCC,U4,20,VCC,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+VCC,U5,1,CLR,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
+VCC,U5,20,VCC,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
+VCC,U6,20,VCC,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+VCC,U7,14,VCC,74HC74,"TXBUSY (set by a write to ports 0-6); RXRDY (set by the ESP32, cleared at the end of a DDATA read step)",io_esp,BB37
+VCC,U7,2,u0.D,74HC74,"TXBUSY (set by a write to ports 0-6); RXRDY (set by the ESP32, cleared at the end of a DDATA read step)",io_esp,BB37
+VCC,U7,4,u0.PRE,74HC74,"TXBUSY (set by a write to ports 0-6); RXRDY (set by the ESP32, cleared at the end of a DDATA read step)",io_esp,BB37
+VCC,U8,1,DIR,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+VCC,U8,20,VCC,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
+VCC,U9,1,DIR,74HCT245,ESP32 flags -> 5 V (always enabled),io_esp,BB37
+VCC,U9,20,VCC,74HCT245,ESP32 flags -> 5 V (always enabled),io_esp,BB37
+nPR1,U14,19,OE,74HC245,KCOL -> data bus,io_keys,BB38
+nPR2,U15,19,OE,74HC245,JOY -> data bus,io_keys,BB38
+nPR5,U16,19,OE,74HC245,JOY2 -> data bus,io_keys,BB39
+nPR6,U2,10,u2.B,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
+nPR6,U6,1,OE,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
+nPR7,U11,1,OE,74HC574,STATUS (sampled at every step edge),io_status,BB38
+nPW0,U3,1,u0.A,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
+nPW03,U2,1,u0.A,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
+nPW03,U3,6,u0.Y,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
+nPW1,U3,2,u0.B,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
+nPW11,U23,3,u0.CLK,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
+nPW12,U22,11,CLK,74HC574,TONE latch (reload value N),io_sound,BB40
+nPW2,U3,4,u0.C,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
+nPW3,U3,5,u0.D,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
+nPW4,U3,9,u1.A,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
+nPW46,U2,2,u0.B,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
+nPW46,U3,8,u1.Y,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
+nPW5,U3,10,u1.B,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
+nPW6,U3,12,u1.C,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
+nPW8,U17,11,CLK,74HC574,KROW (keyboard row latch),io_keys,BB39
+nRELOAD,U18,3,u0.Y,74HC00,tone reload: divider at 255 on a tick,io_sound,BB39
+nRELOAD,U19,9,LOAD,74HC161,tone divider bits 0-3,io_sound,BB39
+nRELOAD,U20,9,LOAD,74HC161,tone divider bits 4-7,io_sound,BB39
+nRST_IO,U1,2,u0.Y,74HC04,RESET inverted (flag clears); RX byte latch clock (falling edge of nRXSET),io_esp,BB36
+nRST_IO,U2,5,u1.B,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
+nRST_IO,U23,1,u0.CLR,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
+nRST_IO,U7,13,u1.CLR,74HC74,"TXBUSY (set by a write to ports 0-6); RXRDY (set by the ESP32, cleared at the end of a DDATA read step)",io_esp,BB37
+nRXSET,U1,3,u1.A,74HC04,RESET inverted (flag clears); RX byte latch clock (falling edge of nRXSET),io_esp,BB36
+nRXSET,U7,10,u1.PRE,74HC74,"TXBUSY (set by a write to ports 0-6); RXRDY (set by the ESP32, cleared at the end of a DDATA read step)",io_esp,BB37
+nRXSET,U9,17,B1,74HCT245,ESP32 flags -> 5 V (always enabled),io_esp,BB37
+nRXSET_3V,J1,nRXSET_3V,nRXSET_3V,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+nRXSET_3V,R28,1,1,R3K3,nRXSET pull-up (ESP32 absent: inactive),io_esp,BB37
+nRXSET_3V,U9,3,A1,74HCT245,ESP32 flags -> 5 V (always enabled),io_esp,BB37
+nTXACK,U2,4,u1.A,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
+nTXACK,U9,18,B0,74HCT245,ESP32 flags -> 5 V (always enabled),io_esp,BB37
+nTXACK_3V,J1,nTXACK_3V,nTXACK_3V,HDR,ESP32-S3 board (GPIO assignment in the firmware; board pinout UNVERIFIED),io_esp,BB37
+nTXACK_3V,R27,1,1,R3K3,nTXACK pull-down (ESP32 absent: TXBUSY held clear),io_esp,BB37
+nTXACK_3V,U9,2,A0,74HCT245,ESP32 flags -> 5 V (always enabled),io_esp,BB37
+nTXBUSY_CLR,U2,6,u1.Y,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
+nTXBUSY_CLR,U7,1,u0.CLR,74HC74,"TXBUSY (set by a write to ports 0-6); RXRDY (set by the ESP32, cleared at the end of a DDATA read step)",io_esp,BB37
+nTXW,U2,3,u0.Y,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
+nTXW,U4,11,CLK,74HC273,ESP32 TX latch: data byte,io_esp,BB36
+nTXW,U5,11,CLK,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
+nTXW,U7,3,u0.CLK,74HC74,"TXBUSY (set by a write to ports 0-6); RXRDY (set by the ESP32, cleared at the end of a DDATA read step)",io_esp,BB37

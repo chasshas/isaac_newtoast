@@ -1,24 +1,27 @@
 # Hardware netlists (first machine, exhibition 1)
 
-Status: **PROPOSED** (CPU board DL-018, clock module and control panel DL-019). Not reviewed by the owner, not
-built. Netlisted so far: the CPU board and the clock module.
+Status: **PROPOSED** (CPU board DL-018, clock module and control panel DL-019, I/O board DL-020). Not reviewed by
+the owner, not built. Netlisted so far: the CPU board, the clock module and the I/O board.
 
 | File | Contents |
 |---|---|
 | `cpu.py` | CPU board netlist: the source of truth for its wiring. Function-level Python: chips by function, gates packed into packages automatically |
 | `clock.py` | Clock module and control panel netlist (DL-019): oscillator, 555 switch, step, instruction step, reset debounce |
+| `ioboard.py` | I/O board netlist (DL-020): ESP32 link, STATUS, keyboard, joysticks, beeper, tone generator |
 | `parts.py` | Part library: DIP pinouts (each checked against the datasheet in `tests/datasheets/`) and the logic models |
 | `netlist.py` | Netlist builder: nets, chips, gate packing, unused-input tie-off, LEDs and pull resistors, static checks |
 | `sim.py` | Delta-cycle logic simulator (zero delay per part, bus contention and undefined-value checks) |
 | `check_cpu.py` | Runs the netlist from the real microcode ROM images in lockstep with `microcode.PipeCPU` |
 | `check_clock.py` | Clock module driving the CPU board netlist: panel scenarios with bouncing buttons, glitch check, lockstep |
-| `report.py` | Writes `build/hw/<board>_wirelist.md`, `<board>_netlist.csv`, `<board>_parts.md` (cpu, clock) and `parts_summary.md` |
+| `check_io.py` | I/O board: connector names against the CPU board and clock module, the board alone (tone, flags), and a program on the CPU board netlist using every I/O port |
+| `report.py` | Writes `build/hw/<board>_wirelist.md`, `<board>_netlist.csv`, `<board>_parts.md` (cpu, clock, io) and `parts_summary.md` |
 
 ```
 python3 hardware/check_cpu.py            # full check, about 2.5 minutes
 python3 hardware/check_cpu.py --quick    # what tools/loop.sh runs, about 40 s
 python3 hardware/check_clock.py          # clock module + CPU board, about 1.5 minutes
 python3 hardware/check_clock.py --quick  # what tools/loop.sh runs, about 20 s
+python3 hardware/check_io.py             # I/O board, about 6 s (--quick: tone N = 255, 254, 240 only)
 python3 hardware/report.py               # wire lists, net lists, parts count vs the order
 ```
 
@@ -41,8 +44,8 @@ write select, R0-R3 write-clock enable) were all caught. It also checks the micr
 COND (bit 28) never set, no flag use in the step after DEST=F.
 
 Not covered: real propagation delays (that is `tests/timing_b2.py`), minimum delays and hold margins (datasheets
-give maxima only), analog effects (ringing, ground bounce, wiring capacitance), the I/O boards and the video card.
-The clock module has its own check, `check_clock.py` (below). The simulator gives every part one delta of delay, so it does check that every clock edge
+give maxima only), analog effects (ringing, ground bounce, wiring capacitance) and the video card.
+The clock module and the I/O board have their own checks, `check_clock.py` and `check_io.py` (below). The simulator gives every part one delta of delay, so it does check that every clock edge
 reaches its register through the same number of parts (see "Clocking").
 
 ## CPU board design notes
@@ -134,8 +137,30 @@ faults: six caught; removing the slow side's interlock is not (see DL-019).
 **Offered to the tone generator (PROPOSED):** `OSC` and `DIV_RCO1` (high for one oscillator period in 256), so the
 tone board needs no prescaler of its own.
 
+## I/O board (DL-020)
+
+Port devices on the CPU board's `nPW0-15` / `nPR0-7` strobes and `DB0-7` (ports from DL-007). Off-board nets are
+listed at the end of `build/hw/io_wirelist.md`.
+
+| Port | Device |
+|---|---|
+| 0x0-0x6 W | ESP32 TX latch: two 74HC273 (byte, port number from `AB2-AB0`) clocked by `nTXW` = AND of `nPW0-6`; sets TXBUSY |
+| 0x6 DDATA R | 74HC574 latched by the ESP32 (`nRXSET` falling edge, through an always-enabled 74HCT245); RXRDY set by `nRXSET`, cleared at the end of a DDATA read step |
+| 0x7 STATUS R | 74HC574 sampled at every step edge (`CLK`): b0 TXBUSY, b1 RXRDY, b2 VBLANK, b3 ERR, b4 VBUSY, b7 BUSY |
+| 0x8 KROW W | 74HC574; each bit enables a 74HC125 gate with its input tied low (row driven low or open: no row diodes) |
+| 0x9 KCOL, 0xA JOY, 0xD JOY2 R | 74HC245 each; 10k pull-ups on the columns and buttons; JOY b5-b7 read 1 |
+| 0xB SOUND W | 74HC74 (b0, cleared by RESET) |
+| 0xC TONE W | 74HC574 (N) + 8-bit reload divider (two 74HC161) clocked by `OSC`, counting on the clock module's `DIV_RCO1` (OSC / 256), reload = NAND(counter = 255, tick), output = bit 0 of a third 161; mixed with the beeper into the LM386 module, MUTE toggle |
+
+Every write lands on its latch at the rising strobe; the CPU's hold step keeps `DB` and `AB` valid a full step
+after it. ESP32 levels: 1k / 1.5k dividers out (3.0 V), 74HCT245 in; 3.3k resistors define every ESP32 line
+when the ESP32 is not plugged in (TXBUSY then never sets). `check_io.py` runs a program on the CPU board netlist
+that scans the keyboard (three keys, two in one column), reads both joysticks, writes SOUND, TONE, DCMD, DARG,
+VDATA and DDATA and reads two DDATA bytes against an ESP32 stand-in, then checks RAM, the ESP32's log and bus
+contention; the board alone checks the tone frequency for several N, the flags, RESET and the ESP32-absent case.
+Nine injected wiring faults were caught (two by the static check only). Not covered: the ESP32 firmware, analog
+levels (dividers, audio mix), metastability of the asynchronous flags.
+
 ## Not netlisted yet
 
-I/O boards (port devices on `nPR0-7` / `nPW0-15` and `DB0-7`: video port latches, ESP32
-interface, STATUS, keyboard, joysticks, sound, tone), video card, inter-board connector pinout, power
-distribution.
+Video card (it drives `VBLANK` and `VBUSY` to the I/O board), inter-board connector pinout, power distribution.

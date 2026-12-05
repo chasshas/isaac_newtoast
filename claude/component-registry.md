@@ -7,6 +7,7 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | Isaac Newtoast | — | Instruction set architecture of the first machine | rev 4, frozen 2026-12-04 (DL-007; includes DL-010..DL-016) | design (ISA frozen, hardware not built) | first machine (alias TBD) |
 | CPU board (function name, no alias) | — | CPU of the first machine: control store, sequencer, datapath, program ROM, RAM, port decode | netlist PROPOSED (DL-018) | design (netlist simulated against the microcode model, not built) | first machine (alias TBD) |
 | Clock module and control panel (function names, no alias) | — | CPU clock (4 MHz oscillator, 555 knob, glitch-free switch), RUN/STEP, step, instruction step, reset debounce | netlist PROPOSED (DL-019) | design (netlist simulated with the CPU board netlist, not built) | first machine (alias TBD) |
+| I/O board (function name, no alias) | — | Port devices: ESP32 link (TX latch, DDATA, flags), STATUS, keyboard, joysticks, beeper, tone generator | netlist PROPOSED (DL-020) | design (netlist simulated with the CPU board netlist, not built) | first machine (alias TBD) |
 | Video board (function name, no alias) | — | Discrete text-mode VGA card, port contract for exhibition 1 | contract DL-013 | design (contract fixed, hardware not built) | first machine (alias TBD) |
 
 ---
@@ -75,8 +76,26 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | Revision | Netlist PROPOSED 2026-12-05 (DL-019); 15 ICs, within the 12-01 order |
 | Status | design: netlist in `hardware/clock.py`, simulated driving the CPU board netlist with the CPU in lockstep with `microcode.PipeCPU` (`hardware/check_clock.py`); not reviewed by the owner, not built |
 | Machines | first machine (alias TBD), exhibition 1 only |
-| Interfaces (contracts) | To the CPU board: `CLK`, `RST_REQ`, `nRST_REQ`; from it: `nD_IRH` (ISTART), `RESET` (connector pinout not yet fixed). Panel lines `nBTN_RST`, `nBTN_STEP`, `nBTN_IST`, `nSW_RUN`/`nSW_STEP`, `nSW_FAST`/`nSW_SLOW` (switch to GND, 1k pull-up). Offered to the tone generator (PROPOSED): `OSC`, `DIV_RCO1` (OSC / 256 enable) |
+| Interfaces (contracts) | To the CPU board: `CLK`, `RST_REQ`, `nRST_REQ`; from it: `nD_IRH` (ISTART), `RESET` (connector pinout not yet fixed). Panel lines `nBTN_RST`, `nBTN_STEP`, `nBTN_IST`, `nSW_RUN`/`nSW_STEP`, `nSW_FAST`/`nSW_SLOW` (switch to GND, 1k pull-up). Offered to the tone generator (PROPOSED): `OSC`, `DIV_RCO1` (OSC / 256 enable), taken up by the I/O board's tone generator (DL-020, PROPOSED), which also takes `CLK` |
 | Dependencies | DL-002 (sources, ranges), DL-003 (panel), DL-004 (no LEDs on clock lines), DL-006 (instruction step), DL-008 (no NMI/IRQ buttons), DL-018 (CPU board), R3-S5 (ISTART); datasheets SN74HC74, SN74HC161 and the gate datasheets in `tests/datasheets/` |
 | Used by | first machine; wire list and parts count in `build/hw/clock_*` and `build/hw/parts_summary.md` |
 | Compatibility | Needs the CPU board reset synchronizer's /PRE on `nRST_REQ` (DL-019). No power-on reset: RESET must be pressed after power-on |
 | Notes | NE555, oscillator, switches and knob are not in the netlist (no pinout datasheet saved). Bench items in DL-019: oscillator duty and levels, NE555 output level, bounce < 16.4 ms, panel-wire capacitance |
+
+---
+
+## I/O board (function name; no alias assigned)
+
+| Field | Value |
+|---|---|
+| Alias | — (assigned by the owner only) |
+| Code | — |
+| Function | Port devices of exhibition 1 on the CPU board's port strobes: ESP32 link (ports 0-6 TX latch with port number and TXBUSY, DDATA latch with RXRDY, ERR), STATUS (sampled every step), keyboard rows and columns, JOY, JOY2, SOUND (beeper), TONE (tone generator from the clock module's `OSC` / `DIV_RCO1`), MUTE toggle |
+| Revision | Netlist PROPOSED 2026-12-06 (DL-020); 23 ICs, within the 12-01 order |
+| Status | design: netlist in `hardware/ioboard.py`, simulated alone and with the CPU board netlist (`hardware/check_io.py`); not reviewed by the owner, not built |
+| Machines | first machine (alias TBD), exhibition 1 only |
+| Interfaces (contracts) | Port map and bits: DL-007, DL-013 (unchanged). From the CPU board: `DB0-7`, `AB0-AB2`, `RESET`, `nPW0-6`, `nPW8`, `nPW11`, `nPW12`, `nPR1`, `nPR2`, `nPR5`, `nPR6`, `nPR7`; from the clock module: `CLK`, `OSC`, `DIV_RCO1`; from the video card: `VBLANK`, `VBUSY` (connector pinout not yet fixed). ESP32 side: `TXD0-7`, `TXID0-2`, `TXBUSY`, `RXRDY` out (1k / 1.5k dividers), `RXD0-7`, `nTXACK`, `nRXSET`, `ERR` in (74HCT245), with the handshake rules in DL-020. Keypad rows `KROW0-7` (driven low or open), columns `KCOL0-7`; joystick buttons to GND; `AUDIO` to the LM386 module, `SPK` to the piezo stage |
+| Dependencies | DL-002, DL-005, DL-006, DL-007, DL-013, DL-016, DL-018 (port strobes, hold step), DL-019 (`CLK`, `OSC`, `DIV_RCO1`); datasheets SN74HC21, SN74HC125, SN74HC273, SN74HCT245, SN74HC574, SN74HC245, SN74HC161, SN74HC74 and the gate datasheets in `tests/datasheets/` |
+| Used by | first machine; ESP32 firmware (not in the repo); wire list and parts count in `build/hw/io_*` and `build/hw/parts_summary.md` |
+| Compatibility | Software sees the DL-007 / DL-013 port contract unchanged; SOUND is now cleared by RESET. The TONE contract has no off value (owner decision in DL-020). Works without the ESP32 plugged in (TXBUSY never sets) |
+| Notes | Not in the netlist: ESP32-S3 board, keypads, joystick buttons, LM386 module, piezo stage. Bench items in DL-020: ESP32 input threshold vs the dividers, SO20 adapter numbering, keypad pinout, audio level |

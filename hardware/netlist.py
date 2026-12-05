@@ -118,6 +118,14 @@ class Design:
     def xor(self, a, b, out=None, label=None): return self._gate("xor", "74HC86", (a, b), out, label)
     def inv(self, a, out=None, label=None): return self._gate("inv", "74HC04", (a,), out, label)
     def nand3(self, a, b, c, out=None, label=None): return self._gate("nand3", "74HC10", (a, b, c), out, label)
+    def and4(self, a, b, c, e, out=None, label=None): return self._gate("and4", "74HC21", (a, b, c, e), out, label)
+
+    def buf125(self, oe, a, y, label=None):
+        """One 74HC125 gate: y = a while /oe = 0, high impedance while /oe = 1."""
+        c, k = self._unit("74HC125", label or y)
+        for r, net in (("OE", oe), ("A", a), ("Y", y)):
+            self.connect(c, f"u{k}.{r}", net)
+        return y
 
     def ff(self, d, clk, q=None, nq=None, clr="VCC", pre="VCC", label=None):
         c, k = self._unit("74HC74", label or q or nq)
@@ -156,10 +164,12 @@ class Design:
         return y
 
     # ---------------------------------------------------------------- passives
-    def materialize_passives(self):
+    def materialize_passives(self, sips=True):
         """LED groups (anode on the signal, cathode to a bussed 1k SIP to GND, DL-004) and pull resistors
         (bussed 10k SIPs for runs of 8 nets with the same direction in one module, single 10k otherwise; a pull
-        with another value, e.g. 1k on a panel switch line, is always a single resistor)."""
+        with another value, e.g. 1k on a panel switch line, is always a single resistor).
+        sips: True = SIPs allowed in every module; False = single resistors only (a board built after the CPU
+        board, which takes every 10k SIP of the order); a set of module names = SIPs only in those modules."""
         colour = {"R": "LED3_R", "G": "LED3_G", "Y": "LED3_Y"}
         for label, nets, col in getattr(self, "led_groups", []):
             module = self.nets[nets[0]][0][0].module if self.nets[nets[0]] else self.module
@@ -185,7 +195,8 @@ class Design:
             groups[(self._pull_module(net), direction)].append(net)
         for (module, direction), nets in sorted(groups.items()):
             rail = "VCC" if direction == "up" else "GND"
-            while len(nets) >= 6:
+            use_sip = sips if isinstance(sips, bool) else module in sips
+            while use_sip and len(nets) >= 6:
                 part, nets = nets[:8], nets[8:]
                 sip = self.chip("SIP9_10K", f"pull-{direction} {', '.join(part[:2])}...", module=module)
                 self.connect(sip, "1", rail)
@@ -203,7 +214,8 @@ class Design:
     # ---------------------------------------------------------------- finalize
     def finalize(self, order=None):
         """Tie unused inputs, connect power, number the chips (module order), run the static checks."""
-        tie = {"74HC139": {"G": "VCC"}, "74HC153": {"G": "VCC"}, "74HC74": {"CLR": "VCC", "PRE": "VCC"}}
+        tie = {"74HC139": {"G": "VCC"}, "74HC153": {"G": "VCC"}, "74HC74": {"CLR": "VCC", "PRE": "VCC"},
+               "74HC125": {"OE": "VCC"}}
         for c in self.chips:
             p = PARTS[c.ptype]
             if p.get("passive"):
@@ -223,10 +235,11 @@ class Design:
         mods = order or sorted({c.module for c in self.chips})
         key = {m: i for i, m in enumerate(mods)}
         self.chips.sort(key=lambda c: (key.get(c.module, 99), PARTS[c.ptype].get("passive", False), c.ptype))
-        n = {"U": 0, "RN": 0, "R": 0, "D": 0}
+        n = {"U": 0, "RN": 0, "R": 0, "D": 0, "SW": 0, "J": 0}
         for c in self.chips:
             pre = ("RN" if c.ptype.startswith("SIP") else "R" if c.ptype.startswith("R")
-                   else "D" if c.ptype.startswith("LED") else "U")
+                   else "D" if c.ptype.startswith("LED") else "SW" if c.ptype == "TOGGLE"
+                   else "J" if c.ptype == "HDR" else "U")
             n[pre] += 1
             c.ref = f"{pre}{n[pre]}"
         return self.check()

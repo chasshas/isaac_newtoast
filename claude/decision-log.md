@@ -951,6 +951,66 @@ After the CPU board netlist (DL-018) the owner asked to start the next netlist, 
 
 ---
 
+## DL-020 — 2026-12-06 — I/O board netlist (exhibition 1): ESP32 link, STATUS, keyboard, joysticks, beeper, tone generator
+
+**Status: PROPOSED** (owner review pending).
+
+**Components:** I/O board (function name, alias TBD: new netlist), I/O coprocessor (alias TBD: hardware side of the ESP32 link), keyboard (alias TBD), joystick panels (alias TBD), beeper (alias TBD), tone generator (alias TBD: on the I/O board, uses the DL-019 prescaler offer), clock module (alias TBD: `OSC`, `DIV_RCO1` now used), CPU board (function name: no change)
+
+### Context
+After the clock module (DL-019) the hand-over's next netlist is the I/O boards on the CPU board's port strobes (`nPW0-15`, `nPR0-7`, DL-018). The port map and bits are fixed (DL-007, DL-013); DL-002 fixes the ESP32 interface style (latches and flags, the ESP32 never in a bus cycle, dividers out, 74HCT245 in), DL-005 / DL-006 the joysticks, beeper and tone generator. A first draft was written on 2026-12-05 before DL-019 was published (its own prescaler, row diodes, DDATA driven by the HCT245, STATUS sampled when the read starts); this entry replaces it. The SN74HC21, SN74HC125, SN74HC273 and SN74HCT245 datasheets were saved to `tests/datasheets/` for it.
+
+### Decided (PROPOSED)
+
+| Item | Decision |
+|---|---|
+| Source of truth | `hardware/ioboard.py`; `hardware/check_io.py` simulates it (connector names against `cpu.py` and `clock.py`, the board alone, and with the CPU board netlist); `hardware/report.py` writes `build/hw/io_wirelist.md`, `io_netlist.csv`, `io_parts.md` and adds the board to `parts_summary.md` |
+| TX latch (ports 0-6, W) | Every write to ports 0-6 (video 0-3 included, so the ESP32 mirrors the screen, DL-004 / DL-013) is latched on the rising strobe: `nTXW` = AND of `nPW0-6` (74HC21 + 74HC08); two 74HC273 hold the byte and the port number (`AB2-AB0`); a 74HC74 sets TXBUSY. The ESP32 reads them and pulses `nTXACK` low, which clears TXBUSY (RESET clears it too) |
+| DDATA (port 6, R) | The ESP32 waits for RXRDY = 0, sets `RXD0-7`, then pulses `nRXSET` low: the falling edge latches the byte into a 74HC574 (`nRXSET` inverted to its clock), the low level sets RXRDY (74HC74 /PRE). The 574 drives the data bus on `nPR6`. RXRDY D = RXRDY AND `nPR6`, clocked by `CLK`: a DDATA read clears it at the end of that step (every port read is one microcode step, so once) |
+| STATUS (port 7, R) | 74HC574 clocked by `CLK` at every step edge, /OE = `nPR7`: b0 TXBUSY, b1 RXRDY, b2 VBLANK, b3 ERR, b4 VBUSY, b5 = b6 = 0, b7 BUSY = TXBUSY OR VBUSY (74HC32). A read returns a sample taken at least one step earlier |
+| Keyboard (ports 8 W, 9 R) | KROW 74HC574; each bit enables one 74HC125 gate whose input is tied low, so a selected row is driven low and the others are open. KCOL 74HC245 with 10k pull-ups. Two keys in one column never join a low row to a driven-high row, which the DL-002 row diodes were for |
+| Joysticks (A, D R) | One 74HC245 each, 10k pull-ups, b5-b7 tied high (DL-007) |
+| SOUND (B W) | 74HC74, D = DB0, clock `nPW11`, **cleared by RESET**; drives the piezo NPN stage (DL-005) and the audio mix |
+| TONE (C W) | 74HC574 holds N. **Uses the DL-019 offer:** two 74HC161 clocked by `OSC` count on `DIV_RCO1` (ENP; OSC / 256 = 15625 ticks/s); the high stage's RCO is "counter = 255" (ALL1); /LOAD = NAND(ALL1, `DIV_RCO1`) (74HC00), so the counter runs N..255 and reloads N; a third 161 counts once per reload (ENT = ALL1, ENP = `DIV_RCO1`) and its bit 0 is the 50 % output. f = 15625 / (2 (256 - N)) Hz as DL-006 |
+| Audio | SPK and TONE through 3.3k each into the LM386 module input; the MUTE toggle (SPDT, on the control panel) shorts that node to GND (DL-006) |
+| ESP32 levels | Out (TXD0-7, TXID0-2, TXBUSY, RXRDY): 1k / 1.5k dividers, 3.0 V at VCC 5 V. In (RXD0-7, `nTXACK`, `nRXSET`, ERR): two always-enabled 74HCT245 (VIH 2.0 V). 3.3k resistors hold `nTXACK` low, `nRXSET` high, ERR and RXD0-7 low when the ESP32 is not plugged in: TXBUSY never sets, so the machine runs (BUSY = VBUSY) without the ESP32 |
+| Connector inputs | From the CPU board: `DB0-7`, `AB0-AB2`, `RESET`, `nPW0-6`, `nPW8`, `nPW11`, `nPW12`, `nPR1`, `nPR2`, `nPR5`, `nPR6`, `nPR7`. From the clock module: `CLK`, `OSC`, `DIV_RCO1`. From the video card (not netlisted): `VBLANK`, `VBUSY`. The connector pinout is still open |
+| ESP32 firmware rules (contract) | TX: on TXBUSY = 1 read TXID0-2 and TXD0-7, then pulse `nTXACK` low (>= 25 ns). RX: only when RXRDY = 0; set RXD0-7 at least 100 ns before pulling `nRXSET` low; low >= 25 ns; the data may change after the falling edge. ERR is STATUS b3 as driven |
+
+### Deviations from earlier documents
+- **DL-002 "CPU reads come from a 74HCT245 driven by the ESP32":** the HCT245 is now an always-enabled level shifter into a 74HC574 latch, which drives the bus. Reason: the heavy-bus row for `ALU A,[IO:6]` (port -> 86 -> B latch at 150 pF) is 253/250 ns with the HCT245 (ten 74 ns at 150 pF) and 238/250 with the 574 (ten 59 ns); the ESP32 also no longer has to hold its data lines.
+- **DL-002 "ESP32 -> CPU single flags: NPN transistor stage":** the flags go through the second HCT245 (TTL input levels, no inversion, no extra parts); its five spare channels are tied low.
+- **DL-002 "CPU writes land in discrete latches (74HC574)":** the TX latch uses the two spare 74HC273 of the order (no output enable needed: the outputs always feed the dividers).
+- **DL-002 "one diode per row":** no diodes are on the 12-01 order; two 74HC125 (4 ordered, 1 planned for the video card) give the same open-row behaviour.
+- **DL-006 tone generator** ("÷256 (2×161) ... ÷2 (74HC74)"): the prescaler is the clock module's divider (DL-019 offer, -2 74HC161), and the ÷2 is a 74HC161 bit instead of a 74HC74 (a flip-flop clocked by a 161 carry sees the RCO glitch, SN74HC161 datasheet application note). The reload no longer runs through the two-stage carry chain (that path is 259/250 ns at 4 MHz, `tests/timing_b2.py` REJECTED row).
+- **SOUND cleared by RESET:** not in DL-005 / DL-007; the beeper is silent after reset. TONE has no reset (it keeps the last N).
+
+### Rationale
+- **Verified by simulation** (`hardware/check_io.py`, 2026-12-06, Linux): every connector input is a net of `cpu.py` or `clock.py`. CPU board + I/O board in one netlist, real microcode ROMs: a program scans the keyboard (three keys down, two in one column), reads JOY and JOY2, writes SOUND, TONE, DCMD, DARG, VDATA and DDATA (polling b7 BUSY), reads two DDATA bytes (polling b1 RXRDY) against an ESP32 stand-in that acks after 25 steps, sends the next byte as soon as RXRDY = 0 and changes its data lines right after each strobe; RAM results, the ESP32 log [(4, 0x42), (5, 0x17), (2, 0x99), (6, 0x66)], the latches and STATUS 0x04 at the end match, no bus contention in any settled half step, HLT after 238 steps. Board alone: ESP32 absent keeps TXBUSY clear; STATUS 0x90 with VBUSY, 0x04 with VBLANK, 0x87 after a TX write and an RX byte; RESET clears SOUND, TXBUSY, RXRDY; DDATA holds the byte after the ESP32's lines change; tone half periods exactly 256 (256 - N) oscillator periods for N = 255, 254, 240, 200, 0 (`--quick`: 255, 254, 240). Fault injection (nine wiring faults): all caught, two only by the static netlist check (an unused driven net) and one only because the miswired strobe left a connector input unconnected.
+- **Timing** (`tests/timing_b2.py`, DL-020 rows, datasheet maxima, all PASS): STATUS / DDATA read 192/250 ns; 574 port -> 86 -> B latch at 150 pF 238/250; DDATA read -> RXRDY D 179/202 (the I/O board clocks on `CLK`, up to 48 ns before the CPU's edge, so its budget is 250 - 48); port write data -> latch setup 173/202 (hold: the hold step keeps `DB` and `AB` a full step; SN74HC273 th 0, SN74HC574 th 5, SN74HC74 th 0); tone reload `DIV_RCO1` -> NAND -> /LOAD 160/250, -> ENP 146/250. KCOL / JOY / JOY2 are covered by the existing 245 port rows. Wiring delay between the boards not included.
+- **Loads and currents:** each divider draws up to 2 mA (13 dividers, 26 mA with every bit high); SN74HC273 allows 25 mA per output and 50 mA through VCC or GND (the data 273 carries 8 dividers, 16 mA). Divider output: 0.6 x VOH; SN74HC273 VOH min is 3.84 V at -4 mA and VCC 4.5 V, so the worst case at VCC 4.5 V is about 2.3 V (the divider draws only 2 mA, so this is pessimistic), about 3.0 V at 5 V. **The ESP32-S3 input threshold is not from a saved datasheet (UNVERIFIED);** if it is 0.75 x 3.3 V = 2.48 V, the low-VCC end does not meet it: 820R tops (28 left) give about 3.2 V at 5 V and 3.6 V at 5.5 V, which may exceed the ESP32 rating. Bench item.
+- **Parts:** everything on the 12-01 order, mostly spares (74HC273, 74HC21, 74HC125, 74HCT245 + SOP20 adapters, 1.5k, 3.3k). STATUS sampled on `CLK` instead of on the read select: the read path loses the 574 clock-to-output (45 ns) and uses no inverter.
+
+### Rejected alternatives
+- **Own tone prescaler** (two more 74HC161, first draft): duplicates the clock module's divider; the same reload path failed timing.
+- **DDATA straight from the 74HCT245 on the data bus** (DL-002 as written): fails the 150 pF `ALU A,[IO:6]` row by 3 ns and makes the ESP32 hold its lines until the read.
+- **RX byte latched on the rising edge of `nRXSET`:** RXRDY is set while `nRXSET` is low, before such a latch would load; the falling edge latches first.
+- **STATUS sampled when the read starts** (first draft): 223/250 ns at 50 pF, 244/250 at 150 pF.
+- **Row diodes:** not on the order.
+- **Bussed 10k SIPs for the pull-ups:** the CPU board takes all five; the I/O board uses 18 single 10k (6 left).
+
+### Parts (netlist count, I/O board only)
+23 ICs: 4 74HC574, 3 74HC245, 3 74HC161, 2 74HC273, 2 74HCT245 (SO20 on the SOP20 adapter), 2 74HC125, 2 74HC74, one each of 74HC21, 74HC00, 74HC04, 74HC08, 74HC32; 18 x 10k, 13 x 1k, 13 x 1.5k, 13 x 3.3k, MUTE toggle; 5 breadboards (BB36-BB40 in the plan). **Within the 12-01 order.** Left after the CPU board, the clock module and the I/O board (`build/hw/parts_summary.md`): **none of 74HC00, 74HC04, 74HC08, 74HC32** (nor 74HC02, 74HC151, 74HC153), 74HC245 2 (the video card plan needs about 9), 74HC10 1, 74HC86 1, 74HC138 1, 74HC139 1, 74HC157 5, 74HC161 16, 74HC574 14, 74HC74 4, 74HC125 2, 74HC21 3, 74HC273 2, 74HCT245 1.
+
+### Consequences / follow-ups
+- **Owner decisions:** (1) review DL-020; (2) the tone generator on the clock module's `OSC` / `DIV_RCO1` (takes up the DL-019 offer; the two boards then share a divider); (3) 74HC125 row drivers instead of diodes; (4) DDATA through a 574 latch and the flags through an HCT245 (DL-002 deviations); (5) SOUND cleared by RESET; (6) **the TONE contract has no "off" value** (DL-007: f = 15625 / (2 (256 - N)), so every N sounds; only MUTE silences it). `games/doom8v3` assumes 0 = silence (ASSUMED note in its source). Changing that is a port contract change (DL-010 process); (7) the glue gates are used up: the video card needs a top-up of 74HC00/04/08/32 and the 74HC245 gap (DL-018) remains.
+- **Bench items:** ESP32-S3 input threshold vs the divider (and the 820R option); SO20 adapter numbering for the 74HCT245; keypad row/column pinout (DL-002); audio level into the LM386 module (3.3k mix values UNVERIFIED); piezo NPN stage on hand.
+- **Firmware:** the ESP32 firmware must follow the handshake rules above; its GPIO assignment goes into the firmware and the connector pinout.
+- Next netlists: video card (drives `VBLANK`, `VBUSY`), inter-board connector pinout (now with the I/O inputs above).
+- Updated: `hardware/ioboard.py`, `hardware/check_io.py` (new), `hardware/parts.py` (74HC21, 74HC125, 74HC273, 74HCT245, 1.5k, 3.3k, toggle, connector), `hardware/netlist.py` (`and4`, `buf125`, `materialize_passives(sips=)`, SW / J references), `hardware/sim.py` (74HC21, 74HC125, 74HC273, 74HCT245 models), `hardware/report.py` (I/O board), `build/hw/` (generated), `tests/timing_b2.py` (DL-020 rows), `tools/loop.sh` (stage `hw_io`), `tests/datasheets/` (four TI datasheets), `hardware/README.md`, registry, README, hand-over.
+
+---
+
 ## Open items (not yet decided)
 
 - Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).

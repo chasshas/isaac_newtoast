@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Timing check, rev 4 (R2-B1, R2-B2, R3-B1, R3-S1, R3-S4, DL-011, DL-014, DL-016, DL-017, DL-018, DL-019).
+"""Timing check, rev 4 (R2-B1, R2-B2, R3-B1, R3-S1, R3-S4, DL-011, DL-014, DL-016, DL-017, DL-018, DL-019,
+DL-020).
 
 Delays: TI SN74HC family, VCC 4.5 V, -40..85 C MAX column, CL 50 pF unless a
 row says otherwise. Datasheet text in tests/datasheets/. Rows marked
@@ -259,6 +260,35 @@ SWITCH_ENABLE = [("74HC04 source -> inverted (falling edge)", 24, "sn74hc04"),
 DIVIDER_CARRY = [("161 CLK->RCO (stage 0)", 54, "sn74hc161"), ("161 ENT->RCO (stage 1)", 49, "sn74hc161"),
                  ("161 ENT->RCO (stage 2)", 49, "sn74hc161"), ("161 tsu ENP, ENT (stage 3)", 43, "sn74hc161")]
 
+# ---------------------------------------------------------------- DL-020: I/O board (hardware/ioboard.py)
+# Times from the CPU edge (CLK_SEQ). The I/O board clocks on CLK itself, which the CPU board passes through two
+# 74HC04 levels (CPU_EDGE[1:], 48 ns max) before its own edge; TI gives no minimum delays, so an I/O-board flip-flop
+# on CLK can see the end of a step up to 48 ns before the CPU does: its budget is BUDGET - 48.
+IO_CLK_BUDGET = BUDGET - sum(v for _, v, _ in CPU_EDGE[1:])
+# STATUS and DDATA are 74HC574 ports: the byte is already in the register when the read starts (STATUS sampled at
+# every step edge, DDATA latched by the ESP32's strobe), so the read is the select plus the 574 output enable.
+IO_READ_574 = IO_READ[:3] + [("574 OE->Q (ten, STATUS / DDATA)", 38, "sn74hc574"), ("574 setup (A)", 25, "sn74hc574")]
+PORT_574_TO_B_150 = IO_READ[:3] + [("574 OE->Q (ten) @150 pF", 59, "sn74hc574"), ("86 invert B", 25, "sn74hc86"),
+                                   ("574 setup (B latch)", 25, "sn74hc574")]
+# RXRDY clears at the end of a DDATA read step: D = RXRDY AND /PR6, sampled by the I/O board's CLK.
+RXRDY_CLEAR = IO_READ[:3] + [("74HC08 AND2 (RXRDY, /PR6) -> D", 25, "sn74hc08"), ("74HC74 setup (RXRDY)", 25, "sn74hc74")]
+# Port write latches (TX 273, KROW / TONE 574, SOUND 74) clock on the rising write strobe at the end of the write
+# step; their data come from the data bus (WRITE_DATA without the SRAM figure) and stay through the hold step.
+IO_WRITE_DATA = WRITE_DATA[:3] + [("273 / 574 / 74 setup (port latch)", 25, "sn74hc273")]
+# Tone divider (OSC domain, 250 ns): the clock module's DIV_RCO1 is the only timed input; ALL1 (counter = 255)
+# settles 255 oscillator periods earlier. Wiring delay between the boards not included.
+TONE_RELOAD = DIVIDER_CARRY[:2] + [("74HC00 NAND2 (ALL1, DIV_RCO1) -> /LOAD", 23, "sn74hc00"),
+                                   ("161 tsu LOAD low (tone divider)", 34, "sn74hc161")]
+TONE_ENABLE = DIVIDER_CARRY[:2] + [("161 tsu ENP (tone divider, tone output)", 43, "sn74hc161")]
+# Rejected (shown for the record): the DL-006 / first-draft structure, tick into ENT of a two-stage carry chain and
+# the reload from its last RCO through an inverter; and the DL-002 HCT245 driving the data bus for DDATA.
+TONE_RELOAD_CHAIN = DIVIDER_CARRY[:2] + [("161 ENT->RCO (divider bits 0-3)", 49, "sn74hc161"),
+                                         ("161 ENT->RCO (divider bits 4-7)", 49, "sn74hc161"),
+                                         ("74HC04 RCO -> /LOAD", 24, "sn74hc04"),
+                                         ("161 tsu LOAD low", 34, "sn74hc161")]
+HCT_DDATA_TO_B_150 = IO_READ[:3] + [("HCT245 OE->bus (ten) @150 pF", 74, "sn74hct245"), ("86 invert B", 25, "sn74hc86"),
+                                    ("574 setup (B latch)", 25, "sn74hc574")]
+
 # ---------------------------------------------------------------- heavy bus (R3-S1)
 # ~17 tri-state drivers + ~30 inputs: > 150 pF. SN74HC245 150 pF table: tpd 34, ten 67 (SCLS131F).
 ALU_TO_A_150 = ALU_TO_A_BUS[:4] + [("245 A->B tpd @150 pF", 34, "sn74hc245"), ("574 setup (A)", 25, "sn74hc574")]
@@ -408,10 +438,30 @@ def main():
     print("  assumed <= 100 pF: RC 100 ns, rise 10-90 % about 220 ns, inside the HC input transition limit")
     print("  (500 ns at 4.5 V, SN74HC74 / SN74HC161 recommended operating conditions).")
 
+    print("\n-- DL-020: I/O board (hardware/ioboard.py) --")
+    res["io_read_574"] = show("STATUS / DDATA read: port select -> 574 /OE -> A", IO_READ_574, BUDGET)
+    res["rxrdy_clear"] = show(f"DDATA read -> RXRDY D before the I/O board's CLK edge (budget {BUDGET} - 48)",
+                              RXRDY_CLEAR, IO_CLK_BUDGET)
+    res["io_write_data"] = show(f"port write: data bus -> I/O latch setup before the strobe rises (budget {BUDGET} - 48)",
+                                IO_WRITE_DATA, IO_CLK_BUDGET)
+    res["tone_reload"] = show("tone divider: DIV_RCO1 -> NAND -> 161 /LOAD (one oscillator period)", TONE_RELOAD, BUDGET)
+    res["tone_enable"] = show("tone divider: DIV_RCO1 -> 161 ENP (one oscillator period)", TONE_ENABLE, BUDGET)
+    print("REJECTED (shown for the record):")
+    show("  tone reload through the two-stage carry chain + inverter", TONE_RELOAD_CHAIN, BUDGET)
+    show("  DDATA from a 74HCT245 on the data bus -> 86 -> B latch @150 pF", HCT_DDATA_TO_B_150, BUDGET)
+    print("  Port write hold: the hold step keeps the data bus and AB0-AB2 driven a full step after the strobe rises;")
+    print("  SN74HC273 th 0 ns, SN74HC574 th 5 ns, SN74HC74 th 0 ns. RXRDY D hold: /PR6 changes only after the")
+    print("  CPU edge (two 74HC04 levels after CLK), SN74HC74 th 0 ns. KCOL / JOY / JOY2 are 74HC245 ports: rows")
+    print("  io_read and port_to_B_150pF above. ESP32 side (asynchronous, microseconds): the firmware sets RXD0-7 at")
+    print("  least 100 ns before pulling nRXSET low (SN74HCT245 tpd 28 ns + 574 tsu 25 ns; nRXSET low >= 25 ns,")
+    print("  SN74HC74 tw PRE). STATUS bits are sampled asynchronously; a read uses a sample at least one step old.")
+
     print("\n-- heavy data bus (>150 pF): required, near-zero margin --")
     res["alu_to_A_150pF"] = show("step N+1 @150 pF", ALU_TO_A_150, BUDGET)
     res["reg_to_B_150pF"] = show("register -> B latch @150 pF", REG_TO_B_150, BUDGET)
     res["port_to_B_150pF"] = show("port -> 86 -> B latch @150 pF (DL-016)", PORT_TO_B_150, BUDGET)
+    res["port_574_to_B_150pF"] = show("574 port (STATUS / DDATA) -> 86 -> B latch @150 pF (DL-020)",
+                                      PORT_574_TO_B_150, BUDGET)
     print("\nAll rows from saved datasheets (tests/datasheets/). SRAM figures are 0..70 C (commercial part).")
     print("Breadboard wiring capacitance is not included. The bench clock sweep decides.")
     bad = [k for k, v in res.items() if not v]
