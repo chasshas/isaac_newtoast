@@ -1011,6 +1011,57 @@ After the clock module (DL-019) the hand-over's next netlist is the I/O boards o
 
 ---
 
+## DL-021 — 2026-12-06 — Inter-board connector pinout (exhibition 1): clock link, clock-to-I/O link, I/O bus
+
+**Status: PROPOSED** (owner review pending).
+
+**Components:** inter-board bus/connector (alias TBD: new), CPU board (function name: tap pins only, no wiring change), clock module and control panel (function names: no change), I/O board (function name: no change), video board (alias TBD: its pins on the I/O bus are reserved, not designed)
+
+### Context
+DL-002 asked to "fix the inter-module bus pinout", DL-008 to reserve IRQ and NMI pins on it, and DL-018, DL-019 and DL-020 each left their connector "pinout not yet fixed". The three netlisted boards so far met only by net name in the paired simulations (`check_clock.py`, `check_io.py`). The 12-01 order has no pin headers or ribbon cable for the boards: inter-board wiring is the jumper wire kits (OR0014) and the 0.6 mm solid wire. The owner asked to start this netlist on 2026-12-06 ("yes" to the proposed next step). No ISA, microcode, port map or board wiring change.
+
+### Decided (PROPOSED)
+
+| Item | Decision |
+|---|---|
+| Source of truth | `hardware/connectors.py` (pin tables); `hardware/check_connectors.py` checks them against the board netlists (`tools/loop.sh` stage `hw_conn`); `hardware/report.py` writes `build/hw/connectors.md` (pinout and the tap pin of every wire on each board) |
+| Connectors | Three, named by function (no aliases or codes): **clock link** (CPU board <-> clock module, 8 pins), **clock-to-I/O link** (clock module -> I/O board, 7 pins), **I/O bus** (CPU board -> I/O board and video card, 50 pins) |
+| Clock link | 1 GND, 2 CLK, 3 GND, 4 RST_REQ, 5 nRST_REQ, 6 nD_IRH, 7 RESET, 8 GND. CLK, RST_REQ, nRST_REQ from the clock module; nD_IRH (ISTART), RESET from the CPU board (DL-019) |
+| Clock-to-I/O link | 1 GND, 2 CLK, 3 GND, 4 OSC, 5 GND, 6 DIV_RCO1, 7 GND, all from the clock module. **CLK goes from the clock module straight to the I/O board**, not from the CPU board's distribution buffers: the DL-020 timing rows already assume the I/O board clocks up to 48 ns before the CPU's internal edge |
+| I/O bus | 1 GND, 2-9 DB0-7, 10 GND, 11-13 AB0-2, 14 RESET, 15 GND, 16-19 nPW0-3, 20 GND, 21-24 nPW4-7, 25 GND, 26-29 nPW8-11, 30 GND, 31-34 nPW12-15, 35 GND, 36-39 nPR0-3, 40 GND, 41-44 nPR4-7, 45 GND, 46 VBLANK, 47 VBUSY, 48 nIRQ (reserved), 49 nNMI (reserved), 50 GND. Everything from the CPU board except VBLANK and VBUSY (video card -> I/O board, DL-013) and DB0-7 (three-state, read back from the port devices) |
+| Unused strobes | All 16 write strobes and 8 read selects are on the bus, used or not (nPW7, 9, 10, 13, 14, 15 and nPR0, 3, 4 have no load on the I/O board), so a later port device, such as phase 2's +0x0F IRQ_ACK (nPW15), needs no new pin. Only AB0-AB2 are carried (port number for the ESP32 TX latch, DL-020) |
+| IRQ, NMI | Pins 48 and 49 reserved for phase 2 (DL-008); names PROPOSED, level and polarity decided in phase 2; no net on any board in exhibition 1 |
+| GND pins | At most 8 signals between two GND pins; the 4 MHz lines (CLK, OSC) have a GND pin on both sides; each group of four write strobes (edge-triggered: a rising edge clocks a latch) has its own GND pin |
+| Build (exhibition 1) | Every pin is one jumper wire between the tap pins of the two boards (`build/hw/connectors.md`: on each board, the pin of that net on the breadboard nearest to the connector's place). A GND pin is a wire between the two boards' GND rails, bundled with the signals next to it. A pin with no load on the far board is not wired but keeps its number, so a later header or ribbon cable follows the same pinout. Wires: clock link 8, clock-to-I/O link 7, I/O bus 37 between the CPU board and the I/O board |
+| Places | Clock link at CPU BB1 (clock distribution) and the clock module's gate (BB35); clock-to-I/O link at BB33 (divider) and the I/O board's STATUS breadboard (BB37); I/O bus at CPU BB30 (port decode) and the I/O board's BB36 (ESP32 latches). Breadboard numbers from the generated plan (`*_parts.md`) |
+| Power | VCC and the GND trunk come from the power distribution board, not from these connectors |
+| Video card | Its pins (DB0-7, nPW0-3, RESET and others it may need from the bus; VBLANK and VBUSY out) are fixed by this pinout; its taps are added when the card is netlisted |
+
+### Deviations from earlier documents
+- **`hardware/netlist.py`:** when several boards are built into one design, gates are packed only into packages of the same board (`Design.board`). The per-board netlists are unchanged (every chip has board `None`; `build/hw/*_netlist.csv` regenerated with identical content). The paired simulations `check_clock.py` and `check_io.py` still let a later board fill a partly used package of an earlier one (logic identical, package assignment differs from the built boards); not changed here.
+
+### Rationale
+- **Verified** (`hardware/check_connectors.py`, 2026-12-06, Linux): the CPU board, clock module and I/O board built into one netlist; 33 nets are on two or more boards and each is on a connector that joins those boards; every connector net is driven on its driver board only (DB0-7 three-state; OSC from the oscillator can, which is not in the netlist), no netlisted board drives VBLANK or VBUSY; the static check of the three-board netlist leaves only VBLANK and VBUSY (video card) without a driver. Five injected faults were caught: nRST_REQ and OSC left off their connectors, VBLANK given the CPU board as driver, an I/O net renamed to a clock-module net (false connection by name), the GND pin before CLK removed. The fault run also found a bug in the check itself (the GND test wrapped round to the last pin), fixed before this entry.
+- **Direct wires instead of headers:** no headers or ribbon on the order, and a breadboard column takes a jumper wire as easily as a chip pin. Numbered pins keep a header possible later without a contract change.
+- **CLK star from the clock module:** the I/O board is not behind the CPU board's distribution delay, as the DL-020 rows assume; the CPU board's CLK stays one short wire to BB1 (DL-019).
+- **Not included: wiring capacitance and delay.** The data bus rows at 150 pF already have margins of +1 to +12 ns (`tests/timing_b2.py`: step N+1 249/250, register -> B 245/250, port -> 86 -> B 246/250, 574 port -> B 238/250), and the I/O bus adds a wire on each DB line to the I/O board (and later the video card). The ISTART path has +16 ns (DL-019) across the clock link. Jumper wire capacitance per metre is not from a datasheet (UNVERIFIED); keep the I/O board next to CPU BB30-BB31 and the clock module next to BB1, and run the bench clock sweep with all boards attached.
+- **RESET tap:** the nearest CPU board pin of RESET to BB30 is on BB5 (pipeline register /OE): one long wire. On the I/O board RESET only drives asynchronous clears (SOUND, TXBUSY, RXRDY), held for whole steps while the button is down.
+
+### Rejected alternatives
+- **Pin headers and Dupont ribbon cables:** not on the order; can follow later with the same pin numbers.
+- **CLK to the I/O board from the CPU board's distribution:** later edge, against the DL-020 timing assumption.
+- **Only the strobes in use on the I/O bus:** a later port device would change the bus contract.
+- **VBLANK and VBUSY on a separate video-to-I/O link:** one more connector; the I/O bus already runs past both boards.
+
+### Consequences / follow-ups
+- **Owner decisions:** (1) review DL-021; (2) direct jumper wires for exhibition 1 (or buy headers / ribbon); (3) the full strobe set on the I/O bus; (4) CLK to the I/O board straight from the clock module; (5) names of the reserved pins (nIRQ, nNMI).
+- **Bench items:** data bus edges and levels with the I/O board attached (logic analyzer), the clock sweep with all boards attached, ground bounce on the write strobes.
+- **Video card:** its netlist adds its taps on the I/O bus (and adds the video card to `hardware/check_connectors.py`).
+- Next netlists: video card (drives `VBLANK`, `VBUSY`); power distribution.
+- Updated: `hardware/connectors.py` (new), `hardware/check_connectors.py` (new), `hardware/netlist.py` (`Design.board`), `hardware/report.py` (`connectors.md`), `build/hw/connectors.md` (generated), `tools/loop.sh` (stage `hw_conn`), `hardware/README.md`, registry, README, hand-over.
+
+---
+
 ## Open items (not yet decided)
 
 - Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).
@@ -1018,7 +1069,7 @@ After the clock module (DL-019) the hand-over's next netlist is the I/O boards o
 - ~~**Port write strobe vs address change (found 2026-12-03, owner decision needed).** Stores that switch the address source in the write step: pointer stores `ST [p]` / `[p+]`, `ST r,[p]` / `[p+]` (0x52, 0x53, 0x58, 0x59) and SP pushes (0x19 CALL p, 0x1A CALLP, 0x60 PUSH r, 0x62 PUSH A, 0x64 PUSHF, 0x66 PUSH p, 0xFE BRK, interrupt entry). The second-half write strobe (R3-S3) needs the port write select settled by 125 ns; with the address valid at 103 ns, the modelled I/O-hole decode (3 gate levels, 69 ns) and the port 138 (39 ns) it settles at 211 ns (`tests/timing_b2.py`, report-only row, −86 ns). Two consequences: a pointer store into 0xFF00–0xFF1F gets a late, short strobe; and during the address change of *any* such store the hole decode can glitch (several address bits change at once, e.g. code at 0x7Fxx storing to 0xFF20), and a phase-qualified strobe passes the glitch, so a port (e.g. VDATA with auto-increment) could see a spurious write. `[IO:k]` stores have a setup step and pass (90/125 ns). Measured: no pointer store into the port range in doom8, doom8v3 or the snake loop. Options: (w1) address-setup step for the four pointer stores (4 -> 5 steps; +1.42 % clock steps in doom8, +1.21 % in doom8v3), which leaves the push glitch risk; (w2) hardware requirement: qualify port write strobes also with the pre-decoded `ADDR=IO` enable (valid 45 ns after the edge, stable for the step), so only `[IO:k]` stores can write a port; no step cost, removes the glitch risk for pushes too, but pointer stores into 0xFF00–0xFF1F no longer reach a port (spec change: freeze note 11, emulator, `ST [X]` behaviour); (w3) both. Not caused by DL-014.~~ **Resolved by DL-015 (option w2).**
 - ~~ISA: Isaac Newtoast rev 4 is a freeze candidate (alignment, opcode map, addressing modes, instruction-start bit all specified; register shifts added by DL-010, memory ALU forms, TFA/TAF, ST r,[p], LD r,[IO:k] added by DL-011; ALU A,[IO:k], ST F / LD F added by DL-012; LD r,[p] / [p+], TSTV [IO:k] by DL-014; port writes only from [IO:k] by DL-015; ports only through [IO:k] with the port select from IRL and the pointer and [IO:k] setup steps removed by DL-016); owner sign-off and DL-007 pending (DL-009). Changes after the freeze follow DL-010.~~ **Resolved by DL-007 (rev 4 frozen 2026-12-04).**
 - ~~Memory map, including vector locations and IO_BASE (proposed in Isaac Newtoast rev 4; logged with DL-007).~~ **Resolved by DL-007.**
-- Interrupt sources, IRQ acknowledge format and bus pins for phase 2 (DL-008 reserves them).
+- Interrupt sources and IRQ acknowledge format for phase 2 (DL-008; bus pins 48 nIRQ and 49 nNMI reserved by DL-021).
 - Program delivery: monitor, loader and RAM program format (needed by NTF and the games; DL-002 storage commands).
 - ALU implementation (adder + logic recommended over ROM ALU; 74181 is obsolete).
 - Storage command set and block size (DL-002).
