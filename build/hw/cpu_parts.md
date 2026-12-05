@@ -2,9 +2,9 @@
 
 Netlist: 131 ICs, 228 passives, 32 breadboards (plan below). Order figures: `docs/order-2026-12-01.csv` (qty_ordered). The owner's decision of 2026-12-03 to buy 74HC245 x10 more is recorded in `isaac_newtoast_isa_rev3_decisions.md`; whether it was bought is not recorded, so it is NOT counted here.
 
-Only the CPU board is netlisted. The video card, I/O ports (keyboard, joysticks, sound, tone, ESP32 interface) and the clock module also draw on the same stock: "left" is what remains for them. The order notes reserve: 74HC245 +9 video +1 joystick 2, 74HC157 +4 palette, 74HC139 video write-target select, 74HC161 +5 video +4 tone, 74HC574 +6 video +1 tone, 74HC11/74HC21 video timing.
+"left" below is the order minus this board only; `parts_summary.md` subtracts every netlisted board.
 
-| part | CPU board | ordered | left for the rest | order note |
+| part | CPU board | ordered | ordered minus this board | order note |
 |---|---|---|---|---|
 | 74HC00 | 5 | 7 | 2 | Glue |
 | 74HC02 | 3 | 3 | 0 | Z flag |

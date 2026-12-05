@@ -32,6 +32,7 @@ class Design:
         self.chips = []
         self.nets = defaultdict(list)     # net -> [(chip, pin name)]
         self.pulls = {}                   # net -> "up" / "down"
+        self.pull_ohms = {}               # net -> resistor value when not the default 10k
         self.notes = defaultdict(list)    # net -> notes
         self.externals = {}               # net -> description (driven from outside the board)
         self._n = 0
@@ -59,8 +60,10 @@ class Design:
         for i, n in enumerate(nets):
             self.connect(chip, f"{prefix}{i}", n)
 
-    def pull(self, net, direction, note=""):
+    def pull(self, net, direction, note="", ohms=10_000):
         self.pulls[net] = direction
+        if ohms != 10_000:
+            self.pull_ohms[net] = ohms
         if note:
             self.notes[net].append(note)
 
@@ -155,7 +158,8 @@ class Design:
     # ---------------------------------------------------------------- passives
     def materialize_passives(self):
         """LED groups (anode on the signal, cathode to a bussed 1k SIP to GND, DL-004) and pull resistors
-        (bussed 10k SIPs for runs of 8 nets with the same direction in one module, single 10k otherwise)."""
+        (bussed 10k SIPs for runs of 8 nets with the same direction in one module, single 10k otherwise; a pull
+        with another value, e.g. 1k on a panel switch line, is always a single resistor)."""
         colour = {"R": "LED3_R", "G": "LED3_G", "Y": "LED3_Y"}
         for label, nets, col in getattr(self, "led_groups", []):
             module = self.nets[nets[0]][0][0].module if self.nets[nets[0]] else self.module
@@ -170,10 +174,15 @@ class Design:
                     self.connect(led, "2", cath)
                     self.connect(sip, str(2 + j), cath)
         groups = defaultdict(list)
+        single = {1_000: "R1K", 10_000: "R10K"}
         for net, direction in self.pulls.items():
-            drv = [c for c, p in self.nets[net] if not PARTS[c.ptype].get("passive")]
-            module = drv[0].module if drv else self.module
-            groups[(module, direction)].append(net)
+            if net in self.pull_ohms:
+                r = self.chip(single[self.pull_ohms[net]], f"pull-{direction} {net}",
+                              module=self._pull_module(net))
+                self.connect(r, "1", net)
+                self.connect(r, "2", "VCC" if direction == "up" else "GND")
+                continue
+            groups[(self._pull_module(net), direction)].append(net)
         for (module, direction), nets in sorted(groups.items()):
             rail = "VCC" if direction == "up" else "GND"
             while len(nets) >= 6:
@@ -186,6 +195,10 @@ class Design:
                 r = self.chip("R10K", f"pull-{direction} {net}", module=module)
                 self.connect(r, "1", net)
                 self.connect(r, "2", rail)
+
+    def _pull_module(self, net):
+        drv = [c for c, p in self.nets[net] if not PARTS[c.ptype].get("passive")]
+        return drv[0].module if drv else self.module
 
     # ---------------------------------------------------------------- finalize
     def finalize(self, order=None):

@@ -890,6 +890,67 @@ Revision 1 of the netlist (139 ICs) was short against the 12-01 order for the CP
 
 ---
 
+## DL-019 — 2026-12-05 — Clock module and control panel netlist (exhibition 1); reset asserted through the synchronizer's /PRE
+
+**Status: PROPOSED** (owner review pending).
+
+**Components:** clock module (alias TBD), control panel (alias TBD), CPU board (function name, alias TBD: reset synchronizer changed), tone generator (alias TBD: optional prescaler offer)
+
+### Context
+After the CPU board netlist (DL-018) the owner asked to start the next netlist, the clock module and control panel (hand-over §6 "Next netlists": oscillator, 555, step, instruction step from `nD_IRH`, reset debounce). Earlier decisions fix the outline: DL-002 (4 MHz oscillator for FAST, NE555 with the knob in two ranges for SLOW, single step, glitch-free source switching with two 74HC74), DL-003 (panel on the 120 x 180 protoboard), DL-004 (no LEDs on clock lines), DL-006 (instruction-step button gating the clock until the next instruction boundary), R3-S5 (ISTART = the DEST=IR_H decoder line, active in fetch step 0), DL-008 (no interrupt hardware: the NMI and IRQ buttons of the order are not wired). After the CPU board, little glue logic is left (`build/hw/parts_summary.md`), and the owner wants to buy only what is really needed (DL-018). `tests/datasheets/` has no SN74HC14 and no NE555 datasheet, so neither a Schmitt-trigger debounce nor the 555 pinout can be checked here.
+
+### Decided (PROPOSED)
+
+| Item | Decision |
+|---|---|
+| Source of truth | `hardware/clock.py` is the clock module wiring; `hardware/check_clock.py` simulates it driving the CPU board netlist; `hardware/report.py` writes `build/hw/clock_wirelist.md`, `clock_netlist.csv`, `clock_parts.md` and `parts_summary.md` (all netlisted boards vs the order) |
+| Sources | FAST: the 4 MHz can oscillator (`OSC`). Jumper option: 2 MHz from divider bit 0 (exact 50 % duty) for the bench clock sweep. SLOW: NE555 astable, R1 1k, R2 = 1k + RV24 1M (wiper tied to one end), C = 10 nF fixed plus 1 uF switched in parallel by the RANGE toggle: about 72 Hz-48 kHz and 0.72-480 Hz (DL-002 formula). The capacitor is added in parallel instead of switched over, so the 555 never runs without a capacitor while the toggle is between its contacts |
+| Source switch | Glitch-free 2:1 switch: per side two 74HC74 clocked on the falling edge of that side's own source; a side is enabled only when the other is off; `TB = NAND(NAND(OSC, FEN), NAND(CK555, SEN))`. FAST is used in the FAST position and **always in STEP mode** (a step press never waits for a slow 555 period); SLOW only in SLOW + RUN |
+| Clock gate | `CLK = TB OR /EN`; EN (step pulse OR IRUN) comes from flip-flops on the rising edge of TB and settles while TB is still high. CLK has no short pulse, every run starts and ends on a whole step, and **a stopped CPU has CLK high** (first half of a step: no write strobe active; the LEDs show the state after the edge) |
+| Panel (DL-003 protoboard) | Toggles: RUN/STEP, FAST/SLOW (SPDT, common to GND, both throws used, so no inverter), RANGE (1 uF on/off). Buttons: STEP, INSTRUCTION STEP, RESET (tact, to GND). Knob: RV24 1M. NMI and IRQ buttons: not wired (DL-008). Mute toggle: belongs to the tone generator |
+| STEP | One clock period per press: the debounced level is edge-detected in the TB domain (two flip-flops); the pulse is one TB period long |
+| INSTRUCTION STEP, RUN -> STEP | `IRUN` next = RUN position OR instruction-step pulse OR RESET OR (IRUN AND `/D_IRH` high). The clock module samples ISTART at the edge that ends the step, so the CPU **stops in fetch step 1** of the next instruction: IR_H holds the opcode about to run, the registers show the previous instruction's result. Switching RUN -> STEP finishes the current instruction the same way. Pressed in FETCH0 (only after single steps), it runs one step to fetch step 1 of the same instruction. A halted CPU never reaches FETCH0, so on HLT the clock keeps running until RESET (HLT ends only by reset in exhibition 1 anyway) |
+| Debounce | Buttons are sampled by 74HC74s at `DCLK` = OSC / 65536 = 61 Hz (16.4 ms), from a 16-bit 74HC161 divider of the oscillator; a sample in the bounce reads either level, so each press gives one clean change if the bounce is shorter than 16.4 ms. No 74HC14 and no RC. Toggles are not sampled: their bounce only pauses or prolongs a run, and the switch and IRUN synchronize them |
+| Panel lines | Switch to GND, **1k pull-up** on the clock breadboard (rising edge within the HC input transition limit, see Rationale), 5 mA per closed contact; the two SPDT toggles always have one throw closed (10 mA) |
+| Reset (CPU board change) | The debounced button drives the CPU reset synchronizer's D (`RST_REQ`) **and its /PRE (`nRST_REQ`, new connector signal)**: RESET asserts at once, also with the clock stopped or at 0.7 Hz, and releases just after a clock edge (first step a full FETCH0, as before). RESET sets IRUN, so the clock runs out of reset by itself; in STEP mode the CPU then stops in fetch step 1 of the instruction at 0x0000. A reset during a write step can cut that write short and corrupt the byte; RAM is otherwise kept across reset |
+| Power-on reset | None: press RESET after power-on (until then the CPU runs from random state and can write RAM and ports). A power-on reset needs a Schmitt input (74HC14, 3 on the order) plus an RC; it waits for the SN74HC14 datasheet in `tests/datasheets/` |
+| Tone generator (offer) | `OSC` and `DIV_RCO1` (high for one oscillator period in 256) are brought out, so the tone board can clock its divider from OSC with `DIV_RCO1` as count enable instead of its own two 74HC161 (DL-006). PROPOSED to whoever designs the tone board |
+| LEDs | None on the clock module (DL-004: none on clock lines; stock left: 0 yellow, 1 red, 2 green) |
+| Connector to the CPU board | `CLK`, `RST_REQ`, `nRST_REQ` out; `nD_IRH` (ISTART), `RESET` in; GND. Place the clock breadboards next to CPU BB1 (clock distribution) with a short CLK wire |
+
+### Deviations from earlier documents
+- **CPU board reset synchronizer** (DL-018, `hardware/cpu.py`): /PRE was tied high; it now takes `nRST_REQ`. Asynchronous assertion, synchronous release. Affected and updated: `hardware/cpu.py`, `hardware/check_cpu.py` (drives `nRST_REQ`), `hardware/README.md`, `SEQUENCER.md` §4, the CPU wire list. Microcode, ISA and programs unaffected.
+- **Debounce:** the CPU netlist comment and the order note ("74HC14: reset / debounce") assumed RC + 74HC14; the sampling debounce uses no 74HC14 (3 left unused).
+- **DL-006 "one 74HC74 half gates the clock until the next instruction boundary":** the instruction step uses an IRUN flip-flop plus a two-flip-flop edge detector, and the boundary is fetch step 1 (the step after ISTART), because ISTART is only seen at the edge that ends fetch step 0.
+
+### Rationale
+- **Verified by simulation** (`hardware/check_clock.py`, 2026-12-05, macOS; combined netlist of the CPU board and the clock module, CPU in lockstep with `microcode.PipeCPU` from every reset release; time compressed: debounce clock divider bit 3, bounce 3 us, 555 at about 330 kHz): RUN FAST runs `cpu_selftest` to its pass halt (4,587 steps); STEP mode: reset ends in fetch step 1 at 0x0000 with one step, RESET asserts with the clock stopped, 25 bouncing STEP presses give one step each, 25 INSTRUCTION STEP presses each stop in fetch step 1; RUN -> STEP six times, each stopped in fetch step 1, then resumed, `cpu_selftest` passes; RUN at SLOW with three FAST/SLOW round trips (one with the toggle between its contacts for 20 us, several 555 periods) and a reset in the middle, `cpu_selftest` passes after it; one run with the real 61 Hz debounce clock and 5 ms of bounce: one step per press. In every run no CLK or TB pulse is shorter than half an oscillator period, no bus contention after reset. Fault injection (seven wiring faults): six caught by the simulation (IRUN clocked on the wrong edge, step pulse held to the next debounce sample, ISTART from the wrong decoder line, fast-side synchronizer on the rising edge, no RESET term in IRUN, CPU /PRE not connected); one not caught: removing the slow side's interlock, because the fast side drops out within two oscillator periods while the 555 is low, so the overlap never produces a short pulse. The interlock stays in the design.
+- **Timing** (`tests/timing_b2.py`, DL-019 rows, datasheet maxima, all PASS): clock gate /EN settled while TB is high 94/125 ns; CPU edge -> ISTART -> IRUN D 234/250 ns; CPU edge -> RESET -> IRUN D 237/250 ns; switch enable settled while its source is low 68/125 ns; divider carry chain 195/250 ns. SN74HC74 and SN74HC161 fclock max 25 MHz at 4.5 V. Wiring delay between the boards is not included (16 ns margin on the ISTART path).
+- **1k pull-ups:** SN74HC74 / SN74HC161 allow 500 ns input transition at 4.5 V. With 1k and an assumed panel-wire capacitance of at most 100 pF (UNVERIFIED), RC = 100 ns and the 10-90 % rise is about 220 ns; with 10k it would be about 2.2 us.
+- **Sampling debounce:** uses parts with saved datasheets (74HC161, 74HC74) and stock that is left; no analog tuning; one divider serves all three buttons.
+- **CLK high when stopped:** in the first half of a step no write strobe is active (they are second-half only, R3-S3), so a stopped CPU holds no RAM or port write.
+- **STEP mode on the oscillator:** at 0.7 Hz a press shorter than a 555 period would be missed, and every step would wait up to 1.4 s.
+- **Fetch step 1 as the stop point:** it uses the ISTART line decided in R3-S5 and needs no new CPU signal.
+
+### Rejected alternatives
+- **RC + 74HC14 debounce:** no SN74HC14 datasheet saved; RC values tuned by hand.
+- **Stopping in FETCH0** by sampling `END_EFF` instead of ISTART: a new connector signal against the decided ISTART.
+- **CLK low when stopped:** holds the second-half write strobes active for as long as the CPU is stopped.
+- **Synchronous-only reset:** a press is missed when the clock is stopped, and at 0.7 Hz unless held for more than a period.
+- **Switching the 555 between the two capacitors:** while the toggle is between its contacts the 555 has no capacitor and runs far above 48 kHz, into the CPU.
+- **3.125 MHz (25 MHz / 8) as the fallback FAST clock:** needs the spare 25 MHz oscillator; the 2 MHz jumper covers the bench sweep for now.
+
+### Parts (netlist count, clock module only)
+15 ICs: 6 74HC74, 4 74HC161, one each of 74HC00, 74HC04, 74HC08, 74HC10, 74HC32; 7 1k pull-ups; 3 breadboards (BB33-BB35 in the plan). Not in the netlist: NE555, the 4 MHz oscillator, RV24 1M and knob, 2 x 1k (555), 10 nF, 1 uF, 3 tact switches, 3 toggles. **Within the 12-01 order.** Left after the CPU board and the clock module (`build/hw/parts_summary.md`): 74HC00 1, 74HC04 1, 74HC08 1, 74HC10 1, 74HC32 1, 74HC86 1, 74HC74 6, 74HC161 19, 74HC138 1, 74HC139 1, 74HC157 5, 74HC574 18, 74HC193 2, 74HC283 2; none of 74HC02, 74HC151, 74HC153. 74HC14 (3) unused.
+
+### Consequences / follow-ups
+- **Owner decisions:** (1) review DL-019; (2) the CPU board reset change (/PRE); (3) stop point fetch step 1; (4) STEP mode always on the oscillator; (5) no power-on reset for now, or save the SN74HC14 datasheet and add RC + 74HC14; (6) the prescaler offer to the tone generator.
+- **Bench items:** oscillator duty cycle and output level (every half-step row assumes 125 ns); NE555 output high level against HC VIH 3.15 V and its edge rate (no NE555 datasheet saved; if low, a pull-up on the output); contact bounce shorter than 16.4 ms; panel-wire capacitance; CLK wire between the boards; the 555 range and knob end points.
+- Next netlists: I/O boards on the port strobes, inter-board connector pinout (with the five clock signals above), video card, tone generator.
+- Updated: `hardware/clock.py`, `hardware/check_clock.py` (new), `hardware/cpu.py`, `hardware/check_cpu.py`, `hardware/netlist.py` (1k pull-ups), `hardware/parts.py` (R1K), `hardware/sim.py` (net traces), `hardware/report.py` (per-board outputs, `parts_summary.md`), `build/hw/` (generated), `tests/timing_b2.py` (DL-019 rows), `tools/loop.sh` (stage `hw_clock`), `SEQUENCER.md` (§4 reset, §6 ISTART), `hardware/README.md`, registry, README, hand-over.
+
+---
+
 ## Open items (not yet decided)
 
 - Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).

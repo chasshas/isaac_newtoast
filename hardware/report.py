@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Build outputs from the CPU board netlist (hardware/cpu.py) into build/hw/:
+"""Build outputs from the netlists into build/hw/, for each board (<b> = cpu: hardware/cpu.py, clock:
+hardware/clock.py):
 
-- cpu_wirelist.md   per module: breadboard, chip, pin by pin: net and where else the net goes
-- cpu_netlist.csv   one row per pin: net, ref, pin number, pin name, part, function, module, breadboard
-- cpu_parts.md      parts count vs the 12-01 order (docs/order-2026-12-01.csv), breadboard plan
+- <b>_wirelist.md   per module: breadboard, chip, pin by pin: net and where else the net goes; off-board nets
+- <b>_netlist.csv   one row per pin: net, ref, pin number, pin name, part, function, module, breadboard
+- <b>_parts.md      parts count vs the 12-01 order (docs/order-2026-12-01.csv), breadboard plan
+- parts_summary.md  every netlisted board together vs the order: what is left for the boards not netlisted yet
 
     python3 hardware/report.py
 """
@@ -16,7 +18,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
-from cpu import design, MODULES  # noqa: E402
+import clock  # noqa: E402
+import cpu  # noqa: E402
 from parts import PARTS, pin_names  # noqa: E402
 
 OUT = ROOT / "build" / "hw"
@@ -29,11 +32,15 @@ ORDER_ITEM = {
     "74HC161": "74HC161 (DIP)", "74HC193": "74HC193N (DIP)", "74HC245": "74HC245 (DIP)", "74HC283": "74HC283N (DIP)",
     "74HC574": "74HC574 (DIP)", "SST39SF010A": "SST39SF010A-55-4C-NHE (PLCC32)",
     "CS18LV02565": "CS18LV02565PCR70 (DIP28 32Kx8 70ns)", "SIP9_10K": "SIP 9x103J 10k", "SIP9_1K": "SIP 9x102J 1k",
-    "R10K": "Resistor 1/4W 5% 10k", "LED3_R": "LED 3mm red (3R4HT)", "LED3_G": "LED 3mm green (3G4HT)",
+    "R10K": "Resistor 1/4W 5% 10k", "R1K": "Resistor 1/4W 5% 1k", "LED3_R": "LED 3mm red (3R4HT)", "LED3_G": "LED 3mm green (3G4HT)",
     "LED3_Y": "LED 3mm yellow (3Y4HT)",
 }
 BB_COLUMNS = 63          # MB-102 830-point breadboard: 63 columns per half (datasheet not saved: UNVERIFIED)
 BB_USABLE = 56           # leave room at the ends for the bus and power jumpers
+
+# board key, design function, module order, title, source file
+BOARDS = [("cpu", cpu.design, cpu.MODULES, "CPU board", "hardware/cpu.py", False),
+          ("clock", clock.design, clock.MODULES, "Clock module and control panel", "hardware/clock.py", True)]
 
 
 def is_ic(c):
@@ -47,22 +54,30 @@ def function(c):
     return c.label
 
 
-def plan_breadboards(d):
+def plan_breadboards(d, modules, offset=0, pack=False):
     """Assign ICs to breadboards in module order: DIP-n takes n/2 columns + 2 for spacing; each LED group of
-    8 (+ SIP) is assumed on the same board, 10 columns on the other half. A starting proposal for the build."""
+    8 (+ SIP) is assumed on the same board, 10 columns on the other half. A starting proposal for the build.
+    Boards are numbered from offset + 1 (machine-wide numbering). pack: fill a board across module boundaries
+    (small boards), else each module starts a new breadboard."""
     boards = []
-    for m in MODULES:
+    cur, used = [], 0
+    for m in modules:
         chips = [c for c in d.chips if c.module == m and is_ic(c)]
-        cur, used = [], 0
+        if not pack and cur:
+            boards.append((m_prev, cur))
+            cur, used = [], 0
+        m_prev = m
         for c in chips:
             w = PARTS[c.ptype]["npins"] // 2 + 2
             if cur and used + w > BB_USABLE:
                 boards.append((m, cur)); cur, used = [], 0
             cur.append(c); used += w
-        if cur:
-            boards.append((m, cur))
+    if cur:
+        boards.append((m_prev, cur))
+    if pack:      # a packed board is named after every module on it
+        boards = [(" + ".join(dict.fromkeys(c.module for c in chips)), chips) for _, chips in boards]
     where = {}
-    for i, (m, chips) in enumerate(boards, 1):
+    for i, (m, chips) in enumerate(boards, offset + 1):
         for c in chips:
             where[c.ref] = f"BB{i}"
     for c in d.chips:      # passives go with the board of the chip they connect to
@@ -80,17 +95,18 @@ def order_lines():
     return {r["item"]: r for r in rows}
 
 
-def main():
+def board(key, design, modules, title, source, bb_offset=0, pack=False):
+    """Write the three files of one board. Returns (design, parts Counter, breadboards used, problems)."""
     d, problems = design()
     if problems:
-        print("static check failed:", *problems, sep="\n  ")
-        return 1
+        print(f"{title}: static check failed:", *problems, sep="\n  ")
+        return d, Counter(), 0, problems
     OUT.mkdir(parents=True, exist_ok=True)
-    boards, where = plan_breadboards(d)
+    boards, where = plan_breadboards(d, modules, bb_offset, pack)
     ref_of = {id(c): c.ref for c in d.chips}
 
     # ---------------------------------------------------------------- net list
-    with open(OUT / "cpu_netlist.csv", "w", newline="", encoding="utf-8") as fh:
+    with open(OUT / f"{key}_netlist.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["net", "ref", "pin", "pin_name", "part", "function", "module", "breadboard"])
         for net in sorted(d.nets, key=str):
@@ -99,13 +115,13 @@ def main():
                 w.writerow([net, c.ref, num, pin, c.ptype, function(c), c.module, where.get(c.ref, "")])
 
     # ---------------------------------------------------------------- wire list
-    L = ["# CPU board wire list (generated by hardware/report.py from hardware/cpu.py; do not edit)", "",
-         "Status: PROPOSED netlist, simulated against the microcode model (`python3 hardware/check_cpu.py`), "
+    L = [f"# {title} wire list (generated by hardware/report.py from {source}; do not edit)", "",
+         f"Status: PROPOSED netlist, simulated (`python3 hardware/check_{key}.py`), "
          "not reviewed by the owner, not built. Pin numbers: DIP packages, from the datasheets in "
          "`tests/datasheets/`. Every IC also gets VCC, GND and a 0.1 uF capacitor next to its VCC pin.", "",
          "Columns: pin, pin name, net, other pins on the net (ref.pin). Unused inputs are tied to GND "
          "(or VCC for an active-low enable of an unused 139/153 half); unused outputs stay open.", ""]
-    for i, (m, chips) in enumerate(boards, 1):
+    for i, (m, chips) in enumerate(boards, bb_offset + 1):
         L.append(f"## BB{i} ({m})")
         L.append("")
         for c in chips:
@@ -129,6 +145,15 @@ def main():
                 pull = f" (pull-{d.pulls[net]})" if net in d.pulls else ""
                 L.append(f"| {num} | {nm} | {net}{pull} | {', '.join(others[:12])}{' ...' if len(others) > 12 else ''} |")
             L.append("")
+    ext = sorted(n for n in d.externals if n in d.nets)
+    L += ["## Off-board connections", "",
+          "Nets that leave this board (connectors, panel, parts not in this netlist). Pins: ref.pin on this board.", "",
+          "| net | what | pins on this board |", "|---|---|---|"]
+    for n in ext:
+        pins = [f"{x.ref}.{({v: k for k, v in pin_names(x.ptype).items()}.get(p, p) if is_ic(x) else p)}"
+                for x, p in d.nets[n]]
+        L.append(f"| {n} | {d.externals[n]} | {', '.join(pins[:10])}{' ...' if len(pins) > 10 else ''} |")
+    L.append("")
     passives = [c for c in d.chips if not is_ic(c)]
     L.append("## Passives (LEDs, SIP resistor networks, pull resistors)")
     L.append("")
@@ -137,22 +162,20 @@ def main():
     for c in passives:
         conns = ", ".join(f"{p}: {n}" for p, n in sorted(c.conn.items(), key=lambda x: int(x[0])))
         L.append(f"| {c.ref} | {c.ptype} | {c.label} | {where.get(c.ref, '')} | {conns} |")
-    (OUT / "cpu_wirelist.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    (OUT / f"{key}_wirelist.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
     # ---------------------------------------------------------------- parts vs order
     need = Counter(c.ptype for c in d.chips)
     ics = sum(1 for c in d.chips if is_ic(c))
     orders = order_lines()
-    P = ["# CPU board parts count vs the 12-01 order (generated by hardware/report.py; do not edit)", "",
+    P = [f"# {title} parts count vs the 12-01 order (generated by hardware/report.py; do not edit)", "",
          f"Netlist: {ics} ICs, {len(passives)} passives, {len(boards)} breadboards (plan below). "
          "Order figures: `docs/order-2026-12-01.csv` (qty_ordered). The owner's decision of 2026-12-03 to buy "
          "74HC245 x10 more is recorded in `isaac_newtoast_isa_rev3_decisions.md`; whether it was bought is not "
          "recorded, so it is NOT counted here.", "",
-         "Only the CPU board is netlisted. The video card, I/O ports (keyboard, joysticks, sound, tone, ESP32 "
-         "interface) and the clock module also draw on the same stock: \"left\" is what remains for them. "
-         "The order notes reserve: 74HC245 +9 video +1 joystick 2, 74HC157 +4 palette, 74HC139 video write-target "
-         "select, 74HC161 +5 video +4 tone, 74HC574 +6 video +1 tone, 74HC11/74HC21 video timing.", "",
-         "| part | CPU board | ordered | left for the rest | order note |", "|---|---|---|---|---|"]
+         f"\"left\" below is the order minus this board only; `parts_summary.md` subtracts every netlisted "
+         "board.", "",
+         f"| part | {title} | ordered | ordered minus this board | order note |", "|---|---|---|---|---|"]
     for pt in sorted(need, key=lambda p: (not is_ic(next(c for c in d.chips if c.ptype == p)), p)):
         item = ORDER_ITEM.get(pt)
         r = orders.get(item, {})
@@ -172,7 +195,7 @@ def main():
           f"Columns per board assumed {BB_USABLE} of {BB_COLUMNS} (MB-102 figure not from a saved datasheet: "
           "UNVERIFIED); a DIP-n takes n/2 + 2 columns. LED groups sit on the same board as their chip.", "",
           "| board | module | chips |", "|---|---|---|"]
-    for i, (m, chips) in enumerate(boards, 1):
+    for i, (m, chips) in enumerate(boards, bb_offset + 1):
         P.append(f"| BB{i} | {m} | " + ", ".join(f"{c.ref} {c.ptype} ({function(c)[:40]})" for c in chips) + " |")
     # fan-out
     fo = d.fanout()
@@ -181,14 +204,62 @@ def main():
           "Each HC input is a capacitive load; see R3-S1 (150 pF rows in `tests/timing_b2.py`).", "",
           "| net | inputs |", "|---|---|"]
     P += [f"| {n} | {k} |" for n, k in heavy]
-    (OUT / "cpu_parts.md").write_text("\n".join(P) + "\n", encoding="utf-8")
-    print(f"wrote {OUT.relative_to(ROOT)}/cpu_wirelist.md, cpu_netlist.csv, cpu_parts.md "
+    (OUT / f"{key}_parts.md").write_text("\n".join(P) + "\n", encoding="utf-8")
+    print(f"wrote {OUT.relative_to(ROOT)}/{key}_wirelist.md, {key}_netlist.csv, {key}_parts.md "
           f"({ics} ICs, {len(boards)} breadboards)")
-    short = [(pt, need[pt], int(orders[ORDER_ITEM[pt]]["qty_ordered"])) for pt in need
-             if pt in ORDER_ITEM and ORDER_ITEM[pt] in orders and int(orders[ORDER_ITEM[pt]]["qty_ordered"]) < need[pt]]
-    for pt, n, q in short:
-        print(f"  SHORT: {pt} CPU board needs {n}, ordered {q}")
-    return 0
+    need["0.1 uF decoupling"] = ics
+    return d, need, len(boards), []
+
+
+def summary(results):
+    """parts_summary.md: every netlisted board vs the order."""
+    orders = order_lines()
+    keys = [k for k, *_ in BOARDS]
+    titles = [t for _, _, _, t, _, _ in BOARDS]
+    parts = sorted({p for _, need, _ in results for p in need} - {"0.1 uF decoupling"},
+                   key=lambda p: (p not in PARTS or bool(PARTS[p].get("passive")), p))
+    extra = {"0.1 uF decoupling": "Mono cap 0.1uF 50V", "breadboard MB-102": "Breadboard 830-pin MB-102",
+             "100 uF per breadboard": "Electrolytic 16V 100uF 105C 5x12"}
+    S = ["# Parts used by the netlisted boards vs the 12-01 order (generated by hardware/report.py; do not edit)", "",
+         "Boards netlisted: " + ", ".join(f"{t} (`{k}_parts.md`)" for k, t in zip(keys, titles)) + ". "
+         "\"left\" is what remains for the boards not netlisted yet (I/O boards, video card, tone generator). "
+         "The owner's decision of 2026-12-03 to buy 74HC245 x10 more is NOT counted (not recorded as bought). "
+         "Parts on the order that no netlist uses yet (74HC14, 74HC125, 74HC273, 74HC11, 74HC21, 74HC165, 74HC595, "
+         "NE555, oscillators, switches, ...) are not listed.", "",
+         "| part | " + " | ".join(titles) + " | total | ordered | left | order note |",
+         "|---|" + "---|" * len(titles) + "---|---|---|---|"]
+    bb = [n for _, _, n in results]
+    for pt in parts + list(extra):
+        if pt in extra:
+            per = [need.get("0.1 uF decoupling", 0) for _, need, _ in results] if pt == "0.1 uF decoupling" else bb
+            item = extra[pt]
+        else:
+            per = [need.get(pt, 0) for _, need, _ in results]
+            item = ORDER_ITEM.get(pt)
+        r = orders.get(item, {})
+        q = int(r["qty_ordered"]) if r else 0
+        left = q - sum(per)
+        flag = " **SHORT**" if left < 0 else ""
+        S.append(f"| {pt} | " + " | ".join(str(x) for x in per) + f" | {sum(per)} | {q} | {left}{flag} | "
+                 f"{(r.get('purpose_notes', '') or '')[:60]} |")
+    (OUT / "parts_summary.md").write_text("\n".join(S) + "\n", encoding="utf-8")
+    print(f"wrote {OUT.relative_to(ROOT)}/parts_summary.md")
+    orders_ = {p: int(orders[ORDER_ITEM[p]]["qty_ordered"]) for p in parts if p in ORDER_ITEM and ORDER_ITEM[p] in orders}
+    for p, q in orders_.items():
+        tot = sum(need.get(p, 0) for _, need, _ in results)
+        if tot > q:
+            print(f"  SHORT: {p} netlisted boards need {tot}, ordered {q}")
+
+
+def main():
+    results, off, bad = [], 0, 0
+    for key, des, mods, title, src, pack in BOARDS:
+        d, need, nbb, probs = board(key, des, mods, title, src, bb_offset=off, pack=pack)
+        off += nbb
+        bad += bool(probs)
+        results.append((key, need, nbb))
+    summary(results)
+    return bad
 
 
 if __name__ == "__main__":

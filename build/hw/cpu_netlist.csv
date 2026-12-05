@@ -2317,7 +2317,6 @@ VCC,U29,1,DIR,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
 VCC,U29,20,VCC,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
 VCC,U3,14,VCC,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
 VCC,U3,1,u0.CLR,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
-VCC,U3,4,u0.PRE,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
 VCC,U3,13,u1.CLR,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
 VCC,U3,10,u1.PRE,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
 VCC,U30,20,VCC,74HC574,IR_H (opcode),ir,BB8
@@ -2854,6 +2853,7 @@ nRESET,U109,1,CLR,74HC161,PC bits 8-11,pc,BB26
 nRESET,U110,1,CLR,74HC161,PC bits 12-15,pc,BB26
 nRESET,U3,6,u0.nQ,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
 nRESET,U86,1,u0.CLR,74HC74,I flag (cleared by reset),flags,BB20
+nRST_REQ,U3,4,u0.PRE,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
 nSEQ1,U15,7,ENP,74HC161,step counter (next step),seq,BB4
 nSEQ1,U15,10,ENT,74HC161,step counter (next step),seq,BB4
 nSEQ1,U2,13,u3.B,74HC08,clock distribution 1 (true); clock distribution 2 (true); ADDR pre-decode: PC on at END_EFF (FETCH0); SEQ = END,clock,BB1

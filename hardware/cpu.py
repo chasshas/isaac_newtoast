@@ -6,7 +6,8 @@ microcode pipeline model and `python3 hardware/report.py` for the wire lists and
 Spec followed: SEQUENCER.md (sections 1-9), DL-004 (LEDs), DL-007 (memory and port map), DL-008 (no
 interrupt hardware), DL-015/DL-016 (port select), DL-017 (step-1 decode), isaac_newtoast_isa_rev3_decisions.md
 (R2-B1 A loads from the bus, R2-B2 delayed Z, R3-B1 pre-decoded ADDR, tWR hold step), DL-018 (this netlist,
-revision 2: fits the 12-01 order without a top-up, timing fixes).
+revision 2: fits the 12-01 order without a top-up, timing fixes), DL-019 (reset asserted through the
+synchronizer's /PRE from the clock module, hardware/clock.py).
 Status: PROPOSED (not reviewed by the owner, not built).
 
 Clocking (one step = one clock period, step boundary = rising edge of CLK, first half CLK = 1):
@@ -46,8 +47,10 @@ def build():
 
     # ================================================================ clock and reset
     d.module = "clock"
-    d.external("CLK", "master clock from the clock module (4 MHz oscillator / 555 knob / step), 50 % duty")
-    d.external("RST_REQ", "reset request, active high, from the debounced reset button (74HC14 + RC)")
+    d.external("CLK", "master clock from the clock module (hardware/clock.py, DL-019): 4 MHz oscillator / 555 knob / "
+                      "step; held high when stopped")
+    d.external("RST_REQ", "reset request, active high, from the clock module (debounced reset button, DL-019)")
+    d.external("nRST_REQ", "reset request, active low, from the clock module: /PRE of the synchronizer (DL-019)")
     for k in (1, 2):
         d.and_("CLK", V, out=f"CLKD{k}", label=f"clock distribution {k} (true)")
     for k in (1, 2, 3):
@@ -55,8 +58,9 @@ def build():
     d.inv("nCLKD1", out="CLK_SEQ", label="clock: pipeline register, step counter")
     d.inv("nCLKD1", out="CLK_PC", label="clock: PC, Z_LOAD_D, F_LOAD_D, reset sync")
     d.inv("nCLKD2", out="CLK_PTR", label="clock: X, Y pointers")
-    # reset synchronizer: RESET changes just after a rising edge, so the first step after reset is a full step
-    d.ff("RST_REQ", "CLK_PC", q="RESET", nq="nRESET", label="reset synchronizer")
+    # reset synchronizer (DL-019): RESET asserts at once through /PRE (also with the clock stopped or slow) and
+    # releases just after a rising edge, so the first step after reset is a full FETCH0 step
+    d.ff("RST_REQ", "CLK_PC", q="RESET", nq="nRESET", pre="nRST_REQ", label="reset synchronizer")
 
     # ================================================================ control store and sequencer
     d.module = "seq"

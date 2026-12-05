@@ -86,6 +86,7 @@ PARTS = {
     "SIP9_10K": dict(npins=9, desc="SIP 9x103J 10k bussed (pin 1 common)", passive=True),
     "SIP9_1K": dict(npins=9, desc="SIP 9x102J 1k bussed (pin 1 common)", passive=True),
     "R10K": dict(npins=2, desc="resistor 10k 1/4 W", passive=True),
+    "R1K": dict(npins=2, desc="resistor 1k 1/4 W", passive=True),
     "LED3_R": dict(npins=2, desc="LED 3 mm red (pin 1 anode, pin 2 cathode)", passive=True),
     "LED3_G": dict(npins=2, desc="LED 3 mm green (pin 1 anode, pin 2 cathode)", passive=True),
     "LED3_Y": dict(npins=2, desc="LED 3 mm yellow (pin 1 anode, pin 2 cathode)", passive=True),
