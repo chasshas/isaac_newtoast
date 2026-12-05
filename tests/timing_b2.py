@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Timing check, rev 4 (R2-B1, R2-B2, R3-B1, R3-S1, R3-S4, DL-011, DL-014, DL-016, DL-017).
+"""Timing check, rev 4 (R2-B1, R2-B2, R3-B1, R3-S1, R3-S4, DL-011, DL-014, DL-016, DL-017, DL-018).
 
 Delays: TI SN74HC family, VCC 4.5 V, -40..85 C MAX column, CL 50 pF unless a
 row says otherwise. Datasheet text in tests/datasheets/. Rows marked
@@ -8,6 +8,10 @@ Phase rule (rev 4, 2026-12-03): data-bus source enables (BUS decode, register
 read select) are NOT phase-gated; they drive for the whole step. Write strobes
 (WE, port strobes), counter clocks and register load clocks ARE qualified
 with the second half of the step.
+DL-018 (2026-12-05): rows follow the CPU board netlist (hardware/cpu.py) where it differs from the earlier
+block-level model: C flag through COUT AND + 74HC151, flags after DEST=F through the result latch, RAM /CE tied
+low with A15 in the /OE and /WE gates, X/Y address enables one OR gate after the pipeline, pre-decoded pipeline
+bits forced by END_EFF, step-1 next-step logic as built.
 Exit 1 if a required path fails.
 """
 import json
@@ -36,9 +40,11 @@ SHIFT_BUS = [("574 CLK->Q (pipeline BUS field)", 45, "sn74hc574"), ("138 A->Y (B
 # ---------------------------------------------------------------- flags (R3-S4)
 # N is taken from bus bit 7, so it is the ALU->bus path, with setup into the 74
 N_FROM_BUS = ALU_TO_A_BUS[:-1] + [("74HC74 setup (N)", 25, "sn74hc74")]
+# DL-018 netlist: logic ops clear C (COUT AND add-select), then the 74HC151 C-source select (SEC 1, carry, A0,
+# CLC 0; after DEST=F the result latch, delayed one step), straight into the 74 D input.
 C_PATH = [("574 CLK->Q (B latch)", 45, "sn74hc574"), ("283 An/Bn->COUT (low)", 49, "cd74hc283"),
-          ("283 CIN->COUT (high)", 49, "cd74hc283"), ("153 C-source select (COUT/A0/bus/0)", 38, "sn74hc153"),
-          ("74HC74 setup (C)", 25, "sn74hc74")]
+          ("283 CIN->COUT (high)", 49, "cd74hc283"), ("74HC08 AND (COUT AND add-select)", 25, "sn74hc08"),
+          ("151 D->Y (C-source select)", 49, "sn74hc151"), ("74HC74 setup (C)", 25, "sn74hc74")]
 Z_NEXT = [("574 CLK->Q (result latch)", 45, "sn74hc574"), ("74HC02 NOR2", 23, "sn74hc02"),
           ("74HC00 NAND2", 23, "sn74hc00"), ("74HC02 NOR2", 23, "sn74hc02"),
           ("157 Z input select A/B->Y", 38, "sn74hc157"),
@@ -51,9 +57,13 @@ Z_NEXT = [("574 CLK->Q (result latch)", 45, "sn74hc574"), ("74HC02 NOR2", 23, "s
 # (the instruction's low byte, static since the fetch); no address-bus I/O-hole decode.
 ADDR_VALID = [("574 CLK->Q (pre-decoded ADDR enables)", 45, "sn74hc574"),
               ("245 OE->address bus (ten)", 58, "sn74hc245")]
-RAM_READ = ADDR_VALID + [("74HC00 as inverter, RAM /CE", 23, "sn74hc00"),
-                         ("CS18LV02565-70 tACE (CE valid -> data)", 70, "cs18lv02565"),
+# DL-018 netlist: RAM /CE is tied low; RAM /OE = NAND3(MEMRD, NOT PORT, A15). After an address-source change
+# the A15 term is the late one: address valid + NAND3 + tOE (177) is later than address valid + tAA (173).
+RAM_READ = ADDR_VALID + [("74HC10 NAND3 (A15) -> RAM /OE (RAM /CE tied low, DL-018)", 24, "sn74hc10"),
+                         ("CS18LV02565-70 tOE (OE valid -> data)", 50, "cs18lv02565"),
                          ("574 setup (destination)", 25, "sn74hc574")]
+RAM_READ_TAA = ADDR_VALID + [("CS18LV02565-70 tAA (address -> data)", 70, "cs18lv02565"),
+                             ("574 setup (destination)", 25, "sn74hc574")]
 FLASH_READ = ADDR_VALID + [("SST39SF010A-55 TAA", 55, "sst39sf010a"),
                            ("574 setup (destination)", 25, "sn74hc574")]
 # DL-016 port qualifier: the 574 holding the pre-decoded ADDR enables gives /ADDR_IO (active low, it also drives
@@ -74,13 +84,12 @@ ALU_MEM_4STEP_150 = ([ADDR_VALID[0], ("245 OE->address bus (ten) @150 pF", 67, "
                      + ALU_MEM_4STEP[2:])
 # 5-step form (used): ADDR=PTR in a setup step, so address and RAM /CE (tACE) settle a full step before the
 # read step. In the read step only BUS=MEM -> RAM /OE -> tOE counts.
-# /OE gating model (R3-B1 fix 2, DL-016): RAM /OE = /MEMRD OR PORT.
-# The BUS 138 gives /MEMRD active low; with only 74HC00/02 (saved datasheets) that is two gate levels:
-# NOR2(/MEMRD, PORT) = OE (active high), then a 74HC00 inverter. PORT settles at 68 ns, before /MEMRD (90 ns).
+# /OE gating (DL-018 netlist): RAM /OE = NAND3(MEMRD, NOT PORT, A15), MEMRD = NOT /MEMRD (74HC04).
+# PORT settles at 68 ns and NOT PORT at 92 ns, before MEMRD (114 ns).
 ALU_MEM_5STEP = [("574 CLK->Q (pipeline BUS field)", 45, "sn74hc574"),
                  ("138 A->Y (BUS decode, /MEMRD)", 45, "sn74hc138"),
-                 ("74HC02 NOR2 (/MEMRD, I/O hole) -> OE", 23, "sn74hc02"),
-                 ("74HC00 as inverter -> RAM /OE", 23, "sn74hc00"),
+                 ("74HC04 /MEMRD -> MEMRD", 24, "sn74hc04"),
+                 ("74HC10 NAND3 -> RAM /OE", 24, "sn74hc10"),
                  ("CS18LV02565-70 tOE (OE valid -> data)", 50, "cs18lv02565"),
                  ("86 invert B", 25, "sn74hc86"),
                  ("574 setup (B latch)", 25, "sn74hc574")]
@@ -96,11 +105,8 @@ MEM_TO_REG_SET_UP = ALU_MEM_5STEP[:5] + [("574 setup (register R0-R3)", 25, "sn7
 MEM_TO_PTR_SET_UP = ALU_MEM_5STEP[:5] + [("161 tsu A-D (pointer byte XL..YH, parallel load)", 38, "sn74hc161")]
 MEM_TO_FLAGS_SET_UP = ALU_MEM_5STEP[:5] + [("74HC74 setup (N; Z via result latch 574 setup, same figure)", 25, "sn74hc74")]
 PORT_TO_FLAGS = IO_READ[:-1] + [("74HC74 setup (N)", 25, "sn74hc74")]
-# Tables in flash read through a pointer: flash /OE gating assumed to be the same two gate levels as RAM /OE
-# (conservative: the flash needs no PORT term).
-FLASH_TO_REG_SET_UP = ALU_MEM_5STEP[:2] + [("74HC02 NOR2 (assumed flash /OE gating, level 1)", 23, "sn74hc02"),
-                                           ("74HC00 as inverter -> flash /OE (assumed, level 2)", 23, "sn74hc00"),
-                                           ("SST39SF010A-55 TOE (OE valid -> data)", 35, "sst39sf010a"),
+# Tables in flash read through a pointer: flash /OE = /MEMRD directly (DL-018 netlist; no gate).
+FLASH_TO_REG_SET_UP = ALU_MEM_5STEP[:2] + [("SST39SF010A-55 TOE (OE valid -> data)", 35, "sst39sf010a"),
                                            MEM_TO_PTR_SET_UP[-1]]
 # Existing paths into the pointer counters (found with the 161 datasheet, 2026-12-03):
 # POP p (0x67) reads the low byte right after the address source switches to SP (no setup step).
@@ -118,7 +124,8 @@ FLASH_TO_PTR = FLASH_READ[:-1] + [MEM_TO_PTR_SET_UP[-1]]
 # /G2A = /MEMW from the DEST decode, /G2B = second-half phase (the strobe itself). Every input except the phase must
 # be settled before the phase starts at 125 ns; /MEMW is the later one. RAM /WE is gated with NOT PORT (68 ns).
 # Pointer and SP stores never strobe a port (PORT needs ADDR=IO), so the address change cannot glitch a strobe.
-IO_WRITE_SELECT = [("574 CLK->Q (pipeline DEST field)", 45, "sn74hc574"), ("138 A->Y (DEST decode, /MEMW)", 45, "sn74hc138")]
+IO_WRITE_SELECT = [("574 CLK->Q (pipeline: pre-decoded /DEST3)", 45, "sn74hc574"),
+                   ("139 G->Y (DEST 8-11 decode, /MEMW; DL-018)", 44, "sn74hc139")]
 WRITE_DATA = [("574 CLK->Q (pipeline)", 45, "sn74hc574"), ("138 BUS decode A->Y", 45, "sn74hc138"),
               ("245 OE->bus (A drives data)", 58, "sn74hc245"),
               ("CS18LV02565-70 tDW data to end of write", 30, "cs18lv02565")]
@@ -127,12 +134,12 @@ WRITE_DATA = [("574 CLK->Q (pipeline)", 45, "sn74hc574"), ("138 BUS decode A->Y"
 # WE = MEM_W decoded line AND second half of the step: starts at 125 (+ gate), ends at the step edge (+ gate).
 WE_GATE = 23          # 74HC00 tpd max, used for the WE qualification gate
 ADDR_AT = 45 + 58     # address valid (pre-decoded ADDR enable)
-CE_AT = ADDR_AT + 23  # RAM /CE = NOT A15
+CE_AT = 0             # RAM /CE tied low (DL-018)
 DATA_AT = 45 + 45 + 58
 SRAM_WRITE = [  # (name, available ns, required ns)
     ("tAS address setup before WE start", HALF + 0 - ADDR_AT, 0),
     ("tAW address valid to end of write", BUDGET - ADDR_AT, 70),
-    ("tCW chip select to end of write", BUDGET - CE_AT, 70),
+    ("tCW chip select to end of write (/CE tied low)", BUDGET - CE_AT, 70),
     ("tWP write pulse width (2nd half, gate skew)", HALF - WE_GATE, 50),
     ("tDW data valid to end of write", BUDGET - DATA_AT, 30),
 ]
@@ -169,21 +176,62 @@ S1_OPERAND_TO_PCL_150 = OPERAND_AT_150 + [S1_OPERAND_TO_PCL[-1]]
 # (select = IR_H b2-b0, D = flags; D7 tied low so the reserved 0x17 never loads PCL). PCL /LOAD = NOR(L0, L1),
 # L0 = the existing microcode PCL load term. /LOAD overrides the PC+ count of the step (161 synchronous load).
 # The select path is the late one: flags are 74HC74 outputs (44 ns) + D->W 49 = 93 ns.
-S1_BRANCH_LOAD = [("574 CLK->Q (IR_H)", 45, "sn74hc574"), ("151 A,B,C->W (condition select)", 63, "sn74hc151"),
-                  ("74HC02 NOR2 (/BR1, W) -> L1", 23, "sn74hc02"),
-                  ("74HC02 NOR2 (L0, L1) -> PCL /LOAD", 23, "sn74hc02"),
+# DL-018 netlist: /L1 = NAND(BR1, COND_OK) (151 Y output, BR1 = NOT /BR1), PCL /LOAD = AND(/D_PCL, /L1).
+S1_BRANCH_LOAD = [("574 CLK->Q (IR_H)", 45, "sn74hc574"), ("151 A,B,C->Y (condition select)", 63, "sn74hc151"),
+                  ("74HC00 NAND2 (BR1, COND_OK) -> /L1", 23, "sn74hc00"),
+                  ("74HC08 AND2 (/D_PCL, /L1) -> PCL /LOAD", 25, "sn74hc08"),
                   ("161 tsu LOAD (PCL)", 34, "sn74hc161")]
+S1_BRANCH_LOAD_BR1 = S1_DECODE + [("74HC04 /BR1 -> BR1", 24, "sn74hc04")] + S1_BRANCH_LOAD[2:]
 # End after step 1: BR1_OK = NOR(/BR1, EX17), EX17 = NOR(NAND(b2, b1), NOT b0) excludes the reserved 0x17 (it keeps
 # its HLT row); END_EFF = NOR(BR1_OK, END) (active low). The next-step logic is not designed yet: this row allows it
 # ONE gate level to force the ROM step address (A3-A0) to 0, then the microcode flash and the pipeline register.
 # Interrupt sampling (irq_row -> ROM A12) uses the same END_EFF and the same budget (phase 2; exhibition 1 ties
 # IRQ and NMI inactive, DL-008).
-S1_END = S1_DECODE + [("74HC02 NOR2 (/BR1, EX17) -> BR1_OK (EX17 settles at 91)", 23, "sn74hc02"),
-                      ("74HC02 NOR2 (BR1_OK, END) -> /END_EFF", 23, "sn74hc02"),
-                      ("next-step logic: one gate level (ASSUMED, 74HC00/02)", 23, "sn74hc00"),
-                      ("SST39SF010A-55 TAA (microcode, next word)", 55, "sst39sf010a"),
-                      ("574 setup (pipeline register)", 25, "sn74hc574")]
-S1_END_COUNTER = S1_END[:4] + [("161 tsu LOAD (step counter)", 34, "sn74hc161")]
+# DL-018 netlist: EX17 = NOT NAND3(IR_H b2-b0) settles at 45 + 24 + 24 = 93 ns, after /BR1 (90 ns), so it is the
+# later input of BR1_OK; the next-step logic is one 74HC08 level (ROM A3-A0 = counter AND /END_EFF).
+EX17_AT = [("574 CLK->Q (IR_H)", 45, "sn74hc574"), ("74HC10 NAND3 (IR_H b2-b0)", 24, "sn74hc10"),
+           ("74HC04 -> EX17", 24, "sn74hc04")]
+S1_END = EX17_AT + [("74HC02 NOR2 (/BR1, EX17) -> BR1_OK", 23, "sn74hc02"),
+                    ("74HC02 NOR2 (BR1_OK, END) -> /END_EFF", 23, "sn74hc02"),
+                    ("74HC08 AND2 (counter AND /END_EFF) -> ROM A3-A0", 25, "sn74hc08"),
+                    ("SST39SF010A-55 TAA (microcode, next word)", 55, "sst39sf010a"),
+                    ("574 setup (pipeline register)", 25, "sn74hc574")]
+S1_END_COUNTER = S1_END[:5] + [("161 tsu LOAD (step counter)", 34, "sn74hc161")]
+# Pre-decoded pipeline bits (ADDR enables, /DEST3): flash -> 139 -> (AND) -> pipeline normally; at END_EFF the
+# next word is FETCH0, and the bits are forced from END_EFF (139 /G, AND, NAND) without waiting for the flash.
+PREDECODE_NORMAL = [("161 CLK->Q (step counter)", 51, "sn74hc161"), ("74HC08 AND2 -> ROM A3-A0", 25, "sn74hc08"),
+                    ("SST39SF010A-55 TAA", 55, "sst39sf010a"), ("139 A,B->Y (ADDR pre-decode)", 44, "sn74hc139"),
+                    ("74HC08 AND2 (PC force)", 25, "sn74hc08"), ("574 setup (pipeline register 4)", 25, "sn74hc574")]
+PREDECODE_S1_END = S1_END[:5] + [("74HC04 /END_EFF -> END_EFF", 24, "sn74hc04"),
+                                 ("139 G->Y (ADDR pre-decode forced off)", 44, "sn74hc139"),
+                                 ("574 setup (pipeline register 4)", 25, "sn74hc574")]
+
+# ---------------------------------------------------------------- DL-018: CPU board netlist
+# Gated-clock enables must settle before the second half (HALF). Worst of: EN_RES/EN_C/EN_I (FLAG field ->
+# 74HC32/00/86 -> 74HC00), A (/D_A OR no-write), B (row s1_b_enable), R0-R3 write select (WR0 -> 157 -> 138).
+FLAG_ENABLES = [("574 CLK->Q (pipeline FLAG field)", 45, "sn74hc574"), ("74HC32 OR2 (FLAG b0, b1)", 25, "sn74hc32"),
+                ("74HC00 NAND2 -> /ZN", 23, "sn74hc00"), ("74HC00 NAND2 (/ZN, /D_F) -> result latch enable", 23, "sn74hc00")]
+A_ENABLE = [("574 CLK->Q (pipeline DEST field)", 45, "sn74hc574"), ("138 A->Y (DEST decode, /D_A)", 45, "sn74hc138"),
+            ("74HC32 OR2 (/D_A, no-write) -> A load enable", 25, "sn74hc32")]
+WRITE_SELECT = [("574 CLK->Q (pipeline WR field)", 45, "sn74hc574"), ("157 select->Y (OPLO / OPC)", 38, "sn74hc157")]
+# Flags after DEST=F (POP F, RTI, LD F): the bus byte goes into the result latch (574 D = bus), and Z C N I load
+# from it in the next step. RAM_READ is the late case (address-source change in the read step).
+DEST_F_TO_LATCH = RAM_READ
+DEST_F_PORT_TO_LATCH = IO_READ
+LATCH_TO_C = [("574 CLK->Q (result latch)", 45, "sn74hc574"), ("151 D->Y (C-source select)", 49, "sn74hc151"),
+              ("74HC74 setup (C)", 25, "sn74hc74")]
+# N after DEST=F: /PRE or /CLR from a 139 half (A = result latch b2, B = /F_LOAD_D, /G = CLKD2): the select must
+# settle before the second-half pulse starts; the pulse is then the whole second half (tw 25 ns needed).
+LATCH_TO_N_SELECT = [("574 CLK->Q (result latch)", 45, "sn74hc574"), ("139 A->Y (N set/clear select)", 44, "sn74hc139")]
+# X/Y address enables: /XA_OE = /ADDR_PTR OR IR_L b0 (one 74HC32 level after the pipeline: IR_L b0 is loaded on
+# the same edge as the pipeline word of step 2, so it cannot be pre-decoded).
+ADDR_VALID_PTR = [ADDR_VALID[0], ("74HC32 OR2 (/ADDR_PTR, IR_L b0) -> X/Y address enable", 25, "sn74hc32"),
+                  ADDR_VALID[1]]
+PTR_RAM_TO_REG = ADDR_VALID_PTR + RAM_READ[2:]
+PTR_RAM_TO_PTR = ADDR_VALID_PTR + RAM_READ[2:-1] + [("161 tsu A-D (pointer byte, parallel load)", 38, "sn74hc161")]
+PTR_RAM_TO_PTR_150 = ([ADDR_VALID_PTR[0], ADDR_VALID_PTR[1], ("245 OE->address bus (ten) @150 pF", 67, "sn74hc245")]
+                      + PTR_RAM_TO_PTR[3:])
+PTR_FLASH_TO_PTR = ADDR_VALID_PTR + [("SST39SF010A-55 TAA", 55, "sst39sf010a"), PTR_RAM_TO_PTR[-1]]
 
 # ---------------------------------------------------------------- heavy bus (R3-S1)
 # ~17 tri-state drivers + ~30 inputs: > 150 pF. SN74HC245 150 pF table: tpd 34, ten 67 (SCLS131F).
@@ -265,7 +313,7 @@ def main():
     print("  RAM, read-enable path in the same step (/MEMRD -> RAM /OE -> tOE):")
     res["oe_mem_to_reg"] = show("  RAM -> register R0-R3 / A", MEM_TO_REG_SET_UP, BUDGET)
     res["oe_mem_to_ptr"] = show("  RAM -> pointer byte XL..YH", MEM_TO_PTR_SET_UP, BUDGET)
-    res["oe_flash_to_ptr"] = show("  flash -> pointer byte (assumed flash /OE gating)", FLASH_TO_REG_SET_UP, BUDGET)
+    res["oe_flash_to_ptr"] = show("  flash -> pointer byte (flash /OE = /MEMRD)", FLASH_TO_REG_SET_UP, BUDGET)
     res["oe_mem_to_flags"] = show("  fast RAM -> N/Z flags", MEM_TO_FLAGS_SET_UP, BUDGET)
     print("  Pointer and SP accesses to 0xFF00-0xFF1F are RAM accesses (PORT = 0): covered by the RAM rows.")
     print("\n-- DL-011 ALU A,[p] / [p+] (0x22/0x23) and ALU A,[IO:k] on fast RAM: memory -> 86 -> B latch --")
@@ -290,11 +338,34 @@ def main():
                                     S1_OPERAND_TO_PCL, BUDGET)
     res["s1_operand_to_PCL_150pF"] = show("same, address bus @150 pF", S1_OPERAND_TO_PCL_150, BUDGET)
     res["s1_branch_load"] = show("branch condition -> PCL /LOAD", S1_BRANCH_LOAD, BUDGET)
+    res["s1_branch_load_br1"] = show("/BR1 -> PCL /LOAD", S1_BRANCH_LOAD_BR1, BUDGET)
     res["s1_end"] = show("END after step 1 -> next-step address -> microcode flash -> pipeline", S1_END, BUDGET)
     res["s1_end_counter"] = show("END after step 1 -> step counter /LOAD", S1_END_COUNTER, BUDGET)
     print("  RAM tAA is quoted at the datasheet AC test load; data-bus loading beyond it is not modelled.")
-    print("  s1_end assumes one gate level of next-step logic; with two levels drop the 0x17 exclusion (-23 ns,")
-    print("  0x17 would then run as a 2-step no-op instead of HLT).")
+    print("  Next-step logic as built (DL-018): one 74HC08 level; EX17 from a 74HC10 + 74HC04 (93 ns, after /BR1).")
+
+    print("\n-- DL-018: CPU board netlist (hardware/cpu.py) --")
+    res["predecode_normal"] = show("pre-decoded pipeline bits: counter -> flash -> 139 -> AND -> pipeline",
+                                   PREDECODE_NORMAL, BUDGET)
+    res["predecode_s1_end"] = show("pre-decoded bits forced at END_EFF (step-1 branch end)", PREDECODE_S1_END, BUDGET)
+    res["flag_enables"] = show("flag / result-latch clock enables settled before the 2nd half", FLAG_ENABLES, HALF)
+    res["a_enable"] = show("A load enable settled before the 2nd half", A_ENABLE, HALF)
+    res["write_select"] = show("R0-R3 write select (157) settled before the 2nd-half write clocks", WRITE_SELECT, HALF)
+    res["dest_f_ram_to_latch"] = show("DEST=F from RAM (POP F, RTI) -> result latch", DEST_F_TO_LATCH, BUDGET)
+    res["dest_f_port_to_latch"] = show("DEST=F from a port (LD F,[IO:k]) -> result latch", DEST_F_PORT_TO_LATCH, BUDGET)
+    res["latch_to_C"] = show("next step: result latch -> 151 -> C", LATCH_TO_C, BUDGET)
+    res["latch_to_N_select"] = show("next step: result latch b2 -> N /PRE,/CLR select before the 2nd half",
+                                    LATCH_TO_N_SELECT, HALF)
+    res["ptr_ram_to_reg"] = show("X/Y pointer read, address change: RAM -> A / R0-R3", PTR_RAM_TO_REG, BUDGET)
+    res["ptr_ram_to_ptr"] = show("X/Y pointer read, address change: RAM -> pointer byte", PTR_RAM_TO_PTR, BUDGET)
+    res["ptr_ram_to_ptr_150pF"] = show("same, address bus @150 pF", PTR_RAM_TO_PTR_150, BUDGET)
+    res["ptr_flash_to_ptr"] = show("X/Y pointer read: flash table -> pointer byte", PTR_FLASH_TO_PTR, BUDGET)
+    print("  RAM address path for comparison (tAA from the address, not limiting):", total(RAM_READ_TAA), "ns")
+    t = total(ADDR_VALID_PTR)
+    print(f"  INFO  X/Y pointer store with an address change (ST r,[p], rows 0x52/0x53/0x58/0x59 step 2): address")
+    print(f"        valid at {t} ns; RAM /WE falls 4 gate levels after the half-step point (74HC08 CLKD2, 74HC32,")
+    print(f"        74HC04, 74HC10). SRAM tAS = 0 needs those 4 levels to take >= {t - HALF} ns in total. TI gives no")
+    print("        minimum delays, so this is not provable from the datasheets: check address vs /WE on the bench.")
 
     print("\n-- heavy data bus (>150 pF): required, near-zero margin --")
     res["alu_to_A_150pF"] = show("step N+1 @150 pF", ALU_TO_A_150, BUDGET)

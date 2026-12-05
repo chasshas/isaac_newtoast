@@ -1,0 +1,1079 @@
+                                                                                                                  
+                                                                                                     
+                                                                                                                
+                                                                                                                 SCLS122D − DECEMBER 1982 − REVISED OCTOBER 2003
+
+    D      Wide Operating Voltage Range of 2 V to 6 V                                               D Look-Ahead Circuitry Enhances Cascaded
+    D      Outputs Can Drive Up To 10 LSTTL Loads                                                         Counters
+    D      Low Power Consumption, 80-µA Max ICC                                                     D     Fully Synchronous in Count Modes
+    D      Typical tpd = 20 ns                                                                      D     Parallel Asynchronous Load for Modulo-N
+                                                                                                          Count Lengths
+    D      ±4-mA Output Drive at 5 V
+    D      Low Input Current of 1 µA Max
+                                                                                                    D     Asynchronous Clear
+
+                          SN54HC193 . . . J OR W PACKAGE                                                           SN54HC193 . . . FK PACKAGE
+                      SN74HC193 . . . D, N, NS, OR PW PACKAGE                                                             (TOP VIEW)
+                                      (TOP VIEW)
+
+
+
+
+                                                                                                                             VCC
+                                                                                                                             NC
+                                                                                                                             QB
+                                                                                                                             B
+
+
+
+                                                                                                                             A
+                            B            1           16     VCC
+                           QB            2           15     A                                                                3 2 1 20 19
+                                                                                                               QA        4              18                 CLR
+                           QA            3           14     CLR
+                                                                                                             DOWN        5                         17      BO
+                         DOWN            4           13     BO
+                                                                                                               NC        6                         16      NC
+                           UP            5           12     CO
+                                                                                                               UP        7                         15      CO
+                           QC            6           11     LOAD
+                                                                                                               QC        8                14               LOAD
+                           QD            7           10     C                                                                9 10 11 12 13
+                          GND            8            9     D
+
+
+
+
+                                                                                                                              QD
+                                                                                                                             GND
+
+                                                                                                                               D
+                                                                                                                               C
+                                                                                                                              NC
+                                                                                                             NC − No internal connection
+
+description/ordering information
+         The     ’HC193      devices    are   4-bit    synchronous,      reversible,    up/down    binary     counters.
+         Synchronous operation is provided by having all flip-flops clocked simultaneously so that the outputs change
+         coincidentally with each other when so instructed by the steering logic. This mode of operation eliminates the
+         output counting spikes normally associated with asynchronous (ripple-clock) counters.
+
+                                                                           ORDERING INFORMATION
+                                                                                                          ORDERABLE                       TOP-SIDE
+                                  TA                                    PACKAGE†
+                                                                                                         PART NUMBER                      MARKING
+                                                    PDIP − N                     Tube of 25          SN74HC193N                      SN74HC193N
+                                                                                 Tube of 40          SN74HC193D
+                                                    SOIC − D                     Reel of 2500        SN74HC193DR                     HC193
+                                                                                 Reel of 250         SN74HC193DT
+                        −40°C to 85°C
+                                                    SOP − NS                     Reel of 2000        SN74HC193NSR                    HC193
+                                                                                 Tube of 90          SN74HC193PW
+                                                    TSSOP − PW                   Reel of 2000        SN74HC193PWR                    HC193
+                                                                                 Reel of 250         SN74HC193PWT
+                                                    CDIP − J                     Tube of 25          SNJ54HC193J                     SNJ54HC193J
+                        −55°C
+                        −55 C to 125
+                                 125°C
+                                     C              CFP − W                      Tube of 150         SNJ54HC193W                     SNJ54HC193W
+                                                    LCCC − FK                    Tube of 55          SNJ54HC193FK
+                                                                                                            SNJ54HC193FK
+                     † Package drawings, standard packing quantities, thermal data, symbolization, and PCB design guidelines are
+                       available at www.ti.com/sc/package.
+
+
+
+
+                    Please be aware that an important notice concerning availability, standard warranty, and use in critical applications of
+                    Texas Instruments semiconductor products and disclaimers thereto appears at the end of this data sheet.
+
+
+  !"#$%&" ' ()##*& %' "! +),-(%&" .%&*/                                                               Copyright  2003, Texas Instruments Incorporated
+#".)(&' ("!"#$ &" '+*(!(%&"' +*# &0* &*#$' "! *1%' '&#)$*&'                                                         +#".)(&' ("$+-%& &" 5 6 7  %-- +%#%$*&*#' %#* &*'&*.
+'&%.%#. 2%##%&3/ #".)(&" +#"(*''4 ."*' "& *(*''%#-3 (-).*                                                        )-*'' "&0*#2'* "&*./  %-- "&0*# +#".)(&' +#".)(&"
+&*'&4 "! %-- +%#%$*&*#'/                                                                                                   +#"(*''4 ."*' "& *(*''%#-3 (-).* &*'&4 "! %-- +%#%$*&*#'/
+
+
+                                                                        POST OFFICE BOX 655303   • DALLAS, TEXAS 75265                                                                       1
+  
+    
+   
+SCLS122D − DECEMBER 1982 − REVISED OCTOBER 2003
+
+
+description/ordering information (continued)
+     The outputs of the four flip-flops are triggered on a low-to-high-level transition of either count (clock) input (UP
+     or DOWN). The direction of counting is determined by which count input is pulsed while the other count input
+     is high.
+     All four counters are fully programmable; that is, each output may be preset to either level by placing a low on
+     the load (LOAD) input and entering the desired data at the data inputs. The output changes to agree with the
+     data inputs independently of the count pulses. This feature allows the counters to be used as modulo-N dividers
+     simply by modifying the count length with the preset inputs.
+     A clear (CLR) input has been provided that forces all outputs to the low level when a high level is applied. The
+     clear function is independent of the count and LOAD inputs.
+     These counters were designed to be cascaded without the need for external circuitry. The borrow (BO) output
+     produces a low-level pulse while the count is zero (all outputs low) and DOWN is low. Similarly, the carry (CO)
+     output produces a low-level pulse while the count is maximum (9 or 15), and UP is low. The counters then can
+     be cascaded easily by feeding BO and CO to DOWN and UP, respectively, of the succeeding counter.
+
+
+
+
+2                                         POST OFFICE BOX 655303   • DALLAS, TEXAS 75265
+                                                                                         
+                                                                            
+                                                                                       
+                                                                                        SCLS122D − DECEMBER 1982 − REVISED OCTOBER 2003
+
+
+logic diagram (positive logic)
+                                                                                                                         12
+                                                                                                                              CO
+
+                                                                                                                         13
+                                                                                                                              BO
+                14
+         CLR
+                5
+          UP
+                4
+      DOWN
+                                                                         S
+                11
+       LOAD
+                                                                         R
+                15
+           A                                                                                                              3
+                                                                                                                S             QA
+                                                                                                                  C1
+                                                                                                                1D
+                                                                                                                R
+
+
+
+                1
+           B
+
+                                                                                                                          2
+                                                                                                                S             QB
+                                                                                                                  C1
+                                                                                                                1D
+                                                                                                                R
+
+
+
+
+                10
+           C
+
+                                                                                                                          6
+                                                                                                                S             QC
+                                                                                                                  C1
+                                                                                                                1D
+                                                                                                                R
+
+
+
+
+                9
+           D
+
+                                                                                                                          7
+                                                                                                                S             QD
+                                                                                                                  C1
+                                                                                                                1D
+                                                                                                                R
+
+
+
+
+Pin numbers shown are for the D, J, N, NS, PW, and W packages.
+
+
+
+
+                                               POST OFFICE BOX 655303   • DALLAS, TEXAS 75265                                         3
+  
+    
+   
+SCLS122D − DECEMBER 1982 − REVISED OCTOBER 2003
+
+
+typical clear, load, and count sequence
+      The following sequence is illustrated below:
+          1. Clear outputs to 0
+          2. Load (preset) to binary 13
+          3. Count up to 14, 15, carry, 0, 1, and 2
+          4. Count down to 1, 0, borrow, 15, 14, and 13
+
+                CLR
+
+
+              LOAD
+
+
+                   A
+
+
+                   B
+       Data
+     Inputs
+                   C
+
+
+                   D
+
+                  UP
+
+
+              DOWN
+
+                  QA
+
+
+                  QB
+       Data
+    Outputs
+                  QC
+
+                  QD
+
+
+                  CO
+
+                  BO
+                              0        13                14      15   0            1     2      1     0     15  14   13
+                                                                  Count Up                           Count Down
+
+                            Clear    Preset
+
+NOTES: A. CLR overrides LOAD, data, and count inputs.
+       B. When counting up, count-down input must be high; when counting down, count-up input must be high.
+
+
+
+
+4                                             POST OFFICE BOX 655303   • DALLAS, TEXAS 75265
+                                                                                                   
+                                                                                      
+                                                                                                 
+                                                                                                    SCLS122D − DECEMBER 1982 − REVISED OCTOBER 2003
+
+
+absolute maximum ratings over operating free-air temperature range (unless otherwise noted)†
+        Supply voltage range, VCC . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . −0.5 V to 7 V
+        Input clamp current, IIK (VI < 0 or VI > VCC) (see Note 1) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ±20 mA
+        Output clamp current, IOK (VO < 0 or VO > VCC) (see Note 1) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ±20 mA
+        Continuous output current, IO (VO = 0 to VCC) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ±25 mA
+        Continuous current through VCC or GND . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ±50 mA
+        Package thermal impedance, θJA (see Note 2): D package . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 73°C/W
+                                                                     N package . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 67°C/W
+                                                                     NS package . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 64°C/W
+                                                                     PW package . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 108°C/W
+        Storage temperature range, Tstg . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . −65°C to 150°C
+† Stresses beyond those listed under “absolute maximum ratings” may cause permanent damage to the device. These are stress ratings only, and
+  functional operation of the device at these or any other conditions beyond those indicated under “recommended operating conditions” is not
+  implied. Exposure to absolute-maximum-rated conditions for extended periods may affect device reliability.
+NOTES: 1. The input and output voltage ratings may be exceeded if the input and output current ratings are observed.
+           2. The package thermal impedance is calculated in accordance with JESD 51-7.
+
+
+recommended operating conditions (see Note 3)
+                                                                                                    SN54HC193                    SN74HC193
+                                                                                                                                                          UNIT
+                                                                                                MIN      NOM       MAX       MIN      NOM       MAX
+  VCC        Supply voltage                                                                         2        5         6         2        5         6       V
+                                                                   VCC = 2 V                     1.5                           1.5
+  VIH        High-level input voltage                              VCC = 4.5 V                  3.15                         3.15                           V
+                                                                   VCC = 6 V                     4.2                           4.2
+                                                                   VCC = 2 V                                         0.5                          0.5
+  VIL        Low-level input voltage                               VCC = 4.5 V                                     1.35                          1.35       V
+                                                                   VCC = 6 V                                         1.8                          1.8
+  VI         Input voltage                                                                          0              VCC           0              VCC         V
+  VO         Output voltage                                                                         0              VCC           0              VCC         V
+                                                                   VCC = 2 V                                       1000                         1000
+  ∆t/∆v‡     Input transition rise/fall time                       VCC = 4.5 V                                      500                          500       ns
+                                                                   VCC = 6 V                                        400                          400
+  TA          Operating free-air temperature                                             −55                125       −40                85      °C
+NOTE 3: All unused inputs of the device must be held at VCC or GND to ensure proper device operation. Refer to the TI application report,
+             Implications of Slow or Floating CMOS Inputs, literature number SCBA004.
+‡ If this device is used in the threshold region (from VILmax = 0.5 V to VIHmin = 1.5 V), there is a potential to go into the wrong state from induced
+  grounding, causing double clocking. Operating with the inputs at tt = 1000 ns and VCC = 2 V does not damage the device; however, functionally,
+  the CLK inputs are not ensured while in the shift, count, or toggle operating modes.
+
+
+
+
+                                                         POST OFFICE BOX 655303   • DALLAS, TEXAS 75265                                                           5
+  
+    
+   
+SCLS122D − DECEMBER 1982 − REVISED OCTOBER 2003
+
+
+electrical characteristics over recommended operating free-air temperature range (unless
+otherwise noted)
+                                                                                              TA = 25°C          SN54HC193      SN74HC193
+     PARAMETER                        TEST CONDITIONS                   VCC                                                                    UNIT
+                                                                                       MIN       TYP    MAX      MIN    MAX     MIN    MAX
+                                                                         2V             1.9     1.998             1.9            1.9
+                                                IOH = −20 µA            4.5 V           4.4     4.499             4.4            4.4
+             VOH              VI = VIH or VIL                            6V             5.9     5.999             5.9            5.9            V
+                                                IOH = −4 mA             4.5 V          3.98       4.3             3.7           3.84
+                                                IOH = −5.2 mA            6V            5.48       5.8             5.2           5.34
+                                                                         2V                     0.002      0.1            0.1            0.1
+                                                IOL = 20 µA             4.5 V                   0.001      0.1            0.1            0.1
+             VOL              VI = VIH or VIL                            6V                     0.001      0.1            0.1            0.1    V
+                                                IOL = 4 mA              4.5 V                    0.17     0.26            0.4           0.33
+                                                IOL = 5.2 mA             6V                      0.15     0.26            0.4           0.33
+             II               VI = VCC or 0                              6V                      ±0.1     ±100          ±1000          ±1000   nA
+             ICC              VI = VCC or 0,    IO = 0                   6V                                 8            160             80    µA
+             Ci                                                      2 V to 6 V                    3       10             10             10     pF
+
+
+timing requirements over recommended operating free-air temperature range (unless otherwise
+noted)
+                                                                                                 TA = 25°C       SN54HC193      SN74HC193
+                                                                                      VCC                                                      UNIT
+                                                                                                 MIN    MAX      MIN    MAX     MIN    MAX
+                                                                                      2V                   4.2            2.8            3.3
+    fclock        Clock frequency                                                    4.5 V                 21             14             17    MHz
+                                                                                      6V                   24             16             19
+                                                                                      2V         120              180            150
+                                       CLR high                                      4.5 V        24              36             30
+                                                                                      6V          21              31             26
+                                                                                      2V         120              180            150
+    tw            Pulse duration       LOAD low                                      4.5 V        24              36             30             ns
+                                                                                      6V          21              31             26
+                                                                                      2V         120              180            150
+                                       UP or DOWN high or low                        4.5 V        24              36             30
+                                                                                      6V          21              31             26
+                                                                                      2V         110              165            140
+                                       Data before LOAD inactive                     4.5 V        22              33             28
+                                                                                      6V          19              28             24
+                                                                                      2V         110              165            140
+    tsu           Setup time           CLR inactive before UP↑ or DOWN↑              4.5 V        22              33             28             ns
+                                                                                      6V          19              28             24
+                                                                                      2V         110              165            140
+                                       LOAD inactive before UP↑ or DOWN↑             4.5 V        22              33             28
+                                                                                      6V          19              28             24
+                                                                                      2V           5               5              5
+    th            Hold time            Data after LOAD inactive                      4.5 V         5               5              5             ns
+                                                                                      6V           5               5              5
+
+
+
+
+6                                                        POST OFFICE BOX 655303   • DALLAS, TEXAS 75265
+                                                                                           
+                                                                              
+                                                                                         
+                                                                                          SCLS122D − DECEMBER 1982 − REVISED OCTOBER 2003
+
+
+switching characteristics over recommended operating free-air temperature range, CL = 50 pF
+(unless otherwise noted) (see Figure 1)
+                             FROM                  TO                                TA = 25°C          SN54HC193        SN74HC193
+  PARAMETER                                                      VCC                                                                  UNIT
+                            (INPUT)             (OUTPUT)                      MIN       TYP    MAX      MIN     MAX      MIN    MAX
+                                                                  2V           4.2        8              2.8              3.3
+       fmax                                                      4.5 V         21        55              14               17          MHz
+                                                                  6V           24        60              16               19
+                                                                  2V                     75       165            250            205
+                              UP                  CO             4.5 V                   24       33              50             41
+                                                                  6V                     20       28              43             35
+                                                                  2V                     75       165            250            205
+                            DOWN                  BO             4.5 V                   24       33              50             41
+                                                                  6V                     20       28              43             35
+       tpd                                                                                                                             ns
+                                                                  2V                    190       250            375            315
+                         UP or DOWN              Any Q           4.5 V                   40       50              75             63
+                                                                  6V                     35       43              64             54
+                                                                  2V                    190       260            390            325
+                             LOAD                Any Q           4.5 V                   40       52              78             65
+                                                                  6V                     35       44              66             55
+                                                                  2V                    170       240            360            300
+       tPHL                  CLR                 Any Q           4.5 V                   36       48              72             60    ns
+                                                                  6V                     31       41              61             51
+                                                                  2V                     38       75             110             95
+       tt                                         Any            4.5 V                    8       15              22             19    ns
+                                                                  6V                      6       13              19             16
+
+
+operating characteristics, TA = 25°C
+                                             PARAMETER                                                  TEST CONDITIONS         TYP   UNIT
+ Cpd         Power dissipation capacitance                                                                     No load           50    pF
+
+
+
+
+                                                 POST OFFICE BOX 655303   • DALLAS, TEXAS 75265                                              7
+  
+    
+   
+SCLS122D − DECEMBER 1982 − REVISED OCTOBER 2003
+
+
+                                    PARAMETER MEASUREMENT INFORMATION
+                                                                                                                                     VCC
+                                                                                     High-Level
+                                                                                                            50%           50%
+                                                                                          Pulse
+                From Output            Test                                                                                          0V
+                  Under Test           Point                                                                      tw
+                                       CL = 50 pF                                                                                    VCC
+                                       (see Note A)                                  Low-Level
+                                                                                                            50%           50%
+                                                                                         Pulse                                       0V
+                              LOAD CIRCUIT                                                             VOLTAGE WAVEFORMS
+                                                                                                        PULSE DURATIONS
+
+                                                                                                                                                   VCC
+                                                                                  Input        50%                      50%
+                                                                                                                                                   0V
+                                                                                                    tPLH                 tPHL
+                                                                 VCC          In-Phase                                                           VOH
+Reference                        50%                                                                         90%              90%
+                                                                                Output                50%                                 50%
+     Input                                                                                           10%                                   10%
+                                                                 0V                                                                              VOL
+                                                                                                                   tr                         tf
+                      tsu               th
+                                                                                                    tPHL                 tPLH
+       Data                                                      VCC                                                                               VOH
+                     90%                     90%                       Out-of-Phase                   90%                                  90%
+      Input 50%                                        50%                                                  50%                50%
+            10%                                         10% 0 V              Output                          10%              10%
+                                                                                                                                                   VOL
+                         tr                                 tf                                                     tf                         tr
+
+               VOLTAGE WAVEFORMS                                                                VOLTAGE WAVEFORMS
+    SETUP AND HOLD AND INPUT RISE AND FALL TIMES                                   PROPAGATION DELAY AND OUTPUT TRANSITION TIMES
+
+NOTES: A. CL includes probe and test-fixture capacitance.
+       B. Phase relationships between waveforms were chosen arbitrarily. All input pulses are supplied by generators having the following
+          characteristics: PRR ≤ 1 MHz, ZO = 50 Ω, tr = 6 ns, tf = 6 ns.
+       C. For clock inputs, fmax is measured when the input duty cycle is 50%.
+       D. The outputs are measured one at a time with one input transition per measurement.
+       E. tPLH and tPHL are the same as tpd.
+
+                                        Figure 1. Load Circuit and Voltage Waveforms
+
+
+
+
+8                                                  POST OFFICE BOX 655303   • DALLAS, TEXAS 75265
+                                                                                                                                                                    PACKAGE OPTION ADDENDUM
+
+       www.ti.com                                                                                                                                                                                                    24-Oct-2026
+
+
+
+
+PACKAGING INFORMATION
+
+       Orderable part number          Status     Material type      Package | Pins      Package qty | Carrier      RoHS             Lead finish/             MSL rating/             Op temp (°C)               Part marking
+                                        (1)            (2)                                                            (3)           Ball material            Peak reflow                                              (6)
+                                                                                                                                          (4)                      (5)
+
+          5962-8772401EA              Active      Production            CDIP (J) | 16        25 | TUBE               No                 SNPB               N/A for Pkg Type            -55 to 125             5962-8772401EA
+                                                                                                                                                                                                               SNJ54HC193J
+            SN54HC193J                Active      Production            CDIP (J) | 16        25 | TUBE               No                 SNPB               N/A for Pkg Type            -55 to 125               SN54HC193J
+           SN54HC193J.A               Active      Production            CDIP (J) | 16        25 | TUBE               No                 SNPB               N/A for Pkg Type            -55 to 125               SN54HC193J
+            SN74HC193D               Obsolete     Production            SOIC (D) | 16             -                   -                 Call TI                 Call TI                 -40 to 85                   HC193
+           SN74HC193DR                Active      Production            SOIC (D) | 16    2500 | LARGE T&R            Yes               NIPDAU            Level-1-260C-UNLIM             -40 to 85                   HC193
+          SN74HC193DR.A               Active      Production            SOIC (D) | 16    2500 | LARGE T&R            Yes               NIPDAU            Level-1-260C-UNLIM             -40 to 85                   HC193
+            SN74HC193N                Active      Production            PDIP (N) | 16        25 | TUBE               Yes               NIPDAU              N/A for Pkg Type             -40 to 85               SN74HC193N
+           SN74HC193N.A               Active      Production            PDIP (N) | 16        25 | TUBE               Yes               NIPDAU              N/A for Pkg Type             -40 to 85               SN74HC193N
+          SN74HC193NE4                Active      Production            PDIP (N) | 16        25 | TUBE               Yes               NIPDAU              N/A for Pkg Type             -40 to 85               SN74HC193N
+          SN74HC193NSR                 Last       Production            SOP (NS) | 16    2000 | LARGE T&R            Yes               NIPDAU            Level-1-260C-UNLIM             -40 to 85                   HC193
+                                     Time Buy
+         SN74HC193NSR.A                Last       Production            SOP (NS) | 16    2000 | LARGE T&R            Yes               NIPDAU            Level-1-260C-UNLIM             -40 to 85                   HC193
+                                     Time Buy
+           SN74HC193PW               Obsolete     Production       TSSOP (PW) | 16                -                   -                 Call TI                 Call TI                 -40 to 85                   HC193
+          SN74HC193PWR                Active      Production       TSSOP (PW) | 16       2000 | LARGE T&R            Yes               NIPDAU            Level-1-260C-UNLIM             -40 to 85                   HC193
+         SN74HC193PWR.A               Active      Production       TSSOP (PW) | 16       2000 | LARGE T&R            Yes               NIPDAU            Level-1-260C-UNLIM             -40 to 85                   HC193
+           SNJ54HC193J                Active      Production            CDIP (J) | 16        25 | TUBE               No                 SNPB               N/A for Pkg Type            -55 to 125             5962-8772401EA
+                                                                                                                                                                                                               SNJ54HC193J
+          SNJ54HC193J.A               Active      Production            CDIP (J) | 16        25 | TUBE               No                 SNPB               N/A for Pkg Type            -55 to 125             5962-8772401EA
+                                                                                                                                                                                                               SNJ54HC193J
+
+(1)
+      Status: For more details on status, see our product life cycle.
+
+(2)
+   Material type: When designated, preproduction parts are prototypes/experimental devices, and are not yet approved or released for full production. Testing and final process, including without limitation quality assurance,
+reliability performance testing, and/or process qualification, may not yet be complete, and this item is subject to further changes or possible discontinuation. If available for ordering, purchases will be subject to an additional
+waiver at checkout, and are intended for early internal evaluation purposes only. These items are sold without warranties of any kind.
+
+(3)
+      RoHS values: Yes, No, RoHS Exempt. See the TI RoHS Statement for additional information and value definition.
+
+(4)
+   Lead finish/Ball material: Parts may have multiple material finish options. Finish options are separated by a vertical ruled line. Lead finish/Ball material values may wrap to two lines if the finish value exceeds the maximum
+column width.
+
+
+                                                                                                         Addendum-Page 1
+                                                                                                                                                                      PACKAGE OPTION ADDENDUM
+
+       www.ti.com                                                                                                                                                                                                 24-Oct-2026
+
+
+
+
+(5)
+  MSL rating/Peak reflow: The moisture sensitivity level ratings and peak solder (reflow) temperatures. In the event that a part has multiple moisture sensitivity ratings, only the lowest level per JEDEC standards is shown.
+Refer to the shipping label for the actual reflow temperature that will be used to mount the part to the printed circuit board.
+
+(6)
+      Part marking: There may be an additional marking, which relates to the logo, the lot trace code information, or the environmental category of the part.
+
+Multiple part markings will be inside parentheses. Only one part marking contained in parentheses and separated by a "~" will appear on a part. If a line is indented then it is a continuation of the previous line and the two
+combined represent the entire part marking for that device.
+
+Important Information and Disclaimer:The information provided on this page represents TI's knowledge and belief as of the date that it is provided. TI bases its knowledge and belief on information provided by third parties, and
+makes no representation or warranty as to the accuracy of such information. Efforts are underway to better integrate information from third parties. TI has taken and continues to take reasonable steps to provide representative
+and accurate information but may not have conducted destructive testing or chemical analysis on incoming materials and chemicals. TI and TI suppliers consider certain information to be proprietary, and thus CAS numbers
+and other limited information may not be available for release.
+
+In no event shall TI's liability arising out of such information exceed the total purchase price of the TI part(s) at issue in this document sold by TI to Customer on an annual basis.
+
+
+OTHER QUALIFIED VERSIONS OF SN54HC193, SN74HC193 :
+
+• Catalog : SN74HC193
+• Automotive : SN74HC193-Q1, SN74HC193-Q1
+• Military : SN54HC193
+
+NOTE: Qualified Version Definitions:
+
+           • Catalog - TI's standard catalog product
+           • Automotive - Q100 devices qualified for high-reliability automotive applications targeting zero defects
+           • Military - QML certified for Military and Defense Applications
+
+
+
+
+                                                                                                            Addendum-Page 2
+                                                                               PACKAGE MATERIALS INFORMATION
+
+www.ti.com                                                                                                                                    10-Aug-2026
+
+
+
+TAPE AND REEL INFORMATION
+
+       REEL DIMENSIONS                                                                      TAPE DIMENSIONS
+                                                                                       K0       P1
+
+
+
+                                                                                                                      B0 W
+                                        Reel
+                                      Diameter
+                                                                                    Cavity           A0
+                                                                A0   Dimension designed to accommodate the component width
+                                                                B0   Dimension designed to accommodate the component length
+                                                                K0   Dimension designed to accommodate the component thickness
+                                                                W    Overall width of the carrier tape
+                                                                P1   Pitch between successive cavity centers
+
+
+                                       Reel Width (W1)
+                              QUADRANT ASSIGNMENTS FOR PIN 1 ORIENTATION IN TAPE
+
+                                                                                                     Sprocket Holes
+
+
+                                                 Q1        Q2          Q1    Q2
+
+                                                 Q3        Q4          Q3    Q4                  User Direction of Feed
+
+
+
+                                                            Pocket Quadrants
+
+
+*All dimensions are nominal
+             Device           Package Package Pins              SPQ       Reel   Reel   A0                  B0         K0     P1     W     Pin1
+                               Type Drawing                             Diameter Width (mm)                (mm)       (mm)   (mm)   (mm) Quadrant
+                                                                          (mm) W1 (mm)
+     SN74HC193DR               SOIC       D           16        2500        330.0        16.4        6.5   10.3       2.1    8.0    16.0    Q1
+     SN74HC193NSR              SOP       NS           16        2000        330.0        16.4        8.1   10.4       2.5    12.0   16.0    Q1
+    SN74HC193PWR              TSSOP      PW           16        2000        330.0        12.4        6.9    5.6       1.6    8.0    12.0    Q1
+
+
+
+
+                                                                      Pack Materials-Page 1
+                                                                PACKAGE MATERIALS INFORMATION
+
+www.ti.com                                                                                                              10-Aug-2026
+
+
+
+ TAPE AND REEL BOX DIMENSIONS
+
+
+
+
+                                                               Width (mm)
+                                                                              H
+                      W
+
+
+
+
+                                                          L
+
+
+
+
+*All dimensions are nominal
+             Device           Package Type   Package Drawing   Pins         SPQ    Length (mm)   Width (mm)   Height (mm)
+      SN74HC193DR                SOIC              D            16          2500      353.0        353.0         32.0
+     SN74HC193NSR                 SOP              NS           16          2000      353.0        353.0         32.0
+     SN74HC193PWR               TSSOP              PW           16          2000      353.0        353.0         32.0
+
+
+
+
+                                                        Pack Materials-Page 2
+                                                               PACKAGE MATERIALS INFORMATION
+
+www.ti.com                                                                                                   10-Aug-2026
+
+
+
+TUBE
+
+       T - Tube
+        height                                                     L - Tube length
+
+
+                      W - Tube
+                       width
+
+
+         B - Alignment groove width
+
+*All dimensions are nominal
+             Device           Package Name   Package Type   Pins       SPQ     L (mm)   W (mm)   T (µm)   B (mm)
+       SN74HC193N                  N            PDIP         16         25      506     13.97    11230     4.32
+       SN74HC193N                  N            PDIP         16         25      506     13.97    11230     4.32
+      SN74HC193N.A                 N            PDIP         16         25      506     13.97    11230     4.32
+      SN74HC193N.A                 N            PDIP         16         25      506     13.97    11230     4.32
+     SN74HC193NE4                  N            PDIP         16         25      506     13.97    11230     4.32
+     SN74HC193NE4                  N            PDIP         16         25      506     13.97    11230     4.32
+
+
+
+
+                                                       Pack Materials-Page 3
+                                                                                                            PACKAGE OUTLINE
+NS0016A                                                             SCALE 1.500
+                                                                                                           SOP - 2.00 mm max height
+                                                                                                                                         SOP
+
+
+
+                                                                                                                               C
+
+                                        8.2                                                                    SEATING PLANE
+                                            TYP
+                                        7.4
+                A                                 PIN 1 ID                                                                0.1 C
+                                                  AREA
+                                                                                   14X 1.27
+                                                               16
+                        1
+
+
+
+
+              10.4                                                                  2X
+              10.0                                                                 8.89
+             NOTE 3
+
+
+
+
+                        8
+                                                               9
+                                                                                        0.51
+                                                                                  16X
+                                         5.4                                            0.35
+                         B                                                               0.25     C A B                   2.00 MAX
+                                         5.2
+                                        NOTE 4
+
+
+
+
+                                                                                  0.15 TYP
+
+
+
+
+                                     SEE DETAIL A
+                                                                                          0.25                                     0.3
+                                                                                   GAGE PLANE                                      0.1
+
+
+
+
+                                                                                         0 - 10
+                                                                                                    1.05
+                                                                                                    0.55                DETAIL A
+                                                                                                                         TYPICAL
+                                                                                                             (1.25)
+
+
+                                                                                                                           4220735/A 12/2021
+
+NOTES:
+
+1. All linear dimensions are in millimeters. Dimensions in parenthesis are for reference only. Dimensioning and tolerancing
+   per ASME Y14.5M.
+2. This drawing is subject to change without notice.
+3. This dimension does not include mold flash, protrusions, or gate burrs. Mold flash, protrusions, or gate burrs shall not
+   exceed 0.15 mm, per side.
+4. This dimension does not include interlead flash. Interlead flash shall not exceed 0.25 mm, per side.
+
+
+
+
+                                                                    www.ti.com
+                                                                              EXAMPLE BOARD LAYOUT
+NS0016A                                                                                  SOP - 2.00 mm max height
+                                                                                                                            SOP
+
+
+
+
+                               16X (1.85)                                                         SEE
+                                                                  SYMM                            DETAILS
+
+                                            1                                                16
+
+                             16X (0.6)
+
+
+
+
+                                                                                                 SYMM
+
+
+
+
+                            14X (1.27)
+
+
+
+                                            8                                                9
+
+                            (R0.05) TYP
+
+                                                                    (7)
+
+                                                    LAND PATTERN EXAMPLE
+                                                               SCALE:7X
+
+
+
+
+                                                SOLDER MASK               SOLDER MASK                   METAL
+                         METAL                  OPENING                       OPENING
+
+
+
+
+                                    0.07 MAX                                                     0.07 MIN
+                                    ALL AROUND                                                   ALL AROUND
+
+
+                              NON SOLDER MASK                                            SOLDER MASK
+                                  DEFINED                                                  DEFINED
+
+
+                                                      SOLDER MASK DETAILS
+
+                                                                                                                4220735/A 12/2021
+
+
+NOTES: (continued)
+
+5. Publication IPC-7351 may have alternate designs.
+6. Solder mask tolerances between and around signal pads can vary based on board fabrication site.
+
+
+
+
+                                                               www.ti.com
+                                                                              EXAMPLE STENCIL DESIGN
+NS0016A                                                                                   SOP - 2.00 mm max height
+                                                                                                                                SOP
+
+
+
+
+                           16X (1.85)                         SYMM
+
+
+                                        1                                                16
+
+                         16X (0.6)
+
+
+
+
+                                                                                              SYMM
+
+
+
+
+                       14X (1.27)
+
+
+
+                                        8                                                9
+
+
+                      (R0.05) TYP                              (7)
+
+
+                                                SOLDER PASTE EXAMPLE
+                                              BASED ON 0.125 mm THICK STENCIL
+                                                         SCALE:7X
+
+
+
+
+                                                                                                                  4220735/A 12/2021
+
+NOTES: (continued)
+
+7. Laser cutting apertures with trapezoidal walls and rounded corners may offer better paste release. IPC-7525 may have alternate
+   design recommendations.
+8. Board assembly site may have different recommendations for stencil design.
+
+
+
+
+                                                                 www.ti.com
+                                                                                                        PACKAGE OUTLINE
+PW0016A                                                        SCALE 2.500
+                                                                                                 TSSOP - 1.2 mm max height
+                                                                                                                      SMALL OUTLINE PACKAGE
+
+
+
+
+                                                                                                                                     SEATING
+                                                                                                                                     PLANE
+                                       6.6                                                                             C
+                                           TYP
+          A                            6.2
+                                                                                                                                       0.1 C
+                                          PIN 1 INDEX AREA
+                                                                                      14X 0.65
+                                                                              16
+                1
+
+
+
+
+                                                                                      2X
+        5.1                                                                           4.55
+        4.9
+       NOTE 3
+
+
+                                                                                                        4X (0 -12 )
+
+                8
+                                                                              9
+                                                                                           0.30
+                                        4.5                                           16X                             1.2 MAX
+                    B                                                                      0.17
+                                        4.3
+                                       NOTE 4                                             0.1   C A B
+
+
+
+
+                                                          (0.15) TYP
+                                     SEE DETAIL A
+
+                                                                                    0.25
+                                                                             GAGE PLANE
+                                                                                                                                       0.15
+                                                                                                                                       0.05
+
+
+
+                                                                                                   0.75
+                                                                                                   0.50
+                                                                                      0 -8
+                                                                                                                 DETAIL A
+                                                                                                                        A 20
+
+
+
+
+                                                                                                                      TYPICAL
+
+                                                                                                                                4220204/B 12/2023
+
+NOTES:
+
+1. All linear dimensions are in millimeters. Any dimensions in parenthesis are for reference only. Dimensioning and tolerancing
+   per ASME Y14.5M.
+2. This drawing is subject to change without notice.
+3. This dimension does not include mold flash, protrusions, or gate burrs. Mold flash, protrusions, or gate burrs shall not
+   exceed 0.15 mm per side.
+4. This dimension does not include interlead flash. Interlead flash shall not exceed 0.25 mm per side.
+5. Reference JEDEC registration MO-153.
+
+
+
+
+                                                                             www.ti.com
+                                                                                     EXAMPLE BOARD LAYOUT
+PW0016A                                                                                   TSSOP - 1.2 mm max height
+                                                                                                          SMALL OUTLINE PACKAGE
+
+
+
+
+                                            16X (1.5)                   SYMM
+                                                                                                       (R0.05) TYP
+                                       1
+                           16X (0.45)                                                             16
+
+
+
+
+                                                                                                       SYMM
+
+
+                          14X (0.65)
+
+
+
+
+                                        8                                                         9
+
+
+
+                                                                        (5.8)
+
+
+                                                        LAND PATTERN EXAMPLE
+                                                          EXPOSED METAL SHOWN
+                                                               SCALE: 10X
+
+
+
+
+               SOLDER MASK                                                      METAL UNDER              SOLDER MASK
+                                                  METAL                         SOLDER MASK              OPENING
+                   OPENING
+
+
+        EXPOSED METAL                                                                                          EXPOSED METAL
+
+                                   0.05 MAX                                                     0.05 MIN
+                                   ALL AROUND                                                   ALL AROUND
+
+                            NON-SOLDER MASK                                                   SOLDER MASK
+                                DEFINED                                                         DEFINED
+                              (PREFERRED)                SOLDER MASK DETAILS
+                                                               15.000
+
+
+
+
+                                                                                                                     4220204/B 12/2023
+NOTES: (continued)
+
+6. Publication IPC-7351 may have alternate designs.
+7. Solder mask tolerances between and around signal pads can vary based on board fabrication site.
+
+
+
+
+                                                                        www.ti.com
+                                                                               EXAMPLE STENCIL DESIGN
+PW0016A                                                                                 TSSOP - 1.2 mm max height
+                                                                                                           SMALL OUTLINE PACKAGE
+
+
+
+
+                                            16X (1.5)           SYMM
+                                                                                                      (R0.05) TYP
+                                       1
+                           16X (0.45)                                                           16
+
+
+
+
+                                                                                                    SYMM
+
+
+                          14X (0.65)
+
+
+
+
+                                        8                                                       9
+
+
+
+                                                                 (5.8)
+
+
+
+                                                        SOLDER PASTE EXAMPLE
+                                                    BASED ON 0.125 mm THICK STENCIL
+                                                              SCALE: 10X
+
+
+
+
+                                                                                                                    4220204/B 12/2023
+NOTES: (continued)
+
+8. Laser cutting apertures with trapezoidal walls and rounded corners may offer better paste release. IPC-7525 may have alternate
+   design recommendations.
+9. Board assembly site may have different recommendations for stencil design.
+
+
+
+
+                                                                 www.ti.com
+                                         IMPORTANT NOTICE AND DISCLAIMER
+TI PROVIDES TECHNICAL AND RELIABILITY DATA (INCLUDING DATASHEETS), DESIGN RESOURCES (INCLUDING REFERENCE
+DESIGNS), APPLICATION OR OTHER DESIGN ADVICE, WEB TOOLS, SAFETY INFORMATION, AND OTHER RESOURCES “AS IS”
+AND WITH ALL FAULTS, AND DISCLAIMS ALL WARRANTIES, EXPRESS AND IMPLIED, INCLUDING WITHOUT LIMITATION ANY
+IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT OF THIRD
+PARTY INTELLECTUAL PROPERTY RIGHTS.
+These resources are intended for skilled developers designing with TI products. You are solely responsible for (1) selecting the appropriate
+TI products for your application, (2) designing, validating and testing your application, and (3) ensuring your application meets applicable
+standards, and any other safety, security, regulatory or other requirements.
+These resources are subject to change without notice. TI grants you permission to use these resources only for development of an
+application that uses the TI products described in the resource. Other reproduction and display of these resources is prohibited. No license
+is granted to any other TI intellectual property right or to any third party intellectual property right. TI disclaims responsibility for, and you fully
+indemnify TI and its representatives against any claims, damages, costs, losses, and liabilities arising out of your use of these resources.
+TI’s products are provided subject to TI’s Terms of Sale, TI’s General Quality Guidelines, or other applicable terms available either on
+ti.com or provided in conjunction with such TI products. TI’s provision of these resources does not expand or otherwise alter TI’s applicable
+warranties or warranty disclaimers for TI products. Unless TI explicitly designates a product as custom or customer-specified, TI products
+are standard, catalog, general purpose devices.
+TI objects to and rejects any additional or different terms you may propose.
+IMPORTANT NOTICE
+
+                                                Copyright © 2026, Texas Instruments Incorporated
+                                                                Last updated 10/2025
+

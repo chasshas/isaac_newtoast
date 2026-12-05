@@ -31,6 +31,7 @@ run spec_probe     python3 tests/spec_probe.py
 run bughunt_mc     python3 tools/bughunt_mc.py 1000 4243
 run bughunt        python3 tools/bughunt.py 100 2027 300
 run diag           python3 tests/diag/run_diag.py --quick
+run hw_cpu         python3 hardware/check_cpu.py --quick
 
 # counts come from the tool, not from docs
 python3 - > "$OUT/counts.txt" 2>&1 <<'PY'
@@ -51,6 +52,6 @@ cat "$OUT/counts.txt"
 cp "$OUT/run_sample.txt" tests/sample_loop.result.txt 2>/dev/null
 cp "$OUT/rules_check.txt" tests/rules_check.result.txt 2>/dev/null
 
-rm -rf __pycache__ tests/__pycache__ compiler/__pycache__
+rm -rf __pycache__ tests/__pycache__ compiler/__pycache__ hardware/__pycache__
 echo "results: $OUT  failing_stages=$FAIL"
 exit $FAIL

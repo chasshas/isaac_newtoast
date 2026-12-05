@@ -75,7 +75,7 @@ phase, or a synchronous enable:
 | SRAM /WE, port write strobes | decoded line AND second half of the step. Port write strobes also need PORT (below), so only `[IO:k]` stores write a port (DL-015, DL-016) |
 | PORT (port select qualifier, DL-016) | PORT = pre-decoded `/ADDR_IO` (574, stable for the step) NOR the static IRL term "k >= 0x20" (IRL b7-b5, settled since the fetch): one 74HC02 level, 68 ns after the edge. Port read 138s: A-C = IRL b2-b0, G1 = PORT, /G2A = /MEMRD. Port write 138s: same, /G2A = /MEMW, /G2B = second-half phase. RAM /OE = /MEMRD OR PORT, RAM /WE also gated with NOT PORT. No address-bus I/O-hole decode: pointer, stack and fetch accesses to 0xFF00-0xFF1F are RAM |
 | 74HC193 UP/DOWN (SP+, SP-) | decoded line AND clock phase |
-| 74HC74 /PRE, /CLR (EI, DI, CLC, SEC) | do not use; load the flag D input through a mux and clock it |
+| 74HC74 /PRE, /CLR (EI, DI, CLC, SEC) | do not use; load the flag D input through a mux and clock it. Exception (DL-018): the N flag's delayed DEST=F load uses /PRE, /CLR from a 139 half enabled in the second half; its selects come from registers (result latch, F_LOAD_D), not from the control word |
 | PCH constant page (PCHC) | D-input mux on PCH (2 x 74HC157: bus / constant page), never 74HC161 /CLR |
 | 574 loads (A, B, registers, F) | clock gated by a stable phase, or a 157 recirculation mux |
 
@@ -104,6 +104,22 @@ FLAG, SEQ lists; index = encoded value).
   PCH gets constant page 0x00.
 
 ## 8. Part estimate for the control unit (R3-S6, ESTIMATE, not a netlist count)
+
+Superseded by the netlist count (DL-018, PROPOSED): `hardware/cpu.py` implements this file, and
+`build/hw/cpu_parts.md` has the real count. Differences from the text here: the step-1 invert lookup is a
+74HC151 (same function as the 153 half of section 9), the FLAG field drives the flag enables through gates (no
+FLAG 138), and the step counter holds the next step number (ROM A3-A0 = counter AND /END_EFF, section 3 rules).
+Revision 2 of the netlist (DL-018, fits the 12-01 order) also changes:
+- **DEST=F loads the flags one step late:** the bus byte goes into the result latch (the R2-B2 Z latch), and Z C
+  N I load from it in the next step. **Microcode rule:** the step after a DEST=F step has FLAG = NONE and uses
+  none of BUS=F, BUS=ROR, CUSE, S1 (checked by `hardware/check_cpu.py`; true for every DL-017 word).
+- **COND (bit 28) is not built:** it must stay 0 in every word (checked by `hardware/check_cpu.py`).
+- DEST 8-11 and COUNT are decoded by 74HC139 halves (DEST 12-15 and COUNT 5-7 are never encoded); DEST b3 is
+  pre-inverted into the fifth pipeline 574 with the ADDR enables; those bits are forced to their FETCH0 values
+  by END_EFF.
+- Port read strobes: one 138 without IR_L b3, so /PRk serves ports k and k + 8 (DL-018).
+- RAM /CE tied low; A15 and NOT PORT gate RAM /OE and /WE in one 74HC10 level.
+The estimate below is kept as history.
 
 | Part | Use | Count |
 |---|---|---|
