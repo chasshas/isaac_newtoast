@@ -90,6 +90,18 @@ def make_model(chip, idx, sim):
         m.outs = [p.get(f"u{k}.Y") for k in range(3)]
         n3 = lambda a, b, c: 1 if 0 in (a, b, c) else (0 if a == b == c == 1 else X)
         m.eval = lambda v: [n3(v[a], v[b], v[c]) for a, b, c in units]
+    elif fn == "and4":
+        units = [tuple(p[f"u{k}.{r}"] for r in "ABCD") for k in range(2)]
+        m.ins = [n for u in units for n in u]
+        m.outs = [p.get(f"u{k}.Y") for k in range(2)]
+        a4 = lambda vals: 0 if 0 in vals else (1 if all(x == 1 for x in vals) else X)
+        m.eval = lambda v: [a4([v[n] for n in u]) for u in units]
+    elif t == "74HC125":
+        units = [(p[f"u{k}.OE"], p[f"u{k}.A"]) for k in range(4)]
+        m.ins = [n for u in units for n in u]
+        m.outs = [p.get(f"u{k}.Y") for k in range(4)]
+        m.tri = True
+        m.eval = lambda v: [Z if v[oe] == 1 else (v[a] if v[oe] == 0 and v[a] < 2 else X) for oe, a in units]
     elif fn == "inv":
         units = [p[f"u{k}.A"] for k in range(6)]
         m.ins = units
@@ -233,7 +245,30 @@ def make_model(chip, idx, sim):
                 return list(m.state)
             return [Z] * 8 if v[oe] == 1 else [X] * 8
         m.eval = ev
-    elif t == "74HC245":
+    elif t == "74HC273":
+        d = [p[f"D{i}"] for i in range(8)]
+        clr, clk = p["CLR"], p["CLK"]
+        m.ins = d + [clr, clk]
+        m.outs = [p.get(f"Q{i}") for i in range(8)]
+        m.seq = True
+        m.state = [sim.init_bit() for _ in range(8)]
+        m.last = [X]
+
+        def ev(v):
+            c = v[clk]
+            if v[clr] == 0:
+                m.state = [0] * 8
+            elif v[clr] != 1:
+                m.state = [X] * 8
+            elif m.last[0] == 0 and c == 1:
+                m.state = [v[n] if v[n] < 2 else sim.undef_bit() for n in d]
+                if sim.armed and any(v[n] > 1 for n in d):
+                    sim.error(f"{chip.ref} ({chip.label}) clocked an undefined input "
+                              + "".join("01ZX"[v[n]] for n in reversed(d)))
+            m.last[0] = c
+            return list(m.state)
+        m.eval = ev
+    elif t in ("74HC245", "74HCT245"):
         a = [p[f"A{i}"] for i in range(8)]
         oe, dr = p["OE"], p["DIR"]
         m.ins = a + [oe, dr]

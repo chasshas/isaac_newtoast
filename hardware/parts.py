@@ -2,7 +2,8 @@
 
 Every pinout below was checked against the manufacturer's datasheet in tests/datasheets/ (2026-12-05):
 TI SN74HC00/02/04/08/10/32/74/86/138/139/151/153/157/161/193/245/574, TI CD74HC283, Microchip SST39SF010A
-(32-pin PDIP, Figure 4), Chiplus CS18LV02565 (28L PDIP, page 2). Pin names follow the datasheet, with
+(32-pin PDIP, Figure 4), Chiplus CS18LV02565 (28L PDIP, page 2); 2026-12-06: TI SN74HC21 (SCLS087F),
+SN74HC125 (SCLS104F), SN74HC273 (SCLS136F), SN74HCT245 (SCLS020H). Pin names follow the datasheet, with
 0-based bit names (D0..D7) where the datasheet counts 1D..8D; the comment on each part gives the mapping.
 
 The SST39SF010A on the order is the PLCC32 part on a PLCC32-to-DIP32 adapter (CONNFLY). The pin numbers
@@ -20,6 +21,8 @@ QUAD2 = [(1, 2, 3), (4, 5, 6), (9, 10, 8), (12, 13, 11)]           # 00, 08, 32,
 QUAD2_02 = [(2, 3, 1), (5, 6, 4), (8, 9, 10), (11, 12, 13)]         # 02: A, B, Y
 HEX1 = [(1, 2), (3, 4), (5, 6), (9, 8), (11, 10), (13, 12)]          # 04: A, Y
 TRI3 = [(1, 2, 13, 12), (3, 4, 5, 6), (9, 10, 11, 8)]               # 10: A, B, C, Y (SCLS083E pin table)
+DUAL4 = [(1, 2, 4, 5, 6), (9, 10, 12, 13, 8)]                       # 21: A, B, C, D, Y (SCLS087F; 3, 11 NC)
+QUAD125 = [(1, 2, 3), (4, 5, 6), (10, 9, 8), (13, 12, 11)]          # 125: /OE, A, Y (SCLS104F)
 
 PARTS = {
     # name: dict(pins={num: pin_name}, vcc=, gnd=, desc=, ds=datasheet file)
@@ -28,6 +31,9 @@ PARTS = {
     "74HC04": dict(npins=14, vcc=14, gnd=7, units=HEX1, fn="inv", desc="hex inverter", ds="sn74hc04"),
     "74HC10": dict(npins=14, vcc=14, gnd=7, units=TRI3, fn="nand3", desc="triple 3-input NAND", ds="sn74hc10"),
     "74HC08": dict(npins=14, vcc=14, gnd=7, units=QUAD2, fn="and", desc="quad 2-input AND (SN74HC08N)", ds="sn74hc08"),
+    "74HC21": dict(npins=14, vcc=14, gnd=7, units=DUAL4, fn="and4", desc="dual 4-input AND (SN74HC21N)", ds="sn74hc21"),
+    "74HC125": dict(npins=14, vcc=14, gnd=7, units=QUAD125, desc="quad buffer, 3-state, /OE per gate",
+                    ds="sn74hc125"),
     "74HC32": dict(npins=14, vcc=14, gnd=7, units=QUAD2, fn="or", desc="quad 2-input OR", ds="sn74hc32"),
     "74HC86": dict(npins=14, vcc=14, gnd=7, units=QUAD2, fn="xor", desc="quad 2-input XOR", ds="sn74hc86"),
     # 74: unit = (CLR, D, CLK, PRE, Q, nQ)
@@ -77,6 +83,16 @@ PARTS = {
                                    "DQ4": 18, "DQ5": 19, "DQ6": 20, "DQ7": 21, "CE": 22, "A10": 23, "OE": 24,
                                    "A11": 25, "A9": 26, "A8": 27, "A13": 28, "A14": 29, "WE": 31},
                                   NC1=1, NC30=30)),
+    # 273: 1D..8D -> D0..D7, 1Q..8Q -> Q0..Q7, CLR active low (no output enable)
+    "74HC273": dict(npins=20, vcc=20, gnd=10, desc="octal D flip-flop with clear", ds="sn74hc273",
+                    pins={"CLR": 1, "Q0": 2, "D0": 3, "D1": 4, "Q1": 5, "Q2": 6, "D2": 7, "D3": 8, "Q3": 9,
+                          "CLK": 11, "Q4": 12, "D4": 13, "D5": 14, "Q5": 15, "Q6": 16, "D6": 17, "D7": 18, "Q7": 19}),
+    # SN74HCT245D (SO20) on the SOP20 adapter of the order; pin numbers = SO20 pins (that the adapter's header
+    # keeps the SO numbering is an assumption: check one adapter with a continuity tester before wiring)
+    "74HCT245": dict(npins=20, vcc=20, gnd=10, desc="octal bus transceiver, TTL-level inputs (SO20 on adapter)",
+                     ds="sn74hct245",
+                     pins=dict({"DIR": 1, "OE": 19}, **{f"A{i}": 2 + i for i in range(8)},
+                               **{f"B{i}": 18 - i for i in range(8)})),
     "CS18LV02565": dict(npins=28, vcc=28, gnd=14, desc="32K x 8 SRAM, 70 ns", ds="cs18lv02565",
                         pins={"A14": 1, "A12": 2, "A7": 3, "A6": 4, "A5": 5, "A4": 6, "A3": 7, "A2": 8, "A1": 9,
                               "A0": 10, "DQ0": 11, "DQ1": 12, "DQ2": 13, "DQ3": 15, "DQ4": 16, "DQ5": 17,
@@ -87,6 +103,10 @@ PARTS = {
     "SIP9_1K": dict(npins=9, desc="SIP 9x102J 1k bussed (pin 1 common)", passive=True),
     "R10K": dict(npins=2, desc="resistor 10k 1/4 W", passive=True),
     "R1K": dict(npins=2, desc="resistor 1k 1/4 W", passive=True),
+    "R1K5": dict(npins=2, desc="resistor 1.5k 1/4 W", passive=True),
+    "R3K3": dict(npins=2, desc="resistor 3.3k 1/4 W", passive=True),
+    "TOGGLE": dict(npins=3, desc="toggle switch MTS-102 (SPDT, pin 2 common)", passive=True),
+    "HDR": dict(npins=0, desc="connector to an off-board module (pins named by signal)", passive=True),
     "LED3_R": dict(npins=2, desc="LED 3 mm red (pin 1 anode, pin 2 cathode)", passive=True),
     "LED3_G": dict(npins=2, desc="LED 3 mm green (pin 1 anode, pin 2 cathode)", passive=True),
     "LED3_Y": dict(npins=2, desc="LED 3 mm yellow (pin 1 anode, pin 2 cathode)", passive=True),
@@ -94,11 +114,12 @@ PARTS = {
 
 # input / output / tri-state classification per pin name, for the static checks
 OUTPUTS_3STATE = {"74HC574": {f"Q{i}" for i in range(8)}, "74HC245": {f"B{i}" for i in range(8)},
+                  "74HCT245": {f"B{i}" for i in range(8)},
                   "SST39SF010A": {f"DQ{i}" for i in range(8)}, "CS18LV02565": {f"DQ{i}" for i in range(8)}}
 OUTPUTS = {"74HC138": {f"Y{i}" for i in range(8)}, "74HC151": {"Y", "W"},
            "74HC161": {"Q0", "Q1", "Q2", "Q3", "RCO"}, "74HC193": {"Q0", "Q1", "Q2", "Q3", "CO", "BO"},
-           "74HC283": {"S0", "S1", "S2", "S3", "COUT"}}
-NO_CONNECT = {"SST39SF010A": {"NC1", "NC30"}}
+           "74HC283": {"S0", "S1", "S2", "S3", "COUT"}, "74HC273": {f"Q{i}" for i in range(8)}}
+NO_CONNECT = {"SST39SF010A": {"NC1", "NC30"}, "74HC21": {"NC3", "NC11"}}
 
 
 def unit_roles(ptype):
@@ -110,10 +131,13 @@ def unit_roles(ptype):
         return ("A", "Y")
     if fn == "nand3":
         return ("A", "B", "C", "Y")
+    if fn == "and4":
+        return ("A", "B", "C", "D", "Y")
     return {"74HC74": ("CLR", "D", "CLK", "PRE", "Q", "nQ"),
             "74HC139": ("G", "A", "B", "Y0", "Y1", "Y2", "Y3"),
             "74HC153": ("G", "C0", "C1", "C2", "C3", "Y"),
-            "74HC157": ("A", "B", "Y")}[ptype]
+            "74HC157": ("A", "B", "Y"),
+            "74HC125": ("OE", "A", "Y")}[ptype]
 
 
 UNIT_OUTPUT_ROLES = {"Y", "Q", "nQ", "Y0", "Y1", "Y2", "Y3"}
@@ -128,6 +152,8 @@ def pin_names(ptype):
         for k, u in enumerate(p["units"]):
             for r, n in zip(roles, u):
                 out[n] = f"u{k}.{r}"
+        if ptype == "74HC21":
+            out.update({3: "NC3", 11: "NC11"})
         if "shared" in p:
             names = {"74HC153": ("A", "B"), "74HC157": ("S", "G")}[ptype]
             for nm, n in zip(names, p["shared"]):
@@ -147,4 +173,4 @@ def is_output(ptype, name):
 
 
 def is_3state(ptype, name):
-    return name in OUTPUTS_3STATE.get(ptype, ())
+    return name in OUTPUTS_3STATE.get(ptype, ()) or (ptype == "74HC125" and name.endswith(".Y"))

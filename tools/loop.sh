@@ -33,6 +33,7 @@ run bughunt        python3 tools/bughunt.py 100 2027 300
 run diag           python3 tests/diag/run_diag.py --quick
 run hw_cpu         python3 hardware/check_cpu.py --quick
 run hw_clock       python3 hardware/check_clock.py --quick
+run hw_io          python3 hardware/check_io.py --quick
 
 # counts come from the tool, not from docs
 python3 - > "$OUT/counts.txt" 2>&1 <<'PY'
