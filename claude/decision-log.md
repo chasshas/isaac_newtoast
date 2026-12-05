@@ -831,6 +831,65 @@ The next-step logic is not designed yet; the 239 ns row allows it one gate level
 
 ---
 
+## DL-018 — 2026-12-05 — CPU board netlist (exhibition 1), simulated against the microcode model; revision 2 fits the 12-01 order
+
+**Status: PROPOSED** (owner review pending).
+
+**Components:** CPU board (function name, alias TBD), microcode image (alias TBD, ROM images unchanged), first machine (alias TBD)
+
+### Context
+The owner moved the work from the ISA to the hardware on 2026-12-05 ("isa는 이쯤하고 하드웨어쪽 하자") and chose the CPU board netlist first, written as Python with generated outputs. The build is 2026-12-07/08; until then the repository had no schematic or netlist, only the block descriptions in `SEQUENCER.md`, DL-004, DL-016, DL-017 and the review notes, and part counts that were estimates.
+
+Revision 1 of the netlist (139 ICs) was short against the 12-01 order for the CPU board alone (74HC32, 74HC02, 74HC138, 74HC153, 3 each). Writing netlist-accurate timing rows also showed five paths of revision 1 over the 250 ns step: N flag (279 ns), C flag (266 ns), the pre-decoded ADDR 139 after a step-1 branch end (283 ns), DEST=F flag loads from RAM after an address change (about 260 ns), and the X/Y address-enable OR on pointer-byte loads (259 ns). The owner then chose (2026-12-05) option (b): change the design to fit the CPU board to the stock, and buy extra parts only if they are strictly necessary or clearly worth it. Revision 2 (this entry) does that and fixes the five paths.
+
+### Decided (PROPOSED)
+
+| Item | Decision |
+|---|---|
+| Source of truth | `hardware/cpu.py` is the CPU board wiring. Wire list, net list and parts count are generated from it (`hardware/report.py` -> `build/hw/`). A wiring change is made there and re-checked, never only in the generated files |
+| Scope | CPU board: control store and sequencer, IR, A, B, R0-R3, ALU, flags, X, Y, PC, SP, program ROM, RAM, port decode, reset synchronizer, clock distribution, LEDs. Not included: clock module and control panel, I/O boards, video card, connectors |
+| Clocking | Every clock edge is two gate levels after `CLK`: level 1 `CLKD1`, `CLKD2` (74HC08 AND with VCC) and `nCLKD1..3` (74HC04); level 2 a branch buffer (INV of `nCLKDn`), a gated clock `OR(/enable, CLKDn)` (74HC32) or `NAND(enable, nCLKDn)` (74HC00), or a decoder enabled by `CLKD2` (R0-R3 write clocks, N set/clear). Enables settle in the first half; write strobes are low in the second half only (R3-S3) |
+| Sequencer | 74HC161 holds the next step; ROM A3-A0 = counter AND `/END_EFF` (one 74HC08 level); `END_EFF` = END OR reset OR `BR1_OK`; `EX17` = NOT NAND3(IR_H b2-b0) (74HC10) |
+| Pre-decoded pipeline bits | Fifth pipeline 574: ADDR enables (74HC139 half with /G = `END_EFF`, PC bit forced on by an AND) and `/DEST3` (NAND with `/END_EFF`). At `END_EFF` the next word is FETCH0 in every row, so these bits are forced from `END_EFF` instead of waiting for the flash |
+| Decoders | BUS: two 138s. DEST 0-7: one 138; DEST 8-11 (F, SPL, SPH, MEMW): a 139 half on the pre-decoded `/DEST3` (DEST 12-15 never encoded). COUNT: a 139 half, SP- = COUNT b2 (values 5-7 never encoded) |
+| Register select | Read: three 153 halves (bus-read path is critical). Write: 157s, first level OPLO/OPC feeds the R0-R3 write-clock 138 (/G2B = `CLKD2`), second level adds the pointer modes for a 139 half that gives the four pointer-byte /LOAD levels |
+| Pointers | PTR+ = ENP of all eight X/Y 161s; ENT of the low stage = IR_L b0 select (no increment gates). X/Y address enables = OR(`/ADDR_PTR`, IR_L b0 or its inverse) after the pipeline (IR_L b0 loads on the same edge as the step-2 word, so it cannot be pre-decoded) |
+| Memory | RAM /CE tied low; RAM /OE = NAND3(MEMRD, NOT PORT, A15), RAM /WE = NAND3(write pulse, NOT PORT, A15) (74HC10). Flash /CE = A15, /OE = `/MEMRD` |
+| Ports | Write strobes `nPW0-15` for ports 0x00-0x0F (two 138s). **Read strobes `nPR0-7` from one 138 that does not decode IR_L b3: `/PRk` serves ports k and k + 8.** The defined read ports land on distinct strobes (6 DDATA -> /PR6, 7 STATUS -> /PR7, 9 KCOL -> /PR1, A JOY -> /PR2, D JOY2 -> /PR5). A read of a write-only port aliases a read port: `[IO:0xE]` (reserved) reads /PR6 = DDATA and so pops the ESP32 read FIFO; `[IO:0]`-`[IO:5]`, `[IO:8]`, `[IO:0xB]`, `[IO:0xC]` read whatever device is on that strobe (undefined, as before). Ports 0x10-0x1F not decoded: reads give 0xFF from the bus pull-ups, writes do nothing, RAM still gated off |
+| Flags after DEST=F (microarchitecture change) | DEST=F (POP F, RTI, LD F) loads the bus byte into the result latch (the R2-B2 Z latch); Z, C, N, I load from the latch in the **next** step (`F_LOAD_D` flip-flop). N takes it through /PRE or /CLR (a 74HC139 half enabled by `CLKD2`, second half of the step), because N's normal input is bus bit 7 directly with no mux. Z and I get one 157 input mux each, C comes from a 74HC151 (SEC 1, carry AND add-select, A0, CLC 0, latch b1) |
+| Microcode rule (new) | The step after a DEST=F step has FLAG = NONE and does not use BUS=F, BUS=ROR, CUSE or S1. True for every word of the DL-017 images; `hardware/check_cpu.py` checks it statically |
+| COND gate | Not built. Bit 28 (COND) is 0 in every word since DL-017; `hardware/check_cpu.py` fails if it is ever set. PCL /LOAD = AND(`/D_PCL`, NAND(BR1, COND_OK)) |
+| LEDs | 192 LEDs in 25 groups (DL-004 rules), colours within the order: 96 red, 60 green, 36 yellow. The pre-decoded register has none (pipeline register 1 shows the ADDR field) |
+
+### Deviations from earlier documents
+- **SEQUENCER.md section 8 rule "74HC74 /PRE, /CLR: do not use"** (it was written for EI/DI/CLC/SEC from the FLAG field, which would glitch with the field). The N flag uses /CLR and /PRE only for the delayed DEST=F load: the select inputs are the result latch (loaded at the previous edge) and `F_LOAD_D` (a flip-flop), both settled by 89 ns, and the pulse is the second half of the step (125 ns, tw needed 25 ns, SN74HC74). EI/DI/CLC/SEC still go through D and the clock.
+- **Flags after DEST=F one step late** (above). Visible only to the step right after DEST=F, which the microcode never uses for flags (rule above). Programs see no difference: the next instruction starts at least one step later. Phase 2 (interrupts, DL-008): the I flag after RTI/POP F/LD F lands one step later than in the model; interrupt sampling must not read I in that step.
+- **Port read aliasing** (above): `isaac_newtoast_isa_rev3_decisions.md` / DL-016 leave reads of write-only and reserved ports undefined, so no ISA change; the reserved port E reading DDATA must be remembered when port E gets a function.
+
+### Rationale
+- **Verified by simulation** (`hardware/check_cpu.py`, 2026-12-05, Linux, revision 2): the netlist runs from the DL-017 microcode ROM images in lockstep with `microcode.PipeCPU` (port reads aliased like the board), comparing A, R0-R3, X, Y, PC, SP, Z C N I and IR_H after every clock step (Z C N I one step late after DEST=F), RAM and port writes at the end: 40 random programs (112,961 clock steps, 50 port writes), every `[IO:k]` form for k = 0x00-0x21 (32 port write strobes), `cpu_selftest` (4,587 steps, pass) and `apps` (104,817 steps, pass); no bus contention, no undefined value clocked into a register; microcode rules OK. Eight wiring faults injected into the revision-2 logic (N set/clear select, Z input mux, C source, pointer-byte select, COUNT decode, pre-decode PC force, pointer write select, R0-R3 write-clock enable) were all caught: three by the static checks, four by the lockstep in `cpu_selftest` or the port program, one (pointer write select, used by POP Y) only by the random programs.
+- **Timing** (`tests/timing_b2.py`, datasheet maxima, new DL-018 rows, all PASS): C flag 242 ns, N flag 241 ns, step-1 END -> microcode -> pipeline 244 ns, pre-decoded bits 225 ns (normal) and 232 ns (forced at END_EFF), flag and result-latch enables 116/125 ns, A enable 115/125 ns, R0-R3 write select 83/125 ns, DEST=F from RAM and from a port into the result latch 202 and 212 ns, latch -> C 119 ns, latch -> N select 89/125 ns, X/Y pointer read -> pointer byte 240 ns (249 ns at 150 pF: margin 1 ns, the tightest row), RAM read via /OE gate 202 ns. **Not provable from the datasheets:** address setup (tAS = 0) for the four pointer stores that change the address in the write step (0x52, 0x53, 0x58, 0x59 step 2): the address is valid at 128 ns and RAM /WE falls four gate levels after 125 ns; TI gives no minimum delays. Bench item.
+- **Pinouts from datasheets only:** every DIP pinout in `hardware/parts.py` was read from `tests/datasheets/` (TI SN74HC04, 08, 10, 32, 139, 193 added 2026-12-05; SN74HC10 SCLS083E). Assumption flagged there: the PLCC32-to-DIP32 adapter follows the JEDEC 32-pin PDIP pinout of the SST39SF010A (check one adapter with a meter).
+- **LED load:** SN74HC574 VOH min 3.84 V at −6 mA (4.5 V, −40..85 °C), ±70 mA through VCC/GND; 8 LEDs at about 3 mA each (LED forward voltage not from a datasheet: UNVERIFIED) stay inside both.
+
+### Parts (netlist count, CPU board only, revision 2)
+131 ICs: 30 74HC245, 14 74HC574, 13 74HC161, 9 74HC138, 7 74HC157, 6 74HC153, 6 74HC32, 6 SN74HC08, 5 74HC00, 5 74HC86, 4 74HC04, 4 74HC74, 4 74HC193, 3 74HC02, 3 74HC139, 3 74HC151, 2 74HC283, 1 74HC10, 5 SST39SF010A, 1 CS18LV02565; 25 1k SIPs, 5 10k SIPs, 6 10k resistors, 192 LEDs; 32 breadboards in the proposed plan. **Within the 12-01 order for every part** (`build/hw/cpu_parts.md`). Left for the other boards: 74HC00 2, 74HC04 2, SN74HC08 2, 74HC10 2, 74HC32 2, 74HC86 1, 74HC138 1, 74HC139 1 (the video card's write-target select), 74HC157 5 (palette needs 4), 74HC161 23, 74HC574 18, 74HC74 12, 74HC193 2, 74HC283 2; **none** of 74HC02, 74HC151, 74HC153, 1k SIP, 10k SIP, yellow LEDs. **74HC245: 5 left, the order notes reserve 10 (video 9, joystick 2 1)**: short by 5 unless the 10 more the owner decided to buy on 2026-12-03 were bought (not recorded). The clock module, I/O boards and video card are not netlisted, so their glue logic is not counted.
+
+### Rejected alternatives
+- **KiCad schematic first:** no simulation from the schematic, and the build is two days away. A KiCad export from the Python netlist can come later.
+- **Top-up order for the revision-1 shortages** (74HC32, 02, 138, 153 +3 each): the owner chose to fit the stock instead.
+- **Mux-as-logic ALU (153 per bit as a 2-input function generator):** the two halves of a 74HC153 share their select lines, so it needs one package per bit (8), more than today's 4.
+- **DEST=F loaded in the same step through input muxes (revision 1):** the mux in front of N and C put both flags over 250 ns and needed packages the order does not have.
+- **Pre-decoding the X/Y address enables:** IR_L b0 is loaded on the same edge as the step-2 word that uses it, so it is not known one step early.
+
+### Consequences / follow-ups
+- **Owner decisions:** (1) review revision 2; (2) the delayed DEST=F flags and the new microcode rule; (3) COND gate dropped; (4) port read aliasing (port E reads DDATA); (5) the N flag /PRE, /CLR deviation; (6) 74HC245 for the whole machine (were the 10 bought?); (7) ports 0x10-0x1F undecoded (reads 0xFF); (8) keep the two address-bus LED buffers (DL-004) or drop them (−2 74HC245, −16 LEDs: this alone does not close the 245 gap).
+- Next netlists: clock module and control panel, I/O boards on the port strobes (`nPR0-7`, `nPW0-15`), inter-board connector pinout, video card. They must fit what is left above.
+- Bench items: address vs /WE for the pointer stores (tAS), clock sweep, hold margins (minimum delays are not in the datasheets), bus glitches with the logic analyzer.
+- Updated: `hardware/` (new), `build/hw/` (generated), `tests/datasheets/` (SN74HC04, 08, 10, 32, 139, 193), `tests/timing_b2.py` (DL-018 rows, C path, RAM /OE gating, step-1 next-step logic as built), `tools/loop.sh` (stage `hw_cpu`), `tests/doccheck.py` (hardware datasheets present), `SEQUENCER.md` (section 8 and the new rule), registry, README, hand-over.
+
+---
+
 ## Open items (not yet decided)
 
 - Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).
@@ -846,5 +905,5 @@ The next-step logic is not designed yet; the 239 ns row allows it one gate level
 - ~~VBUSY bit and the DL-006 video address layout as interface contract (DL-004, DL-006).~~ **Resolved by DL-013.**
 - ~~JOY, SOUND, TONE, JOY2 port addresses (DL-005, DL-006).~~ **Resolved by DL-007** (+0xA JOY, +0xB SOUND, +0xC TONE, +0xD JOY2). ~~VCTRL b2~~ resolved by DL-013 (palette mode: 0 bank, 1 per-scanline).
 - Fuse rating and SMPS terminal hardware for the AC input (DL-006).
-- Simulation/EDA tools, repo layout, registry format (first entry in `claude/component-registry.md`, format PROPOSED).
+- Simulation/EDA tools (PROPOSED by DL-018: Python netlists and the delta-cycle simulator in `hardware/`), repo layout, registry format (first entry in `claude/component-registry.md`, format PROPOSED).
 - Component aliases: machine, CPU board/modules, video board, I/O coprocessor, display renderer, keyboard, joystick panels, beeper, tone generator, control panel, AC power input, inter-board bus/connector, clock module, PSU, power distribution board, PLCC ROM adapter, microcode image, font image, boot ROM/monitor.

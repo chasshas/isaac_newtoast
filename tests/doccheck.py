@@ -53,6 +53,13 @@ for f in ["sn74hc574","sn74hc138","sn74hc245","sn74hc86","cd74hc283","sn74hc153"
     if not ((ds / f"{f}.pdf").exists() or (ds / f"{f}.txt").exists()):
         problems.append(f"missing datasheet {f}.pdf")
 
+# every part with a pinout in hardware/parts.py names its datasheet; it must be in tests/datasheets/
+sys.path.insert(0, str(ROOT / "hardware"))
+from parts import PARTS as _HW_PARTS  # noqa: E402
+for _pt, _p in _HW_PARTS.items():
+    if _p.get("ds") and not (ROOT / "tests" / "datasheets" / f"{_p['ds']}.txt").exists():
+        problems.append(f"hardware/parts.py {_pt}: datasheet tests/datasheets/{_p['ds']}.txt missing")
+
 # R3-S7: any "Tests: N/N" or "N/N tests" claim must equal the current test count
 import subprocess as _sp
 _out = _sp.run([sys.executable, str(ROOT / "tests" / "test_cpu.py")], capture_output=True, text=True).stdout

@@ -1,0 +1,2890 @@
+net,ref,pin,pin_name,part,function,module,breadboard
+AB0,U101,18,B0,74HC245,Y -> address low,ptr,BB24
+AB0,U113,18,B0,74HC245,PC -> address low,pc,BB27
+AB0,U119,18,B0,74HC245,SP -> address low,sp,BB28
+AB0,U127,2,A0,74HC245,LED buffer: address bus low,mem,BB31
+AB0,U130,10,A0,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+AB0,U131,12,A0,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+AB0,U27,18,B0,74HC245,I/O page address low (IR_L),ir,BB7
+AB0,U97,18,B0,74HC245,X -> address low,ptr,BB23
+AB1,U101,17,B1,74HC245,Y -> address low,ptr,BB24
+AB1,U113,17,B1,74HC245,PC -> address low,pc,BB27
+AB1,U119,17,B1,74HC245,SP -> address low,sp,BB28
+AB1,U127,3,A1,74HC245,LED buffer: address bus low,mem,BB31
+AB1,U130,9,A1,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+AB1,U131,11,A1,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+AB1,U27,17,B1,74HC245,I/O page address low (IR_L),ir,BB7
+AB1,U97,17,B1,74HC245,X -> address low,ptr,BB23
+AB10,U102,16,B2,74HC245,Y -> address high,ptr,BB24
+AB10,U114,16,B2,74HC245,PC -> address high,pc,BB27
+AB10,U120,16,B2,74HC245,SP -> address high,sp,BB29
+AB10,U128,4,A2,74HC245,LED buffer: address bus high,mem,BB31
+AB10,U130,21,A10,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+AB10,U131,23,A10,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+AB10,U28,16,B2,74HC245,I/O page address high (0xFF),ir,BB7
+AB10,U98,16,B2,74HC245,X -> address high,ptr,BB23
+AB11,U102,15,B3,74HC245,Y -> address high,ptr,BB24
+AB11,U114,15,B3,74HC245,PC -> address high,pc,BB27
+AB11,U120,15,B3,74HC245,SP -> address high,sp,BB29
+AB11,U128,5,A3,74HC245,LED buffer: address bus high,mem,BB31
+AB11,U130,23,A11,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+AB11,U131,25,A11,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+AB11,U28,15,B3,74HC245,I/O page address high (0xFF),ir,BB7
+AB11,U98,15,B3,74HC245,X -> address high,ptr,BB23
+AB12,U102,14,B4,74HC245,Y -> address high,ptr,BB24
+AB12,U114,14,B4,74HC245,PC -> address high,pc,BB27
+AB12,U120,14,B4,74HC245,SP -> address high,sp,BB29
+AB12,U128,6,A4,74HC245,LED buffer: address bus high,mem,BB31
+AB12,U130,2,A12,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+AB12,U131,4,A12,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+AB12,U28,14,B4,74HC245,I/O page address high (0xFF),ir,BB7
+AB12,U98,14,B4,74HC245,X -> address high,ptr,BB23
+AB13,U102,13,B5,74HC245,Y -> address high,ptr,BB24
+AB13,U114,13,B5,74HC245,PC -> address high,pc,BB27
+AB13,U120,13,B5,74HC245,SP -> address high,sp,BB29
+AB13,U128,7,A5,74HC245,LED buffer: address bus high,mem,BB31
+AB13,U130,26,A13,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+AB13,U131,28,A13,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+AB13,U28,13,B5,74HC245,I/O page address high (0xFF),ir,BB7
+AB13,U98,13,B5,74HC245,X -> address high,ptr,BB23
+AB14,U102,12,B6,74HC245,Y -> address high,ptr,BB24
+AB14,U114,12,B6,74HC245,PC -> address high,pc,BB27
+AB14,U120,12,B6,74HC245,SP -> address high,sp,BB29
+AB14,U128,8,A6,74HC245,LED buffer: address bus high,mem,BB31
+AB14,U130,1,A14,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+AB14,U131,29,A14,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+AB14,U28,12,B6,74HC245,I/O page address high (0xFF),ir,BB7
+AB14,U98,12,B6,74HC245,X -> address high,ptr,BB23
+AB15,U102,11,B7,74HC245,Y -> address high,ptr,BB24
+AB15,U114,11,B7,74HC245,PC -> address high,pc,BB27
+AB15,U120,11,B7,74HC245,SP -> address high,sp,BB29
+AB15,U128,9,A7,74HC245,LED buffer: address bus high,mem,BB31
+AB15,U131,22,CE,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+AB15,U28,11,B7,74HC245,I/O page address high (0xFF),ir,BB7
+AB15,U8,5,u1.C,74HC10,EX17: IR_H b2-b0 = 111; RAM /OE = BUS=MEM AND A15 AND NOT PORT; RAM /WE = write pulse AND A15 AND NOT PORT,seq,BB2
+AB15,U8,11,u2.C,74HC10,EX17: IR_H b2-b0 = 111; RAM /OE = BUS=MEM AND A15 AND NOT PORT; RAM /WE = write pulse AND A15 AND NOT PORT,seq,BB2
+AB15,U98,11,B7,74HC245,X -> address high,ptr,BB23
+AB2,U101,16,B2,74HC245,Y -> address low,ptr,BB24
+AB2,U113,16,B2,74HC245,PC -> address low,pc,BB27
+AB2,U119,16,B2,74HC245,SP -> address low,sp,BB28
+AB2,U127,4,A2,74HC245,LED buffer: address bus low,mem,BB31
+AB2,U130,8,A2,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+AB2,U131,10,A2,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+AB2,U27,16,B2,74HC245,I/O page address low (IR_L),ir,BB7
+AB2,U97,16,B2,74HC245,X -> address low,ptr,BB23
+AB3,U101,15,B3,74HC245,Y -> address low,ptr,BB24
+AB3,U113,15,B3,74HC245,PC -> address low,pc,BB27
+AB3,U119,15,B3,74HC245,SP -> address low,sp,BB28
+AB3,U127,5,A3,74HC245,LED buffer: address bus low,mem,BB31
+AB3,U130,7,A3,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+AB3,U131,9,A3,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+AB3,U27,15,B3,74HC245,I/O page address low (IR_L),ir,BB7
+AB3,U97,15,B3,74HC245,X -> address low,ptr,BB23
+AB4,U101,14,B4,74HC245,Y -> address low,ptr,BB24
+AB4,U113,14,B4,74HC245,PC -> address low,pc,BB27
+AB4,U119,14,B4,74HC245,SP -> address low,sp,BB28
+AB4,U127,6,A4,74HC245,LED buffer: address bus low,mem,BB31
+AB4,U130,6,A4,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+AB4,U131,8,A4,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+AB4,U27,14,B4,74HC245,I/O page address low (IR_L),ir,BB7
+AB4,U97,14,B4,74HC245,X -> address low,ptr,BB23
+AB5,U101,13,B5,74HC245,Y -> address low,ptr,BB24
+AB5,U113,13,B5,74HC245,PC -> address low,pc,BB27
+AB5,U119,13,B5,74HC245,SP -> address low,sp,BB28
+AB5,U127,7,A5,74HC245,LED buffer: address bus low,mem,BB31
+AB5,U130,5,A5,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+AB5,U131,7,A5,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+AB5,U27,13,B5,74HC245,I/O page address low (IR_L),ir,BB7
+AB5,U97,13,B5,74HC245,X -> address low,ptr,BB23
+AB6,U101,12,B6,74HC245,Y -> address low,ptr,BB24
+AB6,U113,12,B6,74HC245,PC -> address low,pc,BB27
+AB6,U119,12,B6,74HC245,SP -> address low,sp,BB28
+AB6,U127,8,A6,74HC245,LED buffer: address bus low,mem,BB31
+AB6,U130,4,A6,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+AB6,U131,6,A6,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+AB6,U27,12,B6,74HC245,I/O page address low (IR_L),ir,BB7
+AB6,U97,12,B6,74HC245,X -> address low,ptr,BB23
+AB7,U101,11,B7,74HC245,Y -> address low,ptr,BB24
+AB7,U113,11,B7,74HC245,PC -> address low,pc,BB27
+AB7,U119,11,B7,74HC245,SP -> address low,sp,BB28
+AB7,U127,9,A7,74HC245,LED buffer: address bus low,mem,BB31
+AB7,U130,3,A7,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+AB7,U131,5,A7,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+AB7,U27,11,B7,74HC245,I/O page address low (IR_L),ir,BB7
+AB7,U97,11,B7,74HC245,X -> address low,ptr,BB23
+AB8,U102,18,B0,74HC245,Y -> address high,ptr,BB24
+AB8,U114,18,B0,74HC245,PC -> address high,pc,BB27
+AB8,U120,18,B0,74HC245,SP -> address high,sp,BB29
+AB8,U128,2,A0,74HC245,LED buffer: address bus high,mem,BB31
+AB8,U130,25,A8,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+AB8,U131,27,A8,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+AB8,U28,18,B0,74HC245,I/O page address high (0xFF),ir,BB7
+AB8,U98,18,B0,74HC245,X -> address high,ptr,BB23
+AB9,U102,17,B1,74HC245,Y -> address high,ptr,BB24
+AB9,U114,17,B1,74HC245,PC -> address high,pc,BB27
+AB9,U120,17,B1,74HC245,SP -> address high,sp,BB29
+AB9,U128,3,A1,74HC245,LED buffer: address bus high,mem,BB31
+AB9,U130,24,A9,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+AB9,U131,26,A9,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+AB9,U28,17,B1,74HC245,I/O page address high (0xFF),ir,BB7
+AB9,U98,17,B1,74HC245,X -> address high,ptr,BB23
+ADDRF0,D9,1,1,LED3_R,LED pipeline 1 (control bits 8-15) bit 0,seq,BB4
+ADDRF0,RN2,2,2,SIP9_10K,"pull-down ADDRF0, ADDRF1...",seq,BB4
+ADDRF0,U18,19,Q0,74HC574,pipeline register 1,seq,BB4
+ADDRF1,D10,1,1,LED3_R,LED pipeline 1 (control bits 8-15) bit 1,seq,BB4
+ADDRF1,RN2,3,3,SIP9_10K,"pull-down ADDRF0, ADDRF1...",seq,BB4
+ADDRF1,U18,18,Q1,74HC574,pipeline register 1,seq,BB4
+ADDSEL,U53,13,u3.B,74HC08,"ALU AND bit 6; ALU AND bit 7; ZN: FLAG in {5,6,7} (N now, Z next step); carry out (logic ops clear C)",alu,BB14
+ADDSEL,U77,1,u0.Y,74HC02,ALU function = add; PORT (DL-016),flags,BB18
+ALU_0,U55,7,u0.Y,74HC153,ALU result select bit 0; ALU result select bit 1,alu,BB14
+ALU_0,U61,2,A0,74HC245,ALU -> data bus,alu,BB15
+ALU_1,U55,9,u1.Y,74HC153,ALU result select bit 0; ALU result select bit 1,alu,BB14
+ALU_1,U61,3,A1,74HC245,ALU -> data bus,alu,BB15
+ALU_2,U56,7,u0.Y,74HC153,ALU result select bit 2; ALU result select bit 3,alu,BB14
+ALU_2,U61,4,A2,74HC245,ALU -> data bus,alu,BB15
+ALU_3,U56,9,u1.Y,74HC153,ALU result select bit 2; ALU result select bit 3,alu,BB14
+ALU_3,U61,5,A3,74HC245,ALU -> data bus,alu,BB15
+ALU_4,U57,7,u0.Y,74HC153,ALU result select bit 4; ALU result select bit 5,alu,BB15
+ALU_4,U61,6,A4,74HC245,ALU -> data bus,alu,BB15
+ALU_5,U57,9,u1.Y,74HC153,ALU result select bit 4; ALU result select bit 5,alu,BB15
+ALU_5,U61,7,A5,74HC245,ALU -> data bus,alu,BB15
+ALU_6,U58,7,u0.Y,74HC153,ALU result select bit 6; ALU result select bit 7,alu,BB15
+ALU_6,U61,8,A6,74HC245,ALU -> data bus,alu,BB15
+ALU_7,U58,9,u1.Y,74HC153,ALU result select bit 6; ALU result select bit 7,alu,BB15
+ALU_7,U61,9,A7,74HC245,ALU -> data bus,alu,BB15
+ALU_CUSE,D15,1,1,LED3_R,LED pipeline 1 (control bits 8-15) bit 6,seq,BB4
+ALU_CUSE,RN2,8,8,SIP9_10K,"pull-down ADDRF0, ADDRF1...",seq,BB4
+ALU_CUSE,U18,13,Q6,74HC574,pipeline register 1,seq,BB4
+ALU_CUSE,U59,2,u0.A,74HC157,ALU control: carry use; ALU control: invert B; ALU control: function b0; ALU control: function b1,alu,BB15
+ALU_INV,D16,1,1,LED3_R,LED pipeline 1 (control bits 8-15) bit 7,seq,BB4
+ALU_INV,RN2,9,9,SIP9_10K,"pull-down ADDRF0, ADDRF1...",seq,BB4
+ALU_INV,U18,12,Q7,74HC574,pipeline register 1,seq,BB4
+ALU_INV,U59,5,u1.A,74HC157,ALU control: carry use; ALU control: invert B; ALU control: function b0; ALU control: function b1,alu,BB15
+ALU_OP,D19,1,1,LED3_R,LED pipeline 2 (control bits 16-23) bit 2,seq,BB4
+ALU_OP,RN3,4,4,SIP9_10K,"pull-down ALU_SS0, ALU_SS1...",seq,BB4
+ALU_OP,U19,17,Q2,74HC574,pipeline register 2,seq,BB4
+ALU_OP,U32,1,u0.A,74HC08,ALU_OP: no-write bit (IR_L b3); SHR/ROR 245 enable; ALU AND bit 0; ALU AND bit 1,regs,BB9
+ALU_OP,U59,1,S,74HC157,ALU control: carry use; ALU control: invert B; ALU control: function b0; ALU control: function b1,alu,BB15
+ALU_SS0,D17,1,1,LED3_R,LED pipeline 2 (control bits 16-23) bit 0,seq,BB4
+ALU_SS0,RN3,2,2,SIP9_10K,"pull-down ALU_SS0, ALU_SS1...",seq,BB4
+ALU_SS0,U19,19,Q0,74HC574,pipeline register 2,seq,BB4
+ALU_SS0,U59,11,u2.A,74HC157,ALU control: carry use; ALU control: invert B; ALU control: function b0; ALU control: function b1,alu,BB15
+ALU_SS1,D18,1,1,LED3_R,LED pipeline 2 (control bits 16-23) bit 1,seq,BB4
+ALU_SS1,RN3,3,3,SIP9_10K,"pull-down ALU_SS0, ALU_SS1...",seq,BB4
+ALU_SS1,U19,18,Q1,74HC574,pipeline register 2,seq,BB4
+ALU_SS1,U59,14,u3.A,74HC157,ALU control: carry use; ALU control: invert B; ALU control: function b0; ALU control: function b1,alu,BB15
+AND_0,U32,8,u2.Y,74HC08,ALU_OP: no-write bit (IR_L b3); SHR/ROR 245 enable; ALU AND bit 0; ALU AND bit 1,regs,BB9
+AND_0,U55,5,u0.C1,74HC153,ALU result select bit 0; ALU result select bit 1,alu,BB14
+AND_1,U32,11,u3.Y,74HC08,ALU_OP: no-write bit (IR_L b3); SHR/ROR 245 enable; ALU AND bit 0; ALU AND bit 1,regs,BB9
+AND_1,U55,11,u1.C1,74HC153,ALU result select bit 0; ALU result select bit 1,alu,BB14
+AND_2,U52,3,u0.Y,74HC08,ALU AND bit 2; ALU AND bit 3; ALU AND bit 4; ALU AND bit 5,alu,BB14
+AND_2,U56,5,u0.C1,74HC153,ALU result select bit 2; ALU result select bit 3,alu,BB14
+AND_3,U52,6,u1.Y,74HC08,ALU AND bit 2; ALU AND bit 3; ALU AND bit 4; ALU AND bit 5,alu,BB14
+AND_3,U56,11,u1.C1,74HC153,ALU result select bit 2; ALU result select bit 3,alu,BB14
+AND_4,U52,8,u2.Y,74HC08,ALU AND bit 2; ALU AND bit 3; ALU AND bit 4; ALU AND bit 5,alu,BB14
+AND_4,U57,5,u0.C1,74HC153,ALU result select bit 4; ALU result select bit 5,alu,BB15
+AND_5,U52,11,u3.Y,74HC08,ALU AND bit 2; ALU AND bit 3; ALU AND bit 4; ALU AND bit 5,alu,BB14
+AND_5,U57,11,u1.C1,74HC153,ALU result select bit 4; ALU result select bit 5,alu,BB15
+AND_6,U53,3,u0.Y,74HC08,"ALU AND bit 6; ALU AND bit 7; ZN: FLAG in {5,6,7} (N now, Z next step); carry out (logic ops clear C)",alu,BB14
+AND_6,U58,5,u0.C1,74HC153,ALU result select bit 6; ALU result select bit 7,alu,BB15
+AND_7,U53,6,u1.Y,74HC08,"ALU AND bit 6; ALU AND bit 7; ZN: FLAG in {5,6,7} (N now, Z next step); carry out (logic ops clear C)",alu,BB14
+AND_7,U58,11,u1.C1,74HC153,ALU result select bit 6; ALU result select bit 7,alu,BB15
+A_0,D85,1,1,LED3_R,LED A bit 0,regs,BB13
+A_0,U32,9,u2.A,74HC08,ALU_OP: no-write bit (IR_L b3); SHR/ROR 245 enable; ALU AND bit 0; ALU AND bit 1,regs,BB9
+A_0,U43,2,A0,74HC245,A -> data bus,regs,BB11
+A_0,U45,6,A4,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+A_0,U46,4,u1.A,74HC32,A load clock; ALU OR bit 0; ALU OR bit 1; ALU OR bit 2,regs,BB12
+A_0,U51,19,Q0,74HC574,A (accumulator),regs,BB13
+A_0,U62,5,A0,74HC283,adder bits 0-3,alu,BB16
+A_0,U69,4,u1.A,74HC86,B input invert bit 7; ALU XOR bit 0; ALU XOR bit 1; ALU XOR bit 2,alu,BB17
+A_0,U79,13,D6,74HC151,C source select,flags,BB19
+A_1,D86,1,1,LED3_R,LED A bit 1,regs,BB13
+A_1,U32,12,u3.A,74HC08,ALU_OP: no-write bit (IR_L b3); SHR/ROR 245 enable; ALU AND bit 0; ALU AND bit 1,regs,BB9
+A_1,U43,3,A1,74HC245,A -> data bus,regs,BB11
+A_1,U44,2,A0,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+A_1,U45,7,A5,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+A_1,U46,9,u2.A,74HC32,A load clock; ALU OR bit 0; ALU OR bit 1; ALU OR bit 2,regs,BB12
+A_1,U51,18,Q1,74HC574,A (accumulator),regs,BB13
+A_1,U62,3,A1,74HC283,adder bits 0-3,alu,BB16
+A_1,U69,9,u2.A,74HC86,B input invert bit 7; ALU XOR bit 0; ALU XOR bit 1; ALU XOR bit 2,alu,BB17
+A_2,D87,1,1,LED3_R,LED A bit 2,regs,BB13
+A_2,U43,4,A2,74HC245,A -> data bus,regs,BB11
+A_2,U44,3,A1,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+A_2,U45,8,A6,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+A_2,U46,12,u3.A,74HC32,A load clock; ALU OR bit 0; ALU OR bit 1; ALU OR bit 2,regs,BB12
+A_2,U51,17,Q2,74HC574,A (accumulator),regs,BB13
+A_2,U52,1,u0.A,74HC08,ALU AND bit 2; ALU AND bit 3; ALU AND bit 4; ALU AND bit 5,alu,BB14
+A_2,U62,14,A2,74HC283,adder bits 0-3,alu,BB16
+A_2,U69,12,u3.A,74HC86,B input invert bit 7; ALU XOR bit 0; ALU XOR bit 1; ALU XOR bit 2,alu,BB17
+A_3,D88,1,1,LED3_R,LED A bit 3,regs,BB13
+A_3,U43,5,A3,74HC245,A -> data bus,regs,BB11
+A_3,U44,4,A2,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+A_3,U45,9,A7,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+A_3,U51,16,Q3,74HC574,A (accumulator),regs,BB13
+A_3,U52,4,u1.A,74HC08,ALU AND bit 2; ALU AND bit 3; ALU AND bit 4; ALU AND bit 5,alu,BB14
+A_3,U62,12,A3,74HC283,adder bits 0-3,alu,BB16
+A_3,U64,1,u0.A,74HC32,ALU OR bit 3; ALU OR bit 4; ALU OR bit 5; ALU OR bit 6,alu,BB16
+A_3,U70,1,u0.A,74HC86,ALU XOR bit 3; ALU XOR bit 4; ALU XOR bit 5; ALU XOR bit 6,alu,BB17
+A_4,D89,1,1,LED3_R,LED A bit 4,regs,BB13
+A_4,U43,6,A4,74HC245,A -> data bus,regs,BB11
+A_4,U44,5,A3,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+A_4,U45,2,A0,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+A_4,U51,15,Q4,74HC574,A (accumulator),regs,BB13
+A_4,U52,9,u2.A,74HC08,ALU AND bit 2; ALU AND bit 3; ALU AND bit 4; ALU AND bit 5,alu,BB14
+A_4,U63,5,A0,74HC283,adder bits 4-7,alu,BB16
+A_4,U64,4,u1.A,74HC32,ALU OR bit 3; ALU OR bit 4; ALU OR bit 5; ALU OR bit 6,alu,BB16
+A_4,U70,4,u1.A,74HC86,ALU XOR bit 3; ALU XOR bit 4; ALU XOR bit 5; ALU XOR bit 6,alu,BB17
+A_5,D90,1,1,LED3_R,LED A bit 5,regs,BB13
+A_5,U43,7,A5,74HC245,A -> data bus,regs,BB11
+A_5,U44,6,A4,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+A_5,U45,3,A1,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+A_5,U51,14,Q5,74HC574,A (accumulator),regs,BB13
+A_5,U52,12,u3.A,74HC08,ALU AND bit 2; ALU AND bit 3; ALU AND bit 4; ALU AND bit 5,alu,BB14
+A_5,U63,3,A1,74HC283,adder bits 4-7,alu,BB16
+A_5,U64,9,u2.A,74HC32,ALU OR bit 3; ALU OR bit 4; ALU OR bit 5; ALU OR bit 6,alu,BB16
+A_5,U70,9,u2.A,74HC86,ALU XOR bit 3; ALU XOR bit 4; ALU XOR bit 5; ALU XOR bit 6,alu,BB17
+A_6,D91,1,1,LED3_R,LED A bit 6,regs,BB13
+A_6,U43,8,A6,74HC245,A -> data bus,regs,BB11
+A_6,U44,7,A5,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+A_6,U45,4,A2,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+A_6,U51,13,Q6,74HC574,A (accumulator),regs,BB13
+A_6,U53,1,u0.A,74HC08,"ALU AND bit 6; ALU AND bit 7; ZN: FLAG in {5,6,7} (N now, Z next step); carry out (logic ops clear C)",alu,BB14
+A_6,U63,14,A2,74HC283,adder bits 4-7,alu,BB16
+A_6,U64,12,u3.A,74HC32,ALU OR bit 3; ALU OR bit 4; ALU OR bit 5; ALU OR bit 6,alu,BB16
+A_6,U70,12,u3.A,74HC86,ALU XOR bit 3; ALU XOR bit 4; ALU XOR bit 5; ALU XOR bit 6,alu,BB17
+A_7,D92,1,1,LED3_R,LED A bit 7,regs,BB13
+A_7,U43,9,A7,74HC245,A -> data bus,regs,BB11
+A_7,U44,8,A6,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+A_7,U45,5,A3,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+A_7,U51,12,Q7,74HC574,A (accumulator),regs,BB13
+A_7,U53,4,u1.A,74HC08,"ALU AND bit 6; ALU AND bit 7; ZN: FLAG in {5,6,7} (N now, Z next step); carry out (logic ops clear C)",alu,BB14
+A_7,U63,12,A3,74HC283,adder bits 4-7,alu,BB16
+A_7,U65,1,u0.A,74HC32,ALU OR bit 7; FLAG b0 OR b1; X -> address bus; Y -> address bus,alu,BB16
+A_7,U71,1,u0.A,74HC86,"ALU XOR bit 7; /C update: FLAG not in {3,4,5,6}; F0X1; PCH constant page (PCHC 1 or 2; 3 is not encoded)",alu,BB17
+BR1,U103,2,u0.Y,74HC04,BR1; nPCHC_ANY; PC+ count enable; pointer select (IR_L b0 = 1: Y); PTR+ count enable; nPORT,pc,BB25
+BR1,U75,9,u2.A,74HC00,I update; I flag clock; /L1: step-1 branch taken; SP- count pulse (COUNT = 4),flags,BB18
+BR1_OK,U5,1,u0.Y,74HC02,BR1_OK: branch ends after step 1; /END_EFF (DL-017); ROR bit 7 = C AND BUS=ROR; nor_1,seq,BB2
+BR1_OK,U5,6,u1.B,74HC02,BR1_OK: branch ends after step 1; /END_EFF (DL-017); ROR bit 7 = C AND BUS=ROR; nor_1,seq,BB2
+BUS0,D1,1,1,LED3_R,LED pipeline 0 (control bits 0-7) bit 0,seq,BB4
+BUS0,RN1,2,2,SIP9_10K,"pull-down BUS0, BUS1...",seq,BB4
+BUS0,U10,1,A,74HC138,BUS decode 8-15,seq,BB3
+BUS0,U17,19,Q0,74HC574,pipeline register 0,seq,BB4
+BUS0,U9,1,A,74HC138,BUS decode 0-7,seq,BB2
+BUS1,D2,1,1,LED3_R,LED pipeline 0 (control bits 0-7) bit 1,seq,BB4
+BUS1,RN1,3,3,SIP9_10K,"pull-down BUS0, BUS1...",seq,BB4
+BUS1,U10,2,B,74HC138,BUS decode 8-15,seq,BB3
+BUS1,U17,18,Q1,74HC574,pipeline register 0,seq,BB4
+BUS1,U9,2,B,74HC138,BUS decode 0-7,seq,BB2
+BUS2,D3,1,1,LED3_R,LED pipeline 0 (control bits 0-7) bit 2,seq,BB4
+BUS2,RN1,4,4,SIP9_10K,"pull-down BUS0, BUS1...",seq,BB4
+BUS2,U10,3,C,74HC138,BUS decode 8-15,seq,BB3
+BUS2,U17,17,Q2,74HC574,pipeline register 0,seq,BB4
+BUS2,U9,3,C,74HC138,BUS decode 0-7,seq,BB2
+BUS3,D4,1,1,LED3_R,LED pipeline 0 (control bits 0-7) bit 3,seq,BB4
+BUS3,RN1,5,5,SIP9_10K,"pull-down BUS0, BUS1...",seq,BB4
+BUS3,U10,6,G1,74HC138,BUS decode 8-15,seq,BB3
+BUS3,U17,16,Q3,74HC574,pipeline register 0,seq,BB4
+BUS3,U9,4,G2A,74HC138,BUS decode 0-7,seq,BB2
+BUS_MEM,U122,2,u0.Y,74HC04,BUS_MEM; WR_P,mem,BB30
+BUS_MEM,U8,3,u1.A,74HC10,EX17: IR_H b2-b0 = 111; RAM /OE = BUS=MEM AND A15 AND NOT PORT; RAM /WE = write pulse AND A15 AND NOT PORT,seq,BB2
+BX_0,U66,2,D0,74HC574,B latch,alu,BB16
+BX_0,U67,6,u1.Y,74HC86,B invert = microcode invert XOR step-1 invert; B input invert bit 0; B input invert bit 1; B input invert bit 2,alu,BB17
+BX_1,U66,3,D1,74HC574,B latch,alu,BB16
+BX_1,U67,8,u2.Y,74HC86,B invert = microcode invert XOR step-1 invert; B input invert bit 0; B input invert bit 1; B input invert bit 2,alu,BB17
+BX_2,U66,4,D2,74HC574,B latch,alu,BB16
+BX_2,U67,11,u3.Y,74HC86,B invert = microcode invert XOR step-1 invert; B input invert bit 0; B input invert bit 1; B input invert bit 2,alu,BB17
+BX_3,U66,5,D3,74HC574,B latch,alu,BB16
+BX_3,U68,3,u0.Y,74HC86,B input invert bit 3; B input invert bit 4; B input invert bit 5; B input invert bit 6,alu,BB17
+BX_4,U66,6,D4,74HC574,B latch,alu,BB16
+BX_4,U68,6,u1.Y,74HC86,B input invert bit 3; B input invert bit 4; B input invert bit 5; B input invert bit 6,alu,BB17
+BX_5,U66,7,D5,74HC574,B latch,alu,BB16
+BX_5,U68,8,u2.Y,74HC86,B input invert bit 3; B input invert bit 4; B input invert bit 5; B input invert bit 6,alu,BB17
+BX_6,U66,8,D6,74HC574,B latch,alu,BB16
+BX_6,U68,11,u3.Y,74HC86,B input invert bit 3; B input invert bit 4; B input invert bit 5; B input invert bit 6,alu,BB17
+BX_7,U66,9,D7,74HC574,B latch,alu,BB16
+BX_7,U69,3,u0.Y,74HC86,B input invert bit 7; ALU XOR bit 0; ALU XOR bit 1; ALU XOR bit 2,alu,BB17
+B_0,D93,1,1,LED3_G,LED B latch bit 0,alu,BB16
+B_0,U32,10,u2.B,74HC08,ALU_OP: no-write bit (IR_L b3); SHR/ROR 245 enable; ALU AND bit 0; ALU AND bit 1,regs,BB9
+B_0,U46,5,u1.B,74HC32,A load clock; ALU OR bit 0; ALU OR bit 1; ALU OR bit 2,regs,BB12
+B_0,U62,6,B0,74HC283,adder bits 0-3,alu,BB16
+B_0,U66,19,Q0,74HC574,B latch,alu,BB16
+B_0,U69,5,u1.B,74HC86,B input invert bit 7; ALU XOR bit 0; ALU XOR bit 1; ALU XOR bit 2,alu,BB17
+B_1,D94,1,1,LED3_G,LED B latch bit 1,alu,BB16
+B_1,U32,13,u3.B,74HC08,ALU_OP: no-write bit (IR_L b3); SHR/ROR 245 enable; ALU AND bit 0; ALU AND bit 1,regs,BB9
+B_1,U46,10,u2.B,74HC32,A load clock; ALU OR bit 0; ALU OR bit 1; ALU OR bit 2,regs,BB12
+B_1,U62,2,B1,74HC283,adder bits 0-3,alu,BB16
+B_1,U66,18,Q1,74HC574,B latch,alu,BB16
+B_1,U69,10,u2.B,74HC86,B input invert bit 7; ALU XOR bit 0; ALU XOR bit 1; ALU XOR bit 2,alu,BB17
+B_2,D95,1,1,LED3_G,LED B latch bit 2,alu,BB16
+B_2,U46,13,u3.B,74HC32,A load clock; ALU OR bit 0; ALU OR bit 1; ALU OR bit 2,regs,BB12
+B_2,U52,2,u0.B,74HC08,ALU AND bit 2; ALU AND bit 3; ALU AND bit 4; ALU AND bit 5,alu,BB14
+B_2,U62,15,B2,74HC283,adder bits 0-3,alu,BB16
+B_2,U66,17,Q2,74HC574,B latch,alu,BB16
+B_2,U69,13,u3.B,74HC86,B input invert bit 7; ALU XOR bit 0; ALU XOR bit 1; ALU XOR bit 2,alu,BB17
+B_3,D96,1,1,LED3_G,LED B latch bit 3,alu,BB16
+B_3,U52,5,u1.B,74HC08,ALU AND bit 2; ALU AND bit 3; ALU AND bit 4; ALU AND bit 5,alu,BB14
+B_3,U62,11,B3,74HC283,adder bits 0-3,alu,BB16
+B_3,U64,2,u0.B,74HC32,ALU OR bit 3; ALU OR bit 4; ALU OR bit 5; ALU OR bit 6,alu,BB16
+B_3,U66,16,Q3,74HC574,B latch,alu,BB16
+B_3,U70,2,u0.B,74HC86,ALU XOR bit 3; ALU XOR bit 4; ALU XOR bit 5; ALU XOR bit 6,alu,BB17
+B_4,D97,1,1,LED3_G,LED B latch bit 4,alu,BB16
+B_4,U52,10,u2.B,74HC08,ALU AND bit 2; ALU AND bit 3; ALU AND bit 4; ALU AND bit 5,alu,BB14
+B_4,U63,6,B0,74HC283,adder bits 4-7,alu,BB16
+B_4,U64,5,u1.B,74HC32,ALU OR bit 3; ALU OR bit 4; ALU OR bit 5; ALU OR bit 6,alu,BB16
+B_4,U66,15,Q4,74HC574,B latch,alu,BB16
+B_4,U70,5,u1.B,74HC86,ALU XOR bit 3; ALU XOR bit 4; ALU XOR bit 5; ALU XOR bit 6,alu,BB17
+B_5,D98,1,1,LED3_G,LED B latch bit 5,alu,BB16
+B_5,U52,13,u3.B,74HC08,ALU AND bit 2; ALU AND bit 3; ALU AND bit 4; ALU AND bit 5,alu,BB14
+B_5,U63,2,B1,74HC283,adder bits 4-7,alu,BB16
+B_5,U64,10,u2.B,74HC32,ALU OR bit 3; ALU OR bit 4; ALU OR bit 5; ALU OR bit 6,alu,BB16
+B_5,U66,14,Q5,74HC574,B latch,alu,BB16
+B_5,U70,10,u2.B,74HC86,ALU XOR bit 3; ALU XOR bit 4; ALU XOR bit 5; ALU XOR bit 6,alu,BB17
+B_6,D99,1,1,LED3_G,LED B latch bit 6,alu,BB16
+B_6,U53,2,u0.B,74HC08,"ALU AND bit 6; ALU AND bit 7; ZN: FLAG in {5,6,7} (N now, Z next step); carry out (logic ops clear C)",alu,BB14
+B_6,U63,15,B2,74HC283,adder bits 4-7,alu,BB16
+B_6,U64,13,u3.B,74HC32,ALU OR bit 3; ALU OR bit 4; ALU OR bit 5; ALU OR bit 6,alu,BB16
+B_6,U66,13,Q6,74HC574,B latch,alu,BB16
+B_6,U70,13,u3.B,74HC86,ALU XOR bit 3; ALU XOR bit 4; ALU XOR bit 5; ALU XOR bit 6,alu,BB17
+B_7,D100,1,1,LED3_G,LED B latch bit 7,alu,BB16
+B_7,U53,5,u1.B,74HC08,"ALU AND bit 6; ALU AND bit 7; ZN: FLAG in {5,6,7} (N now, Z next step); carry out (logic ops clear C)",alu,BB14
+B_7,U63,11,B3,74HC283,adder bits 4-7,alu,BB16
+B_7,U65,2,u0.B,74HC32,ALU OR bit 7; FLAG b0 OR b1; X -> address bus; Y -> address bus,alu,BB16
+B_7,U66,12,Q7,74HC574,B latch,alu,BB16
+B_7,U71,2,u0.B,74HC86,"ALU XOR bit 7; /C update: FLAG not in {3,4,5,6}; F0X1; PCH constant page (PCHC 1 or 2; 3 is not encoded)",alu,BB17
+B_EN,U4,8,u2.Y,74HC00,"DEST b3 pre-inverted, 1 at END_EFF (FETCH0 DEST = IR_H); pointer byte write (DEST=REG, index 4-7); B load enable = DEST=B OR IMM1; B load clock",seq,BB2
+B_EN,U4,12,u3.A,74HC00,"DEST b3 pre-inverted, 1 at END_EFF (FETCH0 DEST = IR_H); pointer byte write (DEST=REG, index 4-7); B load enable = DEST=B OR IMM1; B load clock",seq,BB2
+C4,U62,9,COUT,74HC283,adder bits 0-3,alu,BB16
+C4,U63,7,CIN,74HC283,adder bits 4-7,alu,BB16
+CIN,U60,4,u0.Y,74HC157,adder carry in,alu,BB15
+CIN,U62,7,CIN,74HC283,adder bits 0-3,alu,BB16
+CK_A,U46,3,u0.Y,74HC32,A load clock; ALU OR bit 0; ALU OR bit 1; ALU OR bit 2,regs,BB12
+CK_A,U51,11,CLK,74HC574,A (accumulator),regs,BB13
+CK_B,U4,11,u3.Y,74HC00,"DEST b3 pre-inverted, 1 at END_EFF (FETCH0 DEST = IR_H); pointer byte write (DEST=REG, index 4-7); B load enable = DEST=B OR IMM1; B load clock",seq,BB2
+CK_B,U66,11,CLK,74HC574,B latch,alu,BB16
+CK_C,U74,8,u2.Y,74HC00,Z flag clock; C update; C flag clock; N flag clock,flags,BB18
+CK_C,U85,3,u0.CLK,74HC74,C flag; N flag,flags,BB20
+CK_I,U75,6,u1.Y,74HC00,I update; I flag clock; /L1: step-1 branch taken; SP- count pulse (COUNT = 4),flags,BB18
+CK_I,U86,3,u0.CLK,74HC74,I flag (cleared by reset),flags,BB20
+CK_IRH,U16,6,u1.Y,74HC32,END or reset; IR_H load clock; IR_L load clock; A load enable,seq,BB4
+CK_IRH,U30,11,CLK,74HC574,IR_H (opcode),ir,BB8
+CK_IRL,U16,8,u2.Y,74HC32,END or reset; IR_H load clock; IR_L load clock; A load enable,seq,BB4
+CK_IRL,U31,11,CLK,74HC574,IR_L (operand),ir,BB8
+CK_N,U74,11,u3.Y,74HC00,Z flag clock; C update; C flag clock; N flag clock,flags,BB18
+CK_N,U85,11,u1.CLK,74HC74,C flag; N flag,flags,BB20
+CK_R0,U34,15,Y0,74HC138,register write clocks R0-R3 (second half),regs,BB9
+CK_R0,U47,11,CLK,74HC574,R0,regs,BB12
+CK_R1,U34,14,Y1,74HC138,register write clocks R0-R3 (second half),regs,BB9
+CK_R1,U48,11,CLK,74HC574,R1,regs,BB12
+CK_R2,U34,13,Y2,74HC138,register write clocks R0-R3 (second half),regs,BB9
+CK_R2,U49,11,CLK,74HC574,R2,regs,BB12
+CK_R3,U34,12,Y3,74HC138,register write clocks R0-R3 (second half),regs,BB9
+CK_R3,U50,11,CLK,74HC574,R3,regs,BB13
+CK_RES,U73,3,u0.Y,74HC00,result latch clock; nand_5; nand_6; Z update (delayed ZN or delayed DEST=F),flags,BB18
+CK_RES,U83,11,CLK,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+CK_Z,U74,3,u0.Y,74HC00,Z flag clock; C update; C flag clock; N flag clock,flags,BB18
+CK_Z,U84,11,u1.CLK,74HC74,F_LOAD_D (active low): flags load from the result latch after DEST=F; Z flag,flags,BB20
+CLK,U1,1,u0.A,74HC04,"clock distribution 1 (inverted); clock distribution 2 (inverted); clock distribution 3 (inverted); clock: pipeline register, step counter; clock: PC, Z_LOAD_D, F_LOAD_D, reset sync; clock: X, Y pointers",clock,BB1
+CLK,U1,3,u1.A,74HC04,"clock distribution 1 (inverted); clock distribution 2 (inverted); clock distribution 3 (inverted); clock: pipeline register, step counter; clock: PC, Z_LOAD_D, F_LOAD_D, reset sync; clock: X, Y pointers",clock,BB1
+CLK,U1,5,u2.A,74HC04,"clock distribution 1 (inverted); clock distribution 2 (inverted); clock distribution 3 (inverted); clock: pipeline register, step counter; clock: PC, Z_LOAD_D, F_LOAD_D, reset sync; clock: X, Y pointers",clock,BB1
+CLK,U2,1,u0.A,74HC08,clock distribution 1 (true); clock distribution 2 (true); ADDR pre-decode: PC on at END_EFF (FETCH0); SEQ = END,clock,BB1
+CLK,U2,4,u1.A,74HC08,clock distribution 1 (true); clock distribution 2 (true); ADDR pre-decode: PC on at END_EFF (FETCH0); SEQ = END,clock,BB1
+CLKD1,U121,2,u0.B,74HC32,SP+ count pulse (rises at the step edge); SPL load pulse (second half); SPH load pulse (second half); K76,sp,BB29
+CLKD1,U16,5,u1.B,74HC32,END or reset; IR_H load clock; IR_L load clock; A load enable,seq,BB4
+CLKD1,U16,10,u2.B,74HC32,END or reset; IR_H load clock; IR_L load clock; A load enable,seq,BB4
+CLKD1,U2,3,u0.Y,74HC08,clock distribution 1 (true); clock distribution 2 (true); ADDR pre-decode: PC on at END_EFF (FETCH0); SEQ = END,clock,BB1
+CLKD1,U46,2,u0.B,74HC32,A load clock; ALU OR bit 0; ALU OR bit 1; ALU OR bit 2,regs,BB12
+CLKD2,U121,5,u1.B,74HC32,SP+ count pulse (rises at the step edge); SPL load pulse (second half); SPH load pulse (second half); K76,sp,BB29
+CLKD2,U121,10,u2.B,74HC32,SP+ count pulse (rises at the step edge); SPL load pulse (second half); SPH load pulse (second half); K76,sp,BB29
+CLKD2,U129,5,u1.B,74HC32,k >= 0x20; write pulse (second half); ports 0x00-0x07; ports 0x08-0x0F,mem,BB31
+CLKD2,U2,6,u1.Y,74HC08,clock distribution 1 (true); clock distribution 2 (true); ADDR pre-decode: PC on at END_EFF (FETCH0); SEQ = END,clock,BB1
+CLKD2,U34,5,G2B,74HC138,register write clocks R0-R3 (second half),regs,BB9
+CLKD2,U78,1,u0.G,74HC139,"N load after DEST=F: /CLR (b2 = 0), /PRE (b2 = 1)",flags,BB19
+CLK_PC,U1,10,u4.Y,74HC04,"clock distribution 1 (inverted); clock distribution 2 (inverted); clock distribution 3 (inverted); clock: pipeline register, step counter; clock: PC, Z_LOAD_D, F_LOAD_D, reset sync; clock: X, Y pointers",clock,BB1
+CLK_PC,U107,2,CLK,74HC161,PC bits 0-3,pc,BB25
+CLK_PC,U108,2,CLK,74HC161,PC bits 4-7,pc,BB26
+CLK_PC,U109,2,CLK,74HC161,PC bits 8-11,pc,BB26
+CLK_PC,U110,2,CLK,74HC161,PC bits 12-15,pc,BB26
+CLK_PC,U3,3,u0.CLK,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
+CLK_PC,U3,11,u1.CLK,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
+CLK_PC,U84,3,u0.CLK,74HC74,F_LOAD_D (active low): flags load from the result latch after DEST=F; Z flag,flags,BB20
+CLK_PTR,U1,12,u5.Y,74HC04,"clock distribution 1 (inverted); clock distribution 2 (inverted); clock distribution 3 (inverted); clock: pipeline register, step counter; clock: PC, Z_LOAD_D, F_LOAD_D, reset sync; clock: X, Y pointers",clock,BB1
+CLK_PTR,U87,2,CLK,74HC161,X bits 0-3,ptr,BB21
+CLK_PTR,U88,2,CLK,74HC161,X bits 4-7,ptr,BB21
+CLK_PTR,U89,2,CLK,74HC161,X bits 8-11,ptr,BB21
+CLK_PTR,U90,2,CLK,74HC161,X bits 12-15,ptr,BB21
+CLK_PTR,U91,2,CLK,74HC161,Y bits 0-3,ptr,BB21
+CLK_PTR,U92,2,CLK,74HC161,Y bits 4-7,ptr,BB22
+CLK_PTR,U93,2,CLK,74HC161,Y bits 8-11,ptr,BB22
+CLK_PTR,U94,2,CLK,74HC161,Y bits 12-15,ptr,BB22
+CLK_SEQ,U1,8,u3.Y,74HC04,"clock distribution 1 (inverted); clock distribution 2 (inverted); clock distribution 3 (inverted); clock: pipeline register, step counter; clock: PC, Z_LOAD_D, F_LOAD_D, reset sync; clock: X, Y pointers",clock,BB1
+CLK_SEQ,U15,2,CLK,74HC161,step counter (next step),seq,BB4
+CLK_SEQ,U17,11,CLK,74HC574,pipeline register 0,seq,BB4
+CLK_SEQ,U18,11,CLK,74HC574,pipeline register 1,seq,BB4
+CLK_SEQ,U19,11,CLK,74HC574,pipeline register 2,seq,BB4
+CLK_SEQ,U20,11,CLK,74HC574,pipeline register 3,seq,BB5
+CLK_SEQ,U21,11,CLK,74HC574,"pipeline register 4 (pre-decoded ADDR, /DEST3)",seq,BB5
+CNT0,D33,1,1,LED3_Y,LED step counter (next step) bit 0,seq,BB4
+CNT0,U15,14,Q0,74HC161,step counter (next step),seq,BB4
+CNT0,U7,1,u0.A,74HC08,next step address bit 0; next step address bit 1; next step address bit 2; next step address bit 3,seq,BB2
+CNT1,D34,1,1,LED3_Y,LED step counter (next step) bit 1,seq,BB4
+CNT1,U15,13,Q1,74HC161,step counter (next step),seq,BB4
+CNT1,U7,4,u1.A,74HC08,next step address bit 0; next step address bit 1; next step address bit 2; next step address bit 3,seq,BB2
+CNT2,D35,1,1,LED3_Y,LED step counter (next step) bit 2,seq,BB4
+CNT2,U15,12,Q2,74HC161,step counter (next step),seq,BB4
+CNT2,U7,9,u2.A,74HC08,next step address bit 0; next step address bit 1; next step address bit 2; next step address bit 3,seq,BB2
+CNT3,D36,1,1,LED3_Y,LED step counter (next step) bit 3,seq,BB4
+CNT3,U15,11,Q3,74HC161,step counter (next step),seq,BB4
+CNT3,U7,12,u3.A,74HC08,next step address bit 0; next step address bit 1; next step address bit 2; next step address bit 3,seq,BB2
+COND,D29,1,1,LED3_R,LED pipeline 3 (control bits 24-31) bit 4,seq,BB5
+COND,RN4,6,6,SIP9_10K,"pull-down FLAG0, FLAG1...",seq,BB5
+COND,U20,15,Q4,74HC574,pipeline register 3,seq,BB5
+COND_OK,U75,10,u2.B,74HC00,I update; I flag clock; /L1: step-1 branch taken; SP- count pulse (COUNT = 4),flags,BB18
+COND_OK,U80,5,Y,74HC151,branch condition select,flags,BB19
+COUNT0,D20,1,1,LED3_R,LED pipeline 2 (control bits 16-23) bit 3,seq,BB4
+COUNT0,RN3,5,5,SIP9_10K,"pull-down ALU_SS0, ALU_SS1...",seq,BB4
+COUNT0,U14,2,u0.A,74HC139,COUNT decode (SP- = b2); pointer byte load select (levels),seq,BB3
+COUNT0,U19,16,Q3,74HC574,pipeline register 2,seq,BB4
+COUNT1,D21,1,1,LED3_R,LED pipeline 2 (control bits 16-23) bit 4,seq,BB4
+COUNT1,RN3,6,6,SIP9_10K,"pull-down ALU_SS0, ALU_SS1...",seq,BB4
+COUNT1,U14,3,u0.B,74HC139,COUNT decode (SP- = b2); pointer byte load select (levels),seq,BB3
+COUNT1,U19,15,Q4,74HC574,pipeline register 2,seq,BB4
+COUNT2,D22,1,1,LED3_R,LED pipeline 2 (control bits 16-23) bit 5,seq,BB4
+COUNT2,RN3,7,7,SIP9_10K,"pull-down ALU_SS0, ALU_SS1...",seq,BB4
+COUNT2,U14,1,u0.G,74HC139,COUNT decode (SP- = b2); pointer byte load select (levels),seq,BB3
+COUNT2,U19,14,Q5,74HC574,pipeline register 2,seq,BB4
+COUNT2,U75,12,u3.A,74HC00,I update; I flag clock; /L1: step-1 branch taken; SP- count pulse (COUNT = 4),flags,BB18
+COUT,U53,12,u3.A,74HC08,"ALU AND bit 6; ALU AND bit 7; ZN: FLAG in {5,6,7} (N now, Z next step); carry out (logic ops clear C)",alu,BB14
+COUT,U63,9,COUT,74HC283,adder bits 4-7,alu,BB16
+COUT_EFF,U53,11,u3.Y,74HC08,"ALU AND bit 6; ALU AND bit 7; ZN: FLAG in {5,6,7} (N now, Z next step); carry out (logic ops clear C)",alu,BB14
+COUT_EFF,U79,14,D5,74HC151,C source select,flags,BB19
+CUSE,U59,4,u0.Y,74HC157,ALU control: carry use; ALU control: invert B; ALU control: function b0; ALU control: function b1,alu,BB15
+CUSE,U60,1,S,74HC157,adder carry in,alu,BB15
+C_PC,U103,6,u2.Y,74HC04,BR1; nPCHC_ANY; PC+ count enable; pointer select (IR_L b0 = 1: Y); PTR+ count enable; nPORT,pc,BB25
+C_PC,U107,7,ENP,74HC161,PC bits 0-3,pc,BB25
+C_PC,U108,7,ENP,74HC161,PC bits 4-7,pc,BB26
+C_PC,U109,7,ENP,74HC161,PC bits 8-11,pc,BB26
+C_PC,U110,7,ENP,74HC161,PC bits 12-15,pc,BB26
+C_PTR,U103,10,u4.Y,74HC04,BR1; nPCHC_ANY; PC+ count enable; pointer select (IR_L b0 = 1: Y); PTR+ count enable; nPORT,pc,BB25
+C_PTR,U87,7,ENP,74HC161,X bits 0-3,ptr,BB21
+C_PTR,U88,7,ENP,74HC161,X bits 4-7,ptr,BB21
+C_PTR,U89,7,ENP,74HC161,X bits 8-11,ptr,BB21
+C_PTR,U90,7,ENP,74HC161,X bits 12-15,ptr,BB21
+C_PTR,U91,7,ENP,74HC161,Y bits 0-3,ptr,BB21
+C_PTR,U92,7,ENP,74HC161,Y bits 4-7,ptr,BB22
+C_PTR,U93,7,ENP,74HC161,Y bits 8-11,ptr,BB22
+C_PTR,U94,7,ENP,74HC161,Y bits 12-15,ptr,BB22
+DB0,RN11,2,2,SIP9_10K,"pull-up DB0, DB1...",ir,BB8
+DB0,U100,18,B0,74HC245,YH -> data bus,ptr,BB23
+DB0,U105,2,u0.A,74HC157,PCH input bit 0 (bus / page); PCH input bit 1 (bus / page); PCH input bit 2 (bus / page); PCH input bit 3 (bus / page),pc,BB25
+DB0,U107,3,D0,74HC161,PC bits 0-3,pc,BB25
+DB0,U111,18,B0,74HC245,PCL -> data bus,pc,BB26
+DB0,U112,18,B0,74HC245,PCH -> data bus,pc,BB26
+DB0,U115,15,D0,74HC193,SP bits 0-3,sp,BB28
+DB0,U117,15,D0,74HC193,SP bits 8-11,sp,BB28
+DB0,U126,2,A0,74HC245,LED buffer: data bus,mem,BB30
+DB0,U130,11,DQ0,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+DB0,U131,13,DQ0,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+DB0,U26,18,B0,74HC245,IMM -> data bus,ir,BB7
+DB0,U29,18,B0,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+DB0,U30,2,D0,74HC574,IR_H (opcode),ir,BB8
+DB0,U31,2,D0,74HC574,IR_L (operand),ir,BB8
+DB0,U39,18,B0,74HC245,R0 -> data bus,regs,BB10
+DB0,U40,18,B0,74HC245,R1 -> data bus,regs,BB10
+DB0,U41,18,B0,74HC245,R2 -> data bus,regs,BB10
+DB0,U42,18,B0,74HC245,R3 -> data bus,regs,BB11
+DB0,U43,18,B0,74HC245,A -> data bus,regs,BB11
+DB0,U44,18,B0,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+DB0,U45,18,B0,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+DB0,U47,2,D0,74HC574,R0,regs,BB12
+DB0,U48,2,D0,74HC574,R1,regs,BB12
+DB0,U49,2,D0,74HC574,R2,regs,BB12
+DB0,U50,2,D0,74HC574,R3,regs,BB13
+DB0,U51,2,D0,74HC574,A (accumulator),regs,BB13
+DB0,U61,18,B0,74HC245,ALU -> data bus,alu,BB15
+DB0,U67,4,u1.A,74HC86,B invert = microcode invert XOR step-1 invert; B input invert bit 0; B input invert bit 1; B input invert bit 2,alu,BB17
+DB0,U82,18,B0,74HC245,F -> data bus,flags,BB19
+DB0,U83,2,D0,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+DB0,U87,3,D0,74HC161,X bits 0-3,ptr,BB21
+DB0,U89,3,D0,74HC161,X bits 8-11,ptr,BB21
+DB0,U91,3,D0,74HC161,Y bits 0-3,ptr,BB21
+DB0,U93,3,D0,74HC161,Y bits 8-11,ptr,BB22
+DB0,U95,18,B0,74HC245,XL -> data bus,ptr,BB22
+DB0,U96,18,B0,74HC245,XH -> data bus,ptr,BB22
+DB0,U99,18,B0,74HC245,YL -> data bus,ptr,BB23
+DB1,RN11,3,3,SIP9_10K,"pull-up DB0, DB1...",ir,BB8
+DB1,U100,17,B1,74HC245,YH -> data bus,ptr,BB23
+DB1,U105,5,u1.A,74HC157,PCH input bit 0 (bus / page); PCH input bit 1 (bus / page); PCH input bit 2 (bus / page); PCH input bit 3 (bus / page),pc,BB25
+DB1,U107,4,D1,74HC161,PC bits 0-3,pc,BB25
+DB1,U111,17,B1,74HC245,PCL -> data bus,pc,BB26
+DB1,U112,17,B1,74HC245,PCH -> data bus,pc,BB26
+DB1,U115,1,D1,74HC193,SP bits 0-3,sp,BB28
+DB1,U117,1,D1,74HC193,SP bits 8-11,sp,BB28
+DB1,U126,3,A1,74HC245,LED buffer: data bus,mem,BB30
+DB1,U130,12,DQ1,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+DB1,U131,14,DQ1,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+DB1,U26,17,B1,74HC245,IMM -> data bus,ir,BB7
+DB1,U29,17,B1,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+DB1,U30,3,D1,74HC574,IR_H (opcode),ir,BB8
+DB1,U31,3,D1,74HC574,IR_L (operand),ir,BB8
+DB1,U39,17,B1,74HC245,R0 -> data bus,regs,BB10
+DB1,U40,17,B1,74HC245,R1 -> data bus,regs,BB10
+DB1,U41,17,B1,74HC245,R2 -> data bus,regs,BB10
+DB1,U42,17,B1,74HC245,R3 -> data bus,regs,BB11
+DB1,U43,17,B1,74HC245,A -> data bus,regs,BB11
+DB1,U44,17,B1,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+DB1,U45,17,B1,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+DB1,U47,3,D1,74HC574,R0,regs,BB12
+DB1,U48,3,D1,74HC574,R1,regs,BB12
+DB1,U49,3,D1,74HC574,R2,regs,BB12
+DB1,U50,3,D1,74HC574,R3,regs,BB13
+DB1,U51,3,D1,74HC574,A (accumulator),regs,BB13
+DB1,U61,17,B1,74HC245,ALU -> data bus,alu,BB15
+DB1,U67,9,u2.A,74HC86,B invert = microcode invert XOR step-1 invert; B input invert bit 0; B input invert bit 1; B input invert bit 2,alu,BB17
+DB1,U82,17,B1,74HC245,F -> data bus,flags,BB19
+DB1,U83,3,D1,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+DB1,U87,4,D1,74HC161,X bits 0-3,ptr,BB21
+DB1,U89,4,D1,74HC161,X bits 8-11,ptr,BB21
+DB1,U91,4,D1,74HC161,Y bits 0-3,ptr,BB21
+DB1,U93,4,D1,74HC161,Y bits 8-11,ptr,BB22
+DB1,U95,17,B1,74HC245,XL -> data bus,ptr,BB22
+DB1,U96,17,B1,74HC245,XH -> data bus,ptr,BB22
+DB1,U99,17,B1,74HC245,YL -> data bus,ptr,BB23
+DB2,RN11,4,4,SIP9_10K,"pull-up DB0, DB1...",ir,BB8
+DB2,U100,16,B2,74HC245,YH -> data bus,ptr,BB23
+DB2,U105,11,u2.A,74HC157,PCH input bit 0 (bus / page); PCH input bit 1 (bus / page); PCH input bit 2 (bus / page); PCH input bit 3 (bus / page),pc,BB25
+DB2,U107,5,D2,74HC161,PC bits 0-3,pc,BB25
+DB2,U111,16,B2,74HC245,PCL -> data bus,pc,BB26
+DB2,U112,16,B2,74HC245,PCH -> data bus,pc,BB26
+DB2,U115,10,D2,74HC193,SP bits 0-3,sp,BB28
+DB2,U117,10,D2,74HC193,SP bits 8-11,sp,BB28
+DB2,U126,4,A2,74HC245,LED buffer: data bus,mem,BB30
+DB2,U130,13,DQ2,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+DB2,U131,15,DQ2,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+DB2,U26,16,B2,74HC245,IMM -> data bus,ir,BB7
+DB2,U29,16,B2,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+DB2,U30,4,D2,74HC574,IR_H (opcode),ir,BB8
+DB2,U31,4,D2,74HC574,IR_L (operand),ir,BB8
+DB2,U39,16,B2,74HC245,R0 -> data bus,regs,BB10
+DB2,U40,16,B2,74HC245,R1 -> data bus,regs,BB10
+DB2,U41,16,B2,74HC245,R2 -> data bus,regs,BB10
+DB2,U42,16,B2,74HC245,R3 -> data bus,regs,BB11
+DB2,U43,16,B2,74HC245,A -> data bus,regs,BB11
+DB2,U44,16,B2,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+DB2,U45,16,B2,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+DB2,U47,4,D2,74HC574,R0,regs,BB12
+DB2,U48,4,D2,74HC574,R1,regs,BB12
+DB2,U49,4,D2,74HC574,R2,regs,BB12
+DB2,U50,4,D2,74HC574,R3,regs,BB13
+DB2,U51,4,D2,74HC574,A (accumulator),regs,BB13
+DB2,U61,16,B2,74HC245,ALU -> data bus,alu,BB15
+DB2,U67,12,u3.A,74HC86,B invert = microcode invert XOR step-1 invert; B input invert bit 0; B input invert bit 1; B input invert bit 2,alu,BB17
+DB2,U82,16,B2,74HC245,F -> data bus,flags,BB19
+DB2,U83,4,D2,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+DB2,U87,5,D2,74HC161,X bits 0-3,ptr,BB21
+DB2,U89,5,D2,74HC161,X bits 8-11,ptr,BB21
+DB2,U91,5,D2,74HC161,Y bits 0-3,ptr,BB21
+DB2,U93,5,D2,74HC161,Y bits 8-11,ptr,BB22
+DB2,U95,16,B2,74HC245,XL -> data bus,ptr,BB22
+DB2,U96,16,B2,74HC245,XH -> data bus,ptr,BB22
+DB2,U99,16,B2,74HC245,YL -> data bus,ptr,BB23
+DB3,RN11,5,5,SIP9_10K,"pull-up DB0, DB1...",ir,BB8
+DB3,U100,15,B3,74HC245,YH -> data bus,ptr,BB23
+DB3,U105,14,u3.A,74HC157,PCH input bit 0 (bus / page); PCH input bit 1 (bus / page); PCH input bit 2 (bus / page); PCH input bit 3 (bus / page),pc,BB25
+DB3,U107,6,D3,74HC161,PC bits 0-3,pc,BB25
+DB3,U111,15,B3,74HC245,PCL -> data bus,pc,BB26
+DB3,U112,15,B3,74HC245,PCH -> data bus,pc,BB26
+DB3,U115,9,D3,74HC193,SP bits 0-3,sp,BB28
+DB3,U117,9,D3,74HC193,SP bits 8-11,sp,BB28
+DB3,U126,5,A3,74HC245,LED buffer: data bus,mem,BB30
+DB3,U130,15,DQ3,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+DB3,U131,17,DQ3,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+DB3,U26,15,B3,74HC245,IMM -> data bus,ir,BB7
+DB3,U29,15,B3,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+DB3,U30,5,D3,74HC574,IR_H (opcode),ir,BB8
+DB3,U31,5,D3,74HC574,IR_L (operand),ir,BB8
+DB3,U39,15,B3,74HC245,R0 -> data bus,regs,BB10
+DB3,U40,15,B3,74HC245,R1 -> data bus,regs,BB10
+DB3,U41,15,B3,74HC245,R2 -> data bus,regs,BB10
+DB3,U42,15,B3,74HC245,R3 -> data bus,regs,BB11
+DB3,U43,15,B3,74HC245,A -> data bus,regs,BB11
+DB3,U44,15,B3,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+DB3,U45,15,B3,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+DB3,U47,5,D3,74HC574,R0,regs,BB12
+DB3,U48,5,D3,74HC574,R1,regs,BB12
+DB3,U49,5,D3,74HC574,R2,regs,BB12
+DB3,U50,5,D3,74HC574,R3,regs,BB13
+DB3,U51,5,D3,74HC574,A (accumulator),regs,BB13
+DB3,U61,15,B3,74HC245,ALU -> data bus,alu,BB15
+DB3,U68,1,u0.A,74HC86,B input invert bit 3; B input invert bit 4; B input invert bit 5; B input invert bit 6,alu,BB17
+DB3,U82,15,B3,74HC245,F -> data bus,flags,BB19
+DB3,U83,5,D3,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+DB3,U87,6,D3,74HC161,X bits 0-3,ptr,BB21
+DB3,U89,6,D3,74HC161,X bits 8-11,ptr,BB21
+DB3,U91,6,D3,74HC161,Y bits 0-3,ptr,BB21
+DB3,U93,6,D3,74HC161,Y bits 8-11,ptr,BB22
+DB3,U95,15,B3,74HC245,XL -> data bus,ptr,BB22
+DB3,U96,15,B3,74HC245,XH -> data bus,ptr,BB22
+DB3,U99,15,B3,74HC245,YL -> data bus,ptr,BB23
+DB4,RN11,6,6,SIP9_10K,"pull-up DB0, DB1...",ir,BB8
+DB4,U100,14,B4,74HC245,YH -> data bus,ptr,BB23
+DB4,U106,2,u0.A,74HC157,PCH input bit 4 (bus / page); PCH input bit 5 (bus / page); PCH input bit 6 (bus / page); PCH input bit 7 (bus / page),pc,BB25
+DB4,U108,3,D0,74HC161,PC bits 4-7,pc,BB26
+DB4,U111,14,B4,74HC245,PCL -> data bus,pc,BB26
+DB4,U112,14,B4,74HC245,PCH -> data bus,pc,BB26
+DB4,U116,15,D0,74HC193,SP bits 4-7,sp,BB28
+DB4,U118,15,D0,74HC193,SP bits 12-15,sp,BB28
+DB4,U126,6,A4,74HC245,LED buffer: data bus,mem,BB30
+DB4,U130,16,DQ4,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+DB4,U131,18,DQ4,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+DB4,U26,14,B4,74HC245,IMM -> data bus,ir,BB7
+DB4,U29,14,B4,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+DB4,U30,6,D4,74HC574,IR_H (opcode),ir,BB8
+DB4,U31,6,D4,74HC574,IR_L (operand),ir,BB8
+DB4,U39,14,B4,74HC245,R0 -> data bus,regs,BB10
+DB4,U40,14,B4,74HC245,R1 -> data bus,regs,BB10
+DB4,U41,14,B4,74HC245,R2 -> data bus,regs,BB10
+DB4,U42,14,B4,74HC245,R3 -> data bus,regs,BB11
+DB4,U43,14,B4,74HC245,A -> data bus,regs,BB11
+DB4,U44,14,B4,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+DB4,U45,14,B4,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+DB4,U47,6,D4,74HC574,R0,regs,BB12
+DB4,U48,6,D4,74HC574,R1,regs,BB12
+DB4,U49,6,D4,74HC574,R2,regs,BB12
+DB4,U50,6,D4,74HC574,R3,regs,BB13
+DB4,U51,6,D4,74HC574,A (accumulator),regs,BB13
+DB4,U61,14,B4,74HC245,ALU -> data bus,alu,BB15
+DB4,U68,4,u1.A,74HC86,B input invert bit 3; B input invert bit 4; B input invert bit 5; B input invert bit 6,alu,BB17
+DB4,U82,14,B4,74HC245,F -> data bus,flags,BB19
+DB4,U83,6,D4,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+DB4,U88,3,D0,74HC161,X bits 4-7,ptr,BB21
+DB4,U90,3,D0,74HC161,X bits 12-15,ptr,BB21
+DB4,U92,3,D0,74HC161,Y bits 4-7,ptr,BB22
+DB4,U94,3,D0,74HC161,Y bits 12-15,ptr,BB22
+DB4,U95,14,B4,74HC245,XL -> data bus,ptr,BB22
+DB4,U96,14,B4,74HC245,XH -> data bus,ptr,BB22
+DB4,U99,14,B4,74HC245,YL -> data bus,ptr,BB23
+DB5,RN11,7,7,SIP9_10K,"pull-up DB0, DB1...",ir,BB8
+DB5,U100,13,B5,74HC245,YH -> data bus,ptr,BB23
+DB5,U106,5,u1.A,74HC157,PCH input bit 4 (bus / page); PCH input bit 5 (bus / page); PCH input bit 6 (bus / page); PCH input bit 7 (bus / page),pc,BB25
+DB5,U108,4,D1,74HC161,PC bits 4-7,pc,BB26
+DB5,U111,13,B5,74HC245,PCL -> data bus,pc,BB26
+DB5,U112,13,B5,74HC245,PCH -> data bus,pc,BB26
+DB5,U116,1,D1,74HC193,SP bits 4-7,sp,BB28
+DB5,U118,1,D1,74HC193,SP bits 12-15,sp,BB28
+DB5,U126,7,A5,74HC245,LED buffer: data bus,mem,BB30
+DB5,U130,17,DQ5,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+DB5,U131,19,DQ5,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+DB5,U26,13,B5,74HC245,IMM -> data bus,ir,BB7
+DB5,U29,13,B5,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+DB5,U30,7,D5,74HC574,IR_H (opcode),ir,BB8
+DB5,U31,7,D5,74HC574,IR_L (operand),ir,BB8
+DB5,U39,13,B5,74HC245,R0 -> data bus,regs,BB10
+DB5,U40,13,B5,74HC245,R1 -> data bus,regs,BB10
+DB5,U41,13,B5,74HC245,R2 -> data bus,regs,BB10
+DB5,U42,13,B5,74HC245,R3 -> data bus,regs,BB11
+DB5,U43,13,B5,74HC245,A -> data bus,regs,BB11
+DB5,U44,13,B5,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+DB5,U45,13,B5,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+DB5,U47,7,D5,74HC574,R0,regs,BB12
+DB5,U48,7,D5,74HC574,R1,regs,BB12
+DB5,U49,7,D5,74HC574,R2,regs,BB12
+DB5,U50,7,D5,74HC574,R3,regs,BB13
+DB5,U51,7,D5,74HC574,A (accumulator),regs,BB13
+DB5,U61,13,B5,74HC245,ALU -> data bus,alu,BB15
+DB5,U68,9,u2.A,74HC86,B input invert bit 3; B input invert bit 4; B input invert bit 5; B input invert bit 6,alu,BB17
+DB5,U82,13,B5,74HC245,F -> data bus,flags,BB19
+DB5,U83,7,D5,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+DB5,U88,4,D1,74HC161,X bits 4-7,ptr,BB21
+DB5,U90,4,D1,74HC161,X bits 12-15,ptr,BB21
+DB5,U92,4,D1,74HC161,Y bits 4-7,ptr,BB22
+DB5,U94,4,D1,74HC161,Y bits 12-15,ptr,BB22
+DB5,U95,13,B5,74HC245,XL -> data bus,ptr,BB22
+DB5,U96,13,B5,74HC245,XH -> data bus,ptr,BB22
+DB5,U99,13,B5,74HC245,YL -> data bus,ptr,BB23
+DB6,RN11,8,8,SIP9_10K,"pull-up DB0, DB1...",ir,BB8
+DB6,U100,12,B6,74HC245,YH -> data bus,ptr,BB23
+DB6,U106,11,u2.A,74HC157,PCH input bit 4 (bus / page); PCH input bit 5 (bus / page); PCH input bit 6 (bus / page); PCH input bit 7 (bus / page),pc,BB25
+DB6,U108,5,D2,74HC161,PC bits 4-7,pc,BB26
+DB6,U111,12,B6,74HC245,PCL -> data bus,pc,BB26
+DB6,U112,12,B6,74HC245,PCH -> data bus,pc,BB26
+DB6,U116,10,D2,74HC193,SP bits 4-7,sp,BB28
+DB6,U118,10,D2,74HC193,SP bits 12-15,sp,BB28
+DB6,U126,8,A6,74HC245,LED buffer: data bus,mem,BB30
+DB6,U130,18,DQ6,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+DB6,U131,20,DQ6,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+DB6,U26,12,B6,74HC245,IMM -> data bus,ir,BB7
+DB6,U29,12,B6,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+DB6,U30,8,D6,74HC574,IR_H (opcode),ir,BB8
+DB6,U31,8,D6,74HC574,IR_L (operand),ir,BB8
+DB6,U39,12,B6,74HC245,R0 -> data bus,regs,BB10
+DB6,U40,12,B6,74HC245,R1 -> data bus,regs,BB10
+DB6,U41,12,B6,74HC245,R2 -> data bus,regs,BB10
+DB6,U42,12,B6,74HC245,R3 -> data bus,regs,BB11
+DB6,U43,12,B6,74HC245,A -> data bus,regs,BB11
+DB6,U44,12,B6,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+DB6,U45,12,B6,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+DB6,U47,8,D6,74HC574,R0,regs,BB12
+DB6,U48,8,D6,74HC574,R1,regs,BB12
+DB6,U49,8,D6,74HC574,R2,regs,BB12
+DB6,U50,8,D6,74HC574,R3,regs,BB13
+DB6,U51,8,D6,74HC574,A (accumulator),regs,BB13
+DB6,U61,12,B6,74HC245,ALU -> data bus,alu,BB15
+DB6,U68,12,u3.A,74HC86,B input invert bit 3; B input invert bit 4; B input invert bit 5; B input invert bit 6,alu,BB17
+DB6,U82,12,B6,74HC245,F -> data bus,flags,BB19
+DB6,U83,8,D6,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+DB6,U88,5,D2,74HC161,X bits 4-7,ptr,BB21
+DB6,U90,5,D2,74HC161,X bits 12-15,ptr,BB21
+DB6,U92,5,D2,74HC161,Y bits 4-7,ptr,BB22
+DB6,U94,5,D2,74HC161,Y bits 12-15,ptr,BB22
+DB6,U95,12,B6,74HC245,XL -> data bus,ptr,BB22
+DB6,U96,12,B6,74HC245,XH -> data bus,ptr,BB22
+DB6,U99,12,B6,74HC245,YL -> data bus,ptr,BB23
+DB7,RN11,9,9,SIP9_10K,"pull-up DB0, DB1...",ir,BB8
+DB7,U100,11,B7,74HC245,YH -> data bus,ptr,BB23
+DB7,U106,14,u3.A,74HC157,PCH input bit 4 (bus / page); PCH input bit 5 (bus / page); PCH input bit 6 (bus / page); PCH input bit 7 (bus / page),pc,BB25
+DB7,U108,6,D3,74HC161,PC bits 4-7,pc,BB26
+DB7,U111,11,B7,74HC245,PCL -> data bus,pc,BB26
+DB7,U112,11,B7,74HC245,PCH -> data bus,pc,BB26
+DB7,U116,9,D3,74HC193,SP bits 4-7,sp,BB28
+DB7,U118,9,D3,74HC193,SP bits 12-15,sp,BB28
+DB7,U126,9,A7,74HC245,LED buffer: data bus,mem,BB30
+DB7,U130,19,DQ7,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+DB7,U131,21,DQ7,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+DB7,U26,11,B7,74HC245,IMM -> data bus,ir,BB7
+DB7,U29,11,B7,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+DB7,U30,9,D7,74HC574,IR_H (opcode),ir,BB8
+DB7,U31,9,D7,74HC574,IR_L (operand),ir,BB8
+DB7,U39,11,B7,74HC245,R0 -> data bus,regs,BB10
+DB7,U40,11,B7,74HC245,R1 -> data bus,regs,BB10
+DB7,U41,11,B7,74HC245,R2 -> data bus,regs,BB10
+DB7,U42,11,B7,74HC245,R3 -> data bus,regs,BB11
+DB7,U43,11,B7,74HC245,A -> data bus,regs,BB11
+DB7,U44,11,B7,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+DB7,U45,11,B7,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+DB7,U47,9,D7,74HC574,R0,regs,BB12
+DB7,U48,9,D7,74HC574,R1,regs,BB12
+DB7,U49,9,D7,74HC574,R2,regs,BB12
+DB7,U50,9,D7,74HC574,R3,regs,BB13
+DB7,U51,9,D7,74HC574,A (accumulator),regs,BB13
+DB7,U61,11,B7,74HC245,ALU -> data bus,alu,BB15
+DB7,U69,1,u0.A,74HC86,B input invert bit 7; ALU XOR bit 0; ALU XOR bit 1; ALU XOR bit 2,alu,BB17
+DB7,U82,11,B7,74HC245,F -> data bus,flags,BB19
+DB7,U83,9,D7,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+DB7,U85,12,u1.D,74HC74,C flag; N flag,flags,BB20
+DB7,U88,6,D3,74HC161,X bits 4-7,ptr,BB21
+DB7,U90,6,D3,74HC161,X bits 12-15,ptr,BB21
+DB7,U92,6,D3,74HC161,Y bits 4-7,ptr,BB22
+DB7,U94,6,D3,74HC161,Y bits 12-15,ptr,BB22
+DB7,U95,11,B7,74HC245,XL -> data bus,ptr,BB22
+DB7,U96,11,B7,74HC245,XH -> data bus,ptr,BB22
+DB7,U99,11,B7,74HC245,YL -> data bus,ptr,BB23
+DC,U79,5,Y,74HC151,C source select,flags,BB19
+DC,U85,2,u0.D,74HC74,C flag; N flag,flags,BB20
+DEST0,D5,1,1,LED3_R,LED pipeline 0 (control bits 0-7) bit 4,seq,BB4
+DEST0,RN1,6,6,SIP9_10K,"pull-down BUS0, BUS1...",seq,BB4
+DEST0,U11,1,A,74HC138,DEST decode 0-7,seq,BB3
+DEST0,U13,14,u1.A,74HC139,ADDR pre-decode (/G = END_EFF forces all off); DEST decode 8-11,seq,BB3
+DEST0,U17,15,Q4,74HC574,pipeline register 0,seq,BB4
+DEST1,D6,1,1,LED3_R,LED pipeline 0 (control bits 0-7) bit 5,seq,BB4
+DEST1,RN1,7,7,SIP9_10K,"pull-down BUS0, BUS1...",seq,BB4
+DEST1,U11,2,B,74HC138,DEST decode 0-7,seq,BB3
+DEST1,U13,13,u1.B,74HC139,ADDR pre-decode (/G = END_EFF forces all off); DEST decode 8-11,seq,BB3
+DEST1,U17,14,Q5,74HC574,pipeline register 0,seq,BB4
+DEST2,D7,1,1,LED3_R,LED pipeline 0 (control bits 0-7) bit 6,seq,BB4
+DEST2,RN1,8,8,SIP9_10K,"pull-down BUS0, BUS1...",seq,BB4
+DEST2,U11,3,C,74HC138,DEST decode 0-7,seq,BB3
+DEST2,U17,13,Q6,74HC574,pipeline register 0,seq,BB4
+DEST3,D8,1,1,LED3_R,LED pipeline 0 (control bits 0-7) bit 7,seq,BB4
+DEST3,RN1,9,9,SIP9_10K,"pull-down BUS0, BUS1...",seq,BB4
+DEST3,U11,4,G2A,74HC138,DEST decode 0-7,seq,BB3
+DEST3,U17,12,Q7,74HC574,pipeline register 0,seq,BB4
+DI,U81,7,u1.Y,74HC157,"Z input (result latch b0 after DEST=F, else ZERO); I input (result latch b3 after DEST=F, else EI = 1, DI = 0)",flags,BB19
+DI,U86,2,u0.D,74HC74,I flag (cleared by reset),flags,BB20
+DZ,U81,4,u0.Y,74HC157,"Z input (result latch b0 after DEST=F, else ZERO); I input (result latch b3 after DEST=F, else EI = 1, DI = 0)",flags,BB19
+DZ,U84,12,u1.D,74HC74,F_LOAD_D (active low): flags load from the result latch after DEST=F; Z flag,flags,BB20
+D_REG,U4,4,u1.A,74HC00,"DEST b3 pre-inverted, 1 at END_EFF (FETCH0 DEST = IR_H); pointer byte write (DEST=REG, index 4-7); B load enable = DEST=B OR IMM1; B load clock",seq,BB2
+D_REG,U6,10,u4.Y,74HC04,"EX17 = opcode 0x17 (reserved, keeps its HLT row); SEQ: not HALT/WAIT; END_EFF (pre-decode force); WR is OPLO or OPC; D_REG; nFLAG2",seq,BB2
+END_EFF,U13,1,u0.G,74HC139,ADDR pre-decode (/G = END_EFF forces all off); DEST decode 8-11,seq,BB3
+END_EFF,U6,6,u2.Y,74HC04,"EX17 = opcode 0x17 (reserved, keeps its HLT row); SEQ: not HALT/WAIT; END_EFF (pre-decode force); WR is OPLO or OPC; D_REG; nFLAG2",seq,BB2
+END_R,U16,3,u0.Y,74HC32,END or reset; IR_H load clock; IR_L load clock; A load enable,seq,BB4
+END_R,U5,5,u1.A,74HC02,BR1_OK: branch ends after step 1; /END_EFF (DL-017); ROR bit 7 = C AND BUS=ROR; nor_1,seq,BB2
+EN_C,U74,6,u1.Y,74HC00,Z flag clock; C update; C flag clock; N flag clock,flags,BB18
+EN_C,U74,9,u2.A,74HC00,Z flag clock; C update; C flag clock; N flag clock,flags,BB18
+EN_I,U75,3,u0.Y,74HC00,I update; I flag clock; /L1: step-1 branch taken; SP- count pulse (COUNT = 4),flags,BB18
+EN_I,U75,4,u1.A,74HC00,I update; I flag clock; /L1: step-1 branch taken; SP- count pulse (COUNT = 4),flags,BB18
+EN_RES,U72,11,u3.Y,74HC00,"/ZN; nF11; /I update: FLAG not in {1,2}; result latch load: ZN or DEST=F",flags,BB18
+EN_RES,U73,1,u0.A,74HC00,result latch clock; nand_5; nand_6; Z update (delayed ZN or delayed DEST=F),flags,BB18
+EN_Z,U73,11,u3.Y,74HC00,result latch clock; nand_5; nand_6; Z update (delayed ZN or delayed DEST=F),flags,BB18
+EN_Z,U74,1,u0.A,74HC00,Z flag clock; C update; C flag clock; N flag clock,flags,BB18
+EX17,U5,3,u0.B,74HC02,BR1_OK: branch ends after step 1; /END_EFF (DL-017); ROR bit 7 = C AND BUS=ROR; nor_1,seq,BB2
+EX17,U6,2,u0.Y,74HC04,"EX17 = opcode 0x17 (reserved, keeps its HLT row); SEQ: not HALT/WAIT; END_EFF (pre-decode force); WR is OPLO or OPC; D_REG; nFLAG2",seq,BB2
+F01,U53,10,u2.B,74HC08,"ALU AND bit 6; ALU AND bit 7; ZN: FLAG in {5,6,7} (N now, Z next step); carry out (logic ops clear C)",alu,BB14
+F01,U65,6,u1.Y,74HC32,ALU OR bit 7; FLAG b0 OR b1; X -> address bus; Y -> address bus,alu,BB16
+F01,U72,2,u0.B,74HC00,"/ZN; nF11; /I update: FLAG not in {1,2}; result latch load: ZN or DEST=F",flags,BB18
+F0X1,U71,8,u2.Y,74HC86,"ALU XOR bit 7; /C update: FLAG not in {3,4,5,6}; F0X1; PCH constant page (PCHC 1 or 2; 3 is not encoded)",alu,BB17
+F0X1,U72,10,u2.B,74HC00,"/ZN; nF11; /I update: FLAG not in {1,2}; result latch load: ZN or DEST=F",flags,BB18
+FC,D102,1,1,LED3_G,LED flags Z C N I bit 1,flags,BB15
+FC,U60,3,u0.B,74HC157,adder carry in,alu,BB15
+FC,U80,1,D3,74HC151,branch condition select,flags,BB19
+FC,U82,3,A1,74HC245,F -> data bus,flags,BB19
+FC,U85,5,u0.Q,74HC74,C flag; N flag,flags,BB20
+FI,D104,1,1,LED3_G,LED flags Z C N I bit 3,flags,BB20
+FI,U82,5,A3,74HC245,F -> data bus,flags,BB19
+FI,U86,5,u0.Q,74HC74,I flag (cleared by reset),flags,BB20
+FLAG0,D25,1,1,LED3_R,LED pipeline 3 (control bits 24-31) bit 0,seq,BB5
+FLAG0,RN4,2,2,SIP9_10K,"pull-down FLAG0, FLAG1...",seq,BB5
+FLAG0,U20,19,Q0,74HC574,pipeline register 3,seq,BB5
+FLAG0,U65,4,u1.A,74HC32,ALU OR bit 7; FLAG b0 OR b1; X -> address bus; Y -> address bus,alu,BB16
+FLAG0,U71,9,u2.A,74HC86,"ALU XOR bit 7; /C update: FLAG not in {3,4,5,6}; F0X1; PCH constant page (PCHC 1 or 2; 3 is not encoded)",alu,BB17
+FLAG0,U72,5,u1.B,74HC00,"/ZN; nF11; /I update: FLAG not in {1,2}; result latch load: ZN or DEST=F",flags,BB18
+FLAG0,U79,11,A,74HC151,C source select,flags,BB19
+FLAG0,U81,6,u1.B,74HC157,"Z input (result latch b0 after DEST=F, else ZERO); I input (result latch b3 after DEST=F, else EI = 1, DI = 0)",flags,BB19
+FLAG1,D26,1,1,LED3_R,LED pipeline 3 (control bits 24-31) bit 1,seq,BB5
+FLAG1,RN4,3,3,SIP9_10K,"pull-down FLAG0, FLAG1...",seq,BB5
+FLAG1,U20,18,Q1,74HC574,pipeline register 3,seq,BB5
+FLAG1,U65,5,u1.B,74HC32,ALU OR bit 7; FLAG b0 OR b1; X -> address bus; Y -> address bus,alu,BB16
+FLAG1,U71,10,u2.B,74HC86,"ALU XOR bit 7; /C update: FLAG not in {3,4,5,6}; F0X1; PCH constant page (PCHC 1 or 2; 3 is not encoded)",alu,BB17
+FLAG1,U72,4,u1.A,74HC00,"/ZN; nF11; /I update: FLAG not in {1,2}; result latch load: ZN or DEST=F",flags,BB18
+FLAG1,U79,10,B,74HC151,C source select,flags,BB19
+FLAG2,D27,1,1,LED3_R,LED pipeline 3 (control bits 24-31) bit 2,seq,BB5
+FLAG2,RN4,4,4,SIP9_10K,"pull-down FLAG0, FLAG1...",seq,BB5
+FLAG2,U20,17,Q2,74HC574,pipeline register 3,seq,BB5
+FLAG2,U53,9,u2.A,74HC08,"ALU AND bit 6; ALU AND bit 7; ZN: FLAG in {5,6,7} (N now, Z next step); carry out (logic ops clear C)",alu,BB14
+FLAG2,U6,13,u5.A,74HC04,"EX17 = opcode 0x17 (reserved, keeps its HLT row); SEQ: not HALT/WAIT; END_EFF (pre-decode force); WR is OPLO or OPC; D_REG; nFLAG2",seq,BB2
+FLAG2,U71,4,u1.A,74HC86,"ALU XOR bit 7; /C update: FLAG not in {3,4,5,6}; F0X1; PCH constant page (PCHC 1 or 2; 3 is not encoded)",alu,BB17
+FLAG2,U72,1,u0.A,74HC00,"/ZN; nF11; /I update: FLAG not in {1,2}; result latch load: ZN or DEST=F",flags,BB18
+FN,D103,1,1,LED3_G,LED flags Z C N I bit 2,flags,BB20
+FN,U80,14,D5,74HC151,branch condition select,flags,BB19
+FN,U82,4,A2,74HC245,F -> data bus,flags,BB19
+FN,U85,9,u1.Q,74HC74,C flag; N flag,flags,BB20
+FZ,D101,1,1,LED3_G,LED flags Z C N I bit 0,flags,BB20
+FZ,U80,3,D1,74HC151,branch condition select,flags,BB19
+FZ,U82,2,A0,74HC245,F -> data bus,flags,BB19
+FZ,U84,9,u1.Q,74HC74,F_LOAD_D (active low): flags load from the result latch after DEST=F; Z flag,flags,BB20
+GND,R1,2,2,R10K,pull-down IRQ_ROW,seq,BB5
+GND,R2,2,2,R10K,pull-down nADDR_PC,seq,BB5
+GND,RN1,1,1,SIP9_10K,"pull-down BUS0, BUS1...",seq,BB4
+GND,RN10,1,1,SIP9_1K,LED resistors: IR_H,seq,BB5
+GND,RN12,1,1,SIP9_1K,LED resistors: IR_L,ir,BB8
+GND,RN13,1,1,SIP9_1K,LED resistors: A,regs,BB13
+GND,RN14,1,1,SIP9_1K,LED resistors: R0,regs,BB12
+GND,RN15,1,1,SIP9_1K,LED resistors: R1,regs,BB12
+GND,RN16,1,1,SIP9_1K,LED resistors: R2,regs,BB12
+GND,RN17,1,1,SIP9_1K,LED resistors: R3,regs,BB13
+GND,RN18,1,1,SIP9_1K,LED resistors: B latch,alu,BB16
+GND,RN19,1,1,SIP9_1K,LED resistors: flags Z C N I,flags,BB20
+GND,RN2,1,1,SIP9_10K,"pull-down ADDRF0, ADDRF1...",seq,BB4
+GND,RN20,1,1,SIP9_1K,LED resistors: X,ptr,BB21
+GND,RN21,1,1,SIP9_1K,LED resistors: X,ptr,BB21
+GND,RN22,1,1,SIP9_1K,LED resistors: Y,ptr,BB21
+GND,RN23,1,1,SIP9_1K,LED resistors: Y,ptr,BB22
+GND,RN24,1,1,SIP9_1K,LED resistors: PC,pc,BB25
+GND,RN25,1,1,SIP9_1K,LED resistors: PC,pc,BB26
+GND,RN26,1,1,SIP9_1K,LED resistors: SP,sp,BB28
+GND,RN27,1,1,SIP9_1K,LED resistors: SP,sp,BB28
+GND,RN28,1,1,SIP9_1K,LED resistors: data bus,mem,BB30
+GND,RN29,1,1,SIP9_1K,LED resistors: address bus low,mem,BB31
+GND,RN3,1,1,SIP9_10K,"pull-down ALU_SS0, ALU_SS1...",seq,BB4
+GND,RN30,1,1,SIP9_1K,LED resistors: address bus high,mem,BB31
+GND,RN4,1,1,SIP9_10K,"pull-down FLAG0, FLAG1...",seq,BB5
+GND,RN5,1,1,SIP9_1K,LED resistors: pipeline 0 (control bits 0-7),seq,BB4
+GND,RN6,1,1,SIP9_1K,LED resistors: pipeline 1 (control bits 8-15),seq,BB4
+GND,RN7,1,1,SIP9_1K,LED resistors: pipeline 2 (control bits 16-23),seq,BB4
+GND,RN8,1,1,SIP9_1K,LED resistors: pipeline 3 (control bits 24-31),seq,BB5
+GND,RN9,1,1,SIP9_1K,LED resistors: step counter (next step),seq,BB4
+GND,U1,7,GND,74HC04,"clock distribution 1 (inverted); clock distribution 2 (inverted); clock distribution 3 (inverted); clock: pipeline register, step counter; clock: PC, Z_LOAD_D, F_LOAD_D, reset sync; clock: X, Y pointers",clock,BB1
+GND,U10,4,G2A,74HC138,BUS decode 8-15,seq,BB3
+GND,U10,5,G2B,74HC138,BUS decode 8-15,seq,BB3
+GND,U10,8,GND,74HC138,BUS decode 8-15,seq,BB3
+GND,U100,10,GND,74HC245,YH -> data bus,ptr,BB23
+GND,U101,10,GND,74HC245,Y -> address low,ptr,BB24
+GND,U102,10,GND,74HC245,Y -> address high,ptr,BB24
+GND,U103,7,GND,74HC04,BR1; nPCHC_ANY; PC+ count enable; pointer select (IR_L b0 = 1: Y); PTR+ count enable; nPORT,pc,BB25
+GND,U104,7,GND,74HC08,PCL /LOAD; PCH /LOAD,pc,BB25
+GND,U104,9,u2.A,74HC08,PCL /LOAD; PCH /LOAD,pc,BB25
+GND,U104,10,u2.B,74HC08,PCL /LOAD; PCH /LOAD,pc,BB25
+GND,U104,12,u3.A,74HC08,PCL /LOAD; PCH /LOAD,pc,BB25
+GND,U104,13,u3.B,74HC08,PCL /LOAD; PCH /LOAD,pc,BB25
+GND,U105,15,G,74HC157,PCH input bit 0 (bus / page); PCH input bit 1 (bus / page); PCH input bit 2 (bus / page); PCH input bit 3 (bus / page),pc,BB25
+GND,U105,8,GND,74HC157,PCH input bit 0 (bus / page); PCH input bit 1 (bus / page); PCH input bit 2 (bus / page); PCH input bit 3 (bus / page),pc,BB25
+GND,U105,3,u0.B,74HC157,PCH input bit 0 (bus / page); PCH input bit 1 (bus / page); PCH input bit 2 (bus / page); PCH input bit 3 (bus / page),pc,BB25
+GND,U105,6,u1.B,74HC157,PCH input bit 0 (bus / page); PCH input bit 1 (bus / page); PCH input bit 2 (bus / page); PCH input bit 3 (bus / page),pc,BB25
+GND,U105,10,u2.B,74HC157,PCH input bit 0 (bus / page); PCH input bit 1 (bus / page); PCH input bit 2 (bus / page); PCH input bit 3 (bus / page),pc,BB25
+GND,U105,13,u3.B,74HC157,PCH input bit 0 (bus / page); PCH input bit 1 (bus / page); PCH input bit 2 (bus / page); PCH input bit 3 (bus / page),pc,BB25
+GND,U106,15,G,74HC157,PCH input bit 4 (bus / page); PCH input bit 5 (bus / page); PCH input bit 6 (bus / page); PCH input bit 7 (bus / page),pc,BB25
+GND,U106,8,GND,74HC157,PCH input bit 4 (bus / page); PCH input bit 5 (bus / page); PCH input bit 6 (bus / page); PCH input bit 7 (bus / page),pc,BB25
+GND,U106,3,u0.B,74HC157,PCH input bit 4 (bus / page); PCH input bit 5 (bus / page); PCH input bit 6 (bus / page); PCH input bit 7 (bus / page),pc,BB25
+GND,U106,6,u1.B,74HC157,PCH input bit 4 (bus / page); PCH input bit 5 (bus / page); PCH input bit 6 (bus / page); PCH input bit 7 (bus / page),pc,BB25
+GND,U106,10,u2.B,74HC157,PCH input bit 4 (bus / page); PCH input bit 5 (bus / page); PCH input bit 6 (bus / page); PCH input bit 7 (bus / page),pc,BB25
+GND,U107,8,GND,74HC161,PC bits 0-3,pc,BB25
+GND,U108,8,GND,74HC161,PC bits 4-7,pc,BB26
+GND,U109,8,GND,74HC161,PC bits 8-11,pc,BB26
+GND,U11,5,G2B,74HC138,DEST decode 0-7,seq,BB3
+GND,U11,8,GND,74HC138,DEST decode 0-7,seq,BB3
+GND,U110,8,GND,74HC161,PC bits 12-15,pc,BB26
+GND,U111,10,GND,74HC245,PCL -> data bus,pc,BB26
+GND,U112,10,GND,74HC245,PCH -> data bus,pc,BB26
+GND,U113,10,GND,74HC245,PC -> address low,pc,BB27
+GND,U114,10,GND,74HC245,PC -> address high,pc,BB27
+GND,U115,14,CLR,74HC193,SP bits 0-3,sp,BB28
+GND,U115,8,GND,74HC193,SP bits 0-3,sp,BB28
+GND,U116,14,CLR,74HC193,SP bits 4-7,sp,BB28
+GND,U116,8,GND,74HC193,SP bits 4-7,sp,BB28
+GND,U117,14,CLR,74HC193,SP bits 8-11,sp,BB28
+GND,U117,8,GND,74HC193,SP bits 8-11,sp,BB28
+GND,U118,14,CLR,74HC193,SP bits 12-15,sp,BB28
+GND,U118,8,GND,74HC193,SP bits 12-15,sp,BB28
+GND,U119,10,GND,74HC245,SP -> address low,sp,BB28
+GND,U12,8,GND,74HC138,step-1 decode,seq,BB3
+GND,U120,10,GND,74HC245,SP -> address high,sp,BB29
+GND,U121,7,GND,74HC32,SP+ count pulse (rises at the step edge); SPL load pulse (second half); SPH load pulse (second half); K76,sp,BB29
+GND,U122,7,GND,74HC04,BUS_MEM; WR_P,mem,BB30
+GND,U122,5,u2.A,74HC04,BUS_MEM; WR_P,mem,BB30
+GND,U122,9,u3.A,74HC04,BUS_MEM; WR_P,mem,BB30
+GND,U122,11,u4.A,74HC04,BUS_MEM; WR_P,mem,BB30
+GND,U122,13,u5.A,74HC04,BUS_MEM; WR_P,mem,BB30
+GND,U123,8,GND,74HC138,port read select (k and k + 8),mem,BB30
+GND,U124,8,GND,74HC138,port write strobe 0-7,mem,BB30
+GND,U125,8,GND,74HC138,port write strobe 8-15,mem,BB30
+GND,U126,10,GND,74HC245,LED buffer: data bus,mem,BB30
+GND,U126,19,OE,74HC245,LED buffer: data bus,mem,BB30
+GND,U127,10,GND,74HC245,LED buffer: address bus low,mem,BB31
+GND,U127,19,OE,74HC245,LED buffer: address bus low,mem,BB31
+GND,U128,10,GND,74HC245,LED buffer: address bus high,mem,BB31
+GND,U128,19,OE,74HC245,LED buffer: address bus high,mem,BB31
+GND,U129,7,GND,74HC32,k >= 0x20; write pulse (second half); ports 0x00-0x07; ports 0x08-0x0F,mem,BB31
+GND,U13,8,GND,74HC139,ADDR pre-decode (/G = END_EFF forces all off); DEST decode 8-11,seq,BB3
+GND,U130,20,CE,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+GND,U130,14,GND,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+GND,U131,3,A15,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+GND,U131,2,A16,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+GND,U131,16,GND,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+GND,U14,8,GND,74HC139,COUNT decode (SP- = b2); pointer byte load select (levels),seq,BB3
+GND,U15,4,D1,74HC161,step counter (next step),seq,BB4
+GND,U15,5,D2,74HC161,step counter (next step),seq,BB4
+GND,U15,6,D3,74HC161,step counter (next step),seq,BB4
+GND,U15,8,GND,74HC161,step counter (next step),seq,BB4
+GND,U16,7,GND,74HC32,END or reset; IR_H load clock; IR_L load clock; A load enable,seq,BB4
+GND,U17,10,GND,74HC574,pipeline register 0,seq,BB4
+GND,U18,10,GND,74HC574,pipeline register 1,seq,BB4
+GND,U19,10,GND,74HC574,pipeline register 2,seq,BB4
+GND,U2,7,GND,74HC08,clock distribution 1 (true); clock distribution 2 (true); ADDR pre-decode: PC on at END_EFF (FETCH0); SEQ = END,clock,BB1
+GND,U20,10,GND,74HC574,pipeline register 3,seq,BB5
+GND,U21,7,D5,74HC574,"pipeline register 4 (pre-decoded ADDR, /DEST3)",seq,BB5
+GND,U21,8,D6,74HC574,"pipeline register 4 (pre-decoded ADDR, /DEST3)",seq,BB5
+GND,U21,9,D7,74HC574,"pipeline register 4 (pre-decoded ADDR, /DEST3)",seq,BB5
+GND,U21,10,GND,74HC574,"pipeline register 4 (pre-decoded ADDR, /DEST3)",seq,BB5
+GND,U22,28,A13,SST39SF010A,microcode ROM 0,seq,BB5
+GND,U22,29,A14,SST39SF010A,microcode ROM 0,seq,BB5
+GND,U22,3,A15,SST39SF010A,microcode ROM 0,seq,BB5
+GND,U22,2,A16,SST39SF010A,microcode ROM 0,seq,BB5
+GND,U22,22,CE,SST39SF010A,microcode ROM 0,seq,BB5
+GND,U22,16,GND,SST39SF010A,microcode ROM 0,seq,BB5
+GND,U22,24,OE,SST39SF010A,microcode ROM 0,seq,BB5
+GND,U23,28,A13,SST39SF010A,microcode ROM 1,seq,BB6
+GND,U23,29,A14,SST39SF010A,microcode ROM 1,seq,BB6
+GND,U23,3,A15,SST39SF010A,microcode ROM 1,seq,BB6
+GND,U23,2,A16,SST39SF010A,microcode ROM 1,seq,BB6
+GND,U23,22,CE,SST39SF010A,microcode ROM 1,seq,BB6
+GND,U23,16,GND,SST39SF010A,microcode ROM 1,seq,BB6
+GND,U23,24,OE,SST39SF010A,microcode ROM 1,seq,BB6
+GND,U24,28,A13,SST39SF010A,microcode ROM 2,seq,BB6
+GND,U24,29,A14,SST39SF010A,microcode ROM 2,seq,BB6
+GND,U24,3,A15,SST39SF010A,microcode ROM 2,seq,BB6
+GND,U24,2,A16,SST39SF010A,microcode ROM 2,seq,BB6
+GND,U24,22,CE,SST39SF010A,microcode ROM 2,seq,BB6
+GND,U24,16,GND,SST39SF010A,microcode ROM 2,seq,BB6
+GND,U24,24,OE,SST39SF010A,microcode ROM 2,seq,BB6
+GND,U25,28,A13,SST39SF010A,microcode ROM 3,seq,BB6
+GND,U25,29,A14,SST39SF010A,microcode ROM 3,seq,BB6
+GND,U25,3,A15,SST39SF010A,microcode ROM 3,seq,BB6
+GND,U25,2,A16,SST39SF010A,microcode ROM 3,seq,BB6
+GND,U25,22,CE,SST39SF010A,microcode ROM 3,seq,BB6
+GND,U25,16,GND,SST39SF010A,microcode ROM 3,seq,BB6
+GND,U25,24,OE,SST39SF010A,microcode ROM 3,seq,BB6
+GND,U26,10,GND,74HC245,IMM -> data bus,ir,BB7
+GND,U27,10,GND,74HC245,I/O page address low (IR_L),ir,BB7
+GND,U28,10,GND,74HC245,I/O page address high (0xFF),ir,BB7
+GND,U29,2,A0,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+GND,U29,3,A1,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+GND,U29,4,A2,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+GND,U29,6,A4,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+GND,U29,7,A5,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+GND,U29,8,A6,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+GND,U29,9,A7,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+GND,U29,10,GND,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+GND,U3,7,GND,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
+GND,U30,10,GND,74HC574,IR_H (opcode),ir,BB8
+GND,U30,1,OE,74HC574,IR_H (opcode),ir,BB8
+GND,U31,10,GND,74HC574,IR_L (operand),ir,BB8
+GND,U31,1,OE,74HC574,IR_L (operand),ir,BB8
+GND,U32,7,GND,74HC08,ALU_OP: no-write bit (IR_L b3); SHR/ROR 245 enable; ALU AND bit 0; ALU AND bit 1,regs,BB9
+GND,U33,5,G2B,74HC138,register read decode,regs,BB9
+GND,U33,8,GND,74HC138,register read decode,regs,BB9
+GND,U34,8,GND,74HC138,register write clocks R0-R3 (second half),regs,BB9
+GND,U35,8,GND,74HC153,"read select b0 (OPLO, OPMID, PTRL, PTRH); read select b1",regs,BB9
+GND,U35,4,u0.C2,74HC153,"read select b0 (OPLO, OPMID, PTRL, PTRH); read select b1",regs,BB9
+GND,U35,1,u0.G,74HC153,"read select b0 (OPLO, OPMID, PTRL, PTRH); read select b1",regs,BB9
+GND,U35,15,u1.G,74HC153,"read select b0 (OPLO, OPMID, PTRL, PTRH); read select b1",regs,BB9
+GND,U36,8,GND,74HC153,read select b2,regs,BB9
+GND,U36,1,u0.G,74HC153,read select b2,regs,BB9
+GND,U36,10,u1.C0,74HC153,read select b2,regs,BB9
+GND,U36,11,u1.C1,74HC153,read select b2,regs,BB9
+GND,U36,12,u1.C2,74HC153,read select b2,regs,BB9
+GND,U36,13,u1.C3,74HC153,read select b2,regs,BB9
+GND,U37,15,G,74HC157,write select b0: OPLO (IR_L) / OPC (IR_H); write select b1: OPLO (IR_L) / OPC (IR_H); write select b2: OPLO (IR_L) / OPC (IR_H),regs,BB10
+GND,U37,8,GND,74HC157,write select b0: OPLO (IR_L) / OPC (IR_H); write select b1: OPLO (IR_L) / OPC (IR_H); write select b2: OPLO (IR_L) / OPC (IR_H),regs,BB10
+GND,U37,14,u3.A,74HC157,write select b0: OPLO (IR_L) / OPC (IR_H); write select b1: OPLO (IR_L) / OPC (IR_H); write select b2: OPLO (IR_L) / OPC (IR_H),regs,BB10
+GND,U37,13,u3.B,74HC157,write select b0: OPLO (IR_L) / OPC (IR_H); write select b1: OPLO (IR_L) / OPC (IR_H); write select b2: OPLO (IR_L) / OPC (IR_H),regs,BB10
+GND,U38,15,G,74HC157,write select b0: pointer modes (PTRL/PTRH); write select b1: pointer modes (PTRL/PTRH); write select b2: pointer modes (PTRL/PTRH),regs,BB10
+GND,U38,8,GND,74HC157,write select b0: pointer modes (PTRL/PTRH); write select b1: pointer modes (PTRL/PTRH); write select b2: pointer modes (PTRL/PTRH),regs,BB10
+GND,U38,14,u3.A,74HC157,write select b0: pointer modes (PTRL/PTRH); write select b1: pointer modes (PTRL/PTRH); write select b2: pointer modes (PTRL/PTRH),regs,BB10
+GND,U38,13,u3.B,74HC157,write select b0: pointer modes (PTRL/PTRH); write select b1: pointer modes (PTRL/PTRH); write select b2: pointer modes (PTRL/PTRH),regs,BB10
+GND,U39,10,GND,74HC245,R0 -> data bus,regs,BB10
+GND,U4,7,GND,74HC00,"DEST b3 pre-inverted, 1 at END_EFF (FETCH0 DEST = IR_H); pointer byte write (DEST=REG, index 4-7); B load enable = DEST=B OR IMM1; B load clock",seq,BB2
+GND,U40,10,GND,74HC245,R1 -> data bus,regs,BB10
+GND,U41,10,GND,74HC245,R2 -> data bus,regs,BB10
+GND,U42,10,GND,74HC245,R3 -> data bus,regs,BB11
+GND,U43,10,GND,74HC245,A -> data bus,regs,BB11
+GND,U44,10,GND,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+GND,U45,10,GND,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+GND,U46,7,GND,74HC32,A load clock; ALU OR bit 0; ALU OR bit 1; ALU OR bit 2,regs,BB12
+GND,U47,10,GND,74HC574,R0,regs,BB12
+GND,U47,1,OE,74HC574,R0,regs,BB12
+GND,U48,10,GND,74HC574,R1,regs,BB12
+GND,U48,1,OE,74HC574,R1,regs,BB12
+GND,U49,10,GND,74HC574,R2,regs,BB12
+GND,U49,1,OE,74HC574,R2,regs,BB12
+GND,U5,7,GND,74HC02,BR1_OK: branch ends after step 1; /END_EFF (DL-017); ROR bit 7 = C AND BUS=ROR; nor_1,seq,BB2
+GND,U50,10,GND,74HC574,R3,regs,BB13
+GND,U50,1,OE,74HC574,R3,regs,BB13
+GND,U51,10,GND,74HC574,A (accumulator),regs,BB13
+GND,U51,1,OE,74HC574,A (accumulator),regs,BB13
+GND,U52,7,GND,74HC08,ALU AND bit 2; ALU AND bit 3; ALU AND bit 4; ALU AND bit 5,alu,BB14
+GND,U53,7,GND,74HC08,"ALU AND bit 6; ALU AND bit 7; ZN: FLAG in {5,6,7} (N now, Z next step); carry out (logic ops clear C)",alu,BB14
+GND,U54,4,D0,74HC151,"step-1 invert lookup (SUB, SBC, CMP #imm)",alu,BB14
+GND,U54,3,D1,74HC151,"step-1 invert lookup (SUB, SBC, CMP #imm)",alu,BB14
+GND,U54,15,D4,74HC151,"step-1 invert lookup (SUB, SBC, CMP #imm)",alu,BB14
+GND,U54,14,D5,74HC151,"step-1 invert lookup (SUB, SBC, CMP #imm)",alu,BB14
+GND,U54,13,D6,74HC151,"step-1 invert lookup (SUB, SBC, CMP #imm)",alu,BB14
+GND,U54,8,GND,74HC151,"step-1 invert lookup (SUB, SBC, CMP #imm)",alu,BB14
+GND,U55,8,GND,74HC153,ALU result select bit 0; ALU result select bit 1,alu,BB14
+GND,U55,1,u0.G,74HC153,ALU result select bit 0; ALU result select bit 1,alu,BB14
+GND,U55,15,u1.G,74HC153,ALU result select bit 0; ALU result select bit 1,alu,BB14
+GND,U56,8,GND,74HC153,ALU result select bit 2; ALU result select bit 3,alu,BB14
+GND,U56,1,u0.G,74HC153,ALU result select bit 2; ALU result select bit 3,alu,BB14
+GND,U56,15,u1.G,74HC153,ALU result select bit 2; ALU result select bit 3,alu,BB14
+GND,U57,8,GND,74HC153,ALU result select bit 4; ALU result select bit 5,alu,BB15
+GND,U57,1,u0.G,74HC153,ALU result select bit 4; ALU result select bit 5,alu,BB15
+GND,U57,15,u1.G,74HC153,ALU result select bit 4; ALU result select bit 5,alu,BB15
+GND,U58,8,GND,74HC153,ALU result select bit 6; ALU result select bit 7,alu,BB15
+GND,U58,1,u0.G,74HC153,ALU result select bit 6; ALU result select bit 7,alu,BB15
+GND,U58,15,u1.G,74HC153,ALU result select bit 6; ALU result select bit 7,alu,BB15
+GND,U59,15,G,74HC157,ALU control: carry use; ALU control: invert B; ALU control: function b0; ALU control: function b1,alu,BB15
+GND,U59,8,GND,74HC157,ALU control: carry use; ALU control: invert B; ALU control: function b0; ALU control: function b1,alu,BB15
+GND,U6,7,GND,74HC04,"EX17 = opcode 0x17 (reserved, keeps its HLT row); SEQ: not HALT/WAIT; END_EFF (pre-decode force); WR is OPLO or OPC; D_REG; nFLAG2",seq,BB2
+GND,U60,15,G,74HC157,adder carry in,alu,BB15
+GND,U60,8,GND,74HC157,adder carry in,alu,BB15
+GND,U60,5,u1.A,74HC157,adder carry in,alu,BB15
+GND,U60,6,u1.B,74HC157,adder carry in,alu,BB15
+GND,U60,11,u2.A,74HC157,adder carry in,alu,BB15
+GND,U60,10,u2.B,74HC157,adder carry in,alu,BB15
+GND,U60,14,u3.A,74HC157,adder carry in,alu,BB15
+GND,U60,13,u3.B,74HC157,adder carry in,alu,BB15
+GND,U61,10,GND,74HC245,ALU -> data bus,alu,BB15
+GND,U62,8,GND,74HC283,adder bits 0-3,alu,BB16
+GND,U63,8,GND,74HC283,adder bits 4-7,alu,BB16
+GND,U64,7,GND,74HC32,ALU OR bit 3; ALU OR bit 4; ALU OR bit 5; ALU OR bit 6,alu,BB16
+GND,U65,7,GND,74HC32,ALU OR bit 7; FLAG b0 OR b1; X -> address bus; Y -> address bus,alu,BB16
+GND,U66,10,GND,74HC574,B latch,alu,BB16
+GND,U66,1,OE,74HC574,B latch,alu,BB16
+GND,U67,7,GND,74HC86,B invert = microcode invert XOR step-1 invert; B input invert bit 0; B input invert bit 1; B input invert bit 2,alu,BB17
+GND,U68,7,GND,74HC86,B input invert bit 3; B input invert bit 4; B input invert bit 5; B input invert bit 6,alu,BB17
+GND,U69,7,GND,74HC86,B input invert bit 7; ALU XOR bit 0; ALU XOR bit 1; ALU XOR bit 2,alu,BB17
+GND,U7,7,GND,74HC08,next step address bit 0; next step address bit 1; next step address bit 2; next step address bit 3,seq,BB2
+GND,U70,7,GND,74HC86,ALU XOR bit 3; ALU XOR bit 4; ALU XOR bit 5; ALU XOR bit 6,alu,BB17
+GND,U71,7,GND,74HC86,"ALU XOR bit 7; /C update: FLAG not in {3,4,5,6}; F0X1; PCH constant page (PCHC 1 or 2; 3 is not encoded)",alu,BB17
+GND,U72,7,GND,74HC00,"/ZN; nF11; /I update: FLAG not in {1,2}; result latch load: ZN or DEST=F",flags,BB18
+GND,U73,7,GND,74HC00,result latch clock; nand_5; nand_6; Z update (delayed ZN or delayed DEST=F),flags,BB18
+GND,U74,7,GND,74HC00,Z flag clock; C update; C flag clock; N flag clock,flags,BB18
+GND,U75,7,GND,74HC00,I update; I flag clock; /L1: step-1 branch taken; SP- count pulse (COUNT = 4),flags,BB18
+GND,U76,7,GND,74HC02,nor_2; nor_3; nor_4; result latch == 0,flags,BB18
+GND,U77,7,GND,74HC02,ALU function = add; PORT (DL-016),flags,BB18
+GND,U77,8,u2.A,74HC02,ALU function = add; PORT (DL-016),flags,BB18
+GND,U77,9,u2.B,74HC02,ALU function = add; PORT (DL-016),flags,BB18
+GND,U77,11,u3.A,74HC02,ALU function = add; PORT (DL-016),flags,BB18
+GND,U77,12,u3.B,74HC02,ALU function = add; PORT (DL-016),flags,BB18
+GND,U78,8,GND,74HC139,"N load after DEST=F: /CLR (b2 = 0), /PRE (b2 = 1)",flags,BB19
+GND,U78,14,u1.A,74HC139,"N load after DEST=F: /CLR (b2 = 0), /PRE (b2 = 1)",flags,BB19
+GND,U78,13,u1.B,74HC139,"N load after DEST=F: /CLR (b2 = 0), /PRE (b2 = 1)",flags,BB19
+GND,U79,12,D7,74HC151,C source select,flags,BB19
+GND,U79,7,G,74HC151,C source select,flags,BB19
+GND,U79,8,GND,74HC151,C source select,flags,BB19
+GND,U8,7,GND,74HC10,EX17: IR_H b2-b0 = 111; RAM /OE = BUS=MEM AND A15 AND NOT PORT; RAM /WE = write pulse AND A15 AND NOT PORT,seq,BB2
+GND,U80,12,D7,74HC151,branch condition select,flags,BB19
+GND,U80,7,G,74HC151,branch condition select,flags,BB19
+GND,U80,8,GND,74HC151,branch condition select,flags,BB19
+GND,U81,15,G,74HC157,"Z input (result latch b0 after DEST=F, else ZERO); I input (result latch b3 after DEST=F, else EI = 1, DI = 0)",flags,BB19
+GND,U81,8,GND,74HC157,"Z input (result latch b0 after DEST=F, else ZERO); I input (result latch b3 after DEST=F, else EI = 1, DI = 0)",flags,BB19
+GND,U81,11,u2.A,74HC157,"Z input (result latch b0 after DEST=F, else ZERO); I input (result latch b3 after DEST=F, else EI = 1, DI = 0)",flags,BB19
+GND,U81,10,u2.B,74HC157,"Z input (result latch b0 after DEST=F, else ZERO); I input (result latch b3 after DEST=F, else EI = 1, DI = 0)",flags,BB19
+GND,U81,14,u3.A,74HC157,"Z input (result latch b0 after DEST=F, else ZERO); I input (result latch b3 after DEST=F, else EI = 1, DI = 0)",flags,BB19
+GND,U81,13,u3.B,74HC157,"Z input (result latch b0 after DEST=F, else ZERO); I input (result latch b3 after DEST=F, else EI = 1, DI = 0)",flags,BB19
+GND,U82,7,A5,74HC245,F -> data bus,flags,BB19
+GND,U82,8,A6,74HC245,F -> data bus,flags,BB19
+GND,U82,9,A7,74HC245,F -> data bus,flags,BB19
+GND,U82,10,GND,74HC245,F -> data bus,flags,BB19
+GND,U83,10,GND,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+GND,U83,1,OE,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+GND,U84,7,GND,74HC74,F_LOAD_D (active low): flags load from the result latch after DEST=F; Z flag,flags,BB20
+GND,U85,7,GND,74HC74,C flag; N flag,flags,BB20
+GND,U86,7,GND,74HC74,I flag (cleared by reset),flags,BB20
+GND,U86,11,u1.CLK,74HC74,I flag (cleared by reset),flags,BB20
+GND,U86,12,u1.D,74HC74,I flag (cleared by reset),flags,BB20
+GND,U87,8,GND,74HC161,X bits 0-3,ptr,BB21
+GND,U88,8,GND,74HC161,X bits 4-7,ptr,BB21
+GND,U89,8,GND,74HC161,X bits 8-11,ptr,BB21
+GND,U9,5,G2B,74HC138,BUS decode 0-7,seq,BB2
+GND,U9,8,GND,74HC138,BUS decode 0-7,seq,BB2
+GND,U90,8,GND,74HC161,X bits 12-15,ptr,BB21
+GND,U91,8,GND,74HC161,Y bits 0-3,ptr,BB21
+GND,U92,8,GND,74HC161,Y bits 4-7,ptr,BB22
+GND,U93,8,GND,74HC161,Y bits 8-11,ptr,BB22
+GND,U94,8,GND,74HC161,Y bits 12-15,ptr,BB22
+GND,U95,10,GND,74HC245,XL -> data bus,ptr,BB22
+GND,U96,10,GND,74HC245,XH -> data bus,ptr,BB22
+GND,U97,10,GND,74HC245,X -> address low,ptr,BB23
+GND,U98,10,GND,74HC245,X -> address high,ptr,BB23
+GND,U99,10,GND,74HC245,YL -> data bus,ptr,BB23
+INV,U59,7,u1.Y,74HC157,ALU control: carry use; ALU control: invert B; ALU control: function b0; ALU control: function b1,alu,BB15
+INV,U60,2,u0.A,74HC157,adder carry in,alu,BB15
+INV,U67,1,u0.A,74HC86,B invert = microcode invert XOR step-1 invert; B input invert bit 0; B input invert bit 1; B input invert bit 2,alu,BB17
+INV_B,U67,3,u0.Y,74HC86,B invert = microcode invert XOR step-1 invert; B input invert bit 0; B input invert bit 1; B input invert bit 2,alu,BB17
+INV_B,U67,5,u1.B,74HC86,B invert = microcode invert XOR step-1 invert; B input invert bit 0; B input invert bit 1; B input invert bit 2,alu,BB17
+INV_B,U67,10,u2.B,74HC86,B invert = microcode invert XOR step-1 invert; B input invert bit 0; B input invert bit 1; B input invert bit 2,alu,BB17
+INV_B,U67,13,u3.B,74HC86,B invert = microcode invert XOR step-1 invert; B input invert bit 0; B input invert bit 1; B input invert bit 2,alu,BB17
+INV_B,U68,2,u0.B,74HC86,B input invert bit 3; B input invert bit 4; B input invert bit 5; B input invert bit 6,alu,BB17
+INV_B,U68,5,u1.B,74HC86,B input invert bit 3; B input invert bit 4; B input invert bit 5; B input invert bit 6,alu,BB17
+INV_B,U68,10,u2.B,74HC86,B input invert bit 3; B input invert bit 4; B input invert bit 5; B input invert bit 6,alu,BB17
+INV_B,U68,13,u3.B,74HC86,B input invert bit 3; B input invert bit 4; B input invert bit 5; B input invert bit 6,alu,BB17
+INV_B,U69,2,u0.B,74HC86,B input invert bit 7; ALU XOR bit 0; ALU XOR bit 1; ALU XOR bit 2,alu,BB17
+INV_S1,U54,5,Y,74HC151,"step-1 invert lookup (SUB, SBC, CMP #imm)",alu,BB14
+INV_S1,U67,2,u0.B,74HC86,B invert = microcode invert XOR step-1 invert; B input invert bit 0; B input invert bit 1; B input invert bit 2,alu,BB17
+IRH0,D37,1,1,LED3_Y,LED IR_H bit 0,seq,BB5
+IRH0,U22,8,A4,SST39SF010A,microcode ROM 0,seq,BB5
+IRH0,U23,8,A4,SST39SF010A,microcode ROM 1,seq,BB6
+IRH0,U24,8,A4,SST39SF010A,microcode ROM 2,seq,BB6
+IRH0,U25,8,A4,SST39SF010A,microcode ROM 3,seq,BB6
+IRH0,U30,19,Q0,74HC574,IR_H (opcode),ir,BB8
+IRH0,U37,3,u0.B,74HC157,write select b0: OPLO (IR_L) / OPC (IR_H); write select b1: OPLO (IR_L) / OPC (IR_H); write select b2: OPLO (IR_L) / OPC (IR_H),regs,BB10
+IRH0,U54,11,A,74HC151,"step-1 invert lookup (SUB, SBC, CMP #imm)",alu,BB14
+IRH0,U8,13,u0.C,74HC10,EX17: IR_H b2-b0 = 111; RAM /OE = BUS=MEM AND A15 AND NOT PORT; RAM /WE = write pulse AND A15 AND NOT PORT,seq,BB2
+IRH0,U80,11,A,74HC151,branch condition select,flags,BB19
+IRH1,D38,1,1,LED3_Y,LED IR_H bit 1,seq,BB5
+IRH1,U22,7,A5,SST39SF010A,microcode ROM 0,seq,BB5
+IRH1,U23,7,A5,SST39SF010A,microcode ROM 1,seq,BB6
+IRH1,U24,7,A5,SST39SF010A,microcode ROM 2,seq,BB6
+IRH1,U25,7,A5,SST39SF010A,microcode ROM 3,seq,BB6
+IRH1,U30,18,Q1,74HC574,IR_H (opcode),ir,BB8
+IRH1,U37,6,u1.B,74HC157,write select b0: OPLO (IR_L) / OPC (IR_H); write select b1: OPLO (IR_L) / OPC (IR_H); write select b2: OPLO (IR_L) / OPC (IR_H),regs,BB10
+IRH1,U54,10,B,74HC151,"step-1 invert lookup (SUB, SBC, CMP #imm)",alu,BB14
+IRH1,U8,2,u0.B,74HC10,EX17: IR_H b2-b0 = 111; RAM /OE = BUS=MEM AND A15 AND NOT PORT; RAM /WE = write pulse AND A15 AND NOT PORT,seq,BB2
+IRH1,U80,10,B,74HC151,branch condition select,flags,BB19
+IRH2,D39,1,1,LED3_Y,LED IR_H bit 2,seq,BB5
+IRH2,U22,6,A6,SST39SF010A,microcode ROM 0,seq,BB5
+IRH2,U23,6,A6,SST39SF010A,microcode ROM 1,seq,BB6
+IRH2,U24,6,A6,SST39SF010A,microcode ROM 2,seq,BB6
+IRH2,U25,6,A6,SST39SF010A,microcode ROM 3,seq,BB6
+IRH2,U30,17,Q2,74HC574,IR_H (opcode),ir,BB8
+IRH2,U37,10,u2.B,74HC157,write select b0: OPLO (IR_L) / OPC (IR_H); write select b1: OPLO (IR_L) / OPC (IR_H); write select b2: OPLO (IR_L) / OPC (IR_H),regs,BB10
+IRH2,U54,9,C,74HC151,"step-1 invert lookup (SUB, SBC, CMP #imm)",alu,BB14
+IRH2,U8,1,u0.A,74HC10,EX17: IR_H b2-b0 = 111; RAM /OE = BUS=MEM AND A15 AND NOT PORT; RAM /WE = write pulse AND A15 AND NOT PORT,seq,BB2
+IRH2,U80,9,C,74HC151,branch condition select,flags,BB19
+IRH3,D40,1,1,LED3_Y,LED IR_H bit 3,seq,BB5
+IRH3,U12,1,A,74HC138,step-1 decode,seq,BB3
+IRH3,U22,5,A7,SST39SF010A,microcode ROM 0,seq,BB5
+IRH3,U23,5,A7,SST39SF010A,microcode ROM 1,seq,BB6
+IRH3,U24,5,A7,SST39SF010A,microcode ROM 2,seq,BB6
+IRH3,U25,5,A7,SST39SF010A,microcode ROM 3,seq,BB6
+IRH3,U30,16,Q3,74HC574,IR_H (opcode),ir,BB8
+IRH4,D41,1,1,LED3_Y,LED IR_H bit 4,seq,BB5
+IRH4,U12,2,B,74HC138,step-1 decode,seq,BB3
+IRH4,U22,27,A8,SST39SF010A,microcode ROM 0,seq,BB5
+IRH4,U23,27,A8,SST39SF010A,microcode ROM 1,seq,BB6
+IRH4,U24,27,A8,SST39SF010A,microcode ROM 2,seq,BB6
+IRH4,U25,27,A8,SST39SF010A,microcode ROM 3,seq,BB6
+IRH4,U30,15,Q4,74HC574,IR_H (opcode),ir,BB8
+IRH5,D42,1,1,LED3_Y,LED IR_H bit 5,seq,BB5
+IRH5,U12,3,C,74HC138,step-1 decode,seq,BB3
+IRH5,U22,26,A9,SST39SF010A,microcode ROM 0,seq,BB5
+IRH5,U23,26,A9,SST39SF010A,microcode ROM 1,seq,BB6
+IRH5,U24,26,A9,SST39SF010A,microcode ROM 2,seq,BB6
+IRH5,U25,26,A9,SST39SF010A,microcode ROM 3,seq,BB6
+IRH5,U30,14,Q5,74HC574,IR_H (opcode),ir,BB8
+IRH6,D43,1,1,LED3_Y,LED IR_H bit 6,seq,BB5
+IRH6,U12,5,G2B,74HC138,step-1 decode,seq,BB3
+IRH6,U22,23,A10,SST39SF010A,microcode ROM 0,seq,BB5
+IRH6,U23,23,A10,SST39SF010A,microcode ROM 1,seq,BB6
+IRH6,U24,23,A10,SST39SF010A,microcode ROM 2,seq,BB6
+IRH6,U25,23,A10,SST39SF010A,microcode ROM 3,seq,BB6
+IRH6,U30,13,Q6,74HC574,IR_H (opcode),ir,BB8
+IRH7,D44,1,1,LED3_Y,LED IR_H bit 7,seq,BB5
+IRH7,U12,4,G2A,74HC138,step-1 decode,seq,BB3
+IRH7,U22,25,A11,SST39SF010A,microcode ROM 0,seq,BB5
+IRH7,U23,25,A11,SST39SF010A,microcode ROM 1,seq,BB6
+IRH7,U24,25,A11,SST39SF010A,microcode ROM 2,seq,BB6
+IRH7,U25,25,A11,SST39SF010A,microcode ROM 3,seq,BB6
+IRH7,U30,12,Q7,74HC574,IR_H (opcode),ir,BB8
+IRL0,D45,1,1,LED3_Y,LED IR_L bit 0,ir,BB8
+IRL0,U103,9,u3.A,74HC04,BR1; nPCHC_ANY; PC+ count enable; pointer select (IR_L b0 = 1: Y); PTR+ count enable; nPORT,pc,BB25
+IRL0,U123,1,A,74HC138,port read select (k and k + 8),mem,BB30
+IRL0,U124,1,A,74HC138,port write strobe 0-7,mem,BB30
+IRL0,U125,1,A,74HC138,port write strobe 8-15,mem,BB30
+IRL0,U26,2,A0,74HC245,IMM -> data bus,ir,BB7
+IRL0,U27,2,A0,74HC245,I/O page address low (IR_L),ir,BB7
+IRL0,U31,19,Q0,74HC574,IR_L (operand),ir,BB8
+IRL0,U35,6,u0.C0,74HC153,"read select b0 (OPLO, OPMID, PTRL, PTRH); read select b1",regs,BB9
+IRL0,U35,12,u1.C2,74HC153,"read select b0 (OPLO, OPMID, PTRL, PTRH); read select b1",regs,BB9
+IRL0,U35,13,u1.C3,74HC153,"read select b0 (OPLO, OPMID, PTRL, PTRH); read select b1",regs,BB9
+IRL0,U37,2,u0.A,74HC157,write select b0: OPLO (IR_L) / OPC (IR_H); write select b1: OPLO (IR_L) / OPC (IR_H); write select b2: OPLO (IR_L) / OPC (IR_H),regs,BB10
+IRL0,U38,6,u1.B,74HC157,write select b0: pointer modes (PTRL/PTRH); write select b1: pointer modes (PTRL/PTRH); write select b2: pointer modes (PTRL/PTRH),regs,BB10
+IRL0,U65,10,u2.B,74HC32,ALU OR bit 7; FLAG b0 OR b1; X -> address bus; Y -> address bus,alu,BB16
+IRL0,U91,10,ENT,74HC161,Y bits 0-3,ptr,BB21
+IRL1,D46,1,1,LED3_Y,LED IR_L bit 1,ir,BB8
+IRL1,U123,2,B,74HC138,port read select (k and k + 8),mem,BB30
+IRL1,U124,2,B,74HC138,port write strobe 0-7,mem,BB30
+IRL1,U125,2,B,74HC138,port write strobe 8-15,mem,BB30
+IRL1,U26,3,A1,74HC245,IMM -> data bus,ir,BB7
+IRL1,U27,3,A1,74HC245,I/O page address low (IR_L),ir,BB7
+IRL1,U31,18,Q1,74HC574,IR_L (operand),ir,BB8
+IRL1,U35,10,u1.C0,74HC153,"read select b0 (OPLO, OPMID, PTRL, PTRH); read select b1",regs,BB9
+IRL1,U37,5,u1.A,74HC157,write select b0: OPLO (IR_L) / OPC (IR_H); write select b1: OPLO (IR_L) / OPC (IR_H); write select b2: OPLO (IR_L) / OPC (IR_H),regs,BB10
+IRL2,D47,1,1,LED3_Y,LED IR_L bit 2,ir,BB8
+IRL2,U123,3,C,74HC138,port read select (k and k + 8),mem,BB30
+IRL2,U124,3,C,74HC138,port write strobe 0-7,mem,BB30
+IRL2,U125,3,C,74HC138,port write strobe 8-15,mem,BB30
+IRL2,U26,4,A2,74HC245,IMM -> data bus,ir,BB7
+IRL2,U27,4,A2,74HC245,I/O page address low (IR_L),ir,BB7
+IRL2,U31,17,Q2,74HC574,IR_L (operand),ir,BB8
+IRL2,U36,6,u0.C0,74HC153,read select b2,regs,BB9
+IRL2,U37,11,u2.A,74HC157,write select b0: OPLO (IR_L) / OPC (IR_H); write select b1: OPLO (IR_L) / OPC (IR_H); write select b2: OPLO (IR_L) / OPC (IR_H),regs,BB10
+IRL3,D48,1,1,LED3_Y,LED IR_L bit 3,ir,BB8
+IRL3,U125,6,G1,74HC138,port write strobe 8-15,mem,BB30
+IRL3,U129,9,u2.A,74HC32,k >= 0x20; write pulse (second half); ports 0x00-0x07; ports 0x08-0x0F,mem,BB31
+IRL3,U26,5,A3,74HC245,IMM -> data bus,ir,BB7
+IRL3,U27,5,A3,74HC245,I/O page address low (IR_L),ir,BB7
+IRL3,U31,16,Q3,74HC574,IR_L (operand),ir,BB8
+IRL3,U32,2,u0.B,74HC08,ALU_OP: no-write bit (IR_L b3); SHR/ROR 245 enable; ALU AND bit 0; ALU AND bit 1,regs,BB9
+IRL3,U35,5,u0.C1,74HC153,"read select b0 (OPLO, OPMID, PTRL, PTRH); read select b1",regs,BB9
+IRL4,D49,1,1,LED3_Y,LED IR_L bit 4,ir,BB8
+IRL4,U123,5,G2B,74HC138,port read select (k and k + 8),mem,BB30
+IRL4,U129,10,u2.B,74HC32,k >= 0x20; write pulse (second half); ports 0x00-0x07; ports 0x08-0x0F,mem,BB31
+IRL4,U129,13,u3.B,74HC32,k >= 0x20; write pulse (second half); ports 0x00-0x07; ports 0x08-0x0F,mem,BB31
+IRL4,U26,6,A4,74HC245,IMM -> data bus,ir,BB7
+IRL4,U27,6,A4,74HC245,I/O page address low (IR_L),ir,BB7
+IRL4,U31,15,Q4,74HC574,IR_L (operand),ir,BB8
+IRL4,U35,11,u1.C1,74HC153,"read select b0 (OPLO, OPMID, PTRL, PTRH); read select b1",regs,BB9
+IRL4,U59,3,u0.B,74HC157,ALU control: carry use; ALU control: invert B; ALU control: function b0; ALU control: function b1,alu,BB15
+IRL5,D50,1,1,LED3_Y,LED IR_L bit 5,ir,BB8
+IRL5,U129,2,u0.B,74HC32,k >= 0x20; write pulse (second half); ports 0x00-0x07; ports 0x08-0x0F,mem,BB31
+IRL5,U26,7,A5,74HC245,IMM -> data bus,ir,BB7
+IRL5,U27,7,A5,74HC245,I/O page address low (IR_L),ir,BB7
+IRL5,U31,14,Q5,74HC574,IR_L (operand),ir,BB8
+IRL5,U36,5,u0.C1,74HC153,read select b2,regs,BB9
+IRL5,U59,6,u1.B,74HC157,ALU control: carry use; ALU control: invert B; ALU control: function b0; ALU control: function b1,alu,BB15
+IRL6,D51,1,1,LED3_Y,LED IR_L bit 6,ir,BB8
+IRL6,U121,13,u3.B,74HC32,SP+ count pulse (rises at the step edge); SPL load pulse (second half); SPH load pulse (second half); K76,sp,BB29
+IRL6,U26,8,A6,74HC245,IMM -> data bus,ir,BB7
+IRL6,U27,8,A6,74HC245,I/O page address low (IR_L),ir,BB7
+IRL6,U31,13,Q6,74HC574,IR_L (operand),ir,BB8
+IRL6,U59,10,u2.B,74HC157,ALU control: carry use; ALU control: invert B; ALU control: function b0; ALU control: function b1,alu,BB15
+IRL7,D52,1,1,LED3_Y,LED IR_L bit 7,ir,BB8
+IRL7,U121,12,u3.A,74HC32,SP+ count pulse (rises at the step edge); SPL load pulse (second half); SPH load pulse (second half); K76,sp,BB29
+IRL7,U26,9,A7,74HC245,IMM -> data bus,ir,BB7
+IRL7,U27,9,A7,74HC245,I/O page address low (IR_L),ir,BB7
+IRL7,U31,12,Q7,74HC574,IR_L (operand),ir,BB8
+IRL7,U59,13,u3.B,74HC157,ALU control: carry use; ALU control: invert B; ALU control: function b0; ALU control: function b1,alu,BB15
+IRQ_ROW,R1,1,1,R10K,pull-down IRQ_ROW,seq,BB5
+IRQ_ROW,U22,4,A12,SST39SF010A,microcode ROM 0,seq,BB5
+IRQ_ROW,U23,4,A12,SST39SF010A,microcode ROM 1,seq,BB6
+IRQ_ROW,U24,4,A12,SST39SF010A,microcode ROM 2,seq,BB6
+IRQ_ROW,U25,4,A12,SST39SF010A,microcode ROM 3,seq,BB6
+K76,U121,11,u3.Y,74HC32,SP+ count pulse (rises at the step edge); SPL load pulse (second half); SPH load pulse (second half); K76,sp,BB29
+K76,U129,1,u0.A,74HC32,k >= 0x20; write pulse (second half); ports 0x00-0x07; ports 0x08-0x0F,mem,BB31
+KHI,U129,3,u0.Y,74HC32,k >= 0x20; write pulse (second half); ports 0x00-0x07; ports 0x08-0x0F,mem,BB31
+KHI,U77,6,u1.B,74HC02,ALU function = add; PORT (DL-016),flags,BB18
+LEDK_A_0,D85,2,2,LED3_R,LED A bit 0,regs,BB13
+LEDK_A_0,RN13,2,2,SIP9_1K,LED resistors: A,regs,BB13
+LEDK_A_1,D86,2,2,LED3_R,LED A bit 1,regs,BB13
+LEDK_A_1,RN13,3,3,SIP9_1K,LED resistors: A,regs,BB13
+LEDK_A_2,D87,2,2,LED3_R,LED A bit 2,regs,BB13
+LEDK_A_2,RN13,4,4,SIP9_1K,LED resistors: A,regs,BB13
+LEDK_A_3,D88,2,2,LED3_R,LED A bit 3,regs,BB13
+LEDK_A_3,RN13,5,5,SIP9_1K,LED resistors: A,regs,BB13
+LEDK_A_4,D89,2,2,LED3_R,LED A bit 4,regs,BB13
+LEDK_A_4,RN13,6,6,SIP9_1K,LED resistors: A,regs,BB13
+LEDK_A_5,D90,2,2,LED3_R,LED A bit 5,regs,BB13
+LEDK_A_5,RN13,7,7,SIP9_1K,LED resistors: A,regs,BB13
+LEDK_A_6,D91,2,2,LED3_R,LED A bit 6,regs,BB13
+LEDK_A_6,RN13,8,8,SIP9_1K,LED resistors: A,regs,BB13
+LEDK_A_7,D92,2,2,LED3_R,LED A bit 7,regs,BB13
+LEDK_A_7,RN13,9,9,SIP9_1K,LED resistors: A,regs,BB13
+LEDK_B_latch_0,D93,2,2,LED3_G,LED B latch bit 0,alu,BB16
+LEDK_B_latch_0,RN18,2,2,SIP9_1K,LED resistors: B latch,alu,BB16
+LEDK_B_latch_1,D94,2,2,LED3_G,LED B latch bit 1,alu,BB16
+LEDK_B_latch_1,RN18,3,3,SIP9_1K,LED resistors: B latch,alu,BB16
+LEDK_B_latch_2,D95,2,2,LED3_G,LED B latch bit 2,alu,BB16
+LEDK_B_latch_2,RN18,4,4,SIP9_1K,LED resistors: B latch,alu,BB16
+LEDK_B_latch_3,D96,2,2,LED3_G,LED B latch bit 3,alu,BB16
+LEDK_B_latch_3,RN18,5,5,SIP9_1K,LED resistors: B latch,alu,BB16
+LEDK_B_latch_4,D97,2,2,LED3_G,LED B latch bit 4,alu,BB16
+LEDK_B_latch_4,RN18,6,6,SIP9_1K,LED resistors: B latch,alu,BB16
+LEDK_B_latch_5,D98,2,2,LED3_G,LED B latch bit 5,alu,BB16
+LEDK_B_latch_5,RN18,7,7,SIP9_1K,LED resistors: B latch,alu,BB16
+LEDK_B_latch_6,D99,2,2,LED3_G,LED B latch bit 6,alu,BB16
+LEDK_B_latch_6,RN18,8,8,SIP9_1K,LED resistors: B latch,alu,BB16
+LEDK_B_latch_7,D100,2,2,LED3_G,LED B latch bit 7,alu,BB16
+LEDK_B_latch_7,RN18,9,9,SIP9_1K,LED resistors: B latch,alu,BB16
+LEDK_IR_H_0,D37,2,2,LED3_Y,LED IR_H bit 0,seq,BB5
+LEDK_IR_H_0,RN10,2,2,SIP9_1K,LED resistors: IR_H,seq,BB5
+LEDK_IR_H_1,D38,2,2,LED3_Y,LED IR_H bit 1,seq,BB5
+LEDK_IR_H_1,RN10,3,3,SIP9_1K,LED resistors: IR_H,seq,BB5
+LEDK_IR_H_2,D39,2,2,LED3_Y,LED IR_H bit 2,seq,BB5
+LEDK_IR_H_2,RN10,4,4,SIP9_1K,LED resistors: IR_H,seq,BB5
+LEDK_IR_H_3,D40,2,2,LED3_Y,LED IR_H bit 3,seq,BB5
+LEDK_IR_H_3,RN10,5,5,SIP9_1K,LED resistors: IR_H,seq,BB5
+LEDK_IR_H_4,D41,2,2,LED3_Y,LED IR_H bit 4,seq,BB5
+LEDK_IR_H_4,RN10,6,6,SIP9_1K,LED resistors: IR_H,seq,BB5
+LEDK_IR_H_5,D42,2,2,LED3_Y,LED IR_H bit 5,seq,BB5
+LEDK_IR_H_5,RN10,7,7,SIP9_1K,LED resistors: IR_H,seq,BB5
+LEDK_IR_H_6,D43,2,2,LED3_Y,LED IR_H bit 6,seq,BB5
+LEDK_IR_H_6,RN10,8,8,SIP9_1K,LED resistors: IR_H,seq,BB5
+LEDK_IR_H_7,D44,2,2,LED3_Y,LED IR_H bit 7,seq,BB5
+LEDK_IR_H_7,RN10,9,9,SIP9_1K,LED resistors: IR_H,seq,BB5
+LEDK_IR_L_0,D45,2,2,LED3_Y,LED IR_L bit 0,ir,BB8
+LEDK_IR_L_0,RN12,2,2,SIP9_1K,LED resistors: IR_L,ir,BB8
+LEDK_IR_L_1,D46,2,2,LED3_Y,LED IR_L bit 1,ir,BB8
+LEDK_IR_L_1,RN12,3,3,SIP9_1K,LED resistors: IR_L,ir,BB8
+LEDK_IR_L_2,D47,2,2,LED3_Y,LED IR_L bit 2,ir,BB8
+LEDK_IR_L_2,RN12,4,4,SIP9_1K,LED resistors: IR_L,ir,BB8
+LEDK_IR_L_3,D48,2,2,LED3_Y,LED IR_L bit 3,ir,BB8
+LEDK_IR_L_3,RN12,5,5,SIP9_1K,LED resistors: IR_L,ir,BB8
+LEDK_IR_L_4,D49,2,2,LED3_Y,LED IR_L bit 4,ir,BB8
+LEDK_IR_L_4,RN12,6,6,SIP9_1K,LED resistors: IR_L,ir,BB8
+LEDK_IR_L_5,D50,2,2,LED3_Y,LED IR_L bit 5,ir,BB8
+LEDK_IR_L_5,RN12,7,7,SIP9_1K,LED resistors: IR_L,ir,BB8
+LEDK_IR_L_6,D51,2,2,LED3_Y,LED IR_L bit 6,ir,BB8
+LEDK_IR_L_6,RN12,8,8,SIP9_1K,LED resistors: IR_L,ir,BB8
+LEDK_IR_L_7,D52,2,2,LED3_Y,LED IR_L bit 7,ir,BB8
+LEDK_IR_L_7,RN12,9,9,SIP9_1K,LED resistors: IR_L,ir,BB8
+LEDK_PC_0,D137,2,2,LED3_R,LED PC bit 0,pc,BB25
+LEDK_PC_0,RN24,2,2,SIP9_1K,LED resistors: PC,pc,BB25
+LEDK_PC_1,D138,2,2,LED3_R,LED PC bit 1,pc,BB25
+LEDK_PC_1,RN24,3,3,SIP9_1K,LED resistors: PC,pc,BB25
+LEDK_PC_10,D147,2,2,LED3_R,LED PC bit 10,pc,BB26
+LEDK_PC_10,RN25,4,4,SIP9_1K,LED resistors: PC,pc,BB26
+LEDK_PC_11,D148,2,2,LED3_R,LED PC bit 11,pc,BB26
+LEDK_PC_11,RN25,5,5,SIP9_1K,LED resistors: PC,pc,BB26
+LEDK_PC_12,D149,2,2,LED3_R,LED PC bit 12,pc,BB26
+LEDK_PC_12,RN25,6,6,SIP9_1K,LED resistors: PC,pc,BB26
+LEDK_PC_13,D150,2,2,LED3_R,LED PC bit 13,pc,BB26
+LEDK_PC_13,RN25,7,7,SIP9_1K,LED resistors: PC,pc,BB26
+LEDK_PC_14,D151,2,2,LED3_R,LED PC bit 14,pc,BB26
+LEDK_PC_14,RN25,8,8,SIP9_1K,LED resistors: PC,pc,BB26
+LEDK_PC_15,D152,2,2,LED3_R,LED PC bit 15,pc,BB26
+LEDK_PC_15,RN25,9,9,SIP9_1K,LED resistors: PC,pc,BB26
+LEDK_PC_2,D139,2,2,LED3_R,LED PC bit 2,pc,BB25
+LEDK_PC_2,RN24,4,4,SIP9_1K,LED resistors: PC,pc,BB25
+LEDK_PC_3,D140,2,2,LED3_R,LED PC bit 3,pc,BB25
+LEDK_PC_3,RN24,5,5,SIP9_1K,LED resistors: PC,pc,BB25
+LEDK_PC_4,D141,2,2,LED3_R,LED PC bit 4,pc,BB26
+LEDK_PC_4,RN24,6,6,SIP9_1K,LED resistors: PC,pc,BB25
+LEDK_PC_5,D142,2,2,LED3_R,LED PC bit 5,pc,BB26
+LEDK_PC_5,RN24,7,7,SIP9_1K,LED resistors: PC,pc,BB25
+LEDK_PC_6,D143,2,2,LED3_R,LED PC bit 6,pc,BB26
+LEDK_PC_6,RN24,8,8,SIP9_1K,LED resistors: PC,pc,BB25
+LEDK_PC_7,D144,2,2,LED3_R,LED PC bit 7,pc,BB26
+LEDK_PC_7,RN24,9,9,SIP9_1K,LED resistors: PC,pc,BB25
+LEDK_PC_8,D145,2,2,LED3_R,LED PC bit 8,pc,BB26
+LEDK_PC_8,RN25,2,2,SIP9_1K,LED resistors: PC,pc,BB26
+LEDK_PC_9,D146,2,2,LED3_R,LED PC bit 9,pc,BB26
+LEDK_PC_9,RN25,3,3,SIP9_1K,LED resistors: PC,pc,BB26
+LEDK_R0_0,D53,2,2,LED3_G,LED R0 bit 0,regs,BB12
+LEDK_R0_0,RN14,2,2,SIP9_1K,LED resistors: R0,regs,BB12
+LEDK_R0_1,D54,2,2,LED3_G,LED R0 bit 1,regs,BB12
+LEDK_R0_1,RN14,3,3,SIP9_1K,LED resistors: R0,regs,BB12
+LEDK_R0_2,D55,2,2,LED3_G,LED R0 bit 2,regs,BB12
+LEDK_R0_2,RN14,4,4,SIP9_1K,LED resistors: R0,regs,BB12
+LEDK_R0_3,D56,2,2,LED3_G,LED R0 bit 3,regs,BB12
+LEDK_R0_3,RN14,5,5,SIP9_1K,LED resistors: R0,regs,BB12
+LEDK_R0_4,D57,2,2,LED3_G,LED R0 bit 4,regs,BB12
+LEDK_R0_4,RN14,6,6,SIP9_1K,LED resistors: R0,regs,BB12
+LEDK_R0_5,D58,2,2,LED3_G,LED R0 bit 5,regs,BB12
+LEDK_R0_5,RN14,7,7,SIP9_1K,LED resistors: R0,regs,BB12
+LEDK_R0_6,D59,2,2,LED3_G,LED R0 bit 6,regs,BB12
+LEDK_R0_6,RN14,8,8,SIP9_1K,LED resistors: R0,regs,BB12
+LEDK_R0_7,D60,2,2,LED3_G,LED R0 bit 7,regs,BB12
+LEDK_R0_7,RN14,9,9,SIP9_1K,LED resistors: R0,regs,BB12
+LEDK_R1_0,D61,2,2,LED3_G,LED R1 bit 0,regs,BB12
+LEDK_R1_0,RN15,2,2,SIP9_1K,LED resistors: R1,regs,BB12
+LEDK_R1_1,D62,2,2,LED3_G,LED R1 bit 1,regs,BB12
+LEDK_R1_1,RN15,3,3,SIP9_1K,LED resistors: R1,regs,BB12
+LEDK_R1_2,D63,2,2,LED3_G,LED R1 bit 2,regs,BB12
+LEDK_R1_2,RN15,4,4,SIP9_1K,LED resistors: R1,regs,BB12
+LEDK_R1_3,D64,2,2,LED3_G,LED R1 bit 3,regs,BB12
+LEDK_R1_3,RN15,5,5,SIP9_1K,LED resistors: R1,regs,BB12
+LEDK_R1_4,D65,2,2,LED3_G,LED R1 bit 4,regs,BB12
+LEDK_R1_4,RN15,6,6,SIP9_1K,LED resistors: R1,regs,BB12
+LEDK_R1_5,D66,2,2,LED3_G,LED R1 bit 5,regs,BB12
+LEDK_R1_5,RN15,7,7,SIP9_1K,LED resistors: R1,regs,BB12
+LEDK_R1_6,D67,2,2,LED3_G,LED R1 bit 6,regs,BB12
+LEDK_R1_6,RN15,8,8,SIP9_1K,LED resistors: R1,regs,BB12
+LEDK_R1_7,D68,2,2,LED3_G,LED R1 bit 7,regs,BB12
+LEDK_R1_7,RN15,9,9,SIP9_1K,LED resistors: R1,regs,BB12
+LEDK_R2_0,D69,2,2,LED3_G,LED R2 bit 0,regs,BB12
+LEDK_R2_0,RN16,2,2,SIP9_1K,LED resistors: R2,regs,BB12
+LEDK_R2_1,D70,2,2,LED3_G,LED R2 bit 1,regs,BB12
+LEDK_R2_1,RN16,3,3,SIP9_1K,LED resistors: R2,regs,BB12
+LEDK_R2_2,D71,2,2,LED3_G,LED R2 bit 2,regs,BB12
+LEDK_R2_2,RN16,4,4,SIP9_1K,LED resistors: R2,regs,BB12
+LEDK_R2_3,D72,2,2,LED3_G,LED R2 bit 3,regs,BB12
+LEDK_R2_3,RN16,5,5,SIP9_1K,LED resistors: R2,regs,BB12
+LEDK_R2_4,D73,2,2,LED3_G,LED R2 bit 4,regs,BB12
+LEDK_R2_4,RN16,6,6,SIP9_1K,LED resistors: R2,regs,BB12
+LEDK_R2_5,D74,2,2,LED3_G,LED R2 bit 5,regs,BB12
+LEDK_R2_5,RN16,7,7,SIP9_1K,LED resistors: R2,regs,BB12
+LEDK_R2_6,D75,2,2,LED3_G,LED R2 bit 6,regs,BB12
+LEDK_R2_6,RN16,8,8,SIP9_1K,LED resistors: R2,regs,BB12
+LEDK_R2_7,D76,2,2,LED3_G,LED R2 bit 7,regs,BB12
+LEDK_R2_7,RN16,9,9,SIP9_1K,LED resistors: R2,regs,BB12
+LEDK_R3_0,D77,2,2,LED3_G,LED R3 bit 0,regs,BB13
+LEDK_R3_0,RN17,2,2,SIP9_1K,LED resistors: R3,regs,BB13
+LEDK_R3_1,D78,2,2,LED3_G,LED R3 bit 1,regs,BB13
+LEDK_R3_1,RN17,3,3,SIP9_1K,LED resistors: R3,regs,BB13
+LEDK_R3_2,D79,2,2,LED3_G,LED R3 bit 2,regs,BB13
+LEDK_R3_2,RN17,4,4,SIP9_1K,LED resistors: R3,regs,BB13
+LEDK_R3_3,D80,2,2,LED3_G,LED R3 bit 3,regs,BB13
+LEDK_R3_3,RN17,5,5,SIP9_1K,LED resistors: R3,regs,BB13
+LEDK_R3_4,D81,2,2,LED3_G,LED R3 bit 4,regs,BB13
+LEDK_R3_4,RN17,6,6,SIP9_1K,LED resistors: R3,regs,BB13
+LEDK_R3_5,D82,2,2,LED3_G,LED R3 bit 5,regs,BB13
+LEDK_R3_5,RN17,7,7,SIP9_1K,LED resistors: R3,regs,BB13
+LEDK_R3_6,D83,2,2,LED3_G,LED R3 bit 6,regs,BB13
+LEDK_R3_6,RN17,8,8,SIP9_1K,LED resistors: R3,regs,BB13
+LEDK_R3_7,D84,2,2,LED3_G,LED R3 bit 7,regs,BB13
+LEDK_R3_7,RN17,9,9,SIP9_1K,LED resistors: R3,regs,BB13
+LEDK_SP_0,D153,2,2,LED3_Y,LED SP bit 0,sp,BB28
+LEDK_SP_0,RN26,2,2,SIP9_1K,LED resistors: SP,sp,BB28
+LEDK_SP_1,D154,2,2,LED3_Y,LED SP bit 1,sp,BB28
+LEDK_SP_1,RN26,3,3,SIP9_1K,LED resistors: SP,sp,BB28
+LEDK_SP_10,D163,2,2,LED3_Y,LED SP bit 10,sp,BB28
+LEDK_SP_10,RN27,4,4,SIP9_1K,LED resistors: SP,sp,BB28
+LEDK_SP_11,D164,2,2,LED3_Y,LED SP bit 11,sp,BB28
+LEDK_SP_11,RN27,5,5,SIP9_1K,LED resistors: SP,sp,BB28
+LEDK_SP_12,D165,2,2,LED3_Y,LED SP bit 12,sp,BB28
+LEDK_SP_12,RN27,6,6,SIP9_1K,LED resistors: SP,sp,BB28
+LEDK_SP_13,D166,2,2,LED3_Y,LED SP bit 13,sp,BB28
+LEDK_SP_13,RN27,7,7,SIP9_1K,LED resistors: SP,sp,BB28
+LEDK_SP_14,D167,2,2,LED3_Y,LED SP bit 14,sp,BB28
+LEDK_SP_14,RN27,8,8,SIP9_1K,LED resistors: SP,sp,BB28
+LEDK_SP_15,D168,2,2,LED3_Y,LED SP bit 15,sp,BB28
+LEDK_SP_15,RN27,9,9,SIP9_1K,LED resistors: SP,sp,BB28
+LEDK_SP_2,D155,2,2,LED3_Y,LED SP bit 2,sp,BB28
+LEDK_SP_2,RN26,4,4,SIP9_1K,LED resistors: SP,sp,BB28
+LEDK_SP_3,D156,2,2,LED3_Y,LED SP bit 3,sp,BB28
+LEDK_SP_3,RN26,5,5,SIP9_1K,LED resistors: SP,sp,BB28
+LEDK_SP_4,D157,2,2,LED3_Y,LED SP bit 4,sp,BB28
+LEDK_SP_4,RN26,6,6,SIP9_1K,LED resistors: SP,sp,BB28
+LEDK_SP_5,D158,2,2,LED3_Y,LED SP bit 5,sp,BB28
+LEDK_SP_5,RN26,7,7,SIP9_1K,LED resistors: SP,sp,BB28
+LEDK_SP_6,D159,2,2,LED3_Y,LED SP bit 6,sp,BB28
+LEDK_SP_6,RN26,8,8,SIP9_1K,LED resistors: SP,sp,BB28
+LEDK_SP_7,D160,2,2,LED3_Y,LED SP bit 7,sp,BB28
+LEDK_SP_7,RN26,9,9,SIP9_1K,LED resistors: SP,sp,BB28
+LEDK_SP_8,D161,2,2,LED3_Y,LED SP bit 8,sp,BB28
+LEDK_SP_8,RN27,2,2,SIP9_1K,LED resistors: SP,sp,BB28
+LEDK_SP_9,D162,2,2,LED3_Y,LED SP bit 9,sp,BB28
+LEDK_SP_9,RN27,3,3,SIP9_1K,LED resistors: SP,sp,BB28
+LEDK_X_0,D105,2,2,LED3_G,LED X bit 0,ptr,BB21
+LEDK_X_0,RN20,2,2,SIP9_1K,LED resistors: X,ptr,BB21
+LEDK_X_1,D106,2,2,LED3_G,LED X bit 1,ptr,BB21
+LEDK_X_1,RN20,3,3,SIP9_1K,LED resistors: X,ptr,BB21
+LEDK_X_10,D115,2,2,LED3_G,LED X bit 10,ptr,BB21
+LEDK_X_10,RN21,4,4,SIP9_1K,LED resistors: X,ptr,BB21
+LEDK_X_11,D116,2,2,LED3_G,LED X bit 11,ptr,BB21
+LEDK_X_11,RN21,5,5,SIP9_1K,LED resistors: X,ptr,BB21
+LEDK_X_12,D117,2,2,LED3_G,LED X bit 12,ptr,BB21
+LEDK_X_12,RN21,6,6,SIP9_1K,LED resistors: X,ptr,BB21
+LEDK_X_13,D118,2,2,LED3_G,LED X bit 13,ptr,BB21
+LEDK_X_13,RN21,7,7,SIP9_1K,LED resistors: X,ptr,BB21
+LEDK_X_14,D119,2,2,LED3_G,LED X bit 14,ptr,BB21
+LEDK_X_14,RN21,8,8,SIP9_1K,LED resistors: X,ptr,BB21
+LEDK_X_15,D120,2,2,LED3_G,LED X bit 15,ptr,BB21
+LEDK_X_15,RN21,9,9,SIP9_1K,LED resistors: X,ptr,BB21
+LEDK_X_2,D107,2,2,LED3_G,LED X bit 2,ptr,BB21
+LEDK_X_2,RN20,4,4,SIP9_1K,LED resistors: X,ptr,BB21
+LEDK_X_3,D108,2,2,LED3_G,LED X bit 3,ptr,BB21
+LEDK_X_3,RN20,5,5,SIP9_1K,LED resistors: X,ptr,BB21
+LEDK_X_4,D109,2,2,LED3_G,LED X bit 4,ptr,BB21
+LEDK_X_4,RN20,6,6,SIP9_1K,LED resistors: X,ptr,BB21
+LEDK_X_5,D110,2,2,LED3_G,LED X bit 5,ptr,BB21
+LEDK_X_5,RN20,7,7,SIP9_1K,LED resistors: X,ptr,BB21
+LEDK_X_6,D111,2,2,LED3_G,LED X bit 6,ptr,BB21
+LEDK_X_6,RN20,8,8,SIP9_1K,LED resistors: X,ptr,BB21
+LEDK_X_7,D112,2,2,LED3_G,LED X bit 7,ptr,BB21
+LEDK_X_7,RN20,9,9,SIP9_1K,LED resistors: X,ptr,BB21
+LEDK_X_8,D113,2,2,LED3_G,LED X bit 8,ptr,BB21
+LEDK_X_8,RN21,2,2,SIP9_1K,LED resistors: X,ptr,BB21
+LEDK_X_9,D114,2,2,LED3_G,LED X bit 9,ptr,BB21
+LEDK_X_9,RN21,3,3,SIP9_1K,LED resistors: X,ptr,BB21
+LEDK_Y_0,D121,2,2,LED3_R,LED Y bit 0,ptr,BB21
+LEDK_Y_0,RN22,2,2,SIP9_1K,LED resistors: Y,ptr,BB21
+LEDK_Y_1,D122,2,2,LED3_R,LED Y bit 1,ptr,BB21
+LEDK_Y_1,RN22,3,3,SIP9_1K,LED resistors: Y,ptr,BB21
+LEDK_Y_10,D131,2,2,LED3_R,LED Y bit 10,ptr,BB22
+LEDK_Y_10,RN23,4,4,SIP9_1K,LED resistors: Y,ptr,BB22
+LEDK_Y_11,D132,2,2,LED3_R,LED Y bit 11,ptr,BB22
+LEDK_Y_11,RN23,5,5,SIP9_1K,LED resistors: Y,ptr,BB22
+LEDK_Y_12,D133,2,2,LED3_R,LED Y bit 12,ptr,BB22
+LEDK_Y_12,RN23,6,6,SIP9_1K,LED resistors: Y,ptr,BB22
+LEDK_Y_13,D134,2,2,LED3_R,LED Y bit 13,ptr,BB22
+LEDK_Y_13,RN23,7,7,SIP9_1K,LED resistors: Y,ptr,BB22
+LEDK_Y_14,D135,2,2,LED3_R,LED Y bit 14,ptr,BB22
+LEDK_Y_14,RN23,8,8,SIP9_1K,LED resistors: Y,ptr,BB22
+LEDK_Y_15,D136,2,2,LED3_R,LED Y bit 15,ptr,BB22
+LEDK_Y_15,RN23,9,9,SIP9_1K,LED resistors: Y,ptr,BB22
+LEDK_Y_2,D123,2,2,LED3_R,LED Y bit 2,ptr,BB21
+LEDK_Y_2,RN22,4,4,SIP9_1K,LED resistors: Y,ptr,BB21
+LEDK_Y_3,D124,2,2,LED3_R,LED Y bit 3,ptr,BB21
+LEDK_Y_3,RN22,5,5,SIP9_1K,LED resistors: Y,ptr,BB21
+LEDK_Y_4,D125,2,2,LED3_R,LED Y bit 4,ptr,BB22
+LEDK_Y_4,RN22,6,6,SIP9_1K,LED resistors: Y,ptr,BB21
+LEDK_Y_5,D126,2,2,LED3_R,LED Y bit 5,ptr,BB22
+LEDK_Y_5,RN22,7,7,SIP9_1K,LED resistors: Y,ptr,BB21
+LEDK_Y_6,D127,2,2,LED3_R,LED Y bit 6,ptr,BB22
+LEDK_Y_6,RN22,8,8,SIP9_1K,LED resistors: Y,ptr,BB21
+LEDK_Y_7,D128,2,2,LED3_R,LED Y bit 7,ptr,BB22
+LEDK_Y_7,RN22,9,9,SIP9_1K,LED resistors: Y,ptr,BB21
+LEDK_Y_8,D129,2,2,LED3_R,LED Y bit 8,ptr,BB22
+LEDK_Y_8,RN23,2,2,SIP9_1K,LED resistors: Y,ptr,BB22
+LEDK_Y_9,D130,2,2,LED3_R,LED Y bit 9,ptr,BB22
+LEDK_Y_9,RN23,3,3,SIP9_1K,LED resistors: Y,ptr,BB22
+LEDK_address_bus_high_0,D185,2,2,LED3_R,LED address bus high bit 0,mem,BB31
+LEDK_address_bus_high_0,RN30,2,2,SIP9_1K,LED resistors: address bus high,mem,BB31
+LEDK_address_bus_high_1,D186,2,2,LED3_R,LED address bus high bit 1,mem,BB31
+LEDK_address_bus_high_1,RN30,3,3,SIP9_1K,LED resistors: address bus high,mem,BB31
+LEDK_address_bus_high_2,D187,2,2,LED3_R,LED address bus high bit 2,mem,BB31
+LEDK_address_bus_high_2,RN30,4,4,SIP9_1K,LED resistors: address bus high,mem,BB31
+LEDK_address_bus_high_3,D188,2,2,LED3_R,LED address bus high bit 3,mem,BB31
+LEDK_address_bus_high_3,RN30,5,5,SIP9_1K,LED resistors: address bus high,mem,BB31
+LEDK_address_bus_high_4,D189,2,2,LED3_R,LED address bus high bit 4,mem,BB31
+LEDK_address_bus_high_4,RN30,6,6,SIP9_1K,LED resistors: address bus high,mem,BB31
+LEDK_address_bus_high_5,D190,2,2,LED3_R,LED address bus high bit 5,mem,BB31
+LEDK_address_bus_high_5,RN30,7,7,SIP9_1K,LED resistors: address bus high,mem,BB31
+LEDK_address_bus_high_6,D191,2,2,LED3_R,LED address bus high bit 6,mem,BB31
+LEDK_address_bus_high_6,RN30,8,8,SIP9_1K,LED resistors: address bus high,mem,BB31
+LEDK_address_bus_high_7,D192,2,2,LED3_R,LED address bus high bit 7,mem,BB31
+LEDK_address_bus_high_7,RN30,9,9,SIP9_1K,LED resistors: address bus high,mem,BB31
+LEDK_address_bus_low_0,D177,2,2,LED3_R,LED address bus low bit 0,mem,BB31
+LEDK_address_bus_low_0,RN29,2,2,SIP9_1K,LED resistors: address bus low,mem,BB31
+LEDK_address_bus_low_1,D178,2,2,LED3_R,LED address bus low bit 1,mem,BB31
+LEDK_address_bus_low_1,RN29,3,3,SIP9_1K,LED resistors: address bus low,mem,BB31
+LEDK_address_bus_low_2,D179,2,2,LED3_R,LED address bus low bit 2,mem,BB31
+LEDK_address_bus_low_2,RN29,4,4,SIP9_1K,LED resistors: address bus low,mem,BB31
+LEDK_address_bus_low_3,D180,2,2,LED3_R,LED address bus low bit 3,mem,BB31
+LEDK_address_bus_low_3,RN29,5,5,SIP9_1K,LED resistors: address bus low,mem,BB31
+LEDK_address_bus_low_4,D181,2,2,LED3_R,LED address bus low bit 4,mem,BB31
+LEDK_address_bus_low_4,RN29,6,6,SIP9_1K,LED resistors: address bus low,mem,BB31
+LEDK_address_bus_low_5,D182,2,2,LED3_R,LED address bus low bit 5,mem,BB31
+LEDK_address_bus_low_5,RN29,7,7,SIP9_1K,LED resistors: address bus low,mem,BB31
+LEDK_address_bus_low_6,D183,2,2,LED3_R,LED address bus low bit 6,mem,BB31
+LEDK_address_bus_low_6,RN29,8,8,SIP9_1K,LED resistors: address bus low,mem,BB31
+LEDK_address_bus_low_7,D184,2,2,LED3_R,LED address bus low bit 7,mem,BB31
+LEDK_address_bus_low_7,RN29,9,9,SIP9_1K,LED resistors: address bus low,mem,BB31
+LEDK_data_bus_0,D169,2,2,LED3_R,LED data bus bit 0,mem,BB30
+LEDK_data_bus_0,RN28,2,2,SIP9_1K,LED resistors: data bus,mem,BB30
+LEDK_data_bus_1,D170,2,2,LED3_R,LED data bus bit 1,mem,BB30
+LEDK_data_bus_1,RN28,3,3,SIP9_1K,LED resistors: data bus,mem,BB30
+LEDK_data_bus_2,D171,2,2,LED3_R,LED data bus bit 2,mem,BB30
+LEDK_data_bus_2,RN28,4,4,SIP9_1K,LED resistors: data bus,mem,BB30
+LEDK_data_bus_3,D172,2,2,LED3_R,LED data bus bit 3,mem,BB30
+LEDK_data_bus_3,RN28,5,5,SIP9_1K,LED resistors: data bus,mem,BB30
+LEDK_data_bus_4,D173,2,2,LED3_R,LED data bus bit 4,mem,BB30
+LEDK_data_bus_4,RN28,6,6,SIP9_1K,LED resistors: data bus,mem,BB30
+LEDK_data_bus_5,D174,2,2,LED3_R,LED data bus bit 5,mem,BB30
+LEDK_data_bus_5,RN28,7,7,SIP9_1K,LED resistors: data bus,mem,BB30
+LEDK_data_bus_6,D175,2,2,LED3_R,LED data bus bit 6,mem,BB30
+LEDK_data_bus_6,RN28,8,8,SIP9_1K,LED resistors: data bus,mem,BB30
+LEDK_data_bus_7,D176,2,2,LED3_R,LED data bus bit 7,mem,BB30
+LEDK_data_bus_7,RN28,9,9,SIP9_1K,LED resistors: data bus,mem,BB30
+LEDK_flags_Z_C_N_I_0,D101,2,2,LED3_G,LED flags Z C N I bit 0,flags,BB20
+LEDK_flags_Z_C_N_I_0,RN19,2,2,SIP9_1K,LED resistors: flags Z C N I,flags,BB20
+LEDK_flags_Z_C_N_I_1,D102,2,2,LED3_G,LED flags Z C N I bit 1,flags,BB15
+LEDK_flags_Z_C_N_I_1,RN19,3,3,SIP9_1K,LED resistors: flags Z C N I,flags,BB20
+LEDK_flags_Z_C_N_I_2,D103,2,2,LED3_G,LED flags Z C N I bit 2,flags,BB20
+LEDK_flags_Z_C_N_I_2,RN19,4,4,SIP9_1K,LED resistors: flags Z C N I,flags,BB20
+LEDK_flags_Z_C_N_I_3,D104,2,2,LED3_G,LED flags Z C N I bit 3,flags,BB20
+LEDK_flags_Z_C_N_I_3,RN19,5,5,SIP9_1K,LED resistors: flags Z C N I,flags,BB20
+LEDK_pipeline_0_(control_bits_0-7)_0,D1,2,2,LED3_R,LED pipeline 0 (control bits 0-7) bit 0,seq,BB4
+LEDK_pipeline_0_(control_bits_0-7)_0,RN5,2,2,SIP9_1K,LED resistors: pipeline 0 (control bits 0-7),seq,BB4
+LEDK_pipeline_0_(control_bits_0-7)_1,D2,2,2,LED3_R,LED pipeline 0 (control bits 0-7) bit 1,seq,BB4
+LEDK_pipeline_0_(control_bits_0-7)_1,RN5,3,3,SIP9_1K,LED resistors: pipeline 0 (control bits 0-7),seq,BB4
+LEDK_pipeline_0_(control_bits_0-7)_2,D3,2,2,LED3_R,LED pipeline 0 (control bits 0-7) bit 2,seq,BB4
+LEDK_pipeline_0_(control_bits_0-7)_2,RN5,4,4,SIP9_1K,LED resistors: pipeline 0 (control bits 0-7),seq,BB4
+LEDK_pipeline_0_(control_bits_0-7)_3,D4,2,2,LED3_R,LED pipeline 0 (control bits 0-7) bit 3,seq,BB4
+LEDK_pipeline_0_(control_bits_0-7)_3,RN5,5,5,SIP9_1K,LED resistors: pipeline 0 (control bits 0-7),seq,BB4
+LEDK_pipeline_0_(control_bits_0-7)_4,D5,2,2,LED3_R,LED pipeline 0 (control bits 0-7) bit 4,seq,BB4
+LEDK_pipeline_0_(control_bits_0-7)_4,RN5,6,6,SIP9_1K,LED resistors: pipeline 0 (control bits 0-7),seq,BB4
+LEDK_pipeline_0_(control_bits_0-7)_5,D6,2,2,LED3_R,LED pipeline 0 (control bits 0-7) bit 5,seq,BB4
+LEDK_pipeline_0_(control_bits_0-7)_5,RN5,7,7,SIP9_1K,LED resistors: pipeline 0 (control bits 0-7),seq,BB4
+LEDK_pipeline_0_(control_bits_0-7)_6,D7,2,2,LED3_R,LED pipeline 0 (control bits 0-7) bit 6,seq,BB4
+LEDK_pipeline_0_(control_bits_0-7)_6,RN5,8,8,SIP9_1K,LED resistors: pipeline 0 (control bits 0-7),seq,BB4
+LEDK_pipeline_0_(control_bits_0-7)_7,D8,2,2,LED3_R,LED pipeline 0 (control bits 0-7) bit 7,seq,BB4
+LEDK_pipeline_0_(control_bits_0-7)_7,RN5,9,9,SIP9_1K,LED resistors: pipeline 0 (control bits 0-7),seq,BB4
+LEDK_pipeline_1_(control_bits_8-15)_0,D9,2,2,LED3_R,LED pipeline 1 (control bits 8-15) bit 0,seq,BB4
+LEDK_pipeline_1_(control_bits_8-15)_0,RN6,2,2,SIP9_1K,LED resistors: pipeline 1 (control bits 8-15),seq,BB4
+LEDK_pipeline_1_(control_bits_8-15)_1,D10,2,2,LED3_R,LED pipeline 1 (control bits 8-15) bit 1,seq,BB4
+LEDK_pipeline_1_(control_bits_8-15)_1,RN6,3,3,SIP9_1K,LED resistors: pipeline 1 (control bits 8-15),seq,BB4
+LEDK_pipeline_1_(control_bits_8-15)_2,D11,2,2,LED3_R,LED pipeline 1 (control bits 8-15) bit 2,seq,BB4
+LEDK_pipeline_1_(control_bits_8-15)_2,RN6,4,4,SIP9_1K,LED resistors: pipeline 1 (control bits 8-15),seq,BB4
+LEDK_pipeline_1_(control_bits_8-15)_3,D12,2,2,LED3_R,LED pipeline 1 (control bits 8-15) bit 3,seq,BB4
+LEDK_pipeline_1_(control_bits_8-15)_3,RN6,5,5,SIP9_1K,LED resistors: pipeline 1 (control bits 8-15),seq,BB4
+LEDK_pipeline_1_(control_bits_8-15)_4,D13,2,2,LED3_R,LED pipeline 1 (control bits 8-15) bit 4,seq,BB4
+LEDK_pipeline_1_(control_bits_8-15)_4,RN6,6,6,SIP9_1K,LED resistors: pipeline 1 (control bits 8-15),seq,BB4
+LEDK_pipeline_1_(control_bits_8-15)_5,D14,2,2,LED3_R,LED pipeline 1 (control bits 8-15) bit 5,seq,BB4
+LEDK_pipeline_1_(control_bits_8-15)_5,RN6,7,7,SIP9_1K,LED resistors: pipeline 1 (control bits 8-15),seq,BB4
+LEDK_pipeline_1_(control_bits_8-15)_6,D15,2,2,LED3_R,LED pipeline 1 (control bits 8-15) bit 6,seq,BB4
+LEDK_pipeline_1_(control_bits_8-15)_6,RN6,8,8,SIP9_1K,LED resistors: pipeline 1 (control bits 8-15),seq,BB4
+LEDK_pipeline_1_(control_bits_8-15)_7,D16,2,2,LED3_R,LED pipeline 1 (control bits 8-15) bit 7,seq,BB4
+LEDK_pipeline_1_(control_bits_8-15)_7,RN6,9,9,SIP9_1K,LED resistors: pipeline 1 (control bits 8-15),seq,BB4
+LEDK_pipeline_2_(control_bits_16-23)_0,D17,2,2,LED3_R,LED pipeline 2 (control bits 16-23) bit 0,seq,BB4
+LEDK_pipeline_2_(control_bits_16-23)_0,RN7,2,2,SIP9_1K,LED resistors: pipeline 2 (control bits 16-23),seq,BB4
+LEDK_pipeline_2_(control_bits_16-23)_1,D18,2,2,LED3_R,LED pipeline 2 (control bits 16-23) bit 1,seq,BB4
+LEDK_pipeline_2_(control_bits_16-23)_1,RN7,3,3,SIP9_1K,LED resistors: pipeline 2 (control bits 16-23),seq,BB4
+LEDK_pipeline_2_(control_bits_16-23)_2,D19,2,2,LED3_R,LED pipeline 2 (control bits 16-23) bit 2,seq,BB4
+LEDK_pipeline_2_(control_bits_16-23)_2,RN7,4,4,SIP9_1K,LED resistors: pipeline 2 (control bits 16-23),seq,BB4
+LEDK_pipeline_2_(control_bits_16-23)_3,D20,2,2,LED3_R,LED pipeline 2 (control bits 16-23) bit 3,seq,BB4
+LEDK_pipeline_2_(control_bits_16-23)_3,RN7,5,5,SIP9_1K,LED resistors: pipeline 2 (control bits 16-23),seq,BB4
+LEDK_pipeline_2_(control_bits_16-23)_4,D21,2,2,LED3_R,LED pipeline 2 (control bits 16-23) bit 4,seq,BB4
+LEDK_pipeline_2_(control_bits_16-23)_4,RN7,6,6,SIP9_1K,LED resistors: pipeline 2 (control bits 16-23),seq,BB4
+LEDK_pipeline_2_(control_bits_16-23)_5,D22,2,2,LED3_R,LED pipeline 2 (control bits 16-23) bit 5,seq,BB4
+LEDK_pipeline_2_(control_bits_16-23)_5,RN7,7,7,SIP9_1K,LED resistors: pipeline 2 (control bits 16-23),seq,BB4
+LEDK_pipeline_2_(control_bits_16-23)_6,D23,2,2,LED3_R,LED pipeline 2 (control bits 16-23) bit 6,seq,BB4
+LEDK_pipeline_2_(control_bits_16-23)_6,RN7,8,8,SIP9_1K,LED resistors: pipeline 2 (control bits 16-23),seq,BB4
+LEDK_pipeline_2_(control_bits_16-23)_7,D24,2,2,LED3_R,LED pipeline 2 (control bits 16-23) bit 7,seq,BB4
+LEDK_pipeline_2_(control_bits_16-23)_7,RN7,9,9,SIP9_1K,LED resistors: pipeline 2 (control bits 16-23),seq,BB4
+LEDK_pipeline_3_(control_bits_24-31)_0,D25,2,2,LED3_R,LED pipeline 3 (control bits 24-31) bit 0,seq,BB5
+LEDK_pipeline_3_(control_bits_24-31)_0,RN8,2,2,SIP9_1K,LED resistors: pipeline 3 (control bits 24-31),seq,BB5
+LEDK_pipeline_3_(control_bits_24-31)_1,D26,2,2,LED3_R,LED pipeline 3 (control bits 24-31) bit 1,seq,BB5
+LEDK_pipeline_3_(control_bits_24-31)_1,RN8,3,3,SIP9_1K,LED resistors: pipeline 3 (control bits 24-31),seq,BB5
+LEDK_pipeline_3_(control_bits_24-31)_2,D27,2,2,LED3_R,LED pipeline 3 (control bits 24-31) bit 2,seq,BB5
+LEDK_pipeline_3_(control_bits_24-31)_2,RN8,4,4,SIP9_1K,LED resistors: pipeline 3 (control bits 24-31),seq,BB5
+LEDK_pipeline_3_(control_bits_24-31)_3,D28,2,2,LED3_R,LED pipeline 3 (control bits 24-31) bit 3,seq,BB5
+LEDK_pipeline_3_(control_bits_24-31)_3,RN8,5,5,SIP9_1K,LED resistors: pipeline 3 (control bits 24-31),seq,BB5
+LEDK_pipeline_3_(control_bits_24-31)_4,D29,2,2,LED3_R,LED pipeline 3 (control bits 24-31) bit 4,seq,BB5
+LEDK_pipeline_3_(control_bits_24-31)_4,RN8,6,6,SIP9_1K,LED resistors: pipeline 3 (control bits 24-31),seq,BB5
+LEDK_pipeline_3_(control_bits_24-31)_5,D30,2,2,LED3_R,LED pipeline 3 (control bits 24-31) bit 5,seq,BB5
+LEDK_pipeline_3_(control_bits_24-31)_5,RN8,7,7,SIP9_1K,LED resistors: pipeline 3 (control bits 24-31),seq,BB5
+LEDK_pipeline_3_(control_bits_24-31)_6,D31,2,2,LED3_R,LED pipeline 3 (control bits 24-31) bit 6,seq,BB5
+LEDK_pipeline_3_(control_bits_24-31)_6,RN8,8,8,SIP9_1K,LED resistors: pipeline 3 (control bits 24-31),seq,BB5
+LEDK_pipeline_3_(control_bits_24-31)_7,D32,2,2,LED3_R,LED pipeline 3 (control bits 24-31) bit 7,seq,BB5
+LEDK_pipeline_3_(control_bits_24-31)_7,RN8,9,9,SIP9_1K,LED resistors: pipeline 3 (control bits 24-31),seq,BB5
+LEDK_step_counter_(next_step)_0,D33,2,2,LED3_Y,LED step counter (next step) bit 0,seq,BB4
+LEDK_step_counter_(next_step)_0,RN9,2,2,SIP9_1K,LED resistors: step counter (next step),seq,BB4
+LEDK_step_counter_(next_step)_1,D34,2,2,LED3_Y,LED step counter (next step) bit 1,seq,BB4
+LEDK_step_counter_(next_step)_1,RN9,3,3,SIP9_1K,LED resistors: step counter (next step),seq,BB4
+LEDK_step_counter_(next_step)_2,D35,2,2,LED3_Y,LED step counter (next step) bit 2,seq,BB4
+LEDK_step_counter_(next_step)_2,RN9,4,4,SIP9_1K,LED resistors: step counter (next step),seq,BB4
+LEDK_step_counter_(next_step)_3,D36,2,2,LED3_Y,LED step counter (next step) bit 3,seq,BB4
+LEDK_step_counter_(next_step)_3,RN9,5,5,SIP9_1K,LED resistors: step counter (next step),seq,BB4
+LED_address_bus_high_0,D185,1,1,LED3_R,LED address bus high bit 0,mem,BB31
+LED_address_bus_high_0,U128,18,B0,74HC245,LED buffer: address bus high,mem,BB31
+LED_address_bus_high_1,D186,1,1,LED3_R,LED address bus high bit 1,mem,BB31
+LED_address_bus_high_1,U128,17,B1,74HC245,LED buffer: address bus high,mem,BB31
+LED_address_bus_high_2,D187,1,1,LED3_R,LED address bus high bit 2,mem,BB31
+LED_address_bus_high_2,U128,16,B2,74HC245,LED buffer: address bus high,mem,BB31
+LED_address_bus_high_3,D188,1,1,LED3_R,LED address bus high bit 3,mem,BB31
+LED_address_bus_high_3,U128,15,B3,74HC245,LED buffer: address bus high,mem,BB31
+LED_address_bus_high_4,D189,1,1,LED3_R,LED address bus high bit 4,mem,BB31
+LED_address_bus_high_4,U128,14,B4,74HC245,LED buffer: address bus high,mem,BB31
+LED_address_bus_high_5,D190,1,1,LED3_R,LED address bus high bit 5,mem,BB31
+LED_address_bus_high_5,U128,13,B5,74HC245,LED buffer: address bus high,mem,BB31
+LED_address_bus_high_6,D191,1,1,LED3_R,LED address bus high bit 6,mem,BB31
+LED_address_bus_high_6,U128,12,B6,74HC245,LED buffer: address bus high,mem,BB31
+LED_address_bus_high_7,D192,1,1,LED3_R,LED address bus high bit 7,mem,BB31
+LED_address_bus_high_7,U128,11,B7,74HC245,LED buffer: address bus high,mem,BB31
+LED_address_bus_low_0,D177,1,1,LED3_R,LED address bus low bit 0,mem,BB31
+LED_address_bus_low_0,U127,18,B0,74HC245,LED buffer: address bus low,mem,BB31
+LED_address_bus_low_1,D178,1,1,LED3_R,LED address bus low bit 1,mem,BB31
+LED_address_bus_low_1,U127,17,B1,74HC245,LED buffer: address bus low,mem,BB31
+LED_address_bus_low_2,D179,1,1,LED3_R,LED address bus low bit 2,mem,BB31
+LED_address_bus_low_2,U127,16,B2,74HC245,LED buffer: address bus low,mem,BB31
+LED_address_bus_low_3,D180,1,1,LED3_R,LED address bus low bit 3,mem,BB31
+LED_address_bus_low_3,U127,15,B3,74HC245,LED buffer: address bus low,mem,BB31
+LED_address_bus_low_4,D181,1,1,LED3_R,LED address bus low bit 4,mem,BB31
+LED_address_bus_low_4,U127,14,B4,74HC245,LED buffer: address bus low,mem,BB31
+LED_address_bus_low_5,D182,1,1,LED3_R,LED address bus low bit 5,mem,BB31
+LED_address_bus_low_5,U127,13,B5,74HC245,LED buffer: address bus low,mem,BB31
+LED_address_bus_low_6,D183,1,1,LED3_R,LED address bus low bit 6,mem,BB31
+LED_address_bus_low_6,U127,12,B6,74HC245,LED buffer: address bus low,mem,BB31
+LED_address_bus_low_7,D184,1,1,LED3_R,LED address bus low bit 7,mem,BB31
+LED_address_bus_low_7,U127,11,B7,74HC245,LED buffer: address bus low,mem,BB31
+LED_data_bus_0,D169,1,1,LED3_R,LED data bus bit 0,mem,BB30
+LED_data_bus_0,U126,18,B0,74HC245,LED buffer: data bus,mem,BB30
+LED_data_bus_1,D170,1,1,LED3_R,LED data bus bit 1,mem,BB30
+LED_data_bus_1,U126,17,B1,74HC245,LED buffer: data bus,mem,BB30
+LED_data_bus_2,D171,1,1,LED3_R,LED data bus bit 2,mem,BB30
+LED_data_bus_2,U126,16,B2,74HC245,LED buffer: data bus,mem,BB30
+LED_data_bus_3,D172,1,1,LED3_R,LED data bus bit 3,mem,BB30
+LED_data_bus_3,U126,15,B3,74HC245,LED buffer: data bus,mem,BB30
+LED_data_bus_4,D173,1,1,LED3_R,LED data bus bit 4,mem,BB30
+LED_data_bus_4,U126,14,B4,74HC245,LED buffer: data bus,mem,BB30
+LED_data_bus_5,D174,1,1,LED3_R,LED data bus bit 5,mem,BB30
+LED_data_bus_5,U126,13,B5,74HC245,LED buffer: data bus,mem,BB30
+LED_data_bus_6,D175,1,1,LED3_R,LED data bus bit 6,mem,BB30
+LED_data_bus_6,U126,12,B6,74HC245,LED buffer: data bus,mem,BB30
+LED_data_bus_7,D176,1,1,LED3_R,LED data bus bit 7,mem,BB30
+LED_data_bus_7,U126,11,B7,74HC245,LED buffer: data bus,mem,BB30
+MC0_0,U17,2,D0,74HC574,pipeline register 0,seq,BB4
+MC0_0,U22,13,DQ0,SST39SF010A,microcode ROM 0,seq,BB5
+MC0_1,U17,3,D1,74HC574,pipeline register 0,seq,BB4
+MC0_1,U22,14,DQ1,SST39SF010A,microcode ROM 0,seq,BB5
+MC0_2,U17,4,D2,74HC574,pipeline register 0,seq,BB4
+MC0_2,U22,15,DQ2,SST39SF010A,microcode ROM 0,seq,BB5
+MC0_3,U17,5,D3,74HC574,pipeline register 0,seq,BB4
+MC0_3,U22,17,DQ3,SST39SF010A,microcode ROM 0,seq,BB5
+MC0_4,U17,6,D4,74HC574,pipeline register 0,seq,BB4
+MC0_4,U22,18,DQ4,SST39SF010A,microcode ROM 0,seq,BB5
+MC0_5,U17,7,D5,74HC574,pipeline register 0,seq,BB4
+MC0_5,U22,19,DQ5,SST39SF010A,microcode ROM 0,seq,BB5
+MC0_6,U17,8,D6,74HC574,pipeline register 0,seq,BB4
+MC0_6,U22,20,DQ6,SST39SF010A,microcode ROM 0,seq,BB5
+MC0_7,U17,9,D7,74HC574,pipeline register 0,seq,BB4
+MC0_7,U22,21,DQ7,SST39SF010A,microcode ROM 0,seq,BB5
+MC0_7,U4,1,u0.A,74HC00,"DEST b3 pre-inverted, 1 at END_EFF (FETCH0 DEST = IR_H); pointer byte write (DEST=REG, index 4-7); B load enable = DEST=B OR IMM1; B load clock",seq,BB2
+MC1_0,U13,2,u0.A,74HC139,ADDR pre-decode (/G = END_EFF forces all off); DEST decode 8-11,seq,BB3
+MC1_0,U18,2,D0,74HC574,pipeline register 1,seq,BB4
+MC1_0,U23,13,DQ0,SST39SF010A,microcode ROM 1,seq,BB6
+MC1_1,U13,3,u0.B,74HC139,ADDR pre-decode (/G = END_EFF forces all off); DEST decode 8-11,seq,BB3
+MC1_1,U18,3,D1,74HC574,pipeline register 1,seq,BB4
+MC1_1,U23,14,DQ1,SST39SF010A,microcode ROM 1,seq,BB6
+MC1_2,U18,4,D2,74HC574,pipeline register 1,seq,BB4
+MC1_2,U23,15,DQ2,SST39SF010A,microcode ROM 1,seq,BB6
+MC1_3,U18,5,D3,74HC574,pipeline register 1,seq,BB4
+MC1_3,U23,17,DQ3,SST39SF010A,microcode ROM 1,seq,BB6
+MC1_4,U18,6,D4,74HC574,pipeline register 1,seq,BB4
+MC1_4,U23,18,DQ4,SST39SF010A,microcode ROM 1,seq,BB6
+MC1_5,U18,7,D5,74HC574,pipeline register 1,seq,BB4
+MC1_5,U23,19,DQ5,SST39SF010A,microcode ROM 1,seq,BB6
+MC1_6,U18,8,D6,74HC574,pipeline register 1,seq,BB4
+MC1_6,U23,20,DQ6,SST39SF010A,microcode ROM 1,seq,BB6
+MC1_7,U18,9,D7,74HC574,pipeline register 1,seq,BB4
+MC1_7,U23,21,DQ7,SST39SF010A,microcode ROM 1,seq,BB6
+MC2_0,U19,2,D0,74HC574,pipeline register 2,seq,BB4
+MC2_0,U24,13,DQ0,SST39SF010A,microcode ROM 2,seq,BB6
+MC2_1,U19,3,D1,74HC574,pipeline register 2,seq,BB4
+MC2_1,U24,14,DQ1,SST39SF010A,microcode ROM 2,seq,BB6
+MC2_2,U19,4,D2,74HC574,pipeline register 2,seq,BB4
+MC2_2,U24,15,DQ2,SST39SF010A,microcode ROM 2,seq,BB6
+MC2_3,U19,5,D3,74HC574,pipeline register 2,seq,BB4
+MC2_3,U24,17,DQ3,SST39SF010A,microcode ROM 2,seq,BB6
+MC2_4,U19,6,D4,74HC574,pipeline register 2,seq,BB4
+MC2_4,U24,18,DQ4,SST39SF010A,microcode ROM 2,seq,BB6
+MC2_5,U19,7,D5,74HC574,pipeline register 2,seq,BB4
+MC2_5,U24,19,DQ5,SST39SF010A,microcode ROM 2,seq,BB6
+MC2_6,U19,8,D6,74HC574,pipeline register 2,seq,BB4
+MC2_6,U24,20,DQ6,SST39SF010A,microcode ROM 2,seq,BB6
+MC2_7,U19,9,D7,74HC574,pipeline register 2,seq,BB4
+MC2_7,U24,21,DQ7,SST39SF010A,microcode ROM 2,seq,BB6
+MC3_0,U20,2,D0,74HC574,pipeline register 3,seq,BB5
+MC3_0,U25,13,DQ0,SST39SF010A,microcode ROM 3,seq,BB6
+MC3_1,U20,3,D1,74HC574,pipeline register 3,seq,BB5
+MC3_1,U25,14,DQ1,SST39SF010A,microcode ROM 3,seq,BB6
+MC3_2,U20,4,D2,74HC574,pipeline register 3,seq,BB5
+MC3_2,U25,15,DQ2,SST39SF010A,microcode ROM 3,seq,BB6
+MC3_3,U20,5,D3,74HC574,pipeline register 3,seq,BB5
+MC3_3,U25,17,DQ3,SST39SF010A,microcode ROM 3,seq,BB6
+MC3_4,U20,6,D4,74HC574,pipeline register 3,seq,BB5
+MC3_4,U25,18,DQ4,SST39SF010A,microcode ROM 3,seq,BB6
+MC3_5,U20,7,D5,74HC574,pipeline register 3,seq,BB5
+MC3_5,U25,19,DQ5,SST39SF010A,microcode ROM 3,seq,BB6
+MC3_6,U20,8,D6,74HC574,pipeline register 3,seq,BB5
+MC3_6,U25,20,DQ6,SST39SF010A,microcode ROM 3,seq,BB6
+MC3_7,U20,9,D7,74HC574,pipeline register 3,seq,BB5
+MC3_7,U25,21,DQ7,SST39SF010A,microcode ROM 3,seq,BB6
+NS0,U22,12,A0,SST39SF010A,microcode ROM 0,seq,BB5
+NS0,U23,12,A0,SST39SF010A,microcode ROM 1,seq,BB6
+NS0,U24,12,A0,SST39SF010A,microcode ROM 2,seq,BB6
+NS0,U25,12,A0,SST39SF010A,microcode ROM 3,seq,BB6
+NS0,U7,3,u0.Y,74HC08,next step address bit 0; next step address bit 1; next step address bit 2; next step address bit 3,seq,BB2
+NS1,U22,11,A1,SST39SF010A,microcode ROM 0,seq,BB5
+NS1,U23,11,A1,SST39SF010A,microcode ROM 1,seq,BB6
+NS1,U24,11,A1,SST39SF010A,microcode ROM 2,seq,BB6
+NS1,U25,11,A1,SST39SF010A,microcode ROM 3,seq,BB6
+NS1,U7,6,u1.Y,74HC08,next step address bit 0; next step address bit 1; next step address bit 2; next step address bit 3,seq,BB2
+NS2,U22,10,A2,SST39SF010A,microcode ROM 0,seq,BB5
+NS2,U23,10,A2,SST39SF010A,microcode ROM 1,seq,BB6
+NS2,U24,10,A2,SST39SF010A,microcode ROM 2,seq,BB6
+NS2,U25,10,A2,SST39SF010A,microcode ROM 3,seq,BB6
+NS2,U7,8,u2.Y,74HC08,next step address bit 0; next step address bit 1; next step address bit 2; next step address bit 3,seq,BB2
+NS3,U22,9,A3,SST39SF010A,microcode ROM 0,seq,BB5
+NS3,U23,9,A3,SST39SF010A,microcode ROM 1,seq,BB6
+NS3,U24,9,A3,SST39SF010A,microcode ROM 2,seq,BB6
+NS3,U25,9,A3,SST39SF010A,microcode ROM 3,seq,BB6
+NS3,U7,11,u3.Y,74HC08,next step address bit 0; next step address bit 1; next step address bit 2; next step address bit 3,seq,BB2
+NW,U16,13,u3.B,74HC32,END or reset; IR_H load clock; IR_L load clock; A load enable,seq,BB4
+NW,U32,3,u0.Y,74HC08,ALU_OP: no-write bit (IR_L b3); SHR/ROR 245 enable; ALU AND bit 0; ALU AND bit 1,regs,BB9
+OR_0,U46,6,u1.Y,74HC32,A load clock; ALU OR bit 0; ALU OR bit 1; ALU OR bit 2,regs,BB12
+OR_0,U55,4,u0.C2,74HC153,ALU result select bit 0; ALU result select bit 1,alu,BB14
+OR_1,U46,8,u2.Y,74HC32,A load clock; ALU OR bit 0; ALU OR bit 1; ALU OR bit 2,regs,BB12
+OR_1,U55,12,u1.C2,74HC153,ALU result select bit 0; ALU result select bit 1,alu,BB14
+OR_2,U46,11,u3.Y,74HC32,A load clock; ALU OR bit 0; ALU OR bit 1; ALU OR bit 2,regs,BB12
+OR_2,U56,4,u0.C2,74HC153,ALU result select bit 2; ALU result select bit 3,alu,BB14
+OR_3,U56,12,u1.C2,74HC153,ALU result select bit 2; ALU result select bit 3,alu,BB14
+OR_3,U64,3,u0.Y,74HC32,ALU OR bit 3; ALU OR bit 4; ALU OR bit 5; ALU OR bit 6,alu,BB16
+OR_4,U57,4,u0.C2,74HC153,ALU result select bit 4; ALU result select bit 5,alu,BB15
+OR_4,U64,6,u1.Y,74HC32,ALU OR bit 3; ALU OR bit 4; ALU OR bit 5; ALU OR bit 6,alu,BB16
+OR_5,U57,12,u1.C2,74HC153,ALU result select bit 4; ALU result select bit 5,alu,BB15
+OR_5,U64,8,u2.Y,74HC32,ALU OR bit 3; ALU OR bit 4; ALU OR bit 5; ALU OR bit 6,alu,BB16
+OR_6,U58,4,u0.C2,74HC153,ALU result select bit 6; ALU result select bit 7,alu,BB15
+OR_6,U64,11,u3.Y,74HC32,ALU OR bit 3; ALU OR bit 4; ALU OR bit 5; ALU OR bit 6,alu,BB16
+OR_7,U58,12,u1.C2,74HC153,ALU result select bit 6; ALU result select bit 7,alu,BB15
+OR_7,U65,3,u0.Y,74HC32,ALU OR bit 7; FLAG b0 OR b1; X -> address bus; Y -> address bus,alu,BB16
+PC0,D137,1,1,LED3_R,LED PC bit 0,pc,BB25
+PC0,U107,14,Q0,74HC161,PC bits 0-3,pc,BB25
+PC0,U111,2,A0,74HC245,PCL -> data bus,pc,BB26
+PC0,U113,2,A0,74HC245,PC -> address low,pc,BB27
+PC1,D138,1,1,LED3_R,LED PC bit 1,pc,BB25
+PC1,U107,13,Q1,74HC161,PC bits 0-3,pc,BB25
+PC1,U111,3,A1,74HC245,PCL -> data bus,pc,BB26
+PC1,U113,3,A1,74HC245,PC -> address low,pc,BB27
+PC10,D147,1,1,LED3_R,LED PC bit 10,pc,BB26
+PC10,U109,12,Q2,74HC161,PC bits 8-11,pc,BB26
+PC10,U112,4,A2,74HC245,PCH -> data bus,pc,BB26
+PC10,U114,4,A2,74HC245,PC -> address high,pc,BB27
+PC11,D148,1,1,LED3_R,LED PC bit 11,pc,BB26
+PC11,U109,11,Q3,74HC161,PC bits 8-11,pc,BB26
+PC11,U112,5,A3,74HC245,PCH -> data bus,pc,BB26
+PC11,U114,5,A3,74HC245,PC -> address high,pc,BB27
+PC12,D149,1,1,LED3_R,LED PC bit 12,pc,BB26
+PC12,U110,14,Q0,74HC161,PC bits 12-15,pc,BB26
+PC12,U112,6,A4,74HC245,PCH -> data bus,pc,BB26
+PC12,U114,6,A4,74HC245,PC -> address high,pc,BB27
+PC13,D150,1,1,LED3_R,LED PC bit 13,pc,BB26
+PC13,U110,13,Q1,74HC161,PC bits 12-15,pc,BB26
+PC13,U112,7,A5,74HC245,PCH -> data bus,pc,BB26
+PC13,U114,7,A5,74HC245,PC -> address high,pc,BB27
+PC14,D151,1,1,LED3_R,LED PC bit 14,pc,BB26
+PC14,U110,12,Q2,74HC161,PC bits 12-15,pc,BB26
+PC14,U112,8,A6,74HC245,PCH -> data bus,pc,BB26
+PC14,U114,8,A6,74HC245,PC -> address high,pc,BB27
+PC15,D152,1,1,LED3_R,LED PC bit 15,pc,BB26
+PC15,U110,11,Q3,74HC161,PC bits 12-15,pc,BB26
+PC15,U112,9,A7,74HC245,PCH -> data bus,pc,BB26
+PC15,U114,9,A7,74HC245,PC -> address high,pc,BB27
+PC2,D139,1,1,LED3_R,LED PC bit 2,pc,BB25
+PC2,U107,12,Q2,74HC161,PC bits 0-3,pc,BB25
+PC2,U111,4,A2,74HC245,PCL -> data bus,pc,BB26
+PC2,U113,4,A2,74HC245,PC -> address low,pc,BB27
+PC3,D140,1,1,LED3_R,LED PC bit 3,pc,BB25
+PC3,U107,11,Q3,74HC161,PC bits 0-3,pc,BB25
+PC3,U111,5,A3,74HC245,PCL -> data bus,pc,BB26
+PC3,U113,5,A3,74HC245,PC -> address low,pc,BB27
+PC4,D141,1,1,LED3_R,LED PC bit 4,pc,BB26
+PC4,U108,14,Q0,74HC161,PC bits 4-7,pc,BB26
+PC4,U111,6,A4,74HC245,PCL -> data bus,pc,BB26
+PC4,U113,6,A4,74HC245,PC -> address low,pc,BB27
+PC5,D142,1,1,LED3_R,LED PC bit 5,pc,BB26
+PC5,U108,13,Q1,74HC161,PC bits 4-7,pc,BB26
+PC5,U111,7,A5,74HC245,PCL -> data bus,pc,BB26
+PC5,U113,7,A5,74HC245,PC -> address low,pc,BB27
+PC6,D143,1,1,LED3_R,LED PC bit 6,pc,BB26
+PC6,U108,12,Q2,74HC161,PC bits 4-7,pc,BB26
+PC6,U111,8,A6,74HC245,PCL -> data bus,pc,BB26
+PC6,U113,8,A6,74HC245,PC -> address low,pc,BB27
+PC7,D144,1,1,LED3_R,LED PC bit 7,pc,BB26
+PC7,U108,11,Q3,74HC161,PC bits 4-7,pc,BB26
+PC7,U111,9,A7,74HC245,PCL -> data bus,pc,BB26
+PC7,U113,9,A7,74HC245,PC -> address low,pc,BB27
+PC8,D145,1,1,LED3_R,LED PC bit 8,pc,BB26
+PC8,U109,14,Q0,74HC161,PC bits 8-11,pc,BB26
+PC8,U112,2,A0,74HC245,PCH -> data bus,pc,BB26
+PC8,U114,2,A0,74HC245,PC -> address high,pc,BB27
+PC9,D146,1,1,LED3_R,LED PC bit 9,pc,BB26
+PC9,U109,13,Q1,74HC161,PC bits 8-11,pc,BB26
+PC9,U112,3,A1,74HC245,PCH -> data bus,pc,BB26
+PC9,U114,3,A1,74HC245,PC -> address high,pc,BB27
+PCHC0,D23,1,1,LED3_R,LED pipeline 2 (control bits 16-23) bit 6,seq,BB4
+PCHC0,RN3,8,8,SIP9_10K,"pull-down ALU_SS0, ALU_SS1...",seq,BB4
+PCHC0,U19,13,Q6,74HC574,pipeline register 2,seq,BB4
+PCHC0,U71,12,u3.A,74HC86,"ALU XOR bit 7; /C update: FLAG not in {3,4,5,6}; F0X1; PCH constant page (PCHC 1 or 2; 3 is not encoded)",alu,BB17
+PCHC1,D24,1,1,LED3_R,LED pipeline 2 (control bits 16-23) bit 7,seq,BB4
+PCHC1,RN3,9,9,SIP9_10K,"pull-down ALU_SS0, ALU_SS1...",seq,BB4
+PCHC1,U106,13,u3.B,74HC157,PCH input bit 4 (bus / page); PCH input bit 5 (bus / page); PCH input bit 6 (bus / page); PCH input bit 7 (bus / page),pc,BB25
+PCHC1,U19,12,Q7,74HC574,pipeline register 2,seq,BB4
+PCHC1,U71,13,u3.B,74HC86,"ALU XOR bit 7; /C update: FLAG not in {3,4,5,6}; F0X1; PCH constant page (PCHC 1 or 2; 3 is not encoded)",alu,BB17
+PCHC_ANY,U103,3,u1.A,74HC04,BR1; nPCHC_ANY; PC+ count enable; pointer select (IR_L b0 = 1: Y); PTR+ count enable; nPORT,pc,BB25
+PCHC_ANY,U105,1,S,74HC157,PCH input bit 0 (bus / page); PCH input bit 1 (bus / page); PCH input bit 2 (bus / page); PCH input bit 3 (bus / page),pc,BB25
+PCHC_ANY,U106,1,S,74HC157,PCH input bit 4 (bus / page); PCH input bit 5 (bus / page); PCH input bit 6 (bus / page); PCH input bit 7 (bus / page),pc,BB25
+PCHC_ANY,U71,11,u3.Y,74HC86,"ALU XOR bit 7; /C update: FLAG not in {3,4,5,6}; F0X1; PCH constant page (PCHC 1 or 2; 3 is not encoded)",alu,BB17
+PCHD_0,U105,4,u0.Y,74HC157,PCH input bit 0 (bus / page); PCH input bit 1 (bus / page); PCH input bit 2 (bus / page); PCH input bit 3 (bus / page),pc,BB25
+PCHD_0,U109,3,D0,74HC161,PC bits 8-11,pc,BB26
+PCHD_1,U105,7,u1.Y,74HC157,PCH input bit 0 (bus / page); PCH input bit 1 (bus / page); PCH input bit 2 (bus / page); PCH input bit 3 (bus / page),pc,BB25
+PCHD_1,U109,4,D1,74HC161,PC bits 8-11,pc,BB26
+PCHD_2,U105,9,u2.Y,74HC157,PCH input bit 0 (bus / page); PCH input bit 1 (bus / page); PCH input bit 2 (bus / page); PCH input bit 3 (bus / page),pc,BB25
+PCHD_2,U109,5,D2,74HC161,PC bits 8-11,pc,BB26
+PCHD_3,U105,12,u3.Y,74HC157,PCH input bit 0 (bus / page); PCH input bit 1 (bus / page); PCH input bit 2 (bus / page); PCH input bit 3 (bus / page),pc,BB25
+PCHD_3,U109,6,D3,74HC161,PC bits 8-11,pc,BB26
+PCHD_4,U106,4,u0.Y,74HC157,PCH input bit 4 (bus / page); PCH input bit 5 (bus / page); PCH input bit 6 (bus / page); PCH input bit 7 (bus / page),pc,BB25
+PCHD_4,U110,3,D0,74HC161,PC bits 12-15,pc,BB26
+PCHD_5,U106,7,u1.Y,74HC157,PCH input bit 4 (bus / page); PCH input bit 5 (bus / page); PCH input bit 6 (bus / page); PCH input bit 7 (bus / page),pc,BB25
+PCHD_5,U110,4,D1,74HC161,PC bits 12-15,pc,BB26
+PCHD_6,U106,9,u2.Y,74HC157,PCH input bit 4 (bus / page); PCH input bit 5 (bus / page); PCH input bit 6 (bus / page); PCH input bit 7 (bus / page),pc,BB25
+PCHD_6,U110,5,D2,74HC161,PC bits 12-15,pc,BB26
+PCHD_7,U106,12,u3.Y,74HC157,PCH input bit 4 (bus / page); PCH input bit 5 (bus / page); PCH input bit 6 (bus / page); PCH input bit 7 (bus / page),pc,BB25
+PCHD_7,U110,6,D3,74HC161,PC bits 12-15,pc,BB26
+PC_RCO0,U107,15,RCO,74HC161,PC bits 0-3,pc,BB25
+PC_RCO0,U108,10,ENT,74HC161,PC bits 4-7,pc,BB26
+PC_RCO1,U108,15,RCO,74HC161,PC bits 4-7,pc,BB26
+PC_RCO1,U109,10,ENT,74HC161,PC bits 8-11,pc,BB26
+PC_RCO2,U109,15,RCO,74HC161,PC bits 8-11,pc,BB26
+PC_RCO2,U110,10,ENT,74HC161,PC bits 12-15,pc,BB26
+PD_IO,U13,7,u0.Y3,74HC139,ADDR pre-decode (/G = END_EFF forces all off); DEST decode 8-11,seq,BB3
+PD_IO,U21,5,D3,74HC574,"pipeline register 4 (pre-decoded ADDR, /DEST3)",seq,BB5
+PD_PC,U2,8,u2.Y,74HC08,clock distribution 1 (true); clock distribution 2 (true); ADDR pre-decode: PC on at END_EFF (FETCH0); SEQ = END,clock,BB1
+PD_PC,U21,2,D0,74HC574,"pipeline register 4 (pre-decoded ADDR, /DEST3)",seq,BB5
+PD_PC0,U13,4,u0.Y0,74HC139,ADDR pre-decode (/G = END_EFF forces all off); DEST decode 8-11,seq,BB3
+PD_PC0,U2,9,u2.A,74HC08,clock distribution 1 (true); clock distribution 2 (true); ADDR pre-decode: PC on at END_EFF (FETCH0); SEQ = END,clock,BB1
+PD_PTR,U13,5,u0.Y1,74HC139,ADDR pre-decode (/G = END_EFF forces all off); DEST decode 8-11,seq,BB3
+PD_PTR,U21,3,D1,74HC574,"pipeline register 4 (pre-decoded ADDR, /DEST3)",seq,BB5
+PD_SP,U13,6,u0.Y2,74HC139,ADDR pre-decode (/G = END_EFF forces all off); DEST decode 8-11,seq,BB3
+PD_SP,U21,4,D2,74HC574,"pipeline register 4 (pre-decoded ADDR, /DEST3)",seq,BB5
+PD_nDEST3,U21,6,D4,74HC574,"pipeline register 4 (pre-decoded ADDR, /DEST3)",seq,BB5
+PD_nDEST3,U4,3,u0.Y,74HC00,"DEST b3 pre-inverted, 1 at END_EFF (FETCH0 DEST = IR_H); pointer byte write (DEST=REG, index 4-7); B load enable = DEST=B OR IMM1; B load clock",seq,BB2
+PORT,U103,13,u5.A,74HC04,BR1; nPCHC_ANY; PC+ count enable; pointer select (IR_L b0 = 1: Y); PTR+ count enable; nPORT,pc,BB25
+PORT,U123,6,G1,74HC138,port read select (k and k + 8),mem,BB30
+PORT,U124,6,G1,74HC138,port write strobe 0-7,mem,BB30
+PORT,U77,4,u1.Y,74HC02,ALU function = add; PORT (DL-016),flags,BB18
+PUSH_B,D28,1,1,LED3_R,LED pipeline 3 (control bits 24-31) bit 3,seq,BB5
+PUSH_B,RN4,5,5,SIP9_10K,"pull-down FLAG0, FLAG1...",seq,BB5
+PUSH_B,U20,16,Q3,74HC574,pipeline register 3,seq,BB5
+PUSH_B,U82,6,A4,74HC245,F -> data bus,flags,BB19
+R0_0,D53,1,1,LED3_G,LED R0 bit 0,regs,BB12
+R0_0,U39,2,A0,74HC245,R0 -> data bus,regs,BB10
+R0_0,U47,19,Q0,74HC574,R0,regs,BB12
+R0_1,D54,1,1,LED3_G,LED R0 bit 1,regs,BB12
+R0_1,U39,3,A1,74HC245,R0 -> data bus,regs,BB10
+R0_1,U47,18,Q1,74HC574,R0,regs,BB12
+R0_2,D55,1,1,LED3_G,LED R0 bit 2,regs,BB12
+R0_2,U39,4,A2,74HC245,R0 -> data bus,regs,BB10
+R0_2,U47,17,Q2,74HC574,R0,regs,BB12
+R0_3,D56,1,1,LED3_G,LED R0 bit 3,regs,BB12
+R0_3,U39,5,A3,74HC245,R0 -> data bus,regs,BB10
+R0_3,U47,16,Q3,74HC574,R0,regs,BB12
+R0_4,D57,1,1,LED3_G,LED R0 bit 4,regs,BB12
+R0_4,U39,6,A4,74HC245,R0 -> data bus,regs,BB10
+R0_4,U47,15,Q4,74HC574,R0,regs,BB12
+R0_5,D58,1,1,LED3_G,LED R0 bit 5,regs,BB12
+R0_5,U39,7,A5,74HC245,R0 -> data bus,regs,BB10
+R0_5,U47,14,Q5,74HC574,R0,regs,BB12
+R0_6,D59,1,1,LED3_G,LED R0 bit 6,regs,BB12
+R0_6,U39,8,A6,74HC245,R0 -> data bus,regs,BB10
+R0_6,U47,13,Q6,74HC574,R0,regs,BB12
+R0_7,D60,1,1,LED3_G,LED R0 bit 7,regs,BB12
+R0_7,U39,9,A7,74HC245,R0 -> data bus,regs,BB10
+R0_7,U47,12,Q7,74HC574,R0,regs,BB12
+R1_0,D61,1,1,LED3_G,LED R1 bit 0,regs,BB12
+R1_0,U40,2,A0,74HC245,R1 -> data bus,regs,BB10
+R1_0,U48,19,Q0,74HC574,R1,regs,BB12
+R1_1,D62,1,1,LED3_G,LED R1 bit 1,regs,BB12
+R1_1,U40,3,A1,74HC245,R1 -> data bus,regs,BB10
+R1_1,U48,18,Q1,74HC574,R1,regs,BB12
+R1_2,D63,1,1,LED3_G,LED R1 bit 2,regs,BB12
+R1_2,U40,4,A2,74HC245,R1 -> data bus,regs,BB10
+R1_2,U48,17,Q2,74HC574,R1,regs,BB12
+R1_3,D64,1,1,LED3_G,LED R1 bit 3,regs,BB12
+R1_3,U40,5,A3,74HC245,R1 -> data bus,regs,BB10
+R1_3,U48,16,Q3,74HC574,R1,regs,BB12
+R1_4,D65,1,1,LED3_G,LED R1 bit 4,regs,BB12
+R1_4,U40,6,A4,74HC245,R1 -> data bus,regs,BB10
+R1_4,U48,15,Q4,74HC574,R1,regs,BB12
+R1_5,D66,1,1,LED3_G,LED R1 bit 5,regs,BB12
+R1_5,U40,7,A5,74HC245,R1 -> data bus,regs,BB10
+R1_5,U48,14,Q5,74HC574,R1,regs,BB12
+R1_6,D67,1,1,LED3_G,LED R1 bit 6,regs,BB12
+R1_6,U40,8,A6,74HC245,R1 -> data bus,regs,BB10
+R1_6,U48,13,Q6,74HC574,R1,regs,BB12
+R1_7,D68,1,1,LED3_G,LED R1 bit 7,regs,BB12
+R1_7,U40,9,A7,74HC245,R1 -> data bus,regs,BB10
+R1_7,U48,12,Q7,74HC574,R1,regs,BB12
+R2_0,D69,1,1,LED3_G,LED R2 bit 0,regs,BB12
+R2_0,U41,2,A0,74HC245,R2 -> data bus,regs,BB10
+R2_0,U49,19,Q0,74HC574,R2,regs,BB12
+R2_1,D70,1,1,LED3_G,LED R2 bit 1,regs,BB12
+R2_1,U41,3,A1,74HC245,R2 -> data bus,regs,BB10
+R2_1,U49,18,Q1,74HC574,R2,regs,BB12
+R2_2,D71,1,1,LED3_G,LED R2 bit 2,regs,BB12
+R2_2,U41,4,A2,74HC245,R2 -> data bus,regs,BB10
+R2_2,U49,17,Q2,74HC574,R2,regs,BB12
+R2_3,D72,1,1,LED3_G,LED R2 bit 3,regs,BB12
+R2_3,U41,5,A3,74HC245,R2 -> data bus,regs,BB10
+R2_3,U49,16,Q3,74HC574,R2,regs,BB12
+R2_4,D73,1,1,LED3_G,LED R2 bit 4,regs,BB12
+R2_4,U41,6,A4,74HC245,R2 -> data bus,regs,BB10
+R2_4,U49,15,Q4,74HC574,R2,regs,BB12
+R2_5,D74,1,1,LED3_G,LED R2 bit 5,regs,BB12
+R2_5,U41,7,A5,74HC245,R2 -> data bus,regs,BB10
+R2_5,U49,14,Q5,74HC574,R2,regs,BB12
+R2_6,D75,1,1,LED3_G,LED R2 bit 6,regs,BB12
+R2_6,U41,8,A6,74HC245,R2 -> data bus,regs,BB10
+R2_6,U49,13,Q6,74HC574,R2,regs,BB12
+R2_7,D76,1,1,LED3_G,LED R2 bit 7,regs,BB12
+R2_7,U41,9,A7,74HC245,R2 -> data bus,regs,BB10
+R2_7,U49,12,Q7,74HC574,R2,regs,BB12
+R3_0,D77,1,1,LED3_G,LED R3 bit 0,regs,BB13
+R3_0,U42,2,A0,74HC245,R3 -> data bus,regs,BB11
+R3_0,U50,19,Q0,74HC574,R3,regs,BB13
+R3_1,D78,1,1,LED3_G,LED R3 bit 1,regs,BB13
+R3_1,U42,3,A1,74HC245,R3 -> data bus,regs,BB11
+R3_1,U50,18,Q1,74HC574,R3,regs,BB13
+R3_2,D79,1,1,LED3_G,LED R3 bit 2,regs,BB13
+R3_2,U42,4,A2,74HC245,R3 -> data bus,regs,BB11
+R3_2,U50,17,Q2,74HC574,R3,regs,BB13
+R3_3,D80,1,1,LED3_G,LED R3 bit 3,regs,BB13
+R3_3,U42,5,A3,74HC245,R3 -> data bus,regs,BB11
+R3_3,U50,16,Q3,74HC574,R3,regs,BB13
+R3_4,D81,1,1,LED3_G,LED R3 bit 4,regs,BB13
+R3_4,U42,6,A4,74HC245,R3 -> data bus,regs,BB11
+R3_4,U50,15,Q4,74HC574,R3,regs,BB13
+R3_5,D82,1,1,LED3_G,LED R3 bit 5,regs,BB13
+R3_5,U42,7,A5,74HC245,R3 -> data bus,regs,BB11
+R3_5,U50,14,Q5,74HC574,R3,regs,BB13
+R3_6,D83,1,1,LED3_G,LED R3 bit 6,regs,BB13
+R3_6,U42,8,A6,74HC245,R3 -> data bus,regs,BB11
+R3_6,U50,13,Q6,74HC574,R3,regs,BB13
+R3_7,D84,1,1,LED3_G,LED R3 bit 7,regs,BB13
+R3_7,U42,9,A7,74HC245,R3 -> data bus,regs,BB11
+R3_7,U50,12,Q7,74HC574,R3,regs,BB13
+RD0,D11,1,1,LED3_R,LED pipeline 1 (control bits 8-15) bit 2,seq,BB4
+RD0,RN2,4,4,SIP9_10K,"pull-down ADDRF0, ADDRF1...",seq,BB4
+RD0,U18,17,Q2,74HC574,pipeline register 1,seq,BB4
+RD0,U35,14,A,74HC153,"read select b0 (OPLO, OPMID, PTRL, PTRH); read select b1",regs,BB9
+RD0,U36,14,A,74HC153,read select b2,regs,BB9
+RD1,D12,1,1,LED3_R,LED pipeline 1 (control bits 8-15) bit 3,seq,BB4
+RD1,RN2,5,5,SIP9_10K,"pull-down ADDRF0, ADDRF1...",seq,BB4
+RD1,U18,16,Q3,74HC574,pipeline register 1,seq,BB4
+RD1,U35,2,B,74HC153,"read select b0 (OPLO, OPMID, PTRL, PTRH); read select b1",regs,BB9
+RD1,U36,2,B,74HC153,read select b2,regs,BB9
+RESET,U16,2,u0.B,74HC32,END or reset; IR_H load clock; IR_L load clock; A load enable,seq,BB4
+RESET,U17,1,OE,74HC574,pipeline register 0,seq,BB4
+RESET,U18,1,OE,74HC574,pipeline register 1,seq,BB4
+RESET,U19,1,OE,74HC574,pipeline register 2,seq,BB4
+RESET,U20,1,OE,74HC574,pipeline register 3,seq,BB5
+RESET,U21,1,OE,74HC574,"pipeline register 4 (pre-decoded ADDR, /DEST3)",seq,BB5
+RESET,U3,5,u0.Q,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
+RL_0,U5,11,u3.A,74HC02,BR1_OK: branch ends after step 1; /END_EFF (DL-017); ROR bit 7 = C AND BUS=ROR; nor_1,seq,BB2
+RL_0,U81,2,u0.A,74HC157,"Z input (result latch b0 after DEST=F, else ZERO); I input (result latch b3 after DEST=F, else EI = 1, DI = 0)",flags,BB19
+RL_0,U83,19,Q0,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+RL_1,U5,12,u3.B,74HC02,BR1_OK: branch ends after step 1; /END_EFF (DL-017); ROR bit 7 = C AND BUS=ROR; nor_1,seq,BB2
+RL_1,U79,4,D0,74HC151,C source select,flags,BB19
+RL_1,U79,3,D1,74HC151,C source select,flags,BB19
+RL_1,U79,2,D2,74HC151,C source select,flags,BB19
+RL_1,U79,1,D3,74HC151,C source select,flags,BB19
+RL_1,U83,18,Q1,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+RL_2,U76,2,u0.A,74HC02,nor_2; nor_3; nor_4; result latch == 0,flags,BB18
+RL_2,U78,2,u0.A,74HC139,"N load after DEST=F: /CLR (b2 = 0), /PRE (b2 = 1)",flags,BB19
+RL_2,U83,17,Q2,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+RL_3,U76,3,u0.B,74HC02,nor_2; nor_3; nor_4; result latch == 0,flags,BB18
+RL_3,U81,5,u1.A,74HC157,"Z input (result latch b0 after DEST=F, else ZERO); I input (result latch b3 after DEST=F, else EI = 1, DI = 0)",flags,BB19
+RL_3,U83,16,Q3,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+RL_4,U76,5,u1.A,74HC02,nor_2; nor_3; nor_4; result latch == 0,flags,BB18
+RL_4,U83,15,Q4,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+RL_5,U76,6,u1.B,74HC02,nor_2; nor_3; nor_4; result latch == 0,flags,BB18
+RL_5,U83,14,Q5,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+RL_6,U76,8,u2.A,74HC02,nor_2; nor_3; nor_4; result latch == 0,flags,BB18
+RL_6,U83,13,Q6,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+RL_7,U76,9,u2.B,74HC02,nor_2; nor_3; nor_4; result latch == 0,flags,BB18
+RL_7,U83,12,Q7,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+ROR7,U44,9,A7,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+ROR7,U5,10,u2.Y,74HC02,BR1_OK: branch ends after step 1; /END_EFF (DL-017); ROR bit 7 = C AND BUS=ROR; nor_1,seq,BB2
+RS0,U33,1,A,74HC138,register read decode,regs,BB9
+RS0,U35,7,u0.Y,74HC153,"read select b0 (OPLO, OPMID, PTRL, PTRH); read select b1",regs,BB9
+RS1,U33,2,B,74HC138,register read decode,regs,BB9
+RS1,U35,9,u1.Y,74HC153,"read select b0 (OPLO, OPMID, PTRL, PTRH); read select b1",regs,BB9
+RS2,U33,3,C,74HC138,register read decode,regs,BB9
+RS2,U36,7,u0.Y,74HC153,read select b2,regs,BB9
+RST_REQ,U3,2,u0.D,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
+S1,D32,1,1,LED3_R,LED pipeline 3 (control bits 24-31) bit 7,seq,BB5
+S1,RN4,9,9,SIP9_10K,"pull-down FLAG0, FLAG1...",seq,BB5
+S1,U12,6,G1,74HC138,step-1 decode,seq,BB3
+S1,U20,12,Q7,74HC574,pipeline register 3,seq,BB5
+SEQ0,D30,1,1,LED3_R,LED pipeline 3 (control bits 24-31) bit 5,seq,BB5
+SEQ0,RN4,7,7,SIP9_10K,"pull-down FLAG0, FLAG1...",seq,BB5
+SEQ0,U2,12,u3.A,74HC08,clock distribution 1 (true); clock distribution 2 (true); ADDR pre-decode: PC on at END_EFF (FETCH0); SEQ = END,clock,BB1
+SEQ0,U20,14,Q5,74HC574,pipeline register 3,seq,BB5
+SEQ1,D31,1,1,LED3_R,LED pipeline 3 (control bits 24-31) bit 6,seq,BB5
+SEQ1,RN4,8,8,SIP9_10K,"pull-down FLAG0, FLAG1...",seq,BB5
+SEQ1,U20,13,Q6,74HC574,pipeline register 3,seq,BB5
+SEQ1,U6,3,u1.A,74HC04,"EX17 = opcode 0x17 (reserved, keeps its HLT row); SEQ: not HALT/WAIT; END_EFF (pre-decode force); WR is OPLO or OPC; D_REG; nFLAG2",seq,BB2
+SEQ_END,U16,1,u0.A,74HC32,END or reset; IR_H load clock; IR_L load clock; A load enable,seq,BB4
+SEQ_END,U2,11,u3.Y,74HC08,clock distribution 1 (true); clock distribution 2 (true); ADDR pre-decode: PC on at END_EFF (FETCH0); SEQ = END,clock,BB1
+SP0,D153,1,1,LED3_Y,LED SP bit 0,sp,BB28
+SP0,U115,3,Q0,74HC193,SP bits 0-3,sp,BB28
+SP0,U119,2,A0,74HC245,SP -> address low,sp,BB28
+SP1,D154,1,1,LED3_Y,LED SP bit 1,sp,BB28
+SP1,U115,2,Q1,74HC193,SP bits 0-3,sp,BB28
+SP1,U119,3,A1,74HC245,SP -> address low,sp,BB28
+SP10,D163,1,1,LED3_Y,LED SP bit 10,sp,BB28
+SP10,U117,6,Q2,74HC193,SP bits 8-11,sp,BB28
+SP10,U120,4,A2,74HC245,SP -> address high,sp,BB29
+SP11,D164,1,1,LED3_Y,LED SP bit 11,sp,BB28
+SP11,U117,7,Q3,74HC193,SP bits 8-11,sp,BB28
+SP11,U120,5,A3,74HC245,SP -> address high,sp,BB29
+SP12,D165,1,1,LED3_Y,LED SP bit 12,sp,BB28
+SP12,U118,3,Q0,74HC193,SP bits 12-15,sp,BB28
+SP12,U120,6,A4,74HC245,SP -> address high,sp,BB29
+SP13,D166,1,1,LED3_Y,LED SP bit 13,sp,BB28
+SP13,U118,2,Q1,74HC193,SP bits 12-15,sp,BB28
+SP13,U120,7,A5,74HC245,SP -> address high,sp,BB29
+SP14,D167,1,1,LED3_Y,LED SP bit 14,sp,BB28
+SP14,U118,6,Q2,74HC193,SP bits 12-15,sp,BB28
+SP14,U120,8,A6,74HC245,SP -> address high,sp,BB29
+SP15,D168,1,1,LED3_Y,LED SP bit 15,sp,BB28
+SP15,U118,7,Q3,74HC193,SP bits 12-15,sp,BB28
+SP15,U120,9,A7,74HC245,SP -> address high,sp,BB29
+SP2,D155,1,1,LED3_Y,LED SP bit 2,sp,BB28
+SP2,U115,6,Q2,74HC193,SP bits 0-3,sp,BB28
+SP2,U119,4,A2,74HC245,SP -> address low,sp,BB28
+SP3,D156,1,1,LED3_Y,LED SP bit 3,sp,BB28
+SP3,U115,7,Q3,74HC193,SP bits 0-3,sp,BB28
+SP3,U119,5,A3,74HC245,SP -> address low,sp,BB28
+SP4,D157,1,1,LED3_Y,LED SP bit 4,sp,BB28
+SP4,U116,3,Q0,74HC193,SP bits 4-7,sp,BB28
+SP4,U119,6,A4,74HC245,SP -> address low,sp,BB28
+SP5,D158,1,1,LED3_Y,LED SP bit 5,sp,BB28
+SP5,U116,2,Q1,74HC193,SP bits 4-7,sp,BB28
+SP5,U119,7,A5,74HC245,SP -> address low,sp,BB28
+SP6,D159,1,1,LED3_Y,LED SP bit 6,sp,BB28
+SP6,U116,6,Q2,74HC193,SP bits 4-7,sp,BB28
+SP6,U119,8,A6,74HC245,SP -> address low,sp,BB28
+SP7,D160,1,1,LED3_Y,LED SP bit 7,sp,BB28
+SP7,U116,7,Q3,74HC193,SP bits 4-7,sp,BB28
+SP7,U119,9,A7,74HC245,SP -> address low,sp,BB28
+SP8,D161,1,1,LED3_Y,LED SP bit 8,sp,BB28
+SP8,U117,3,Q0,74HC193,SP bits 8-11,sp,BB28
+SP8,U120,2,A0,74HC245,SP -> address high,sp,BB29
+SP9,D162,1,1,LED3_Y,LED SP bit 9,sp,BB28
+SP9,U117,2,Q1,74HC193,SP bits 8-11,sp,BB28
+SP9,U120,3,A1,74HC245,SP -> address high,sp,BB29
+SP_BO0,U115,13,BO,74HC193,SP bits 0-3,sp,BB28
+SP_BO0,U116,4,DOWN,74HC193,SP bits 4-7,sp,BB28
+SP_BO1,U116,13,BO,74HC193,SP bits 4-7,sp,BB28
+SP_BO1,U117,4,DOWN,74HC193,SP bits 8-11,sp,BB28
+SP_BO2,U117,13,BO,74HC193,SP bits 8-11,sp,BB28
+SP_BO2,U118,4,DOWN,74HC193,SP bits 12-15,sp,BB28
+SP_CO0,U115,12,CO,74HC193,SP bits 0-3,sp,BB28
+SP_CO0,U116,5,UP,74HC193,SP bits 4-7,sp,BB28
+SP_CO1,U116,12,CO,74HC193,SP bits 4-7,sp,BB28
+SP_CO1,U117,5,UP,74HC193,SP bits 8-11,sp,BB28
+SP_CO2,U117,12,CO,74HC193,SP bits 8-11,sp,BB28
+SP_CO2,U118,5,UP,74HC193,SP bits 12-15,sp,BB28
+SP_DN,U115,4,DOWN,74HC193,SP bits 0-3,sp,BB28
+SP_DN,U75,11,u3.Y,74HC00,I update; I flag clock; /L1: step-1 branch taken; SP- count pulse (COUNT = 4),flags,BB18
+SP_UP,U115,5,UP,74HC193,SP bits 0-3,sp,BB28
+SP_UP,U121,3,u0.Y,74HC32,SP+ count pulse (rises at the step edge); SPL load pulse (second half); SPH load pulse (second half); K76,sp,BB29
+SS0,U55,14,A,74HC153,ALU result select bit 0; ALU result select bit 1,alu,BB14
+SS0,U56,14,A,74HC153,ALU result select bit 2; ALU result select bit 3,alu,BB14
+SS0,U57,14,A,74HC153,ALU result select bit 4; ALU result select bit 5,alu,BB15
+SS0,U58,14,A,74HC153,ALU result select bit 6; ALU result select bit 7,alu,BB15
+SS0,U59,9,u2.Y,74HC157,ALU control: carry use; ALU control: invert B; ALU control: function b0; ALU control: function b1,alu,BB15
+SS0,U77,2,u0.A,74HC02,ALU function = add; PORT (DL-016),flags,BB18
+SS1,U55,2,B,74HC153,ALU result select bit 0; ALU result select bit 1,alu,BB14
+SS1,U56,2,B,74HC153,ALU result select bit 2; ALU result select bit 3,alu,BB14
+SS1,U57,2,B,74HC153,ALU result select bit 4; ALU result select bit 5,alu,BB15
+SS1,U58,2,B,74HC153,ALU result select bit 6; ALU result select bit 7,alu,BB15
+SS1,U59,12,u3.Y,74HC157,ALU control: carry use; ALU control: invert B; ALU control: function b0; ALU control: function b1,alu,BB15
+SS1,U77,3,u0.B,74HC02,ALU function = add; PORT (DL-016),flags,BB18
+SUM_0,U55,6,u0.C0,74HC153,ALU result select bit 0; ALU result select bit 1,alu,BB14
+SUM_0,U62,4,S0,74HC283,adder bits 0-3,alu,BB16
+SUM_1,U55,10,u1.C0,74HC153,ALU result select bit 0; ALU result select bit 1,alu,BB14
+SUM_1,U62,1,S1,74HC283,adder bits 0-3,alu,BB16
+SUM_2,U56,6,u0.C0,74HC153,ALU result select bit 2; ALU result select bit 3,alu,BB14
+SUM_2,U62,13,S2,74HC283,adder bits 0-3,alu,BB16
+SUM_3,U56,10,u1.C0,74HC153,ALU result select bit 2; ALU result select bit 3,alu,BB14
+SUM_3,U62,10,S3,74HC283,adder bits 0-3,alu,BB16
+SUM_4,U57,6,u0.C0,74HC153,ALU result select bit 4; ALU result select bit 5,alu,BB15
+SUM_4,U63,4,S0,74HC283,adder bits 4-7,alu,BB16
+SUM_5,U57,10,u1.C0,74HC153,ALU result select bit 4; ALU result select bit 5,alu,BB15
+SUM_5,U63,1,S1,74HC283,adder bits 4-7,alu,BB16
+SUM_6,U58,6,u0.C0,74HC153,ALU result select bit 6; ALU result select bit 7,alu,BB15
+SUM_6,U63,13,S2,74HC283,adder bits 4-7,alu,BB16
+SUM_7,U58,10,u1.C0,74HC153,ALU result select bit 6; ALU result select bit 7,alu,BB15
+SUM_7,U63,10,S3,74HC283,adder bits 4-7,alu,BB16
+VCC,R3,2,2,R10K,pull-up nADDR_PTR,seq,BB5
+VCC,R4,2,2,R10K,pull-up nADDR_SP,seq,BB5
+VCC,R5,2,2,R10K,pull-up nADDR_IO,seq,BB5
+VCC,R6,2,2,R10K,pull-up nDEST3,seq,BB5
+VCC,RN11,1,1,SIP9_10K,"pull-up DB0, DB1...",ir,BB8
+VCC,U1,14,VCC,74HC04,"clock distribution 1 (inverted); clock distribution 2 (inverted); clock distribution 3 (inverted); clock: pipeline register, step counter; clock: PC, Z_LOAD_D, F_LOAD_D, reset sync; clock: X, Y pointers",clock,BB1
+VCC,U10,16,VCC,74HC138,BUS decode 8-15,seq,BB3
+VCC,U100,1,DIR,74HC245,YH -> data bus,ptr,BB23
+VCC,U100,20,VCC,74HC245,YH -> data bus,ptr,BB23
+VCC,U101,1,DIR,74HC245,Y -> address low,ptr,BB24
+VCC,U101,20,VCC,74HC245,Y -> address low,ptr,BB24
+VCC,U102,1,DIR,74HC245,Y -> address high,ptr,BB24
+VCC,U102,20,VCC,74HC245,Y -> address high,ptr,BB24
+VCC,U103,14,VCC,74HC04,BR1; nPCHC_ANY; PC+ count enable; pointer select (IR_L b0 = 1: Y); PTR+ count enable; nPORT,pc,BB25
+VCC,U104,14,VCC,74HC08,PCL /LOAD; PCH /LOAD,pc,BB25
+VCC,U105,16,VCC,74HC157,PCH input bit 0 (bus / page); PCH input bit 1 (bus / page); PCH input bit 2 (bus / page); PCH input bit 3 (bus / page),pc,BB25
+VCC,U106,16,VCC,74HC157,PCH input bit 4 (bus / page); PCH input bit 5 (bus / page); PCH input bit 6 (bus / page); PCH input bit 7 (bus / page),pc,BB25
+VCC,U107,10,ENT,74HC161,PC bits 0-3,pc,BB25
+VCC,U107,16,VCC,74HC161,PC bits 0-3,pc,BB25
+VCC,U108,16,VCC,74HC161,PC bits 4-7,pc,BB26
+VCC,U109,16,VCC,74HC161,PC bits 8-11,pc,BB26
+VCC,U11,6,G1,74HC138,DEST decode 0-7,seq,BB3
+VCC,U11,16,VCC,74HC138,DEST decode 0-7,seq,BB3
+VCC,U110,16,VCC,74HC161,PC bits 12-15,pc,BB26
+VCC,U111,1,DIR,74HC245,PCL -> data bus,pc,BB26
+VCC,U111,20,VCC,74HC245,PCL -> data bus,pc,BB26
+VCC,U112,1,DIR,74HC245,PCH -> data bus,pc,BB26
+VCC,U112,20,VCC,74HC245,PCH -> data bus,pc,BB26
+VCC,U113,1,DIR,74HC245,PC -> address low,pc,BB27
+VCC,U113,20,VCC,74HC245,PC -> address low,pc,BB27
+VCC,U114,1,DIR,74HC245,PC -> address high,pc,BB27
+VCC,U114,20,VCC,74HC245,PC -> address high,pc,BB27
+VCC,U115,16,VCC,74HC193,SP bits 0-3,sp,BB28
+VCC,U116,16,VCC,74HC193,SP bits 4-7,sp,BB28
+VCC,U117,16,VCC,74HC193,SP bits 8-11,sp,BB28
+VCC,U118,16,VCC,74HC193,SP bits 12-15,sp,BB28
+VCC,U119,1,DIR,74HC245,SP -> address low,sp,BB28
+VCC,U119,20,VCC,74HC245,SP -> address low,sp,BB28
+VCC,U12,16,VCC,74HC138,step-1 decode,seq,BB3
+VCC,U120,1,DIR,74HC245,SP -> address high,sp,BB29
+VCC,U120,20,VCC,74HC245,SP -> address high,sp,BB29
+VCC,U121,14,VCC,74HC32,SP+ count pulse (rises at the step edge); SPL load pulse (second half); SPH load pulse (second half); K76,sp,BB29
+VCC,U122,14,VCC,74HC04,BUS_MEM; WR_P,mem,BB30
+VCC,U123,16,VCC,74HC138,port read select (k and k + 8),mem,BB30
+VCC,U124,16,VCC,74HC138,port write strobe 0-7,mem,BB30
+VCC,U125,16,VCC,74HC138,port write strobe 8-15,mem,BB30
+VCC,U126,1,DIR,74HC245,LED buffer: data bus,mem,BB30
+VCC,U126,20,VCC,74HC245,LED buffer: data bus,mem,BB30
+VCC,U127,1,DIR,74HC245,LED buffer: address bus low,mem,BB31
+VCC,U127,20,VCC,74HC245,LED buffer: address bus low,mem,BB31
+VCC,U128,1,DIR,74HC245,LED buffer: address bus high,mem,BB31
+VCC,U128,20,VCC,74HC245,LED buffer: address bus high,mem,BB31
+VCC,U129,14,VCC,74HC32,k >= 0x20; write pulse (second half); ports 0x00-0x07; ports 0x08-0x0F,mem,BB31
+VCC,U13,16,VCC,74HC139,ADDR pre-decode (/G = END_EFF forces all off); DEST decode 8-11,seq,BB3
+VCC,U130,28,VCC,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+VCC,U131,32,VCC,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+VCC,U131,31,WE,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+VCC,U14,16,VCC,74HC139,COUNT decode (SP- = b2); pointer byte load select (levels),seq,BB3
+VCC,U15,1,CLR,74HC161,step counter (next step),seq,BB4
+VCC,U15,3,D0,74HC161,step counter (next step),seq,BB4
+VCC,U15,16,VCC,74HC161,step counter (next step),seq,BB4
+VCC,U16,14,VCC,74HC32,END or reset; IR_H load clock; IR_L load clock; A load enable,seq,BB4
+VCC,U17,20,VCC,74HC574,pipeline register 0,seq,BB4
+VCC,U18,20,VCC,74HC574,pipeline register 1,seq,BB4
+VCC,U19,20,VCC,74HC574,pipeline register 2,seq,BB4
+VCC,U2,14,VCC,74HC08,clock distribution 1 (true); clock distribution 2 (true); ADDR pre-decode: PC on at END_EFF (FETCH0); SEQ = END,clock,BB1
+VCC,U2,2,u0.B,74HC08,clock distribution 1 (true); clock distribution 2 (true); ADDR pre-decode: PC on at END_EFF (FETCH0); SEQ = END,clock,BB1
+VCC,U2,5,u1.B,74HC08,clock distribution 1 (true); clock distribution 2 (true); ADDR pre-decode: PC on at END_EFF (FETCH0); SEQ = END,clock,BB1
+VCC,U20,20,VCC,74HC574,pipeline register 3,seq,BB5
+VCC,U21,20,VCC,74HC574,"pipeline register 4 (pre-decoded ADDR, /DEST3)",seq,BB5
+VCC,U22,32,VCC,SST39SF010A,microcode ROM 0,seq,BB5
+VCC,U22,31,WE,SST39SF010A,microcode ROM 0,seq,BB5
+VCC,U23,32,VCC,SST39SF010A,microcode ROM 1,seq,BB6
+VCC,U23,31,WE,SST39SF010A,microcode ROM 1,seq,BB6
+VCC,U24,32,VCC,SST39SF010A,microcode ROM 2,seq,BB6
+VCC,U24,31,WE,SST39SF010A,microcode ROM 2,seq,BB6
+VCC,U25,32,VCC,SST39SF010A,microcode ROM 3,seq,BB6
+VCC,U25,31,WE,SST39SF010A,microcode ROM 3,seq,BB6
+VCC,U26,1,DIR,74HC245,IMM -> data bus,ir,BB7
+VCC,U26,20,VCC,74HC245,IMM -> data bus,ir,BB7
+VCC,U27,1,DIR,74HC245,I/O page address low (IR_L),ir,BB7
+VCC,U27,20,VCC,74HC245,I/O page address low (IR_L),ir,BB7
+VCC,U28,2,A0,74HC245,I/O page address high (0xFF),ir,BB7
+VCC,U28,3,A1,74HC245,I/O page address high (0xFF),ir,BB7
+VCC,U28,4,A2,74HC245,I/O page address high (0xFF),ir,BB7
+VCC,U28,5,A3,74HC245,I/O page address high (0xFF),ir,BB7
+VCC,U28,6,A4,74HC245,I/O page address high (0xFF),ir,BB7
+VCC,U28,7,A5,74HC245,I/O page address high (0xFF),ir,BB7
+VCC,U28,8,A6,74HC245,I/O page address high (0xFF),ir,BB7
+VCC,U28,9,A7,74HC245,I/O page address high (0xFF),ir,BB7
+VCC,U28,1,DIR,74HC245,I/O page address high (0xFF),ir,BB7
+VCC,U28,20,VCC,74HC245,I/O page address high (0xFF),ir,BB7
+VCC,U29,5,A3,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+VCC,U29,1,DIR,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+VCC,U29,20,VCC,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+VCC,U3,14,VCC,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
+VCC,U3,1,u0.CLR,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
+VCC,U3,4,u0.PRE,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
+VCC,U3,13,u1.CLR,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
+VCC,U3,10,u1.PRE,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
+VCC,U30,20,VCC,74HC574,IR_H (opcode),ir,BB8
+VCC,U31,20,VCC,74HC574,IR_L (operand),ir,BB8
+VCC,U32,14,VCC,74HC08,ALU_OP: no-write bit (IR_L b3); SHR/ROR 245 enable; ALU AND bit 0; ALU AND bit 1,regs,BB9
+VCC,U33,6,G1,74HC138,register read decode,regs,BB9
+VCC,U33,16,VCC,74HC138,register read decode,regs,BB9
+VCC,U34,16,VCC,74HC138,register write clocks R0-R3 (second half),regs,BB9
+VCC,U35,16,VCC,74HC153,"read select b0 (OPLO, OPMID, PTRL, PTRH); read select b1",regs,BB9
+VCC,U35,3,u0.C3,74HC153,"read select b0 (OPLO, OPMID, PTRL, PTRH); read select b1",regs,BB9
+VCC,U36,16,VCC,74HC153,read select b2,regs,BB9
+VCC,U36,4,u0.C2,74HC153,read select b2,regs,BB9
+VCC,U36,3,u0.C3,74HC153,read select b2,regs,BB9
+VCC,U36,15,u1.G,74HC153,read select b2,regs,BB9
+VCC,U37,16,VCC,74HC157,write select b0: OPLO (IR_L) / OPC (IR_H); write select b1: OPLO (IR_L) / OPC (IR_H); write select b2: OPLO (IR_L) / OPC (IR_H),regs,BB10
+VCC,U38,16,VCC,74HC157,write select b0: pointer modes (PTRL/PTRH); write select b1: pointer modes (PTRL/PTRH); write select b2: pointer modes (PTRL/PTRH),regs,BB10
+VCC,U38,10,u2.B,74HC157,write select b0: pointer modes (PTRL/PTRH); write select b1: pointer modes (PTRL/PTRH); write select b2: pointer modes (PTRL/PTRH),regs,BB10
+VCC,U39,1,DIR,74HC245,R0 -> data bus,regs,BB10
+VCC,U39,20,VCC,74HC245,R0 -> data bus,regs,BB10
+VCC,U4,14,VCC,74HC00,"DEST b3 pre-inverted, 1 at END_EFF (FETCH0 DEST = IR_H); pointer byte write (DEST=REG, index 4-7); B load enable = DEST=B OR IMM1; B load clock",seq,BB2
+VCC,U40,1,DIR,74HC245,R1 -> data bus,regs,BB10
+VCC,U40,20,VCC,74HC245,R1 -> data bus,regs,BB10
+VCC,U41,1,DIR,74HC245,R2 -> data bus,regs,BB10
+VCC,U41,20,VCC,74HC245,R2 -> data bus,regs,BB10
+VCC,U42,1,DIR,74HC245,R3 -> data bus,regs,BB11
+VCC,U42,20,VCC,74HC245,R3 -> data bus,regs,BB11
+VCC,U43,1,DIR,74HC245,A -> data bus,regs,BB11
+VCC,U43,20,VCC,74HC245,A -> data bus,regs,BB11
+VCC,U44,1,DIR,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+VCC,U44,20,VCC,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+VCC,U45,1,DIR,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+VCC,U45,20,VCC,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+VCC,U46,14,VCC,74HC32,A load clock; ALU OR bit 0; ALU OR bit 1; ALU OR bit 2,regs,BB12
+VCC,U47,20,VCC,74HC574,R0,regs,BB12
+VCC,U48,20,VCC,74HC574,R1,regs,BB12
+VCC,U49,20,VCC,74HC574,R2,regs,BB12
+VCC,U5,14,VCC,74HC02,BR1_OK: branch ends after step 1; /END_EFF (DL-017); ROR bit 7 = C AND BUS=ROR; nor_1,seq,BB2
+VCC,U50,20,VCC,74HC574,R3,regs,BB13
+VCC,U51,20,VCC,74HC574,A (accumulator),regs,BB13
+VCC,U52,14,VCC,74HC08,ALU AND bit 2; ALU AND bit 3; ALU AND bit 4; ALU AND bit 5,alu,BB14
+VCC,U53,14,VCC,74HC08,"ALU AND bit 6; ALU AND bit 7; ZN: FLAG in {5,6,7} (N now, Z next step); carry out (logic ops clear C)",alu,BB14
+VCC,U54,2,D2,74HC151,"step-1 invert lookup (SUB, SBC, CMP #imm)",alu,BB14
+VCC,U54,1,D3,74HC151,"step-1 invert lookup (SUB, SBC, CMP #imm)",alu,BB14
+VCC,U54,12,D7,74HC151,"step-1 invert lookup (SUB, SBC, CMP #imm)",alu,BB14
+VCC,U54,16,VCC,74HC151,"step-1 invert lookup (SUB, SBC, CMP #imm)",alu,BB14
+VCC,U55,16,VCC,74HC153,ALU result select bit 0; ALU result select bit 1,alu,BB14
+VCC,U56,16,VCC,74HC153,ALU result select bit 2; ALU result select bit 3,alu,BB14
+VCC,U57,16,VCC,74HC153,ALU result select bit 4; ALU result select bit 5,alu,BB15
+VCC,U58,16,VCC,74HC153,ALU result select bit 6; ALU result select bit 7,alu,BB15
+VCC,U59,16,VCC,74HC157,ALU control: carry use; ALU control: invert B; ALU control: function b0; ALU control: function b1,alu,BB15
+VCC,U6,14,VCC,74HC04,"EX17 = opcode 0x17 (reserved, keeps its HLT row); SEQ: not HALT/WAIT; END_EFF (pre-decode force); WR is OPLO or OPC; D_REG; nFLAG2",seq,BB2
+VCC,U60,16,VCC,74HC157,adder carry in,alu,BB15
+VCC,U61,1,DIR,74HC245,ALU -> data bus,alu,BB15
+VCC,U61,20,VCC,74HC245,ALU -> data bus,alu,BB15
+VCC,U62,16,VCC,74HC283,adder bits 0-3,alu,BB16
+VCC,U63,16,VCC,74HC283,adder bits 4-7,alu,BB16
+VCC,U64,14,VCC,74HC32,ALU OR bit 3; ALU OR bit 4; ALU OR bit 5; ALU OR bit 6,alu,BB16
+VCC,U65,14,VCC,74HC32,ALU OR bit 7; FLAG b0 OR b1; X -> address bus; Y -> address bus,alu,BB16
+VCC,U66,20,VCC,74HC574,B latch,alu,BB16
+VCC,U67,14,VCC,74HC86,B invert = microcode invert XOR step-1 invert; B input invert bit 0; B input invert bit 1; B input invert bit 2,alu,BB17
+VCC,U68,14,VCC,74HC86,B input invert bit 3; B input invert bit 4; B input invert bit 5; B input invert bit 6,alu,BB17
+VCC,U69,14,VCC,74HC86,B input invert bit 7; ALU XOR bit 0; ALU XOR bit 1; ALU XOR bit 2,alu,BB17
+VCC,U7,14,VCC,74HC08,next step address bit 0; next step address bit 1; next step address bit 2; next step address bit 3,seq,BB2
+VCC,U70,14,VCC,74HC86,ALU XOR bit 3; ALU XOR bit 4; ALU XOR bit 5; ALU XOR bit 6,alu,BB17
+VCC,U71,14,VCC,74HC86,"ALU XOR bit 7; /C update: FLAG not in {3,4,5,6}; F0X1; PCH constant page (PCHC 1 or 2; 3 is not encoded)",alu,BB17
+VCC,U72,14,VCC,74HC00,"/ZN; nF11; /I update: FLAG not in {1,2}; result latch load: ZN or DEST=F",flags,BB18
+VCC,U73,14,VCC,74HC00,result latch clock; nand_5; nand_6; Z update (delayed ZN or delayed DEST=F),flags,BB18
+VCC,U74,14,VCC,74HC00,Z flag clock; C update; C flag clock; N flag clock,flags,BB18
+VCC,U75,14,VCC,74HC00,I update; I flag clock; /L1: step-1 branch taken; SP- count pulse (COUNT = 4),flags,BB18
+VCC,U76,14,VCC,74HC02,nor_2; nor_3; nor_4; result latch == 0,flags,BB18
+VCC,U77,14,VCC,74HC02,ALU function = add; PORT (DL-016),flags,BB18
+VCC,U78,16,VCC,74HC139,"N load after DEST=F: /CLR (b2 = 0), /PRE (b2 = 1)",flags,BB19
+VCC,U78,15,u1.G,74HC139,"N load after DEST=F: /CLR (b2 = 0), /PRE (b2 = 1)",flags,BB19
+VCC,U79,15,D4,74HC151,C source select,flags,BB19
+VCC,U79,16,VCC,74HC151,C source select,flags,BB19
+VCC,U8,14,VCC,74HC10,EX17: IR_H b2-b0 = 111; RAM /OE = BUS=MEM AND A15 AND NOT PORT; RAM /WE = write pulse AND A15 AND NOT PORT,seq,BB2
+VCC,U80,4,D0,74HC151,branch condition select,flags,BB19
+VCC,U80,16,VCC,74HC151,branch condition select,flags,BB19
+VCC,U81,16,VCC,74HC157,"Z input (result latch b0 after DEST=F, else ZERO); I input (result latch b3 after DEST=F, else EI = 1, DI = 0)",flags,BB19
+VCC,U82,1,DIR,74HC245,F -> data bus,flags,BB19
+VCC,U82,20,VCC,74HC245,F -> data bus,flags,BB19
+VCC,U83,20,VCC,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+VCC,U84,14,VCC,74HC74,F_LOAD_D (active low): flags load from the result latch after DEST=F; Z flag,flags,BB20
+VCC,U84,1,u0.CLR,74HC74,F_LOAD_D (active low): flags load from the result latch after DEST=F; Z flag,flags,BB20
+VCC,U84,4,u0.PRE,74HC74,F_LOAD_D (active low): flags load from the result latch after DEST=F; Z flag,flags,BB20
+VCC,U84,13,u1.CLR,74HC74,F_LOAD_D (active low): flags load from the result latch after DEST=F; Z flag,flags,BB20
+VCC,U84,10,u1.PRE,74HC74,F_LOAD_D (active low): flags load from the result latch after DEST=F; Z flag,flags,BB20
+VCC,U85,14,VCC,74HC74,C flag; N flag,flags,BB20
+VCC,U85,1,u0.CLR,74HC74,C flag; N flag,flags,BB20
+VCC,U85,4,u0.PRE,74HC74,C flag; N flag,flags,BB20
+VCC,U86,14,VCC,74HC74,I flag (cleared by reset),flags,BB20
+VCC,U86,4,u0.PRE,74HC74,I flag (cleared by reset),flags,BB20
+VCC,U86,13,u1.CLR,74HC74,I flag (cleared by reset),flags,BB20
+VCC,U86,10,u1.PRE,74HC74,I flag (cleared by reset),flags,BB20
+VCC,U87,1,CLR,74HC161,X bits 0-3,ptr,BB21
+VCC,U87,16,VCC,74HC161,X bits 0-3,ptr,BB21
+VCC,U88,1,CLR,74HC161,X bits 4-7,ptr,BB21
+VCC,U88,16,VCC,74HC161,X bits 4-7,ptr,BB21
+VCC,U89,1,CLR,74HC161,X bits 8-11,ptr,BB21
+VCC,U89,16,VCC,74HC161,X bits 8-11,ptr,BB21
+VCC,U9,6,G1,74HC138,BUS decode 0-7,seq,BB2
+VCC,U9,16,VCC,74HC138,BUS decode 0-7,seq,BB2
+VCC,U90,1,CLR,74HC161,X bits 12-15,ptr,BB21
+VCC,U90,16,VCC,74HC161,X bits 12-15,ptr,BB21
+VCC,U91,1,CLR,74HC161,Y bits 0-3,ptr,BB21
+VCC,U91,16,VCC,74HC161,Y bits 0-3,ptr,BB21
+VCC,U92,1,CLR,74HC161,Y bits 4-7,ptr,BB22
+VCC,U92,16,VCC,74HC161,Y bits 4-7,ptr,BB22
+VCC,U93,1,CLR,74HC161,Y bits 8-11,ptr,BB22
+VCC,U93,16,VCC,74HC161,Y bits 8-11,ptr,BB22
+VCC,U94,1,CLR,74HC161,Y bits 12-15,ptr,BB22
+VCC,U94,16,VCC,74HC161,Y bits 12-15,ptr,BB22
+VCC,U95,1,DIR,74HC245,XL -> data bus,ptr,BB22
+VCC,U95,20,VCC,74HC245,XL -> data bus,ptr,BB22
+VCC,U96,1,DIR,74HC245,XH -> data bus,ptr,BB22
+VCC,U96,20,VCC,74HC245,XH -> data bus,ptr,BB22
+VCC,U97,1,DIR,74HC245,X -> address low,ptr,BB23
+VCC,U97,20,VCC,74HC245,X -> address low,ptr,BB23
+VCC,U98,1,DIR,74HC245,X -> address high,ptr,BB23
+VCC,U98,20,VCC,74HC245,X -> address high,ptr,BB23
+VCC,U99,1,DIR,74HC245,YL -> data bus,ptr,BB23
+VCC,U99,20,VCC,74HC245,YL -> data bus,ptr,BB23
+WM0,U34,1,A,74HC138,register write clocks R0-R3 (second half),regs,BB9
+WM0,U37,4,u0.Y,74HC157,write select b0: OPLO (IR_L) / OPC (IR_H); write select b1: OPLO (IR_L) / OPC (IR_H); write select b2: OPLO (IR_L) / OPC (IR_H),regs,BB10
+WM0,U38,2,u0.A,74HC157,write select b0: pointer modes (PTRL/PTRH); write select b1: pointer modes (PTRL/PTRH); write select b2: pointer modes (PTRL/PTRH),regs,BB10
+WM1,U34,2,B,74HC138,register write clocks R0-R3 (second half),regs,BB9
+WM1,U37,7,u1.Y,74HC157,write select b0: OPLO (IR_L) / OPC (IR_H); write select b1: OPLO (IR_L) / OPC (IR_H); write select b2: OPLO (IR_L) / OPC (IR_H),regs,BB10
+WM1,U38,5,u1.A,74HC157,write select b0: pointer modes (PTRL/PTRH); write select b1: pointer modes (PTRL/PTRH); write select b2: pointer modes (PTRL/PTRH),regs,BB10
+WM2,U34,3,C,74HC138,register write clocks R0-R3 (second half),regs,BB9
+WM2,U37,9,u2.Y,74HC157,write select b0: OPLO (IR_L) / OPC (IR_H); write select b1: OPLO (IR_L) / OPC (IR_H); write select b2: OPLO (IR_L) / OPC (IR_H),regs,BB10
+WM2,U38,11,u2.A,74HC157,write select b0: pointer modes (PTRL/PTRH); write select b1: pointer modes (PTRL/PTRH); write select b2: pointer modes (PTRL/PTRH),regs,BB10
+WP0,U14,14,u1.A,74HC139,COUNT decode (SP- = b2); pointer byte load select (levels),seq,BB3
+WP0,U38,4,u0.Y,74HC157,write select b0: pointer modes (PTRL/PTRH); write select b1: pointer modes (PTRL/PTRH); write select b2: pointer modes (PTRL/PTRH),regs,BB10
+WP1,U14,13,u1.B,74HC139,COUNT decode (SP- = b2); pointer byte load select (levels),seq,BB3
+WP1,U38,7,u1.Y,74HC157,write select b0: pointer modes (PTRL/PTRH); write select b1: pointer modes (PTRL/PTRH); write select b2: pointer modes (PTRL/PTRH),regs,BB10
+WP2,U38,9,u2.Y,74HC157,write select b0: pointer modes (PTRL/PTRH); write select b1: pointer modes (PTRL/PTRH); write select b2: pointer modes (PTRL/PTRH),regs,BB10
+WP2,U4,5,u1.B,74HC00,"DEST b3 pre-inverted, 1 at END_EFF (FETCH0 DEST = IR_H); pointer byte write (DEST=REG, index 4-7); B load enable = DEST=B OR IMM1; B load clock",seq,BB2
+WR0,D13,1,1,LED3_R,LED pipeline 1 (control bits 8-15) bit 4,seq,BB4
+WR0,RN2,6,6,SIP9_10K,"pull-down ADDRF0, ADDRF1...",seq,BB4
+WR0,U18,15,Q4,74HC574,pipeline register 1,seq,BB4
+WR0,U37,1,S,74HC157,write select b0: OPLO (IR_L) / OPC (IR_H); write select b1: OPLO (IR_L) / OPC (IR_H); write select b2: OPLO (IR_L) / OPC (IR_H),regs,BB10
+WR0,U38,3,u0.B,74HC157,write select b0: pointer modes (PTRL/PTRH); write select b1: pointer modes (PTRL/PTRH); write select b2: pointer modes (PTRL/PTRH),regs,BB10
+WR1,D14,1,1,LED3_R,LED pipeline 1 (control bits 8-15) bit 5,seq,BB4
+WR1,RN2,7,7,SIP9_10K,"pull-down ADDRF0, ADDRF1...",seq,BB4
+WR1,U18,14,Q5,74HC574,pipeline register 1,seq,BB4
+WR1,U38,1,S,74HC157,write select b0: pointer modes (PTRL/PTRH); write select b1: pointer modes (PTRL/PTRH); write select b2: pointer modes (PTRL/PTRH),regs,BB10
+WR1,U6,9,u3.A,74HC04,"EX17 = opcode 0x17 (reserved, keeps its HLT row); SEQ: not HALT/WAIT; END_EFF (pre-decode force); WR is OPLO or OPC; D_REG; nFLAG2",seq,BB2
+WR_P,U122,4,u1.Y,74HC04,BUS_MEM; WR_P,mem,BB30
+WR_P,U8,9,u2.A,74HC10,EX17: IR_H b2-b0 = 111; RAM /OE = BUS=MEM AND A15 AND NOT PORT; RAM /WE = write pulse AND A15 AND NOT PORT,seq,BB2
+X0,D105,1,1,LED3_G,LED X bit 0,ptr,BB21
+X0,U87,14,Q0,74HC161,X bits 0-3,ptr,BB21
+X0,U95,2,A0,74HC245,XL -> data bus,ptr,BB22
+X0,U97,2,A0,74HC245,X -> address low,ptr,BB23
+X1,D106,1,1,LED3_G,LED X bit 1,ptr,BB21
+X1,U87,13,Q1,74HC161,X bits 0-3,ptr,BB21
+X1,U95,3,A1,74HC245,XL -> data bus,ptr,BB22
+X1,U97,3,A1,74HC245,X -> address low,ptr,BB23
+X10,D115,1,1,LED3_G,LED X bit 10,ptr,BB21
+X10,U89,12,Q2,74HC161,X bits 8-11,ptr,BB21
+X10,U96,4,A2,74HC245,XH -> data bus,ptr,BB22
+X10,U98,4,A2,74HC245,X -> address high,ptr,BB23
+X11,D116,1,1,LED3_G,LED X bit 11,ptr,BB21
+X11,U89,11,Q3,74HC161,X bits 8-11,ptr,BB21
+X11,U96,5,A3,74HC245,XH -> data bus,ptr,BB22
+X11,U98,5,A3,74HC245,X -> address high,ptr,BB23
+X12,D117,1,1,LED3_G,LED X bit 12,ptr,BB21
+X12,U90,14,Q0,74HC161,X bits 12-15,ptr,BB21
+X12,U96,6,A4,74HC245,XH -> data bus,ptr,BB22
+X12,U98,6,A4,74HC245,X -> address high,ptr,BB23
+X13,D118,1,1,LED3_G,LED X bit 13,ptr,BB21
+X13,U90,13,Q1,74HC161,X bits 12-15,ptr,BB21
+X13,U96,7,A5,74HC245,XH -> data bus,ptr,BB22
+X13,U98,7,A5,74HC245,X -> address high,ptr,BB23
+X14,D119,1,1,LED3_G,LED X bit 14,ptr,BB21
+X14,U90,12,Q2,74HC161,X bits 12-15,ptr,BB21
+X14,U96,8,A6,74HC245,XH -> data bus,ptr,BB22
+X14,U98,8,A6,74HC245,X -> address high,ptr,BB23
+X15,D120,1,1,LED3_G,LED X bit 15,ptr,BB21
+X15,U90,11,Q3,74HC161,X bits 12-15,ptr,BB21
+X15,U96,9,A7,74HC245,XH -> data bus,ptr,BB22
+X15,U98,9,A7,74HC245,X -> address high,ptr,BB23
+X2,D107,1,1,LED3_G,LED X bit 2,ptr,BB21
+X2,U87,12,Q2,74HC161,X bits 0-3,ptr,BB21
+X2,U95,4,A2,74HC245,XL -> data bus,ptr,BB22
+X2,U97,4,A2,74HC245,X -> address low,ptr,BB23
+X3,D108,1,1,LED3_G,LED X bit 3,ptr,BB21
+X3,U87,11,Q3,74HC161,X bits 0-3,ptr,BB21
+X3,U95,5,A3,74HC245,XL -> data bus,ptr,BB22
+X3,U97,5,A3,74HC245,X -> address low,ptr,BB23
+X4,D109,1,1,LED3_G,LED X bit 4,ptr,BB21
+X4,U88,14,Q0,74HC161,X bits 4-7,ptr,BB21
+X4,U95,6,A4,74HC245,XL -> data bus,ptr,BB22
+X4,U97,6,A4,74HC245,X -> address low,ptr,BB23
+X5,D110,1,1,LED3_G,LED X bit 5,ptr,BB21
+X5,U88,13,Q1,74HC161,X bits 4-7,ptr,BB21
+X5,U95,7,A5,74HC245,XL -> data bus,ptr,BB22
+X5,U97,7,A5,74HC245,X -> address low,ptr,BB23
+X6,D111,1,1,LED3_G,LED X bit 6,ptr,BB21
+X6,U88,12,Q2,74HC161,X bits 4-7,ptr,BB21
+X6,U95,8,A6,74HC245,XL -> data bus,ptr,BB22
+X6,U97,8,A6,74HC245,X -> address low,ptr,BB23
+X7,D112,1,1,LED3_G,LED X bit 7,ptr,BB21
+X7,U88,11,Q3,74HC161,X bits 4-7,ptr,BB21
+X7,U95,9,A7,74HC245,XL -> data bus,ptr,BB22
+X7,U97,9,A7,74HC245,X -> address low,ptr,BB23
+X8,D113,1,1,LED3_G,LED X bit 8,ptr,BB21
+X8,U89,14,Q0,74HC161,X bits 8-11,ptr,BB21
+X8,U96,2,A0,74HC245,XH -> data bus,ptr,BB22
+X8,U98,2,A0,74HC245,X -> address high,ptr,BB23
+X9,D114,1,1,LED3_G,LED X bit 9,ptr,BB21
+X9,U89,13,Q1,74HC161,X bits 8-11,ptr,BB21
+X9,U96,3,A1,74HC245,XH -> data bus,ptr,BB22
+X9,U98,3,A1,74HC245,X -> address high,ptr,BB23
+XOR_0,U55,3,u0.C3,74HC153,ALU result select bit 0; ALU result select bit 1,alu,BB14
+XOR_0,U69,6,u1.Y,74HC86,B input invert bit 7; ALU XOR bit 0; ALU XOR bit 1; ALU XOR bit 2,alu,BB17
+XOR_1,U55,13,u1.C3,74HC153,ALU result select bit 0; ALU result select bit 1,alu,BB14
+XOR_1,U69,8,u2.Y,74HC86,B input invert bit 7; ALU XOR bit 0; ALU XOR bit 1; ALU XOR bit 2,alu,BB17
+XOR_2,U56,3,u0.C3,74HC153,ALU result select bit 2; ALU result select bit 3,alu,BB14
+XOR_2,U69,11,u3.Y,74HC86,B input invert bit 7; ALU XOR bit 0; ALU XOR bit 1; ALU XOR bit 2,alu,BB17
+XOR_3,U56,13,u1.C3,74HC153,ALU result select bit 2; ALU result select bit 3,alu,BB14
+XOR_3,U70,3,u0.Y,74HC86,ALU XOR bit 3; ALU XOR bit 4; ALU XOR bit 5; ALU XOR bit 6,alu,BB17
+XOR_4,U57,3,u0.C3,74HC153,ALU result select bit 4; ALU result select bit 5,alu,BB15
+XOR_4,U70,6,u1.Y,74HC86,ALU XOR bit 3; ALU XOR bit 4; ALU XOR bit 5; ALU XOR bit 6,alu,BB17
+XOR_5,U57,13,u1.C3,74HC153,ALU result select bit 4; ALU result select bit 5,alu,BB15
+XOR_5,U70,8,u2.Y,74HC86,ALU XOR bit 3; ALU XOR bit 4; ALU XOR bit 5; ALU XOR bit 6,alu,BB17
+XOR_6,U58,3,u0.C3,74HC153,ALU result select bit 6; ALU result select bit 7,alu,BB15
+XOR_6,U70,11,u3.Y,74HC86,ALU XOR bit 3; ALU XOR bit 4; ALU XOR bit 5; ALU XOR bit 6,alu,BB17
+XOR_7,U58,13,u1.C3,74HC153,ALU result select bit 6; ALU result select bit 7,alu,BB15
+XOR_7,U71,3,u0.Y,74HC86,"ALU XOR bit 7; /C update: FLAG not in {3,4,5,6}; F0X1; PCH constant page (PCHC 1 or 2; 3 is not encoded)",alu,BB17
+X_RCO0,U87,15,RCO,74HC161,X bits 0-3,ptr,BB21
+X_RCO0,U88,10,ENT,74HC161,X bits 4-7,ptr,BB21
+X_RCO1,U88,15,RCO,74HC161,X bits 4-7,ptr,BB21
+X_RCO1,U89,10,ENT,74HC161,X bits 8-11,ptr,BB21
+X_RCO2,U89,15,RCO,74HC161,X bits 8-11,ptr,BB21
+X_RCO2,U90,10,ENT,74HC161,X bits 12-15,ptr,BB21
+Y0,D121,1,1,LED3_R,LED Y bit 0,ptr,BB21
+Y0,U101,2,A0,74HC245,Y -> address low,ptr,BB24
+Y0,U91,14,Q0,74HC161,Y bits 0-3,ptr,BB21
+Y0,U99,2,A0,74HC245,YL -> data bus,ptr,BB23
+Y1,D122,1,1,LED3_R,LED Y bit 1,ptr,BB21
+Y1,U101,3,A1,74HC245,Y -> address low,ptr,BB24
+Y1,U91,13,Q1,74HC161,Y bits 0-3,ptr,BB21
+Y1,U99,3,A1,74HC245,YL -> data bus,ptr,BB23
+Y10,D131,1,1,LED3_R,LED Y bit 10,ptr,BB22
+Y10,U100,4,A2,74HC245,YH -> data bus,ptr,BB23
+Y10,U102,4,A2,74HC245,Y -> address high,ptr,BB24
+Y10,U93,12,Q2,74HC161,Y bits 8-11,ptr,BB22
+Y11,D132,1,1,LED3_R,LED Y bit 11,ptr,BB22
+Y11,U100,5,A3,74HC245,YH -> data bus,ptr,BB23
+Y11,U102,5,A3,74HC245,Y -> address high,ptr,BB24
+Y11,U93,11,Q3,74HC161,Y bits 8-11,ptr,BB22
+Y12,D133,1,1,LED3_R,LED Y bit 12,ptr,BB22
+Y12,U100,6,A4,74HC245,YH -> data bus,ptr,BB23
+Y12,U102,6,A4,74HC245,Y -> address high,ptr,BB24
+Y12,U94,14,Q0,74HC161,Y bits 12-15,ptr,BB22
+Y13,D134,1,1,LED3_R,LED Y bit 13,ptr,BB22
+Y13,U100,7,A5,74HC245,YH -> data bus,ptr,BB23
+Y13,U102,7,A5,74HC245,Y -> address high,ptr,BB24
+Y13,U94,13,Q1,74HC161,Y bits 12-15,ptr,BB22
+Y14,D135,1,1,LED3_R,LED Y bit 14,ptr,BB22
+Y14,U100,8,A6,74HC245,YH -> data bus,ptr,BB23
+Y14,U102,8,A6,74HC245,Y -> address high,ptr,BB24
+Y14,U94,12,Q2,74HC161,Y bits 12-15,ptr,BB22
+Y15,D136,1,1,LED3_R,LED Y bit 15,ptr,BB22
+Y15,U100,9,A7,74HC245,YH -> data bus,ptr,BB23
+Y15,U102,9,A7,74HC245,Y -> address high,ptr,BB24
+Y15,U94,11,Q3,74HC161,Y bits 12-15,ptr,BB22
+Y2,D123,1,1,LED3_R,LED Y bit 2,ptr,BB21
+Y2,U101,4,A2,74HC245,Y -> address low,ptr,BB24
+Y2,U91,12,Q2,74HC161,Y bits 0-3,ptr,BB21
+Y2,U99,4,A2,74HC245,YL -> data bus,ptr,BB23
+Y3,D124,1,1,LED3_R,LED Y bit 3,ptr,BB21
+Y3,U101,5,A3,74HC245,Y -> address low,ptr,BB24
+Y3,U91,11,Q3,74HC161,Y bits 0-3,ptr,BB21
+Y3,U99,5,A3,74HC245,YL -> data bus,ptr,BB23
+Y4,D125,1,1,LED3_R,LED Y bit 4,ptr,BB22
+Y4,U101,6,A4,74HC245,Y -> address low,ptr,BB24
+Y4,U92,14,Q0,74HC161,Y bits 4-7,ptr,BB22
+Y4,U99,6,A4,74HC245,YL -> data bus,ptr,BB23
+Y5,D126,1,1,LED3_R,LED Y bit 5,ptr,BB22
+Y5,U101,7,A5,74HC245,Y -> address low,ptr,BB24
+Y5,U92,13,Q1,74HC161,Y bits 4-7,ptr,BB22
+Y5,U99,7,A5,74HC245,YL -> data bus,ptr,BB23
+Y6,D127,1,1,LED3_R,LED Y bit 6,ptr,BB22
+Y6,U101,8,A6,74HC245,Y -> address low,ptr,BB24
+Y6,U92,12,Q2,74HC161,Y bits 4-7,ptr,BB22
+Y6,U99,8,A6,74HC245,YL -> data bus,ptr,BB23
+Y7,D128,1,1,LED3_R,LED Y bit 7,ptr,BB22
+Y7,U101,9,A7,74HC245,Y -> address low,ptr,BB24
+Y7,U92,11,Q3,74HC161,Y bits 4-7,ptr,BB22
+Y7,U99,9,A7,74HC245,YL -> data bus,ptr,BB23
+Y8,D129,1,1,LED3_R,LED Y bit 8,ptr,BB22
+Y8,U100,2,A0,74HC245,YH -> data bus,ptr,BB23
+Y8,U102,2,A0,74HC245,Y -> address high,ptr,BB24
+Y8,U93,14,Q0,74HC161,Y bits 8-11,ptr,BB22
+Y9,D130,1,1,LED3_R,LED Y bit 9,ptr,BB22
+Y9,U100,3,A1,74HC245,YH -> data bus,ptr,BB23
+Y9,U102,3,A1,74HC245,Y -> address high,ptr,BB24
+Y9,U93,13,Q1,74HC161,Y bits 8-11,ptr,BB22
+Y_RCO0,U91,15,RCO,74HC161,Y bits 0-3,ptr,BB21
+Y_RCO0,U92,10,ENT,74HC161,Y bits 4-7,ptr,BB22
+Y_RCO1,U92,15,RCO,74HC161,Y bits 4-7,ptr,BB22
+Y_RCO1,U93,10,ENT,74HC161,Y bits 8-11,ptr,BB22
+Y_RCO2,U93,15,RCO,74HC161,Y bits 8-11,ptr,BB22
+Y_RCO2,U94,10,ENT,74HC161,Y bits 12-15,ptr,BB22
+ZERO,U76,13,u3.Y,74HC02,nor_2; nor_3; nor_4; result latch == 0,flags,BB18
+ZERO,U81,3,u0.B,74HC157,"Z input (result latch b0 after DEST=F, else ZERO); I input (result latch b3 after DEST=F, else EI = 1, DI = 0)",flags,BB19
+ZN,U3,12,u1.D,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
+ZN,U53,8,u2.Y,74HC08,"ALU AND bit 6; ALU AND bit 7; ZN: FLAG in {5,6,7} (N now, Z next step); carry out (logic ops clear C)",alu,BB14
+ZN,U74,12,u3.A,74HC00,Z flag clock; C update; C flag clock; N flag clock,flags,BB18
+nADDR_IO,R5,1,1,R10K,pull-up nADDR_IO,seq,BB5
+nADDR_IO,U21,16,Q3,74HC574,"pipeline register 4 (pre-decoded ADDR, /DEST3)",seq,BB5
+nADDR_IO,U27,19,OE,74HC245,I/O page address low (IR_L),ir,BB7
+nADDR_IO,U28,19,OE,74HC245,I/O page address high (0xFF),ir,BB7
+nADDR_IO,U77,5,u1.A,74HC02,ALU function = add; PORT (DL-016),flags,BB18
+nADDR_PC,R2,1,1,R10K,pull-down nADDR_PC,seq,BB5
+nADDR_PC,U113,19,OE,74HC245,PC -> address low,pc,BB27
+nADDR_PC,U114,19,OE,74HC245,PC -> address high,pc,BB27
+nADDR_PC,U21,19,Q0,74HC574,"pipeline register 4 (pre-decoded ADDR, /DEST3)",seq,BB5
+nADDR_PTR,R3,1,1,R10K,pull-up nADDR_PTR,seq,BB5
+nADDR_PTR,U21,18,Q1,74HC574,"pipeline register 4 (pre-decoded ADDR, /DEST3)",seq,BB5
+nADDR_PTR,U65,9,u2.A,74HC32,ALU OR bit 7; FLAG b0 OR b1; X -> address bus; Y -> address bus,alu,BB16
+nADDR_PTR,U65,12,u3.A,74HC32,ALU OR bit 7; FLAG b0 OR b1; X -> address bus; Y -> address bus,alu,BB16
+nADDR_SP,R4,1,1,R10K,pull-up nADDR_SP,seq,BB5
+nADDR_SP,U119,19,OE,74HC245,SP -> address low,sp,BB28
+nADDR_SP,U120,19,OE,74HC245,SP -> address high,sp,BB29
+nADDR_SP,U21,17,Q2,74HC574,"pipeline register 4 (pre-decoded ADDR, /DEST3)",seq,BB5
+nA_EN,U16,11,u3.Y,74HC32,END or reset; IR_H load clock; IR_L load clock; A load enable,seq,BB4
+nA_EN,U46,1,u0.A,74HC32,A load clock; ALU OR bit 0; ALU OR bit 1; ALU OR bit 2,regs,BB12
+nBR1,U103,1,u0.A,74HC04,BR1; nPCHC_ANY; PC+ count enable; pointer select (IR_L b0 = 1: Y); PTR+ count enable; nPORT,pc,BB25
+nBR1,U12,13,Y2,74HC138,step-1 decode,seq,BB3
+nBR1,U5,2,u0.A,74HC02,BR1_OK: branch ends after step 1; /END_EFF (DL-017); ROR bit 7 = C AND BUS=ROR; nor_1,seq,BB2
+nBUS_A,U43,19,OE,74HC245,A -> data bus,regs,BB11
+nBUS_A,U9,12,Y3,74HC138,BUS decode 0-7,seq,BB2
+nBUS_ALU,U61,19,OE,74HC245,ALU -> data bus,alu,BB15
+nBUS_ALU,U9,11,Y4,74HC138,BUS decode 0-7,seq,BB2
+nBUS_F,U10,15,Y0,74HC138,BUS decode 8-15,seq,BB3
+nBUS_F,U82,19,OE,74HC245,F -> data bus,flags,BB19
+nBUS_IMM,U26,19,OE,74HC245,IMM -> data bus,ir,BB7
+nBUS_IMM,U9,10,Y5,74HC138,BUS decode 0-7,seq,BB2
+nBUS_MEM,U122,1,u0.A,74HC04,BUS_MEM; WR_P,mem,BB30
+nBUS_MEM,U123,4,G2A,74HC138,port read select (k and k + 8),mem,BB30
+nBUS_MEM,U131,24,OE,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+nBUS_MEM,U9,14,Y1,74HC138,BUS decode 0-7,seq,BB2
+nBUS_PCH,U112,19,OE,74HC245,PCH -> data bus,pc,BB26
+nBUS_PCH,U9,7,Y7,74HC138,BUS decode 0-7,seq,BB2
+nBUS_PCL,U111,19,OE,74HC245,PCL -> data bus,pc,BB26
+nBUS_PCL,U9,9,Y6,74HC138,BUS decode 0-7,seq,BB2
+nBUS_REG,U33,4,G2A,74HC138,register read decode,regs,BB9
+nBUS_REG,U9,13,Y2,74HC138,BUS decode 0-7,seq,BB2
+nBUS_ROR,U10,13,Y2,74HC138,BUS decode 8-15,seq,BB3
+nBUS_ROR,U32,5,u1.B,74HC08,ALU_OP: no-write bit (IR_L b3); SHR/ROR 245 enable; ALU AND bit 0; ALU AND bit 1,regs,BB9
+nBUS_ROR,U5,8,u2.A,74HC02,BR1_OK: branch ends after step 1; /END_EFF (DL-017); ROR bit 7 = C AND BUS=ROR; nor_1,seq,BB2
+nBUS_SHR,U10,14,Y1,74HC138,BUS decode 8-15,seq,BB3
+nBUS_SHR,U32,4,u1.A,74HC08,ALU_OP: no-write bit (IR_L b3); SHR/ROR 245 enable; ALU AND bit 0; ALU AND bit 1,regs,BB9
+nBUS_SWAP,U10,12,Y3,74HC138,BUS decode 8-15,seq,BB3
+nBUS_SWAP,U45,19,OE,74HC245,SWAP (A nibbles) -> data bus,regs,BB11
+nBUS_VEC,U10,11,Y4,74HC138,BUS decode 8-15,seq,BB3
+nBUS_VEC,U29,19,OE,74HC245,"VEC -> data bus (0x08, BRK; NMI 0x10 is phase 2)",ir,BB7
+nCLKD1,U1,2,u0.Y,74HC04,"clock distribution 1 (inverted); clock distribution 2 (inverted); clock distribution 3 (inverted); clock: pipeline register, step counter; clock: PC, Z_LOAD_D, F_LOAD_D, reset sync; clock: X, Y pointers",clock,BB1
+nCLKD1,U1,9,u3.A,74HC04,"clock distribution 1 (inverted); clock distribution 2 (inverted); clock distribution 3 (inverted); clock: pipeline register, step counter; clock: PC, Z_LOAD_D, F_LOAD_D, reset sync; clock: X, Y pointers",clock,BB1
+nCLKD1,U1,11,u4.A,74HC04,"clock distribution 1 (inverted); clock distribution 2 (inverted); clock distribution 3 (inverted); clock: pipeline register, step counter; clock: PC, Z_LOAD_D, F_LOAD_D, reset sync; clock: X, Y pointers",clock,BB1
+nCLKD2,U1,4,u1.Y,74HC04,"clock distribution 1 (inverted); clock distribution 2 (inverted); clock distribution 3 (inverted); clock: pipeline register, step counter; clock: PC, Z_LOAD_D, F_LOAD_D, reset sync; clock: X, Y pointers",clock,BB1
+nCLKD2,U1,13,u5.A,74HC04,"clock distribution 1 (inverted); clock distribution 2 (inverted); clock distribution 3 (inverted); clock: pipeline register, step counter; clock: PC, Z_LOAD_D, F_LOAD_D, reset sync; clock: X, Y pointers",clock,BB1
+nCLKD2,U4,13,u3.B,74HC00,"DEST b3 pre-inverted, 1 at END_EFF (FETCH0 DEST = IR_H); pointer byte write (DEST=REG, index 4-7); B load enable = DEST=B OR IMM1; B load clock",seq,BB2
+nCLKD2,U74,10,u2.B,74HC00,Z flag clock; C update; C flag clock; N flag clock,flags,BB18
+nCLKD2,U75,5,u1.B,74HC00,I update; I flag clock; /L1: step-1 branch taken; SP- count pulse (COUNT = 4),flags,BB18
+nCLKD3,U1,6,u2.Y,74HC04,"clock distribution 1 (inverted); clock distribution 2 (inverted); clock distribution 3 (inverted); clock: pipeline register, step counter; clock: PC, Z_LOAD_D, F_LOAD_D, reset sync; clock: X, Y pointers",clock,BB1
+nCLKD3,U73,2,u0.B,74HC00,result latch clock; nand_5; nand_6; Z update (delayed ZN or delayed DEST=F),flags,BB18
+nCLKD3,U74,2,u0.B,74HC00,Z flag clock; C update; C flag clock; N flag clock,flags,BB18
+nCLKD3,U74,13,u3.B,74HC00,Z flag clock; C update; C flag clock; N flag clock,flags,BB18
+nCLKD3,U75,13,u3.B,74HC00,I update; I flag clock; /L1: step-1 branch taken; SP- count pulse (COUNT = 4),flags,BB18
+nCSET,U71,6,u1.Y,74HC86,"ALU XOR bit 7; /C update: FLAG not in {3,4,5,6}; F0X1; PCH constant page (PCHC 1 or 2; 3 is not encoded)",alu,BB17
+nCSET,U74,4,u1.A,74HC00,Z flag clock; C update; C flag clock; N flag clock,flags,BB18
+nC_PC,U103,5,u2.A,74HC04,BR1; nPCHC_ANY; PC+ count enable; pointer select (IR_L b0 = 1: Y); PTR+ count enable; nPORT,pc,BB25
+nC_PC,U14,5,u0.Y1,74HC139,COUNT decode (SP- = b2); pointer byte load select (levels),seq,BB3
+nC_PTR,U103,11,u4.A,74HC04,BR1; nPCHC_ANY; PC+ count enable; pointer select (IR_L b0 = 1: Y); PTR+ count enable; nPORT,pc,BB25
+nC_PTR,U14,6,u0.Y2,74HC139,COUNT decode (SP- = b2); pointer byte load select (levels),seq,BB3
+nC_SPP,U121,1,u0.A,74HC32,SP+ count pulse (rises at the step edge); SPL load pulse (second half); SPH load pulse (second half); K76,sp,BB29
+nC_SPP,U14,7,u0.Y3,74HC139,COUNT decode (SP- = b2); pointer byte load select (levels),seq,BB3
+nDEST3,R6,1,1,R10K,pull-up nDEST3,seq,BB5
+nDEST3,U13,15,u1.G,74HC139,ADDR pre-decode (/G = END_EFF forces all off); DEST decode 8-11,seq,BB3
+nDEST3,U21,15,Q4,74HC574,"pipeline register 4 (pre-decoded ADDR, /DEST3)",seq,BB5
+nD_A,U11,12,Y3,74HC138,DEST decode 0-7,seq,BB3
+nD_A,U16,12,u3.A,74HC32,END or reset; IR_H load clock; IR_L load clock; A load enable,seq,BB4
+nD_B,U11,10,Y5,74HC138,DEST decode 0-7,seq,BB3
+nD_B,U4,9,u2.A,74HC00,"DEST b3 pre-inverted, 1 at END_EFF (FETCH0 DEST = IR_H); pointer byte write (DEST=REG, index 4-7); B load enable = DEST=B OR IMM1; B load clock",seq,BB2
+nD_F,U13,12,u1.Y0,74HC139,ADDR pre-decode (/G = END_EFF forces all off); DEST decode 8-11,seq,BB3
+nD_F,U72,13,u3.B,74HC00,"/ZN; nF11; /I update: FLAG not in {1,2}; result latch load: ZN or DEST=F",flags,BB18
+nD_F,U84,2,u0.D,74HC74,F_LOAD_D (active low): flags load from the result latch after DEST=F; Z flag,flags,BB20
+nD_IRH,U11,14,Y1,74HC138,DEST decode 0-7,seq,BB3
+nD_IRH,U16,4,u1.A,74HC32,END or reset; IR_H load clock; IR_L load clock; A load enable,seq,BB4
+nD_IRL,U11,13,Y2,74HC138,DEST decode 0-7,seq,BB3
+nD_IRL,U16,9,u2.A,74HC32,END or reset; IR_H load clock; IR_L load clock; A load enable,seq,BB4
+nD_MEMW,U129,4,u1.A,74HC32,k >= 0x20; write pulse (second half); ports 0x00-0x07; ports 0x08-0x0F,mem,BB31
+nD_MEMW,U13,9,u1.Y3,74HC139,ADDR pre-decode (/G = END_EFF forces all off); DEST decode 8-11,seq,BB3
+nD_PCH,U104,4,u1.A,74HC08,PCL /LOAD; PCH /LOAD,pc,BB25
+nD_PCH,U11,7,Y7,74HC138,DEST decode 0-7,seq,BB3
+nD_PCL,U104,1,u0.A,74HC08,PCL /LOAD; PCH /LOAD,pc,BB25
+nD_PCL,U11,9,Y6,74HC138,DEST decode 0-7,seq,BB3
+nD_REG,U11,11,Y4,74HC138,DEST decode 0-7,seq,BB3
+nD_REG,U34,4,G2A,74HC138,register write clocks R0-R3 (second half),regs,BB9
+nD_REG,U6,11,u4.A,74HC04,"EX17 = opcode 0x17 (reserved, keeps its HLT row); SEQ: not HALT/WAIT; END_EFF (pre-decode force); WR is OPLO or OPC; D_REG; nFLAG2",seq,BB2
+nD_SPH,U121,9,u2.A,74HC32,SP+ count pulse (rises at the step edge); SPL load pulse (second half); SPH load pulse (second half); K76,sp,BB29
+nD_SPH,U13,10,u1.Y2,74HC139,ADDR pre-decode (/G = END_EFF forces all off); DEST decode 8-11,seq,BB3
+nD_SPL,U121,4,u1.A,74HC32,SP+ count pulse (rises at the step edge); SPL load pulse (second half); SPH load pulse (second half); K76,sp,BB29
+nD_SPL,U13,11,u1.Y1,74HC139,ADDR pre-decode (/G = END_EFF forces all off); DEST decode 8-11,seq,BB3
+nEND_EFF,U15,9,LOAD,74HC161,step counter (next step),seq,BB4
+nEND_EFF,U2,10,u2.B,74HC08,clock distribution 1 (true); clock distribution 2 (true); ADDR pre-decode: PC on at END_EFF (FETCH0); SEQ = END,clock,BB1
+nEND_EFF,U4,2,u0.B,74HC00,"DEST b3 pre-inverted, 1 at END_EFF (FETCH0 DEST = IR_H); pointer byte write (DEST=REG, index 4-7); B load enable = DEST=B OR IMM1; B load clock",seq,BB2
+nEND_EFF,U5,4,u1.Y,74HC02,BR1_OK: branch ends after step 1; /END_EFF (DL-017); ROR bit 7 = C AND BUS=ROR; nor_1,seq,BB2
+nEND_EFF,U6,5,u2.A,74HC04,"EX17 = opcode 0x17 (reserved, keeps its HLT row); SEQ: not HALT/WAIT; END_EFF (pre-decode force); WR is OPLO or OPC; D_REG; nFLAG2",seq,BB2
+nEND_EFF,U7,2,u0.B,74HC08,next step address bit 0; next step address bit 1; next step address bit 2; next step address bit 3,seq,BB2
+nEND_EFF,U7,5,u1.B,74HC08,next step address bit 0; next step address bit 1; next step address bit 2; next step address bit 3,seq,BB2
+nEND_EFF,U7,10,u2.B,74HC08,next step address bit 0; next step address bit 1; next step address bit 2; next step address bit 3,seq,BB2
+nEND_EFF,U7,13,u3.B,74HC08,next step address bit 0; next step address bit 1; next step address bit 2; next step address bit 3,seq,BB2
+nEX17,U6,1,u0.A,74HC04,"EX17 = opcode 0x17 (reserved, keeps its HLT row); SEQ: not HALT/WAIT; END_EFF (pre-decode force); WR is OPLO or OPC; D_REG; nFLAG2",seq,BB2
+nEX17,U8,12,u0.Y,74HC10,EX17: IR_H b2-b0 = 111; RAM /OE = BUS=MEM AND A15 AND NOT PORT; RAM /WE = write pulse AND A15 AND NOT PORT,seq,BB2
+nF11,U71,5,u1.B,74HC86,"ALU XOR bit 7; /C update: FLAG not in {3,4,5,6}; F0X1; PCH constant page (PCHC 1 or 2; 3 is not encoded)",alu,BB17
+nF11,U72,6,u1.Y,74HC00,"/ZN; nF11; /I update: FLAG not in {1,2}; result latch load: ZN or DEST=F",flags,BB18
+nFC,U5,9,u2.B,74HC02,BR1_OK: branch ends after step 1; /END_EFF (DL-017); ROR bit 7 = C AND BUS=ROR; nor_1,seq,BB2
+nFC,U80,15,D4,74HC151,branch condition select,flags,BB19
+nFC,U85,6,u0.nQ,74HC74,C flag; N flag,flags,BB20
+nFLAG2,U6,12,u5.Y,74HC04,"EX17 = opcode 0x17 (reserved, keeps its HLT row); SEQ: not HALT/WAIT; END_EFF (pre-decode force); WR is OPLO or OPC; D_REG; nFLAG2",seq,BB2
+nFLAG2,U72,9,u2.A,74HC00,"/ZN; nF11; /I update: FLAG not in {1,2}; result latch load: ZN or DEST=F",flags,BB18
+nFLD,U73,13,u3.B,74HC00,result latch clock; nand_5; nand_6; Z update (delayed ZN or delayed DEST=F),flags,BB18
+nFLD,U74,5,u1.B,74HC00,Z flag clock; C update; C flag clock; N flag clock,flags,BB18
+nFLD,U75,2,u0.B,74HC00,I update; I flag clock; /L1: step-1 branch taken; SP- count pulse (COUNT = 4),flags,BB18
+nFLD,U78,3,u0.B,74HC139,"N load after DEST=F: /CLR (b2 = 0), /PRE (b2 = 1)",flags,BB19
+nFLD,U79,9,C,74HC151,C source select,flags,BB19
+nFLD,U81,1,S,74HC157,"Z input (result latch b0 after DEST=F, else ZERO); I input (result latch b3 after DEST=F, else EI = 1, DI = 0)",flags,BB19
+nFLD,U84,5,u0.Q,74HC74,F_LOAD_D (active low): flags load from the result latch after DEST=F; Z flag,flags,BB20
+nFN,U80,13,D6,74HC151,branch condition select,flags,BB19
+nFN,U85,8,u1.nQ,74HC74,C flag; N flag,flags,BB20
+nFZ,U80,2,D2,74HC151,branch condition select,flags,BB19
+nFZ,U84,8,u1.nQ,74HC74,F_LOAD_D (active low): flags load from the result latch after DEST=F; Z flag,flags,BB20
+nIMM1,U12,10,Y5,74HC138,step-1 decode,seq,BB3
+nIMM1,U4,10,u2.B,74HC00,"DEST b3 pre-inverted, 1 at END_EFF (FETCH0 DEST = IR_H); pointer byte write (DEST=REG, index 4-7); B load enable = DEST=B OR IMM1; B load clock",seq,BB2
+nIMM1,U54,7,G,74HC151,"step-1 invert lookup (SUB, SBC, CMP #imm)",alu,BB14
+nIRL0,U103,8,u3.Y,74HC04,BR1; nPCHC_ANY; PC+ count enable; pointer select (IR_L b0 = 1: Y); PTR+ count enable; nPORT,pc,BB25
+nIRL0,U65,13,u3.B,74HC32,ALU OR bit 7; FLAG b0 OR b1; X -> address bus; Y -> address bus,alu,BB16
+nIRL0,U87,10,ENT,74HC161,X bits 0-3,ptr,BB21
+nISET,U72,8,u2.Y,74HC00,"/ZN; nF11; /I update: FLAG not in {1,2}; result latch load: ZN or DEST=F",flags,BB18
+nISET,U75,1,u0.A,74HC00,I update; I flag clock; /L1: step-1 branch taken; SP- count pulse (COUNT = 4),flags,BB18
+nL1,U104,2,u0.B,74HC08,PCL /LOAD; PCH /LOAD,pc,BB25
+nL1,U75,8,u2.Y,74HC00,I update; I flag clock; /L1: step-1 branch taken; SP- count pulse (COUNT = 4),flags,BB18
+nLD_PCH,U104,6,u1.Y,74HC08,PCL /LOAD; PCH /LOAD,pc,BB25
+nLD_PCH,U109,9,LOAD,74HC161,PC bits 8-11,pc,BB26
+nLD_PCH,U110,9,LOAD,74HC161,PC bits 12-15,pc,BB26
+nLD_PCL,U104,3,u0.Y,74HC08,PCL /LOAD; PCH /LOAD,pc,BB25
+nLD_PCL,U107,9,LOAD,74HC161,PC bits 0-3,pc,BB25
+nLD_PCL,U108,9,LOAD,74HC161,PC bits 4-7,pc,BB26
+nLD_SPH,U117,11,LOAD,74HC193,SP bits 8-11,sp,BB28
+nLD_SPH,U118,11,LOAD,74HC193,SP bits 12-15,sp,BB28
+nLD_SPH,U121,8,u2.Y,74HC32,SP+ count pulse (rises at the step edge); SPL load pulse (second half); SPH load pulse (second half); K76,sp,BB29
+nLD_SPL,U115,11,LOAD,74HC193,SP bits 0-3,sp,BB28
+nLD_SPL,U116,11,LOAD,74HC193,SP bits 4-7,sp,BB28
+nLD_SPL,U121,6,u1.Y,74HC32,SP+ count pulse (rises at the step edge); SPL load pulse (second half); SPH load pulse (second half); K76,sp,BB29
+nLD_XH,U14,11,u1.Y1,74HC139,COUNT decode (SP- = b2); pointer byte load select (levels),seq,BB3
+nLD_XH,U89,9,LOAD,74HC161,X bits 8-11,ptr,BB21
+nLD_XH,U90,9,LOAD,74HC161,X bits 12-15,ptr,BB21
+nLD_XL,U14,12,u1.Y0,74HC139,COUNT decode (SP- = b2); pointer byte load select (levels),seq,BB3
+nLD_XL,U87,9,LOAD,74HC161,X bits 0-3,ptr,BB21
+nLD_XL,U88,9,LOAD,74HC161,X bits 4-7,ptr,BB21
+nLD_YH,U14,9,u1.Y3,74HC139,COUNT decode (SP- = b2); pointer byte load select (levels),seq,BB3
+nLD_YH,U93,9,LOAD,74HC161,Y bits 8-11,ptr,BB22
+nLD_YH,U94,9,LOAD,74HC161,Y bits 12-15,ptr,BB22
+nLD_YL,U14,10,u1.Y2,74HC139,COUNT decode (SP- = b2); pointer byte load select (levels),seq,BB3
+nLD_YL,U91,9,LOAD,74HC161,Y bits 0-3,ptr,BB21
+nLD_YL,U92,9,LOAD,74HC161,Y bits 4-7,ptr,BB22
+nN_CLR,U78,4,u0.Y0,74HC139,"N load after DEST=F: /CLR (b2 = 0), /PRE (b2 = 1)",flags,BB19
+nN_CLR,U85,13,u1.CLR,74HC74,C flag; N flag,flags,BB20
+nN_PRE,U78,5,u0.Y1,74HC139,"N load after DEST=F: /CLR (b2 = 0), /PRE (b2 = 1)",flags,BB19
+nN_PRE,U85,10,u1.PRE,74HC74,C flag; N flag,flags,BB20
+nPCHC_ANY,U103,4,u1.Y,74HC04,BR1; nPCHC_ANY; PC+ count enable; pointer select (IR_L b0 = 1: Y); PTR+ count enable; nPORT,pc,BB25
+nPCHC_ANY,U104,5,u1.B,74HC08,PCL /LOAD; PCH /LOAD,pc,BB25
+nPORT,U103,12,u5.Y,74HC04,BR1; nPCHC_ANY; PC+ count enable; pointer select (IR_L b0 = 1: Y); PTR+ count enable; nPORT,pc,BB25
+nPORT,U129,12,u3.A,74HC32,k >= 0x20; write pulse (second half); ports 0x00-0x07; ports 0x08-0x0F,mem,BB31
+nPORT,U8,4,u1.B,74HC10,EX17: IR_H b2-b0 = 111; RAM /OE = BUS=MEM AND A15 AND NOT PORT; RAM /WE = write pulse AND A15 AND NOT PORT,seq,BB2
+nPORT,U8,10,u2.B,74HC10,EX17: IR_H b2-b0 = 111; RAM /OE = BUS=MEM AND A15 AND NOT PORT; RAM /WE = write pulse AND A15 AND NOT PORT,seq,BB2
+nPR0,U123,15,Y0,74HC138,port read select (k and k + 8),mem,BB30
+nPR1,U123,14,Y1,74HC138,port read select (k and k + 8),mem,BB30
+nPR2,U123,13,Y2,74HC138,port read select (k and k + 8),mem,BB30
+nPR3,U123,12,Y3,74HC138,port read select (k and k + 8),mem,BB30
+nPR4,U123,11,Y4,74HC138,port read select (k and k + 8),mem,BB30
+nPR5,U123,10,Y5,74HC138,port read select (k and k + 8),mem,BB30
+nPR6,U123,9,Y6,74HC138,port read select (k and k + 8),mem,BB30
+nPR7,U123,7,Y7,74HC138,port read select (k and k + 8),mem,BB30
+nPTRW,U14,15,u1.G,74HC139,COUNT decode (SP- = b2); pointer byte load select (levels),seq,BB3
+nPTRW,U4,6,u1.Y,74HC00,"DEST b3 pre-inverted, 1 at END_EFF (FETCH0 DEST = IR_H); pointer byte write (DEST=REG, index 4-7); B load enable = DEST=B OR IMM1; B load clock",seq,BB2
+nPW0,U124,15,Y0,74HC138,port write strobe 0-7,mem,BB30
+nPW1,U124,14,Y1,74HC138,port write strobe 0-7,mem,BB30
+nPW10,U125,13,Y2,74HC138,port write strobe 8-15,mem,BB30
+nPW11,U125,12,Y3,74HC138,port write strobe 8-15,mem,BB30
+nPW12,U125,11,Y4,74HC138,port write strobe 8-15,mem,BB30
+nPW13,U125,10,Y5,74HC138,port write strobe 8-15,mem,BB30
+nPW14,U125,9,Y6,74HC138,port write strobe 8-15,mem,BB30
+nPW15,U125,7,Y7,74HC138,port write strobe 8-15,mem,BB30
+nPW2,U124,13,Y2,74HC138,port write strobe 0-7,mem,BB30
+nPW3,U124,12,Y3,74HC138,port write strobe 0-7,mem,BB30
+nPW4,U124,11,Y4,74HC138,port write strobe 0-7,mem,BB30
+nPW5,U124,10,Y5,74HC138,port write strobe 0-7,mem,BB30
+nPW6,U124,9,Y6,74HC138,port write strobe 0-7,mem,BB30
+nPW7,U124,7,Y7,74HC138,port write strobe 0-7,mem,BB30
+nPW8,U125,15,Y0,74HC138,port write strobe 8-15,mem,BB30
+nPW9,U125,14,Y1,74HC138,port write strobe 8-15,mem,BB30
+nP_HI,U125,5,G2B,74HC138,port write strobe 8-15,mem,BB30
+nP_HI,U129,11,u3.Y,74HC32,k >= 0x20; write pulse (second half); ports 0x00-0x07; ports 0x08-0x0F,mem,BB31
+nP_LO,U124,5,G2B,74HC138,port write strobe 0-7,mem,BB30
+nP_LO,U129,8,u2.Y,74HC32,k >= 0x20; write pulse (second half); ports 0x00-0x07; ports 0x08-0x0F,mem,BB31
+nRAM_OE,U130,22,OE,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+nRAM_OE,U8,6,u1.Y,74HC10,EX17: IR_H b2-b0 = 111; RAM /OE = BUS=MEM AND A15 AND NOT PORT; RAM /WE = write pulse AND A15 AND NOT PORT,seq,BB2
+nRAM_WE,U130,27,WE,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
+nRAM_WE,U8,8,u2.Y,74HC10,EX17: IR_H b2-b0 = 111; RAM /OE = BUS=MEM AND A15 AND NOT PORT; RAM /WE = write pulse AND A15 AND NOT PORT,seq,BB2
+nRD_R0,U33,15,Y0,74HC138,register read decode,regs,BB9
+nRD_R0,U39,19,OE,74HC245,R0 -> data bus,regs,BB10
+nRD_R1,U33,14,Y1,74HC138,register read decode,regs,BB9
+nRD_R1,U40,19,OE,74HC245,R1 -> data bus,regs,BB10
+nRD_R2,U33,13,Y2,74HC138,register read decode,regs,BB9
+nRD_R2,U41,19,OE,74HC245,R2 -> data bus,regs,BB10
+nRD_R3,U33,12,Y3,74HC138,register read decode,regs,BB9
+nRD_R3,U42,19,OE,74HC245,R3 -> data bus,regs,BB11
+nRD_XH,U33,10,Y5,74HC138,register read decode,regs,BB9
+nRD_XH,U96,19,OE,74HC245,XH -> data bus,ptr,BB22
+nRD_XL,U33,11,Y4,74HC138,register read decode,regs,BB9
+nRD_XL,U95,19,OE,74HC245,XL -> data bus,ptr,BB22
+nRD_YH,U100,19,OE,74HC245,YH -> data bus,ptr,BB23
+nRD_YH,U33,7,Y7,74HC138,register read decode,regs,BB9
+nRD_YL,U33,9,Y6,74HC138,register read decode,regs,BB9
+nRD_YL,U99,19,OE,74HC245,YL -> data bus,ptr,BB23
+nRESET,U107,1,CLR,74HC161,PC bits 0-3,pc,BB25
+nRESET,U108,1,CLR,74HC161,PC bits 4-7,pc,BB26
+nRESET,U109,1,CLR,74HC161,PC bits 8-11,pc,BB26
+nRESET,U110,1,CLR,74HC161,PC bits 12-15,pc,BB26
+nRESET,U3,6,u0.nQ,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
+nRESET,U86,1,u0.CLR,74HC74,I flag (cleared by reset),flags,BB20
+nSEQ1,U15,7,ENP,74HC161,step counter (next step),seq,BB4
+nSEQ1,U15,10,ENT,74HC161,step counter (next step),seq,BB4
+nSEQ1,U2,13,u3.B,74HC08,clock distribution 1 (true); clock distribution 2 (true); ADDR pre-decode: PC on at END_EFF (FETCH0); SEQ = END,clock,BB1
+nSEQ1,U6,4,u1.Y,74HC04,"EX17 = opcode 0x17 (reserved, keeps its HLT row); SEQ: not HALT/WAIT; END_EFF (pre-decode force); WR is OPLO or OPC; D_REG; nFLAG2",seq,BB2
+nSHIFT_OE,U32,6,u1.Y,74HC08,ALU_OP: no-write bit (IR_L b3); SHR/ROR 245 enable; ALU AND bit 0; ALU AND bit 1,regs,BB9
+nSHIFT_OE,U44,19,OE,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
+nWR1,U34,6,G1,74HC138,register write clocks R0-R3 (second half),regs,BB9
+nWR1,U6,8,u3.Y,74HC04,"EX17 = opcode 0x17 (reserved, keeps its HLT row); SEQ: not HALT/WAIT; END_EFF (pre-decode force); WR is OPLO or OPC; D_REG; nFLAG2",seq,BB2
+nWR_PULSE,U122,3,u1.A,74HC04,BUS_MEM; WR_P,mem,BB30
+nWR_PULSE,U124,4,G2A,74HC138,port write strobe 0-7,mem,BB30
+nWR_PULSE,U125,4,G2A,74HC138,port write strobe 8-15,mem,BB30
+nWR_PULSE,U129,6,u1.Y,74HC32,k >= 0x20; write pulse (second half); ports 0x00-0x07; ports 0x08-0x0F,mem,BB31
+nXA_OE,U65,8,u2.Y,74HC32,ALU OR bit 7; FLAG b0 OR b1; X -> address bus; Y -> address bus,alu,BB16
+nXA_OE,U97,19,OE,74HC245,X -> address low,ptr,BB23
+nXA_OE,U98,19,OE,74HC245,X -> address high,ptr,BB23
+nYA_OE,U101,19,OE,74HC245,Y -> address low,ptr,BB24
+nYA_OE,U102,19,OE,74HC245,Y -> address high,ptr,BB24
+nYA_OE,U65,11,u3.Y,74HC32,ALU OR bit 7; FLAG b0 OR b1; X -> address bus; Y -> address bus,alu,BB16
+nZLD,U3,8,u1.nQ,74HC74,reset synchronizer; Z_LOAD_D: Z loads from the result latch in the step after ZN,clock,BB1
+nZLD,U73,12,u3.A,74HC00,result latch clock; nand_5; nand_6; Z update (delayed ZN or delayed DEST=F),flags,BB18
+nZN,U72,3,u0.Y,74HC00,"/ZN; nF11; /I update: FLAG not in {1,2}; result latch load: ZN or DEST=F",flags,BB18
+nZN,U72,12,u3.A,74HC00,"/ZN; nF11; /I update: FLAG not in {1,2}; result latch load: ZN or DEST=F",flags,BB18
+nand_5,U73,6,u1.Y,74HC00,result latch clock; nand_5; nand_6; Z update (delayed ZN or delayed DEST=F),flags,BB18
+nand_5,U76,11,u3.A,74HC02,nor_2; nor_3; nor_4; result latch == 0,flags,BB18
+nand_6,U73,8,u2.Y,74HC00,result latch clock; nand_5; nand_6; Z update (delayed ZN or delayed DEST=F),flags,BB18
+nand_6,U76,12,u3.B,74HC02,nor_2; nor_3; nor_4; result latch == 0,flags,BB18
+nor_1,U5,13,u3.Y,74HC02,BR1_OK: branch ends after step 1; /END_EFF (DL-017); ROR bit 7 = C AND BUS=ROR; nor_1,seq,BB2
+nor_1,U73,4,u1.A,74HC00,result latch clock; nand_5; nand_6; Z update (delayed ZN or delayed DEST=F),flags,BB18
+nor_2,U73,5,u1.B,74HC00,result latch clock; nand_5; nand_6; Z update (delayed ZN or delayed DEST=F),flags,BB18
+nor_2,U76,1,u0.Y,74HC02,nor_2; nor_3; nor_4; result latch == 0,flags,BB18
+nor_3,U73,9,u2.A,74HC00,result latch clock; nand_5; nand_6; Z update (delayed ZN or delayed DEST=F),flags,BB18
+nor_3,U76,4,u1.Y,74HC02,nor_2; nor_3; nor_4; result latch == 0,flags,BB18
+nor_4,U73,10,u2.B,74HC00,result latch clock; nand_5; nand_6; Z update (delayed ZN or delayed DEST=F),flags,BB18
+nor_4,U76,10,u2.Y,74HC02,nor_2; nor_3; nor_4; result latch == 0,flags,BB18
