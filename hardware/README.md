@@ -1,9 +1,9 @@
 # Hardware netlists (first machine, exhibition 1)
 
 Status: CPU board revision 2 (DL-018), the clock module and control panel with the CPU board reset change (DL-019)
-the I/O board with the SOUND b1 tone on/off bit (DL-020, DL-032) and the inter-board connectors (DL-021) **accepted
-by the owner 2026-12-07**; everything else **PROPOSED** (the CPU board's DL-028 jumper details, the reserved nIRQ /
-nNMI pin names, video card DL-022, power distribution DL-023), not reviewed by the owner. None built. Netlisted:
+the I/O board with the SOUND b1 tone on/off bit (DL-020, DL-032), the inter-board connectors (DL-021) and the video
+card (DL-022) **accepted by the owner 2026-12-07**; everything else **PROPOSED** (the CPU board's DL-028 jumper
+details, the reserved nIRQ / nNMI pin names, power distribution DL-023), not reviewed by the owner. None built. Netlisted:
 the CPU board, the clock module, the I/O board, the video card, the connectors between them and the power
 distribution.
 
