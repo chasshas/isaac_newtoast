@@ -1435,6 +1435,39 @@ The open item of 2026-12-06 found that doom8v3 was written against its own ASSUM
 
 ---
 
+## DL-030 — 2026-12-07 — Exhibition 1 has no schedule: the parts order waits for the school budget
+
+**Status:** facts from the owner (2026-12-07). Nothing is proposed or decided by this entry.
+
+**Components:** first machine (alias TBD) as a whole: parts and schedule only, no design or interface change
+
+### Context
+DL-027 recorded that the 12-01 order was never placed and left the new order, build and exhibition dates "not set". This entry records why no dates can be set yet.
+
+### Recorded (owner, 2026-12-07)
+
+| Item | State |
+|---|---|
+| Plan | **There is no plan:** no order date, no build days, no exhibition date |
+| What the order waits for | The budget from the school. The parts order cannot be placed before the school gives it |
+| When the budget comes | **Not known** (owner). Nothing else about the schedule is known |
+| Budget amount | Not changed by this entry (500,000 KRW, owner pays any excess: DL-008) |
+
+### Rationale
+- Owner's statement, 2026-12-07. No date, deadline or estimate is assumed in the repo until the owner gives one.
+
+### Rejected alternatives
+- None: nothing was decided.
+
+### Consequences / follow-ups
+- **Order sequence once the budget arrives:** read DeviceMart prices and stock again (the recorded prices date from 2026-12-01; the PROPOSED combined order of DL-027 is only 2,844 KRW under budget at those prices, so a small price rise can take it over), then place the order. Build days, the labour plan (hand-over §5) and the exhibition date follow from the order date, not before.
+- **Owner decisions that do not wait for the budget** (from DL-027): one combined order or two; whether the 74HC245 x10 decided on 2026-12-03 was bought; whether the spare SST39SF010A x3 (private purchase) was bought.
+- **Work that needs no parts continues:** the owner reviews of DL-018 to DL-029 and software. DL-027 already allows decisions accepted under the old deadline to be reopened; nothing is reopened here.
+- **Outside the repo** (owner): the Korean working copy of the hand-over.
+- Updated: decision log, hand-over, README, `docs/ORDER.md`. Registry unchanged (no component changes).
+
+---
+
 ## Open items (not yet decided)
 
 - **Games vs the exhibition-1 hardware (found 2026-12-06, owner decision needed).** `games/doom8` and `games/doom8v3` were written against their own ASSUMED device models (`run_doom8.py`, `dev_v3.py`), not against the DL-007 / DL-013 / DL-020 / DL-022 contract and netlists. DL-013 lists the first two rows below; the others were not recorded before. Nothing was changed. **`games/doom8v3` is ported by DL-029 (2026-12-06);** the rows below still apply to `games/doom8` (its rows with "(doom8v3)" do not), and the TONE row to every program: still open for doom8, together with which games are shown.

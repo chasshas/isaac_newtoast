@@ -5,6 +5,9 @@
 > PROPOSED: place the 12-01 list and the 12-06 top-up as one DeviceMart order: 451,960 KRW excl. VAT, **497,156 KRW
 > incl. VAT** at the recorded prices (2,844 KRW under budget), no delivery fee above 66,000 KRW. Read prices and stock
 > again before ordering (the 12-01 prices date from 2026-12-01).
+>
+> **DL-030 (owner 2026-12-07):** the order cannot be placed before the school gives the budget, and when that
+> happens is not known. No order, build or exhibition date exists until then.
 
 Source of truth for quantities is the order list `order-2026-12-01.csv` (this folder), a snapshot of the sheet tab
 "12-01 revised order" (revision 23 of the owner's order spreadsheet, prices checked on DeviceMart 2026-12-01).
