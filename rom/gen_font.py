@@ -57,5 +57,5 @@ if __name__ == "__main__":
         ok = OUT.exists() and OUT.read_text(encoding="utf-8") == text()
         print(f"{OUT.relative_to(HERE.parent)}: {'up to date' if ok else 'OUT OF DATE (run python3 rom/gen_font.py)'}")
         sys.exit(0 if ok else 1)
-    OUT.write_text(text(), encoding="utf-8")
+    OUT.write_text(text(), encoding="utf-8", newline="\n")
     print(f"wrote {OUT.relative_to(HERE.parent)} ({len(font_bytes())} bytes of glyphs)")

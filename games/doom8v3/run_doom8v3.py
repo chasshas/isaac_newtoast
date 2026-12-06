@@ -25,6 +25,7 @@ import isaac_newtoast as d  # noqa: E402
 import gen_v3  # noqa: E402
 import glyphs_v3  # noqa: E402
 import dev_v3  # noqa: E402
+from tools.fontpath import dejavu  # noqa: E402
 
 ARGV = sys.argv[1:]
 opt = lambda n, default=None: (ARGV[ARGV.index(n) + 1] if n in ARGV and ARGV.index(n) + 1 < len(ARGV) else default)
@@ -376,7 +377,7 @@ def render_snap(i, scale=2):
     return im.resize((512 * scale, 152 * scale), Image.NEAREST) if scale != 1 else im
 
 
-F = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+F = dejavu("DejaVuSansMono.ttf")
 f12, f15 = ImageFont.truetype(F, 12), ImageFont.truetype(F, 15)
 NAMES = {JOY_FWD: "FWD", JOY_BACK: "BACK", JOY_L: "LEFT", JOY_R: "RIGHT", JOY_FIRE: "FIRE", JOY_USE: "STRAFE/USE", JOY_SW: "SWITCH"}
 

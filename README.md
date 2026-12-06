@@ -85,6 +85,11 @@ python3 tools/romprog/romprog.py plan # which image goes into which chip, with C
 Run it before pushing any change to the ISA, microcode, assembler, compiler or library. If the microcode changes,
 the ROM images in `build/` must be regenerated (`python3 microcode.py`) and committed together with the change.
 
+The `doom8` and `doom8v3` stages and `tools/screenshot.py` need the DejaVu Sans Mono font (`DejaVuSansMono.ttf`,
+`DejaVuSansMono-Bold.ttf`). `tools/fontpath.py` looks in the usual font folders of Linux, macOS and Windows; set
+`DEJAVU_DIR` to use another folder, for example matplotlib's `mpl-data/fonts/ttf`. doom8v3 draws its glyph tiles from
+the bold font, so after a run on a new machine check that `git diff games/doom8v3/` is empty.
+
 ## Documents and naming
 
 - **Decision log** (`claude/decision-log.md`): one entry per significant decision (date, components, decision,

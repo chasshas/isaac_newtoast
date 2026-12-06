@@ -55,9 +55,9 @@ print(f"encodings={enc}/65536")
 PY
 cat "$OUT/counts.txt"
 
-# keep the result files in the repo copies used by the docs
-cp "$OUT/run_sample.txt" tests/sample_loop.result.txt 2>/dev/null
-cp "$OUT/rules_check.txt" tests/rules_check.result.txt 2>/dev/null
+# keep the result files in the repo copies used by the docs (LF endings, also when Python ran on Windows)
+tr -d '\r' 2>/dev/null < "$OUT/run_sample.txt" > tests/sample_loop.result.txt
+tr -d '\r' 2>/dev/null < "$OUT/rules_check.txt" > tests/rules_check.result.txt
 
 rm -rf __pycache__ tests/__pycache__ compiler/__pycache__ hardware/__pycache__
 echo "results: $OUT  failing_stages=$FAIL"
