@@ -72,5 +72,5 @@ out += ["", "top triples:"]
 for p, n in triples.most_common(20):
     out.append(f"  {100 * n / total_i:5.1f}%  {' -> '.join(p)}")
 txt = "\n".join(out)
-(ROOT / "build/profile_mix.txt").write_text(txt + "\n")
+(ROOT / "build/profile_mix.txt").write_text(txt + "\n", newline="\n")
 print(txt)

@@ -708,7 +708,7 @@ def main():
     out.mkdir(exist_ok=True)
     names = [f for f, _, _ in FIELDS]
     with open(out / "microcode_table.csv", "w", newline="") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["opcode", "mnemonic", "step"] + names + ["word_hex"])
         for op in range(256):
             seq = program(op)
@@ -718,7 +718,7 @@ def main():
         for i, st in enumerate(INT_ENTRY):
             w.writerow(["INT", "ENTRY", i] + [st.get(n, "") for n in names] + [f"{encode(st):08X}"])
     with open(out / "flags_table.csv", "w", newline="") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")
         w.writerow(["opcode", "mnemonic", "Z", "N", "C", "I", "note"])
         for op in sorted(isa_ops):
             fl = [st.get("FLAG", "NONE") for st in program(op)]

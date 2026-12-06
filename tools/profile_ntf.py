@@ -123,7 +123,7 @@ def main():
     text = "\n".join(out)
     print(text)
     Path(ROOT / "build").mkdir(exist_ok=True)
-    (ROOT / "build" / "profile_ntf.txt").write_text(text + "\n")
+    (ROOT / "build" / "profile_ntf.txt").write_text(text + "\n", newline="\n")
 
 
 if __name__ == "__main__":
