@@ -833,7 +833,7 @@ The next-step logic is not designed yet; the 239 ns row allows it one gate level
 
 ## DL-018 — 2026-12-05 — CPU board netlist (exhibition 1), simulated against the microcode model; revision 2 fits the 12-01 order
 
-**Status: PROPOSED** (owner review pending).
+**Status: accepted by the owner 2026-12-07** (revision 2 as recorded here; see "Owner review 2026-12-07" at the end of this entry). Later CPU board changes have their own status: reset through the synchronizer's /PRE (DL-019, PROPOSED), program ROM image select jumpers (DL-028, details PROPOSED).
 
 **Components:** CPU board (function name, alias TBD), microcode image (alias TBD, ROM images unchanged), first machine (alias TBD)
 
@@ -887,6 +887,22 @@ Revision 1 of the netlist (139 ICs) was short against the 12-01 order for the CP
 - Next netlists: clock module and control panel, I/O boards on the port strobes (`nPR0-7`, `nPW0-15`), inter-board connector pinout, video card. They must fit what is left above.
 - Bench items: address vs /WE for the pointer stores (tAS), clock sweep, hold margins (minimum delays are not in the datasheets), bus glitches with the logic analyzer.
 - Updated: `hardware/` (new), `build/hw/` (generated), `tests/datasheets/` (SN74HC04, 08, 10, 32, 139, 193), `tests/timing_b2.py` (DL-018 rows, C path, RAM /OE gating, step-1 next-step logic as built), `tools/loop.sh` (stage `hw_cpu`), `tests/doccheck.py` (hardware datasheets present), `SEQUENCER.md` (section 8 and the new rule), registry, README, hand-over.
+
+### Owner review 2026-12-07
+**Accepted as proposed**, item by item (owner decisions above):
+
+| # | Item | Owner decision |
+|---|---|---|
+| 1 | Revision 2 | Accepted |
+| 2 | Z, C, N, I one step late after DEST=F; microcode rule "no flag use in the step after DEST=F" | Accepted. Phase 2 (DL-008): interrupt sampling must not read I in that step |
+| 3 | COND gate | **Dropped** (not built; bit 28 stays 0 and spare, `hardware/check_cpu.py` keeps failing if it is set). Also closes the hand-over item "drop the COND gate or keep it" (found by the `tests/diag` fault run, 2026-12-04). Using COND later is a CPU board change |
+| 4 | Port read aliasing (`/PRk` serves ports k and k + 8) | Accepted: no full read decode. A read of reserved port E reads DDATA (pops the ESP32 byte); remember it when port E gets a function |
+| 5 | N flag through 74HC74 /PRE and /CLR (deviation from `SEQUENCER.md` section 8) | Accepted |
+| 6 | 74HC245 for the whole machine | Closed by DL-031 (the 10 are in the 12-01 list; the top-up's x2 covers the rest) |
+| 7 | Ports 0x10-0x1F not decoded (reads 0xFF, writes do nothing) | Accepted |
+| 8 | Address-bus LED buffers (DL-004) | **Kept** (2 x 74HC245, 16 LEDs): the address on the LEDs is part of the exhibition. Machine-wide 74HC245: 37 used of 37 with the top-up, none spare |
+
+No wiring or microcode change; `hardware/report.py` now labels the CPU wire list (`build/hw/cpu_wirelist.md`) as accepted. Updated with this review: registry, README, `hardware/README.md`, `hardware/cpu.py` docstring, `SEQUENCER.md` section 8 note, hand-over. Still bench items: address vs RAM /WE for the four pointer stores (tAS, not provable from the datasheets); one PLCC32-to-DIP32 adapter checked with a meter against the JEDEC pinout; clock sweep, hold margins, bus glitches.
 
 ---
 
