@@ -1,8 +1,9 @@
 # Hardware netlists (first machine, exhibition 1)
 
-Status: CPU board revision 2 **accepted by the owner 2026-12-07** (DL-018); everything else **PROPOSED** (the CPU
-board's DL-019 reset change and DL-028 jumper details, clock module and control panel DL-019, I/O board DL-020,
-inter-board connectors DL-021, video card DL-022, power distribution DL-023), not reviewed by the owner. None built. Netlisted:
+Status: CPU board revision 2 (DL-018) and the clock module and control panel with the CPU board reset change (DL-019)
+**accepted by the owner 2026-12-07**; everything else **PROPOSED** (the CPU board's DL-028 jumper details, I/O board
+DL-020, inter-board connectors DL-021, video card DL-022, power distribution DL-023), not reviewed by the owner. None
+built. Netlisted:
 the CPU board, the clock module, the I/O board, the video card, the connectors between them and the power
 distribution.
 
