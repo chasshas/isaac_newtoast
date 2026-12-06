@@ -38,6 +38,7 @@ WIRELIST_STATUS = {
            "DL-028 jumper details PROPOSED)",
     "clock": "netlist accepted by the owner 2026-12-07 (DL-019)",
     "io": "netlist accepted by the owner 2026-12-07 with the SOUND b1 tone on/off bit (DL-020, DL-032)",
+    "video": "netlist accepted by the owner 2026-12-07 (DL-022; pixel-rate timing required at 25 C, bench check)",
 }
 
 # part type -> order line (item text prefix in docs/order-2026-12-01.csv)

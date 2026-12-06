@@ -1,4 +1,4 @@
-"""Video card netlist for the first machine, exhibition 1 (DL-022, PROPOSED): discrete text-mode VGA card.
+"""Video card netlist for the first machine, exhibition 1 (DL-022, accepted 2026-12-07): discrete text-mode VGA card.
 
 Source of truth for the video card wiring. `python3 hardware/check_video.py` simulates it (CPU writes through the
 port protocol, then whole frames compared pixel by pixel with a software model of the contract);
@@ -57,7 +57,7 @@ Architecture (DL-022):
   are left undriven between the RAM outputs turning off and DRV, and between DRV and the RAM outputs turning on (one
   and two windows, in blanking; they keep their level on the wiring capacitance: `keepers`).
 
-Status: PROPOSED (not reviewed by the owner, not built).
+Status: accepted by the owner 2026-12-07 (DL-022; pixel-rate timing required at 25 C, bench check), not built.
 """
 from netlist import Design
 

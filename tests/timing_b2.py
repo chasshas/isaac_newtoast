@@ -14,7 +14,7 @@ block-level model: C flag through COUT AND + 74HC151, flags after DEST=F through
 low with A15 in the /OE and /WE gates, X/Y address enables one OR gate after the pipeline, pre-decoded pipeline
 bits forced by END_EFF, step-1 next-step logic as built.
 DL-022 (2026-12-06, video card, hardware/video.py): pixel-rate paths (12.5 MHz pixel clock) are required at the
-TA = 25 C MAX column (owner decision pending, DL-022); their -40..85 C figures are printed and fail. Cell-rate and
+TA = 25 C MAX column (accepted by the owner 2026-12-07, DL-022: the bench check decides); their -40..85 C figures are printed and fail. Cell-rate and
 CPU-side video paths use -40..85 C like every other row.
 Exit 1 if a required path fails.
 """
@@ -531,7 +531,7 @@ def main():
     res["vid_phase_shift"] = show("phase register shift (-40..85 C)", VID_PHASE_SHIFT, PIX)
     res["vid_phase_in_low"] = show("phase change inside PCLK low (no second Gk edge), 25 C", VID_PHASE_IN_LOW_25, HALF_PIX)
     res["vid_shld_setup"] = show("165 SH/LD high before the next CLK rise, 25 C", VID_SHLD_SETUP_25, HALF_PIX)
-    print("FAIL at -40..85 C (not required, owner decision DL-022; bench check: no double G edges, clean first pixel):")
+    print("FAIL at -40..85 C (not required: accepted at 25 C, DL-022; bench check: no double G edges, clean first pixel):")
     show("  phase change inside PCLK low, -40..85 C", VID_PHASE_IN_LOW_85, HALF_PIX)
     show("  165 SH/LD high before CLK rise, -40..85 C", VID_SHLD_SETUP_85, HALF_PIX)
     print("  cell rate (-40..85 C; budgets are the distance between the two edges in a 640 ns window):")

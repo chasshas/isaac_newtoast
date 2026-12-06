@@ -1122,7 +1122,7 @@ No wiring change; `hardware/report.py` now labels `build/hw/connectors.md` as ac
 
 ## DL-022 — 2026-12-06 — Video card netlist (exhibition 1): text-mode VGA, palette, font RAM, scroll
 
-**Status: PROPOSED** (owner review pending).
+**Status: accepted by the owner 2026-12-07** (as recorded here, with the pixel-rate timing accepted at 25 C and checked on the bench; see "Owner review 2026-12-07" at the end of this entry).
 
 **Components:** video board (function name, alias TBD: new netlist), timing flash image (alias TBD: new, `build/hw/video_timing_rom.bin`), inter-board connectors (function names: video card taps added, check rule for spare strobes), I/O board (function name: no change, now driven `VBLANK` / `VBUSY`), CPU board (function name: no change, two more loads per `DB` line)
 
@@ -1187,6 +1187,21 @@ The last board of exhibition 1. The owner will buy the missing parts and asked f
 - **Software:** unchanged; programs that assume no auto-increment or a VCTRL b3 font select (`games/doom8*`, DL-013) still differ from the contract.
 - Next netlist: power distribution.
 - Updated: `hardware/video.py`, `hardware/check_video.py` (new), `hardware/parts.py` (74HC11, 74HC14, 74HC165, 820R, 680R, 1.3k), `hardware/netlist.py` (`and3`, `sinv`, `keepers`), `hardware/sim.py` (AND3, 74HC165, keeper nets), `hardware/report.py` (video card, timing image), `hardware/connectors.py` (video taps, `spare`), `hardware/check_connectors.py` (four boards), `build/hw/` (generated), `tests/timing_b2.py` (DL-022 rows), `tools/loop.sh` (stage `hw_video`), `tests/datasheets/` (three TI datasheets), `hardware/README.md`, registry, README, hand-over.
+
+### Owner review 2026-12-07
+**Accepted as proposed**, item by item (owner decisions above):
+
+| # | Item | Owner decision |
+|---|---|---|
+| 1 | Video card netlist | Accepted |
+| 2 | Pixel-rate timing required at TA = 25 C (36/40 and 35/40 ns; 45/40 and 44/40 at -40..85 C) | **Accepted at 25 C; bench check decides.** Scope the Gk clocks and SH/LD for double edges and look for a bad first pixel / cell-edge line at room temperature, then warmed. Only if that fails is a fix designed (options then: a lower dot clock, which changes the VGA timing, or faster parts on those two paths, which is a logic family decision) |
+| 3 | Spare SST39SF010A and PLCC socket as the timing flash | Accepted (DL-031 puts three more spare flash chips on the order) |
+| 4 | Buy list (74HC157 x1, 74HC245 x2, 0.1 uF x60, MB-102 x3) | Closed: all in the DL-024 top-up, on the combined order (DL-031) |
+| 5 | Contract details: attribute b3-0 foreground / b7-4 background; font bit 7 = leftmost pixel; VCTRL cleared by RESET; VCTRL b1 (tile mode) not built; registers alias over 0x1004-0x1FFF; writes to 0x3000-0x7FFF do nothing | Accepted (`games/doom8v3` and the system ROM, DL-026, already use them) |
+| 6 | RAM data buses undriven for one and two cells in each write sequence (blanking only) | Accepted; bench item |
+| 7 | Three loads per `DB` line from the video card | Accepted (all `DB` rows pass at 150 pF; tightest VDATA / VCTRL through the 74HCT245, 201/202 ns) |
+
+No wiring change; `hardware/report.py` now labels the video wire list as accepted, and `tests/timing_b2.py` no longer calls the 25 C requirement pending. Bench items unchanged (list above); burn `build/hw/video_timing_rom.bin` into the timing flash.
 
 ---
 
