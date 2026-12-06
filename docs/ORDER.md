@@ -8,6 +8,12 @@
 >
 > **DL-030 (owner 2026-12-07):** the order cannot be placed before the school gives the budget, and when that
 > happens is not known. No order, build or exhibition date exists until then.
+>
+> **DL-031 (owner 2026-12-07): one combined order.** The owner has put all 25 top-up lines and the 3 spare
+> SST39SF010A on the order sheet; they go out with the 12-01 list when the budget comes. The 74HC245 x10 of
+> 2026-12-03 are already in the 12-01 list's 35, so the top-up's 74HC245 x2 stays. The spare flash price is not in
+> the repo and is not in the 497,156 KRW figure; at DeviceMart's recorded price it would take the order over budget
+> (the owner pays any excess, DL-008).
 
 Source of truth for quantities is the order list `order-2026-12-01.csv` (this folder), a snapshot of the sheet tab
 "12-01 revised order" (revision 23 of the owner's order spreadsheet, prices checked on DeviceMart 2026-12-01).
@@ -43,11 +49,16 @@ so the used counts will change once the netlist is complete.
 | 25.175 MHz oscillator | 25 MHz (0.7 % low; most monitors accept it) |
 | Plain 74HC08 DIP | SN74HC08N |
 
+## Spare flash (on the school order sheet since DL-031)
+
+| Item | Qty | Note |
+|---|---|---|
+| Spare SST39SF010A (or 020A / 040), PLCC32 or DIP32, 55/70 ns | 3 | **On the owner's order sheet (DL-031)**, no longer a private purchase; shop, part number and price are on the sheet, not recorded here yet. Domestic DeviceMart stock was 7 chips (all on the 12-01 list, 5 used, 1 video timing flash). A DIP32 part needs no adapter. Earlier candidates: element14 Korea SST39SF010A-70-4C-NHE; RS Korea (ships from Hong Kong, 5-9 business days). ~~Must arrive by 12/6~~ (void, DL-027) |
+
 ## Private purchases (owner, not in the order)
 
 | Item | Qty | Note |
 |---|---|---|
-| Spare SST39SF010A (or 020A / 040), PLCC32 or DIP32, 55/70 ns | 3 | Domestic stock was 7 chips (all ordered, 5 used). Must arrive by 12/6. A DIP32 part needs no adapter. Candidate: element14 Korea SST39SF010A-70-4C-NHE (delivery date to be checked); RS Korea ships from Hong Kong in 5-9 business days, too late |
 | 25.175 MHz 5 V oscillator | 1-2 | Optional; 25 MHz is the fallback |
 | Fast (55 ns) DIP SRAM, e.g. AS6C62256-55PCN | - | Not needed for the phase-1 text card (70 ns is enough, DL-004). Only for the future 4 bpp tile card (DL-001) |
 
@@ -56,16 +67,16 @@ so the used counts will change once the netlist is complete.
 `order-2026-12-06-topup.csv` (this folder): what the four board netlists and the power distribution need beyond the
 12-01 order, plus one spare of each logic type left at 0. DeviceMart only (the only shop on the owner's current
 list); product numbers and prices read from the product pages on 2026-12-06 (stock not shown). **Not placed yet**:
-the owner places it and records the outcome.
+on the owner's order sheet with the 12-01 list as one order (DL-031), waiting for the school budget (DL-030).
 
 | Item | Value |
 |---|---|
 | Lines | 25 (7 required, 18 spares) |
-| Required | 23,400 KRW excl. VAT (25,740 incl.): 74HC157 x2, 74HC245 x2 (drop if the 10 decided on 2026-12-03 were bought), 0.1 uF x60, MB-102 x3, BR-500C 2P x2, 0.6 mm solid wire 15 m, UL1007 18 AWG green 10 m (earth) |
+| Required | 23,400 KRW excl. VAT (25,740 incl.): 74HC157 x2, 74HC245 x2 (needed: the 10 decided on 2026-12-03 are in the 12-01 list's 35, DL-031), 0.1 uF x60, MB-102 x3, BR-500C 2P x2, 0.6 mm solid wire 15 m, UL1007 18 AWG green 10 m (earth) |
 | Spares | 7,950 KRW excl. VAT (8,745 incl.): one each of 74HC574, 74, 125, 138, 139, 14, 11, 21, 273, 10, SN74HC08N, 00, 04, 32, 02, 86, 151, 153 |
 | Total incl. VAT | 34,485 KRW + 2,700 KRW delivery (below 66,000 KRW) = **37,185 KRW** |
 | Budget left after it | 144 KRW (order sheet total) or 246 KRW (school form total) |
-| Delivery | ~~Cannot meet the 2026-12-06 deadline: paid before 15:00 on Monday 2026-12-07, shipped that day. Build the CPU board, clock module and I/O board first; the video card and the power distribution board when it arrives~~ No deadline since DL-027; PROPOSED to go out with the 12-01 list as one order |
+| Delivery | ~~Cannot meet the 2026-12-06 deadline: paid before 15:00 on Monday 2026-12-07, shipped that day. Build the CPU board, clock module and I/O board first; the video card and the power distribution board when it arrives~~ No deadline since DL-027; goes out with the 12-01 list as one order (DL-031) |
 
 ## Still to verify before or during the build
 

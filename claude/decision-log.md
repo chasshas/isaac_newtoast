@@ -1468,6 +1468,41 @@ DL-027 recorded that the 12-01 order was never placed and left the new order, bu
 
 ---
 
+## DL-031 — 2026-12-07 — One combined order: the top-up and the spare flash go on the school order sheet
+
+**Status:** decided by the owner (2026-12-07). Still not placed: the order waits for the school budget (DL-030).
+
+**Components:** first machine (alias TBD) as a whole: parts only, no design or interface change. Order lists `docs/order-2026-12-01.csv`, `docs/order-2026-12-06-topup.csv`; private purchases in `docs/ORDER.md`
+
+### Context
+DL-027 PROPOSED placing the 12-01 list and the DL-024 top-up as one order, and left two questions open: whether the 74HC245 x10 decided on 2026-12-03 was bought (the top-up's 74HC245 x2 depended on it), and the spare SST39SF010A x3, planned as a private purchase (`docs/ORDER.md`; one of them is the video card's timing flash, DL-022).
+
+### Decided (owner, 2026-12-07)
+
+| Item | Decision |
+|---|---|
+| One order | The owner has put the additional parts on the order sheet: when the school gives the budget they are ordered together with the 12-01 list. DL-027's PROPOSED single order is **accepted** |
+| Top-up | **All 25 lines** of `docs/order-2026-12-06-topup.csv` (7 required, 18 one-of-each spares) |
+| 74HC245 x10 (2026-12-03) | **Already in the 12-01 list** (its 35 include them); they were not a separate purchase. The netlists need 37 (`build/hw/parts_summary.md`: 2 short against the 35), so the top-up's **74HC245 x2 stays** |
+| Spare SST39SF010A x3 | **Moved from private purchase to the school order sheet.** Shop, part number and price are on the owner's sheet, not in the repo (DeviceMart's domestic stock was 7 chips, all on the 12-01 list, DL-006) |
+
+### Rationale
+- Owner's statement, 2026-12-07.
+- 74HC245 count: 30 CPU board + 3 I/O board + 4 video card = 37 needed, 35 on the 12-01 list, 2 on the top-up (`hardware/report.py` output, unchanged by this entry).
+
+### Rejected alternatives
+- **Two orders (12-01 list now, top-up later):** rejected in DL-027 (a second delivery fee and a second check of what arrived); the owner chose one.
+
+### Consequences / follow-ups
+- **Budget:** at the recorded prices the 12-01 list and the top-up come to 497,156 KRW incl. VAT, 2,844 KRW under the 500,000 KRW budget (DL-027). The three spare flash chips are not in that figure; their price is not in the repo. At DeviceMart's recorded price for this chip (1,650 KRW excl. VAT, 12-01 list) three would cost 5,445 KRW incl. VAT and take the order **over budget**; another shop's price is not known. The owner pays any excess (DL-008). Prices and stock must still be read again before ordering (DL-030).
+- `docs/ORDER.md`: the spare flash moves from "Private purchases" to the order; its shop and price can be added there when the owner gives them. Its "must arrive by 12/6" is void (DL-027).
+- The top-up stays PLANNED in `hardware/report.py` / `check_power.py` until the order is placed and delivered (DL-024).
+- Closes the DL-018 owner question "74HC245 for the whole machine (were the 10 bought?)", the DL-024 74HC245 question and the two DL-027 / DL-030 order questions.
+- **Outside the repo** (owner): the order sheet itself; the Korean working copy of the hand-over.
+- Updated: decision log, `docs/ORDER.md`, `docs/order-2026-12-06-topup.csv` (74HC245 note), hand-over, README. Registry unchanged (no component changes).
+
+---
+
 ## Open items (not yet decided)
 
 - **Games vs the exhibition-1 hardware (found 2026-12-06, owner decision needed).** `games/doom8` and `games/doom8v3` were written against their own ASSUMED device models (`run_doom8.py`, `dev_v3.py`), not against the DL-007 / DL-013 / DL-020 / DL-022 contract and netlists. DL-013 lists the first two rows below; the others were not recorded before. Nothing was changed. **`games/doom8v3` is ported by DL-029 (2026-12-06);** the rows below still apply to `games/doom8` (its rows with "(doom8v3)" do not), and the TONE row to every program: still open for doom8, together with which games are shown.
