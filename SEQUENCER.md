@@ -109,7 +109,7 @@ FLAG, SEQ lists; index = encoded value).
 
 ## 8. Part estimate for the control unit (R3-S6, ESTIMATE, not a netlist count)
 
-Superseded by the netlist count (DL-018, PROPOSED): `hardware/cpu.py` implements this file, and
+Superseded by the netlist count (DL-018, accepted 2026-12-07): `hardware/cpu.py` implements this file, and
 `build/hw/cpu_parts.md` has the real count. Differences from the text here: the step-1 invert lookup is a
 74HC151 (same function as the 153 half of section 9), the FLAG field drives the flag enables through gates (no
 FLAG 138), and the step counter holds the next step number (ROM A3-A0 = counter AND /END_EFF, section 3 rules).
