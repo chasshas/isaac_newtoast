@@ -7,9 +7,15 @@ Brown/colour in the preview is only a display tint by glyph class (the card is m
 """
 import hashlib
 import math
+import sys
+from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFont
 
-FONT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.fontpath import dejavu  # noqa: E402
+
+FONT_B = dejavu("DejaVuSansMono-Bold.ttf")
 
 
 def canvas(wc, hc):

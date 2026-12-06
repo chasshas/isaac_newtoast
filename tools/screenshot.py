@@ -13,6 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import isaac_newtoast as d  # noqa: E402
+from tools.fontpath import dejavu  # noqa: E402
 
 src = (ROOT / "tests/game_sim.asm").read_text(encoding="utf-8")
 mem, lab, listing = d.assemble(src)
@@ -65,7 +66,7 @@ trace = trace[-12:]
 W, H = 1400, 860
 img = Image.new("RGB", (W, H), (18, 20, 26))
 g = ImageDraw.Draw(img)
-F = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+F = dejavu("DejaVuSansMono.ttf")
 f = ImageFont.truetype(F, 16)
 fs = ImageFont.truetype(F, 14)
 fb = ImageFont.truetype(F, 22)
