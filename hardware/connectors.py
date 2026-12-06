@@ -1,4 +1,5 @@
-"""Inter-board connector pinout for the first machine, exhibition 1 (DL-021, PROPOSED).
+"""Inter-board connector pinout for the first machine, exhibition 1 (DL-021, accepted 2026-12-07; nIRQ / nNMI names
+PROPOSED until phase 2).
 
 Source of truth for every signal that crosses from one board to another. Three connectors, by function (no
 aliases or codes assigned: the owner assigns them):

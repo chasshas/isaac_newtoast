@@ -1058,7 +1058,7 @@ Bench items unchanged (list above): ESP32-S3 input threshold vs the 1k / 1.5k di
 
 ## DL-021 — 2026-12-06 — Inter-board connector pinout (exhibition 1): clock link, clock-to-I/O link, I/O bus
 
-**Status: PROPOSED** (owner review pending).
+**Status: accepted by the owner 2026-12-07** (as recorded here; the reserved pin names stay PROPOSED until phase 2; see "Owner review 2026-12-07" at the end of this entry).
 
 **Components:** inter-board bus/connector (alias TBD: new), CPU board (function name: tap pins only, no wiring change), clock module and control panel (function names: no change), I/O board (function name: no change), video board (alias TBD: its pins on the I/O bus are reserved, not designed)
 
@@ -1104,6 +1104,19 @@ DL-002 asked to "fix the inter-module bus pinout", DL-008 to reserve IRQ and NMI
 - **Video card:** its netlist adds its taps on the I/O bus (and adds the video card to `hardware/check_connectors.py`).
 - Next netlists: video card (drives `VBLANK`, `VBUSY`); power distribution.
 - Updated: `hardware/connectors.py` (new), `hardware/check_connectors.py` (new), `hardware/netlist.py` (`Design.board`), `hardware/report.py` (`connectors.md`), `build/hw/connectors.md` (generated), `tools/loop.sh` (stage `hw_conn`), `hardware/README.md`, registry, README, hand-over.
+
+### Owner review 2026-12-07
+**Accepted as proposed**, item by item (owner decisions above):
+
+| # | Item | Owner decision |
+|---|---|---|
+| 1 | Pinout of the clock link, clock-to-I/O link and I/O bus | Accepted |
+| 2 | Direct jumper wires for exhibition 1 | Accepted: one jumper wire per pin, GND wires bundled with their signals; no headers or ribbon on the order (DL-031 order about at budget). The pin numbers stay, so headers can follow later without a contract change |
+| 3 | Full strobe set on the I/O bus | Accepted (unused pins numbered, not wired) |
+| 4 | CLK to the I/O board straight from the clock module | Accepted |
+| 5 | Reserved pin names `nIRQ` (48), `nNMI` (49) | Accepted as working names; **still PROPOSED** with their level and polarity until phase 2 (DL-008). They are signal names, not aliases or codes |
+
+No wiring change; `hardware/report.py` now labels `build/hw/connectors.md` as accepted. Bench items unchanged: wire length (keep the I/O board next to CPU BB30-BB31 and the clock module next to BB1; jumper wire capacitance UNVERIFIED), the clock sweep with all boards attached, data bus edges with the I/O board attached, ground bounce on the write strobes.
 
 ---
 
