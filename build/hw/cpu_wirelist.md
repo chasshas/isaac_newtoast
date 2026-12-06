@@ -2987,8 +2987,8 @@ Columns: pin, pin name, net, other pins on the net (ref.pin). Unused inputs are 
 | pin | name | net | also on the net |
 |---|---|---|---|
 | 1 | NC1 | (open) | |
-| 2 | A16 | **GND** | |
-| 3 | A15 | **GND** | |
+| 2 | A16 | ROM_A16 (pull-up) | R8.1 |
+| 3 | A15 | ROM_A15 (pull-up) | R7.1 |
 | 4 | A12 | AB12 | U28.14 (BB7), U114.14 (BB27), U98.14 (BB23), U102.14 (BB24), U120.14 (BB29), U130.2 (BB31), U128.6 (BB31) |
 | 5 | A7 | AB7 | U27.11 (BB7), U113.11 (BB27), U97.11 (BB23), U101.11 (BB24), U119.11 (BB28), U130.3 (BB31), U127.9 (BB31) |
 | 6 | A6 | AB6 | U27.12 (BB7), U113.12 (BB27), U97.12 (BB23), U101.12 (BB24), U119.12 (BB28), U130.4 (BB31), U127.8 (BB31) |
@@ -3036,6 +3036,8 @@ Nets that leave this board (connectors, panel, parts not in this netlist). Pins:
 | DB7 | I/O connector: data bus | U30.9, U31.9, U26.11, U29.11, U47.9, U39.11, U48.9, U40.11, U49.9, U41.11 ... |
 | IRQ_ROW | phase-2 interrupt row select (pulled low) | U22.4, U23.4, U24.4, U25.4, R1.1 |
 | RESET | I/O connector: RESET (active high, synchronous) | U3.5, U17.1, U18.1, U19.1, U20.1, U21.1, U16.2 |
+| ROM_A15 | image select jumper: wire from U131 A15 (image bit 0) to GND = 0, open = 1 (10k pull-up); move it only with power off or RESET held | U131.3, R7.1 |
+| ROM_A16 | image select jumper: wire from U131 A16 (image bit 1) to GND = 0, open = 1 (10k pull-up); move it only with power off or RESET held | U131.2, R8.1 |
 | RST_REQ | reset request, active high, from the clock module (debounced reset button, DL-019) | U3.2 |
 | nD_IRH | ISTART (DEST=IR_H, fetch step 0 only) to the instruction-step logic of the clock module | U11.14, U16.4 |
 | nPR0 | I/O connector: port read select, ports k and k + 8 (device 245 /OE) | U123.15 |
@@ -3293,6 +3295,8 @@ Nets that leave this board (connectors, panel, parts not in this netlist). Pins:
 | D190 | LED3_R | LED address bus high bit 5 | BB31 | 1: LED_address_bus_high_5, 2: LEDK_address_bus_high_5 |
 | D191 | LED3_R | LED address bus high bit 6 | BB31 | 1: LED_address_bus_high_6, 2: LEDK_address_bus_high_6 |
 | D192 | LED3_R | LED address bus high bit 7 | BB31 | 1: LED_address_bus_high_7, 2: LEDK_address_bus_high_7 |
+| R7 | R10K | pull-up ROM_A15 | BB32 | 1: ROM_A15, 2: VCC |
+| R8 | R10K | pull-up ROM_A16 | BB32 | 1: ROM_A16, 2: VCC |
 | RN28 | SIP9_1K | LED resistors: data bus | BB30 | 1: GND, 2: LEDK_data_bus_0, 3: LEDK_data_bus_1, 4: LEDK_data_bus_2, 5: LEDK_data_bus_3, 6: LEDK_data_bus_4, 7: LEDK_data_bus_5, 8: LEDK_data_bus_6, 9: LEDK_data_bus_7 |
 | RN29 | SIP9_1K | LED resistors: address bus low | BB31 | 1: GND, 2: LEDK_address_bus_low_0, 3: LEDK_address_bus_low_1, 4: LEDK_address_bus_low_2, 5: LEDK_address_bus_low_3, 6: LEDK_address_bus_low_4, 7: LEDK_address_bus_low_5, 8: LEDK_address_bus_low_6, 9: LEDK_address_bus_low_7 |
 | RN30 | SIP9_1K | LED resistors: address bus high | BB31 | 1: GND, 2: LEDK_address_bus_high_0, 3: LEDK_address_bus_high_1, 4: LEDK_address_bus_high_2, 5: LEDK_address_bus_high_3, 6: LEDK_address_bus_high_4, 7: LEDK_address_bus_high_5, 8: LEDK_address_bus_high_6, 9: LEDK_address_bus_high_7 |

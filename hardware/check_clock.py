@@ -63,7 +63,8 @@ class Bench:
         rng = random.Random(seed)
         mcrom = [(ROOT / "build" / f"microcode_rom{c}.bin").read_bytes() for c in range(4)]
         flash = bytearray(b"\xff" * 0x20000)
-        flash[:len(program)] = program
+        # image 3 (0x18000): the image the CPU runs with the select jumpers open (DL-028)
+        flash[0x18000:0x18000 + len(program)] = program
         mems = {f"microcode_rom{c}": mcrom[c] for c in range(4)}
         mems["program"] = flash
         mems["RAM 0x8000-0xFFFF"] = bytearray(rng.randrange(256) for _ in range(0x8000))

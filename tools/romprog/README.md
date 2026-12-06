@@ -91,10 +91,17 @@ python3 tools/romprog/romprog.py -p /dev/ttyUSB0 burn microcode0
 ```
 
 `burn` erases the chip, writes the image of that label (blocks of FF are skipped) and reads everything back.
-Then write the label and the CRC-32 on the chip. Labels: microcode0-3 (CPU board U22-U25), program and system
-(both CPU board U131), video_timing (video card U14). For the first power-on burn a diagnostic program as `program`
-(`build/diag/cpu_selftest.bin`; also `memtest.bin`, `apps.bin`: `tests/diag/README.md`); once the CPU passes, burn
-`system` (`build/rom/system_rom.bin`: boot code, font, monitor; `rom/README.md`, DL-026). Port names: `/dev/ttyUSB0` (Linux), `/dev/cu.wchusbserial*` or
+Then write the label and the CRC-32 on the chip. Labels: microcode0-3 (CPU board U22-U25), program (CPU board U131),
+video_timing (video card U14). `program` is `build/rom/program_rom.bin` from `python3 rom/pack.py`: four 32 KB
+images, selected on the board by jumpers on U131 A16 / A15 (DL-028). Bring-up layout: 0 `cpu_selftest`, 1
+`memtest`, 2 `apps` (`tests/diag/README.md`), 3 the system ROM (boot code, font, monitor; `rom/README.md`, DL-026),
+which runs with no jumpers. To replace one image and keep the other three:
+
+```
+python3 tools/romprog/romprog.py -p /dev/ttyUSB0 write FILE --image 2    # erases only 0x10000-0x17FFF
+python3 tools/romprog/romprog.py -p /dev/ttyUSB0 verify FILE --image 2
+```
+ Port names: `/dev/ttyUSB0` (Linux), `/dev/cu.wchusbserial*` or
 `/dev/cu.usbserial-*` (macOS), `COM3` and so on (Windows).
 
 Opening the port resets the Nano; the program waits up to 3 s for its "READY" line.

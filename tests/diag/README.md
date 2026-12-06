@@ -48,7 +48,12 @@ the same memory and the same number of clock steps.
 
 ## Bring-up on the machine
 
-1. Burn `build/diag/cpu_selftest.bin` into the program ROM (0x0000-0x7FFF) and run it from reset.
+The program ROM holds all three programs and the system ROM at once (DL-028): `python3 rom/pack.py`, then
+`python3 tools/romprog/romprog.py -p PORT burn program`. Jumper wires from U131 A16 / A15 to GND pick the image;
+move them with RESET held. Image 0 `cpu_selftest` (both jumpers), 1 `memtest` (A16), 2 `apps` (A15), 3 system ROM
+(none).
+
+1. Put both jumpers in (image 0, `cpu_selftest`) and run it from reset.
    - It needs RAM 0x8000-0x82FF and the fast page 0xFF20-0xFF3F.
    - It ends within about 1 ms at 4 MHz.
 2. Read the PC LEDs when it halts. `run_diag.py` prints the halt addresses, and the listing has them too.
@@ -59,12 +64,12 @@ the same memory and the same number of clock steps.
      - `--explain <id>` names the source line. Group numbers alone already narrow it down: 1-8 transfers and flags,
        10-19 ALU #imm, 20-23 ALU on registers, pointers and the I/O page, 24 shifts, 25-29 loads, stores and INC p,
        30-32 stack, 33-37 jumps, calls, CALLP and BRK/RTI, 38-39 branches, 40-41 TSTV and ST F / LD F.
-3. Burn `memtest.bin`. On a pass it halts at `pass_halt`. On a fail it halts at `fail_halt` with:
+3. Hold RESET, take the A15 jumper out (image 1, `memtest`), release RESET. On a pass it halts at `pass_halt`. On a fail it halts at `fail_halt` with:
    - R1 = phase: 1 ROM checksum, 2 address lines, 3 March 0x00/0xFF, 4 March 0x55/0xAA;
    - X = the failing address;
    - A = the value read;
    - R2 = the value expected.
-4. Burn `apps.bin`. It halts at `pass_halt`, but it does not check its own results.
+4. Hold RESET, put the A15 jumper back and take the A16 jumper out (image 2, `apps`), release RESET. It halts at `pass_halt`, but it does not check its own results.
    - **Results:** at 0x8100-0x8314, laid out in the header of `apps.asm`. Read them out with the monitor once it
      exists.
    - **Clock steps:** the step count is a timing reference for the clock knob.

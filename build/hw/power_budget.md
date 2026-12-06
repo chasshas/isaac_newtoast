@@ -6,12 +6,12 @@ Status: PROPOSED (DL-023). Every current is an upper bound (sources below); the 
 
 | what | current bound |
 |---|---|
-| CPU board (BB1-BB32) | 2.089 A |
+| CPU board (BB1-BB32) | 2.090 A |
 | Clock module and control panel (BB33-BB35) | 0.155 A |
 | I/O board (BB36-BB40) | 0.410 A |
 | Video card (BB41-BB55) | 0.640 A |
 | off-board modules on T8 | 1.250 A |
-| **total** | **4.544 A** of 10 A rated (45%) |
+| **total** | **4.545 A** of 10 A rated (45%) |
 
 Distribution board: VCC 4.957 V, GND 0.148 V above the LRS -V terminal (supply 4.809 V). Every assumed resistance may grow x1.44 before a chip falls below 4.5 V.
 
@@ -42,7 +42,7 @@ Rail potentials at the breadboard; chip supply = worst chip on it (after the bre
 | BB19 | T3 | 16 mA | 4.933 V | 0.168 V | 4.763 V |
 | BB20 | T3 | 48 mA | 4.939 V | 0.165 V | 4.767 V |
 | BB21 | T3 | 131 mA | 4.938 V | 0.171 V | 4.758 V |
-| BB22 | T3 | 94 mA | 4.930 V | 0.186 V | 4.736 V |
+| BB22 | T3 | 94 mA | 4.929 V | 0.186 V | 4.736 V |
 | BB23 | T3 | 32 mA | 4.924 V | 0.191 V | 4.730 V |
 | BB24 | T3 | 16 mA | 4.923 V | 0.193 V | 4.728 V |
 | BB25 | T4 | 41 mA | 4.895 V | 0.194 V | 4.697 V |
@@ -50,9 +50,9 @@ Rail potentials at the breadboard; chip supply = worst chip on it (after the bre
 | BB27 | T4 | 16 mA | 4.913 V | 0.176 V | 4.735 V |
 | BB28 | T4 | 117 mA | 4.929 V | 0.167 V | 4.754 V |
 | BB29 | T4 | 13 mA | 4.934 V | 0.165 V | 4.766 V |
-| BB30 | T4 | 71 mA | 4.918 V | 0.174 V | 4.738 V |
-| BB31 | T4 | 137 mA | 4.901 V | 0.191 V | 4.696 V |
-| BB32 | T4 | 25 mA | 4.899 V | 0.194 V | 4.698 V |
+| BB30 | T4 | 71 mA | 4.918 V | 0.175 V | 4.737 V |
+| BB31 | T4 | 137 mA | 4.901 V | 0.191 V | 4.695 V |
+| BB32 | T4 | 26 mA | 4.898 V | 0.194 V | 4.697 V |
 | BB33 | T5 | 73 mA | 4.888 V | 0.184 V | 4.689 V |
 | BB34 | T5 | 69 mA | 4.895 V | 0.185 V | 4.702 V |
 | BB35 | T5 | 12 mA | 4.910 V | 0.179 V | 4.730 V |
@@ -63,19 +63,19 @@ Rail potentials at the breadboard; chip supply = worst chip on it (after the bre
 | BB40 | T5 | 80 mA | 4.900 V | 0.220 V | 4.665 V |
 | BB41 | T6 | 83 mA | 4.892 V | 0.210 V | 4.665 V |
 | BB42 | T6 | 78 mA | 4.901 V | 0.201 V | 4.685 V |
-| BB43 | T6 | 40 mA | 4.917 V | 0.184 V | 4.725 V |
+| BB43 | T6 | 40 mA | 4.917 V | 0.185 V | 4.725 V |
 | BB44 | T6 | 14 mA | 4.938 V | 0.173 V | 4.764 V |
 | BB45 | T6 | 11 mA | 4.943 V | 0.170 V | 4.772 V |
-| BB46 | T6 | 34 mA | 4.937 V | 0.179 V | 4.754 V |
+| BB46 | T6 | 34 mA | 4.937 V | 0.180 V | 4.753 V |
 | BB47 | T6 | 18 mA | 4.931 V | 0.186 V | 4.742 V |
 | BB48 | T6 | 42 mA | 4.927 V | 0.190 V | 4.728 V |
 | BB49 | T7 | 15 mA | 4.929 V | 0.170 V | 4.757 V |
 | BB50 | T7 | 81 mA | 4.931 V | 0.168 V | 4.751 V |
-| BB51 | T7 | 31 mA | 4.941 V | 0.162 V | 4.775 V |
+| BB51 | T7 | 31 mA | 4.941 V | 0.163 V | 4.774 V |
 | BB52 | T7 | 39 mA | 4.942 V | 0.166 V | 4.767 V |
 | BB53 | T7 | 32 mA | 4.932 V | 0.182 V | 4.745 V |
 | BB54 | T7 | 61 mA | 4.919 V | 0.195 V | 4.714 V |
-| BB55 | T7 | 61 mA | 4.913 V | 0.202 V | 4.705 V |
+| BB55 | T7 | 61 mA | 4.912 V | 0.202 V | 4.705 V |
 
 ## Modules
 
@@ -549,9 +549,11 @@ Rail potentials at the breadboard; chip supply = worst chip on it (after the bre
 - D192 LED3_R: 5.50 mA (LED, bound VCC / 1k (Vf = 0))
 - U129 74HC32: 3.12 mA (ICC 0.04 + Cpd 20 pF x 4 x 5.5 V x 2 MHz = 0.9 + 4 outputs x 50 pF = 2.2 mA)
 
-### BB32 (CPU board (mem)): 25 mA
+### BB32 (CPU board (mem)): 26 mA
 
 - U131 SST39SF010A: 25.00 mA (SST39SF010A IDD read max)
+- R7 R10K: 0.55 mA (1 x 5.5 V / 10000 ohm (bound))
+- R8 R10K: 0.55 mA (1 x 5.5 V / 10000 ohm (bound))
 
 ### BB33 (Clock module and control panel (clk_div)): 73 mA
 

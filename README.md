@@ -33,10 +33,10 @@ Details and history of every item are in the decision log; this table shows only
 | Isaac Newtoast rev 4 | **Frozen 2026-12-04** (owner sign-off, DL-007). May still change after the freeze (DL-010: review, DL entry, new revision number). Last ISA / microcode change: DL-017 (step-1 decode, 2026-12-04) |
 | Latest decision | **DL-027 (2026-12-06):** the 12-01 order was never placed; build days 2026-12-07/08 dropped, new dates not set; one combined order (12-01 list + top-up) PROPOSED |
 | Previous decision | **DL-026 (PROPOSED, 2026-12-06):** system ROM (`rom/`): boot code that loads palette and a temporary font before enabling the display, monitor / loader (D, M, G, C, Intel HEX from the keyboard or the ESP32), BRK / NMI traps, entry table for programs |
-| Software checks | All 24 `tools/loop.sh` stages pass (74 unit tests, 114 instruction lines, 115/256 opcodes), run 2026-12-06 on Linux |
+| Software checks | All 24 `tools/loop.sh` stages pass (74 unit tests, 114 instruction lines, 115/256 opcodes), run 2026-12-06 on Linux. With DL-028 there are 25 stages (`rom_pack`); on Windows 24 of 25 pass (`romprog` needs g++), not yet re-run on Linux |
 | Video card contract | DL-013: VADDR_L/H, VDATA (auto-increment), VCTRL b0-b2, VBUSY polling, DL-006 address layout; details PROPOSED in DL-022 (attribute nibbles, font bit order, VCTRL cleared by RESET). Ports +0xA JOY, +0xB SOUND, +0xC TONE, +0xD JOY2 confirmed by DL-007 |
 | Hardware (all PROPOSED, checked by the `hardware/check_*.py` tools, none built) | CPU board 131 ICs (DL-018, `hardware/cpu.py`); clock module and control panel 15 ICs (DL-019, `hardware/clock.py`); I/O board 23 ICs (DL-020, `hardware/ioboard.py`); video card 68 ICs (DL-022, `hardware/video.py`; pixel-rate timing passes at 25 C only, owner decision); inter-board connectors (DL-021, `hardware/connectors.py`); power distribution (DL-023, `hardware/power.py`). Wire lists and parts counts in `build/hw/` |
-| Bring-up tools | ROM programmer (DL-025, `tools/romprog/`: Arduino Nano + two 74HC595); diagnostic ROM programs (`tests/diag/`); system ROM (DL-026, `rom/`). Burn plan: `python3 tools/romprog/romprog.py plan` |
+| Bring-up tools | ROM programmer (DL-025, `tools/romprog/`: Arduino Nano + two 74HC595); diagnostic ROM programs (`tests/diag/`); system ROM (DL-026, `rom/`); program ROM with four jumper-selected images (DL-028, `rom/pack.py`). Burn plan: `python3 tools/romprog/romprog.py plan` |
 | Parts | **None on hand: the 12-01 order was never placed (DL-027).** 76-line 12-01 list (462,671 KRW incl. VAT) and the top-up (DL-024, 25 lines, 34,485 KRW incl. VAT without its own delivery fee); PROPOSED as one order, 497,156 KRW incl. VAT at the recorded prices (re-check prices and stock first). With the top-up no part in `build/hw/parts_summary.md` is short |
 
 ## Layout
@@ -78,6 +78,8 @@ python3 hardware/check_power.py       # power distribution: coverage, load bound
 python3 hardware/report.py            # build/hw/: wire list, net list, parts count vs the order, connectors, timing flash image, power
 python3 rom/build.py                  # system ROM image build/rom/system_rom.bin (rom/README.md)
 python3 tests/rom/test_system_rom.py  # system ROM on the emulator and the microcode model against a port model (about 30 s)
+python3 rom/pack.py                   # program ROM build/rom/program_rom.bin: four 32 KB images, jumper select (DL-028)
+python3 tests/rom/test_pack.py        # image select: netlist contract, layout, board fetch from each image
 python3 tests/romprog/test_romprog.py # ROM programmer firmware against a circuit and flash model (needs g++; about 30 s)
 python3 tools/romprog/romprog.py plan # which image goes into which chip, with CRC-32 (tools/romprog/README.md)
 ```

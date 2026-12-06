@@ -1351,6 +1351,45 @@ DL-006 moved the order up to 2026-12-01 (`docs/order-2026-12-01.csv`, 76 lines, 
 
 ---
 
+## DL-028 — 2026-12-06 — Program ROM image select: jumpers on U131 A15 / A16 (four 32 KB images)
+
+**Status:** jumpers chosen by the owner (2026-12-06, over swapping chips); pull-up direction, default image, bring-up layout and tool changes **PROPOSED**.
+
+**Components:** CPU board (alias TBD): program ROM U131 and two new resistors R7 / R8; program ROM image (DL-026); ROM programmer burn plan (DL-025); diagnostic programs (`tests/diag/`)
+
+### Context
+The program ROM (CPU board U131, SST39SF010A, 128 KiB) had A15 and A16 tied to GND (DL-018), so it held one 32 KB image: the system ROM (DL-026) or a diagnostic or one game; doom8v3 needs code and tables below 0x8000 and cannot be loaded by the monitor (open item, 2026-12-06). Swapping chips needs a PLCC extraction tool that is not on the order (DL-025). Options were swapping chips or two switches / jumpers; the owner chose jumpers.
+
+### Decided
+
+| Item | Decision |
+|---|---|
+| Circuit | U131 A15 (pin 3) -> net `ROM_A15`, A16 (pin 2) -> net `ROM_A16`. Each has a 10k pull-up to VCC (single resistors R7, R8 on BB32, next to U131). A jumper wire from the net to the GND rail makes the bit 0; open = 1. **PROPOSED:** pull-up + jumper to GND rather than pull-down + jumper to 5 V, because a jumper end left loose then carries GND, not the supply |
+| Images | The CPU still sees 0x0000-0x7FFF; image n = (A16, A15) is at chip address 0x8000 x n. No jumpers = **image 3** |
+| When to move a jumper | With the power off, or with RESET held (clock module button), then release RESET. Moving it while the CPU runs changes the code under it |
+| Bring-up layout (PROPOSED) | 0 `cpu_selftest` (both jumpers), 1 `memtest` (A16), 2 `apps` (A15), 3 system ROM (none): one burn for the whole bring-up, and with the jumpers removed the machine boots the monitor. The exhibition layout (which games go into images 0-2) waits for the games decision (open items) |
+| Packing | `rom/pack.py` -> `build/rom/program_rom.bin` (128 KB) and `program_rom.txt` (layout, CRC-32 per image); images are built from source; `--image N=FILE` / `N=empty` |
+| Burn plan | `tools/romprog/romprog.py`: label `program` = the packed 128 KB image; label `system` (DL-026) **removed** (the system ROM is image 3 of `program`). New `write FILE --image N` / `verify FILE --image N`: erases only that image's eight 4 KB sectors, writes the file padded to 32 KB, the other three images stay |
+| Memory map, ISA, microcode, other boards | Unchanged |
+
+### Rationale
+- **Electrical** (SST39SF010A data sheet DS20005022C, Table 7, in `tests/datasheets/sst39sf010a.txt`): ILI <= 1 uA, so an open line sits at most 10 kohm x 1 uA = 10 mV below VCC (4.653 V lowest chip supply, `hardware/check_power.py`), far above VIH 2.0 V; a jumpered line is at the GND rail, below VIL 0.8 V. Current per jumpered line 5.25 V / 9.5 kohm (10k -5 %) = 0.55 mA; the power model counts 0.55 mA per resistor (bound at 5.5 V): CPU board 2.089 -> 2.090 A, total bound 4.544 -> 4.545 A, lowest chip supply unchanged 4.653 V. The lines are static: no timing path changes (they settle long before RESET is released; flash TPU-READ 100 us, Table 8). No unused input is left floating.
+- **Parts:** two R10K singles (the data bus keeps its 10k SIP); machine-wide 26 of the 30 ordered 10k resistors are used (4 spare), jumper wires from the kits. **No order change.**
+- **Verified** (2026-12-06, Windows): `hardware/check_cpu.py --quick` runs the random programs from images 0-3 in turn (jumper nets set as on the board, open lines left to their pull-ups), the `[IO:k]` program from image 0 and `cpu_selftest` from image 0, all in lockstep with the microcode model; the other three images hold a scrambled copy, and a run with the jumpers ignored is caught at the first fetch. `tests/rom/test_pack.py` (loop stage `rom_pack`): netlist contract (U131 pins, pull-ups, externals, jumper table), layout byte-equal to the source images, image 3 = system ROM, `--image`, size check, first fetch from each image on the board netlist. `tests/romprog/test_romprog.py`: `--image` against a Python flash model (erases sectors 0x10000-0x17000 only, other images unchanged). The firmware-model part of that test needs g++ and did not run on this machine. `tools/loop.sh` on Windows: 24 of 25 stages pass, `romprog` fails only for the missing g++ (as before this change); `hardware/check_cpu.py` without `--quick` also passes (`apps` from image 2).
+
+### Rejected alternatives
+- **Swap chips between programs:** needs a PLCC extraction tool (not on the order) and wears the adapter socket; one image at a time.
+- **Pull-down + jumper to 5 V:** no jumpers would boot image 0, but a loose jumper end carries the supply.
+- **Toggle switches on the panel:** the order has one spare MTS-102 (5 ordered, 4 used); two would need a top-up line and panel wiring. Jumpers can be replaced by switches later without a netlist change (same nets).
+
+### Consequences / follow-ups
+- **Owner decisions:** review DL-028; the exhibition layout once the games decision is made; whether the jumpers become panel switches.
+- **Bench items:** the jumper wire from U131 pin 2 / 3 to the GND rail on BB32 (short, same breadboard); `romprog.py write --image` on a real chip.
+- **Burn order** (replaces DL-026's `program` then `system`): `burn program` once; bring-up by moving jumpers (`tests/diag/README.md`).
+- Updated: `hardware/cpu.py`, `hardware/check_cpu.py`, `hardware/check_clock.py` and `hardware/check_io.py` (their test programs now load into image 3, the image with the jumpers open), `build/hw/` (regenerated), `rom/pack.py` (new), `tools/romprog/romprog.py`, `tests/rom/test_pack.py` (new), `tests/romprog/test_romprog.py`, `tools/loop.sh` (stage `rom_pack`), `rom/README.md`, `tools/romprog/README.md`, `tests/diag/README.md`, registry, README, hand-over, open items.
+
+---
+
 ## Open items (not yet decided)
 
 - **Games vs the exhibition-1 hardware (found 2026-12-06, owner decision needed).** `games/doom8` and `games/doom8v3` were written against their own ASSUMED device models (`run_doom8.py`, `dev_v3.py`), not against the DL-007 / DL-013 / DL-020 / DL-022 contract and netlists. DL-013 lists the first two rows below; the others were not recorded before. Nothing was changed.
@@ -1366,7 +1405,7 @@ DL-006 moved the order up to 2026-12-01 (`docs/order-2026-12-01.csv`, 76 lines, 
   | TONE 0 = silence (doom8v3) | Every TONE value sounds; only MUTE silences it (DL-020) | A constant tone between sounds |
 
   Options: (a) port both games (or only the one to be shown) to the contract: port numbers, button polarity, a 40-column layout, five buttons, font addressing; no hardware change, but software cannot silence TONE (every N gives 30.5 Hz to 7.8 kHz), so sound effects either stay on the beeper (SOUND b0) or leave the tone running; (b) change the contract or the hardware (a wider visible screen is a video card redesign; more joystick buttons or a TONE off value are DL-010-style interface changes listed against every affected board, tool and program). Also open: which games are shown at Exhibition 1 (DL-005).
-- **Program ROM holds one 32 KB image (found 2026-12-06, owner decision needed).** The program ROM (CPU board U131, SST39SF010A, 128 KiB) has A15 and A16 tied to GND (`hardware/cpu.py`), so it holds either the system ROM (DL-026) or one game image; doom8v3 needs code and tables below 0x8000 and cannot be loaded into RAM by the monitor. Options: swap chips between programs (no PLCC extraction tool on the order, DL-025), or bring A15 / A16 out to two switches or jumpers with pull-ups to select one of four 32 KB images at reset (a CPU board change: DL entry, netlist, parts count). Not proposed as a design here.
+- ~~**Program ROM holds one 32 KB image (found 2026-12-06, owner decision needed).** The program ROM (CPU board U131, SST39SF010A, 128 KiB) has A15 and A16 tied to GND (`hardware/cpu.py`), so it holds either the system ROM (DL-026) or one game image; doom8v3 needs code and tables below 0x8000 and cannot be loaded into RAM by the monitor. Options: swap chips between programs (no PLCC extraction tool on the order, DL-025), or bring A15 / A16 out to two switches or jumpers with pull-ups to select one of four 32 KB images at reset (a CPU board change: DL entry, netlist, parts count). Not proposed as a design here.~~ **Resolved by DL-028 (jumpers on A15 / A16, four images).**
 - Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).
 - Palette entry format for the full card (phase-1 card: RGB332, DL-006).
 - ~~**Port write strobe vs address change (found 2026-12-03, owner decision needed).** Stores that switch the address source in the write step: pointer stores `ST [p]` / `[p+]`, `ST r,[p]` / `[p+]` (0x52, 0x53, 0x58, 0x59) and SP pushes (0x19 CALL p, 0x1A CALLP, 0x60 PUSH r, 0x62 PUSH A, 0x64 PUSHF, 0x66 PUSH p, 0xFE BRK, interrupt entry). The second-half write strobe (R3-S3) needs the port write select settled by 125 ns; with the address valid at 103 ns, the modelled I/O-hole decode (3 gate levels, 69 ns) and the port 138 (39 ns) it settles at 211 ns (`tests/timing_b2.py`, report-only row, −86 ns). Two consequences: a pointer store into 0xFF00–0xFF1F gets a late, short strobe; and during the address change of *any* such store the hole decode can glitch (several address bits change at once, e.g. code at 0x7Fxx storing to 0xFF20), and a phase-qualified strobe passes the glitch, so a port (e.g. VDATA with auto-increment) could see a spurious write. `[IO:k]` stores have a setup step and pass (90/125 ns). Measured: no pointer store into the port range in doom8, doom8v3 or the snake loop. Options: (w1) address-setup step for the four pointer stores (4 -> 5 steps; +1.42 % clock steps in doom8, +1.21 % in doom8v3), which leaves the push glitch risk; (w2) hardware requirement: qualify port write strobes also with the pre-decoded `ADDR=IO` enable (valid 45 ns after the edge, stable for the step), so only `[IO:k]` stores can write a port; no step cost, removes the glitch risk for pushes too, but pointer stores into 0xFF00–0xFF1F no longer reach a port (spec change: freeze note 11, emulator, `ST [X]` behaviour); (w3) both. Not caused by DL-014.~~ **Resolved by DL-015 (option w2).**

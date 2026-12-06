@@ -956,8 +956,6 @@ GND,U129,7,GND,74HC32,k >= 0x20; write pulse (second half); ports 0x00-0x07; por
 GND,U13,8,GND,74HC139,ADDR pre-decode (/G = END_EFF forces all off); DEST decode 8-11,seq,BB3
 GND,U130,20,CE,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
 GND,U130,14,GND,CS18LV02565,RAM 0x8000-0xFFFF,mem,BB31
-GND,U131,3,A15,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
-GND,U131,2,A16,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
 GND,U131,16,GND,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
 GND,U14,8,GND,74HC139,COUNT decode (SP- = b2); pointer byte load select (levels),seq,BB3
 GND,U15,4,D1,74HC161,step counter (next step),seq,BB4
@@ -2105,6 +2103,10 @@ RL_6,U76,8,u2.A,74HC02,nor_2; nor_3; nor_4; result latch == 0,flags,BB18
 RL_6,U83,13,Q6,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
 RL_7,U76,9,u2.B,74HC02,nor_2; nor_3; nor_4; result latch == 0,flags,BB18
 RL_7,U83,12,Q7,74HC574,"result latch (Z source, DEST=F byte)",flags,BB20
+ROM_A15,R7,1,1,R10K,pull-up ROM_A15,mem,BB32
+ROM_A15,U131,3,A15,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
+ROM_A16,R8,1,1,R10K,pull-up ROM_A16,mem,BB32
+ROM_A16,U131,2,A16,SST39SF010A,program ROM 0x0000-0x7FFF,mem,BB32
 ROR7,U44,9,A7,74HC245,SHR/ROR (A >> 1) -> data bus,regs,BB11
 ROR7,U5,10,u2.Y,74HC02,BR1_OK: branch ends after step 1; /END_EFF (DL-017); ROR bit 7 = C AND BUS=ROR; nor_1,seq,BB2
 RS0,U33,1,A,74HC138,register read decode,regs,BB9
@@ -2224,6 +2226,8 @@ VCC,R3,2,2,R10K,pull-up nADDR_PTR,seq,BB5
 VCC,R4,2,2,R10K,pull-up nADDR_SP,seq,BB5
 VCC,R5,2,2,R10K,pull-up nADDR_IO,seq,BB5
 VCC,R6,2,2,R10K,pull-up nDEST3,seq,BB5
+VCC,R7,2,2,R10K,pull-up ROM_A15,mem,BB32
+VCC,R8,2,2,R10K,pull-up ROM_A16,mem,BB32
 VCC,RN11,1,1,SIP9_10K,"pull-up DB0, DB1...",ir,BB8
 VCC,U1,14,VCC,74HC04,"clock distribution 1 (inverted); clock distribution 2 (inverted); clock distribution 3 (inverted); clock: pipeline register, step counter; clock: PC, Z_LOAD_D, F_LOAD_D, reset sync; clock: X, Y pointers",clock,BB1
 VCC,U10,16,VCC,74HC138,BUS decode 8-15,seq,BB3

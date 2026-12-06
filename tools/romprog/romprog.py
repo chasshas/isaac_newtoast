@@ -6,7 +6,8 @@
     python3 tools/romprog/romprog.py -p PORT id                 # expect BF B5
     python3 tools/romprog/romprog.py -p PORT burn microcode0    # erase, write, verify one image of the plan
     python3 tools/romprog/romprog.py -p PORT write FILE         # erase, write, verify any image (<= 128 KB)
-    python3 tools/romprog/romprog.py -p PORT verify FILE
+    python3 tools/romprog/romprog.py -p PORT write FILE --image 2   # program ROM: one 32 KB image (DL-028)
+    python3 tools/romprog/romprog.py -p PORT verify FILE [--image N]
     python3 tools/romprog/romprog.py -p PORT read FILE [--size N]
     python3 tools/romprog/romprog.py -p PORT blank              # check that the chip reads FF everywhere
 
@@ -95,13 +96,14 @@ def _breadboard(board, ref):
 PLAN = {
     **{f"microcode{c}": (f"build/microcode_rom{c}.bin", "python3 microcode.py", "cpu", f"U{22 + c}")
        for c in range(4)},
-    "program": ("build/diag/cpu_selftest.bin", "python3 tests/diag/run_diag.py --quick", "cpu", "U131"),
-    "system": ("build/rom/system_rom.bin", "python3 rom/build.py", "cpu", "U131"),
+    "program": ("build/rom/program_rom.bin", "python3 rom/pack.py", "cpu", "U131"),
     "video_timing": ("build/hw/video_timing_rom.bin", "python3 hardware/report.py", "video", "U14"),
 }
-PLAN_NOTE = ("program and system share U131: for the first power-on burn a diagnostic image as program "
-             "(build/diag/cpu_selftest.bin, memtest.bin or apps.bin, 32 KB at 0x0000); once the CPU passes, burn the "
-             "system ROM (boot code, font, monitor; rom/README.md, DL-026). ")
+PLAN_NOTE = ("program holds four 32 KB images (DL-028, rom/pack.py): 0 cpu_selftest, 1 memtest, 2 apps, 3 system "
+             "ROM in the bring-up layout; jumpers on U131 A16 / A15 to GND select one (none = image 3). "
+             "`write FILE --image N` replaces one image and keeps the other three. ")
+IMAGE = 0x8000          # program ROM image (DL-028)
+SECTOR = 0x1000         # SST39SF010A data sheet DS20005022C, features: "Uniform 4 KByte sectors"
 
 
 def plan_table():
@@ -179,10 +181,10 @@ class Programmer:
             raise ProgError(f"read at {addr:05X}: checksum")
         return data
 
-    def read(self, size, progress=None):
+    def read(self, size, progress=None, base=0):
         out = bytearray()
         for a in range(0, size, BLOCK):
-            out += self.read_block(a, min(BLOCK, size - a))
+            out += self.read_block(base + a, min(BLOCK, size - a))
             if progress:
                 progress(a + BLOCK, size)
         return bytes(out)
@@ -206,29 +208,50 @@ def check_id(p):
     print("chip ID BF B5 (SST39SF010A)")
 
 
-def write_image(p, data, erase=True):
-    if len(data) > FLASH_SIZE:
+def image_base(image):
+    """Chip address of program ROM image `image` (DL-028), or 0 for a whole-chip write (image None)."""
+    if image is None:
+        return 0
+    if not 0 <= image < FLASH_SIZE // IMAGE:
+        raise ProgError(f"image {image}: want 0-{FLASH_SIZE // IMAGE - 1}")
+    return image * IMAGE
+
+
+def write_image(p, data, erase=True, image=None):
+    """Whole chip (image None): chip erase, then write from 0. One image: erase only its eight 4 KB sectors,
+    write it padded to 32 KB with FF, so the other images stay."""
+    base = image_base(image)
+    if image is not None:
+        if len(data) > IMAGE:
+            raise ProgError(f"image is {len(data)} bytes, one program ROM image holds {IMAGE}")
+        data = data.ljust(IMAGE, b"\xff")
+    elif len(data) > FLASH_SIZE:
         raise ProgError(f"image is {len(data)} bytes, the chip has {FLASH_SIZE}")
     check_id(p)
-    if erase:
+    if erase and image is None:
         print("chip erase")
         p.chip_erase()
+    elif erase:
+        print(f"erase image {image} (0x{base:05X}-0x{base + IMAGE - 1:05X})")
+        for a in range(base, base + IMAGE, SECTOR):
+            p.sector_erase(a)
     prog = _progress("write ")
     for a in range(0, len(data), BLOCK):
         blk = data[a:a + BLOCK]
         if any(b != 0xFF for b in blk):
-            p.write_block(a, blk)
+            p.write_block(base + a, blk)
         prog(a + BLOCK, len(data))
-    verify_image(p, data)
+    verify_image(p, data, base)
 
 
-def verify_image(p, data):
-    got = p.read(len(data), _progress("verify"))
+def verify_image(p, data, base=0):
+    got = p.read(len(data), _progress("verify"), base)
     bad = [a for a in range(len(data)) if got[a] != data[a]]
     if bad:
         a = bad[0]
-        raise ProgError(f"verify: {len(bad)} bytes differ, first at {a:05X} (want {data[a]:02X}, read {got[a]:02X})")
-    print(f"verify OK: {len(data)} bytes, CRC-32 {zlib.crc32(data):08X}")
+        raise ProgError(f"verify: {len(bad)} bytes differ, first at {base + a:05X} "
+                        f"(want {data[a]:02X}, read {got[a]:02X})")
+    print(f"verify OK: {len(data)} bytes at {base:05X}, CRC-32 {zlib.crc32(data):08X}")
 
 
 def main(argv=None):
@@ -244,8 +267,10 @@ def main(argv=None):
     for name in ("write", "verify"):
         s = sub.add_parser(name)
         s.add_argument("file")
+        s.add_argument("--image", type=int, choices=range(4), metavar="N",
+                       help="program ROM image 0-3 (DL-028): at 0x8000 x N, 32 KB; write erases only its sectors")
         if name == "write":
-            s.add_argument("--no-erase", action="store_true", help="the chip is already erased")
+            s.add_argument("--no-erase", action="store_true", help="the chip (or the image) is already erased")
     r = sub.add_parser("read")
     r.add_argument("file")
     r.add_argument("--size", type=lambda x: int(x, 0), default=FLASH_SIZE)
@@ -282,10 +307,15 @@ def main(argv=None):
             print(f"{a.label}: {img} -> {board} board {ref}")
             write_image(p, path.read_bytes())
         elif a.cmd == "write":
-            write_image(p, Path(a.file).read_bytes(), erase=not a.no_erase)
+            write_image(p, Path(a.file).read_bytes(), erase=not a.no_erase, image=a.image)
         elif a.cmd == "verify":
             check_id(p)
-            verify_image(p, Path(a.file).read_bytes())
+            data = Path(a.file).read_bytes()
+            if a.image is not None:
+                if len(data) > IMAGE:
+                    raise ProgError(f"image is {len(data)} bytes, one program ROM image holds {IMAGE}")
+                data = data.ljust(IMAGE, b"\xff")
+            verify_image(p, data, image_base(a.image))
         elif a.cmd == "read":
             check_id(p)
             Path(a.file).write_bytes(p.read(min(a.size, FLASH_SIZE), _progress("read  ")))
