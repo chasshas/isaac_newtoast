@@ -1,8 +1,9 @@
 # Hardware netlists (first machine, exhibition 1)
 
 Status: **PROPOSED** (CPU board DL-018, clock module and control panel DL-019, I/O board DL-020, inter-board
-connectors DL-021, video card DL-022). Not reviewed by the owner, not built. Netlisted so far: the CPU board, the
-clock module, the I/O board, the video card, and the connectors between them.
+connectors DL-021, video card DL-022, power distribution DL-023). Not reviewed by the owner, not built. Netlisted:
+the CPU board, the clock module, the I/O board, the video card, the connectors between them and the power
+distribution.
 
 | File | Contents |
 |---|---|
@@ -11,6 +12,7 @@ clock module, the I/O board, the video card, and the connectors between them.
 | `ioboard.py` | I/O board netlist (DL-020): ESP32 link, STATUS, keyboard, joysticks, beeper, tone generator |
 | `video.py` | Video card netlist (DL-022): text-mode VGA, palette, font RAM, scroll, CPU write sequencer; `timing_rom()` makes the timing flash image |
 | `connectors.py` | Inter-board connector pinout (DL-021): clock link, clock-to-I/O link, I/O bus |
+| `power.py` | Power distribution (DL-023): AC wiring, trunk, distribution board, branches, rail jumpers, load bounds, resistor-network solve |
 | `parts.py` | Part library: DIP pinouts (each checked against the datasheet in `tests/datasheets/`) and the logic models |
 | `netlist.py` | Netlist builder: nets, chips, gate packing, unused-input tie-off, LEDs and pull resistors, static checks |
 | `sim.py` | Delta-cycle logic simulator (zero delay per part, bus contention and undefined-value checks) |
@@ -19,7 +21,8 @@ clock module, the I/O board, the video card, and the connectors between them.
 | `check_io.py` | I/O board: connector names against the CPU board and clock module, the board alone (tone, flags), and a program on the CPU board netlist using every I/O port |
 | `check_video.py` | Video card alone: timing image, CPU writes through the port protocol, whole frames compared pixel by pixel with a model of the contract, fault injection |
 | `check_connectors.py` | The four boards in one netlist: every shared net is on a connector, drivers match the pinout, every input driven |
-| `report.py` | Writes `build/hw/<board>_wirelist.md`, `<board>_netlist.csv`, `<board>_parts.md` (cpu, clock, io, video), `parts_summary.md`, `connectors.md` and `video_timing_rom.bin` |
+| `check_power.py` | Power distribution against the four netlists: every breadboard fed, load bound vs the LRS-50-5, supply at every chip, noise margins across breadboards, connector GND currents, fuse |
+| `report.py` | Writes `build/hw/<board>_wirelist.md`, `<board>_netlist.csv`, `<board>_parts.md` (cpu, clock, io, video), `parts_summary.md`, `connectors.md`, `video_timing_rom.bin`, `power_wirelist.md` and `power_budget.md` |
 
 ```
 python3 hardware/check_cpu.py            # full check, about 2.5 minutes
@@ -29,7 +32,8 @@ python3 hardware/check_clock.py --quick  # what tools/loop.sh runs, about 20 s
 python3 hardware/check_io.py             # I/O board, about 6 s (--quick: tone N = 255, 254, 240 only)
 python3 hardware/check_video.py          # video card, about 3 minutes (--quick: one palette mode, no fault injection, about 40 s)
 python3 hardware/check_connectors.py     # connector pinout against the four boards, under 1 s
-python3 hardware/report.py               # wire lists, net lists, parts count vs the order, connectors
+python3 hardware/check_power.py          # power distribution against the four boards, under 1 s
+python3 hardware/report.py               # wire lists, net lists, parts count vs the order, connectors, power
 ```
 
 ## What the check proves, and what it does not
@@ -214,6 +218,29 @@ netlist (gates packed per board, `Design.board`) and checks that every net on tw
 them, that each pin's driver is the only board driving it (DB0-7 three-state), that every input is driven, and that
 a driven pin without a load is a spare port strobe or select. Not covered: wiring capacitance and delay (bench items in DL-021).
 
-## Not netlisted yet
+## Power distribution (DL-023)
 
-Power distribution.
+Mains -> AC inlet (switch, 2 A time-lag fuse) -> LRS-50-5 set to **5.25 V** (terminals 5 / 4, machine running) ->
+0.3 m 18 AWG trunk -> distribution board (6x8 protoboard: BR-500C 2P blocks T0-T8, VCC and GND bars, 2 x 100 uF) ->
+one twisted 18 AWG pair per branch:
+
+| Block | Feeds | Feed breadboards |
+|---|---|---|
+| T1-T4 | CPU board BB1-8, BB9-16, BB17-24, BB25-32 | the two middle breadboards of each run |
+| T5 | clock module BB33-35 and I/O board BB36-40 | BB36, BB37 |
+| T6, T7 | video card BB41-48, BB49-55 | BB44, BB45; BB51, BB52 |
+| T8 | ESP32-S3 board, Pico 2 W, LM386 module (own pigtails, never through a breadboard rail) | — |
+
+Each branch conductor ends in four 0.6 mm pigtails (upper and lower rail pair of both feed breadboards). The
+breadboards of a branch are snapped together in a column; on each a bridge joins its upper and lower rail pair at
+both ends, and a link joins the lower pair of one to the upper pair of the next at both ends.
+
+`check_power.py` takes every chip, LED, resistor and module of the four netlists with an upper-bound current
+(datasheet ICC and Cpd at each net's fastest rate, memory ICC max, LEDs at 5.5 V / 1k, ASSUMED module allowances),
+solves the tree as a resistor network (VCC a star; GND the same plus the connectors' GND pins) with the supply at
+its lowest, and checks: every breadboard in one branch, the load bound against the LRS-50-5 rating and derating,
+every chip between 4.5 V and 5.5 V, noise margins for every net that crosses breadboards (rail offsets of both
+ends), the current in each connector GND jumper, the fuse against the input current. It reports how far the
+ASSUMED resistances (breadboard contacts, terminals, rails: no datasheets) may grow before a chip falls below
+4.5 V (x1.44). Four injected faults are caught. Not covered: transients and ripple (the LRS-50-5 runs in burst mode
+below half load), inrush against the fuse, the real contact resistances and module currents (bench items, DL-023).

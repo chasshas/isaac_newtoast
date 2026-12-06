@@ -10,6 +10,7 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | I/O board (function name, no alias) | — | Port devices: ESP32 link (TX latch, DDATA, flags), STATUS, keyboard, joysticks, beeper, tone generator | netlist PROPOSED (DL-020) | design (netlist simulated with the CPU board netlist, not built) | first machine (alias TBD) |
 | Inter-board connectors (function names, no alias) | — | Clock link (CPU board <-> clock module), clock-to-I/O link (clock module -> I/O board), I/O bus (CPU board -> I/O board, video card; IRQ/NMI pins reserved) | pinout PROPOSED (DL-021) | design (checked against the three board netlists, not built) | first machine (alias TBD) |
 | Video board (function name, no alias) | — | Discrete text-mode VGA card (40x30 text, RGB332 palette, font RAM, coarse scroll), port contract for exhibition 1 | contract DL-013; netlist PROPOSED (DL-022) | design (netlist simulated alone, frames compared with the contract; not built) | first machine (alias TBD) |
+| Power distribution (function names, no alias) | — | LRS-50-5 supply, AC input, distribution board (nine terminal blocks), branches T1-T8, breadboard rail jumpers, bulk decoupling | PROPOSED (DL-023) | design (checked against the four board netlists, network-solved; not built) | first machine (alias TBD) |
 
 ---
 
@@ -100,6 +101,24 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | Used by | first machine; ESP32 firmware (not in the repo); wire list and parts count in `build/hw/io_*` and `build/hw/parts_summary.md` |
 | Compatibility | Software sees the DL-007 / DL-013 port contract unchanged; SOUND is now cleared by RESET. The TONE contract has no off value (owner decision in DL-020). Works without the ESP32 plugged in (TXBUSY never sets) |
 | Notes | Not in the netlist: ESP32-S3 board, keypads, joystick buttons, LM386 module, piezo stage. Bench items in DL-020: ESP32 input threshold vs the dividers, SO20 adapter numbering, keypad pinout, audio level |
+
+---
+
+## Power distribution (function names; no alias assigned)
+
+| Field | Value |
+|---|---|
+| Alias | — (assigned by the owner only; DL-002 / DL-006 list "power distribution board", "AC power input" and "power supply (LRS-50-5)" among the components without an alias) |
+| Code | — |
+| Function | Mains to every chip of exhibition 1: AC inlet (switch, 2 A time-lag fuse) -> Mean Well LRS-50-5 set to 5.25 V -> 0.3 m 18 AWG trunk -> distribution board (6x8 protoboard, BR-500C 2P blocks T0-T8, VCC / GND bars, 2 x 100 uF) -> branches T1-T7 (one 18 AWG pair each, eight breadboards, fed at the two middle ones) and T8 (ESP32-S3 board, Pico 2 W, LM386 module) -> rail bridges and links (0.6 mm solid wire) |
+| Revision | PROPOSED 2026-12-06 (DL-023) |
+| Status | design: `hardware/power.py`, checked by `hardware/check_power.py` (coverage, load bound 4.54 A, lowest chip supply 4.653 V, noise margins, connector GND currents, fuse); wire list and budget in `build/hw/power_wirelist.md`, `power_budget.md`; not reviewed by the owner, not built |
+| Machines | first machine (alias TBD), exhibition 1 only |
+| Interfaces (contracts) | Set point 5.25 V at the LRS-50-5 terminals; every chip between 4.5 V and 5.5 V; breadboard numbering BB1-BB55 of the board wire lists; power never on the inter-board connectors (DL-021) |
+| Dependencies | DL-002 (soldered distribution board), DL-003 (terminal cover), DL-006 (AC input parts), DL-018-DL-022 (the loads); datasheet Mean Well LRS-50 (`tests/datasheets/lrs-50.pdf`); TI and memory datasheets for the load bounds |
+| Used by | CPU board, clock module, I/O board, video card, ESP32-S3 board, Pico 2 W, LM386 module |
+| Compatibility | No change to any board's wiring, the connectors, the port map, the microcode or the ISA |
+| Notes | Contact resistances, lengths and module currents are ASSUMED (bench items in DL-023); one terminal block and green-yellow earth wire to buy; no short-circuit protection per branch (owner decision) |
 
 ---
 

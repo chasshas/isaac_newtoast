@@ -46,7 +46,7 @@ so the used counts will change once the netlist is complete.
 
 - RV knob 15 mm fits the RV24 6 mm shaft.
 - LRS-50-5 terminal screw size versus the 4.3 mm fork terminals.
-- Fuse rating (2 A slow-blow assumed) against the LRS-50-5 datasheet input and inrush current.
+- Fuse rating (2 A slow-blow): against the input current checked by DL-023 (LRS-50-5 0.56 A typ at 230 VAC and full load, `tests/datasheets/lrs-50.pdf`); against the 45 A typ cold-start inrush still a bench item (fuse I2t not saved).
 - CS18LV02565 write pulse against the roughly 80 ns WE pulse of the video card; 74HC161 maximum clock at 4.5 V.
 - After the netlist is complete: a top-up order (DL-008 suggests 74HC574 +2, 74HC245 +3, 74HC02 +2, 74HC00 +1; the
   round-3 review expects more 74HC245 and 74HC138). A netlist-versus-order BOM comparison script is a Claude Code task.

@@ -47,3 +47,18 @@ Boards netlisted: CPU board (`cpu_parts.md`), Clock module and control panel (`c
 | 0.1 uF decoupling | 131 | 15 | 23 | 68 | 237 | 180 | -57 **SHORT** | One per IC plus spares; sold in tens |
 | breadboard MB-102 | 32 | 3 | 5 | 15 | 55 | 52 | -3 **SHORT** | 45 + 4 video upgrade; 3 spare |
 | 100 uF per breadboard | 32 | 3 | 5 | 15 | 55 | 60 | 5 | One per breadboard; sold in tens |
+
+## Power distribution (DL-023, `power_wirelist.md`)
+
+| part | used | ordered |
+|---|---|---|
+| LRS-50-5 | 1 | 1 |
+| AC inlet JR-101-1FR | 1 | 1 |
+| 5x20 2 A time-lag fuse | 1 | 3 |
+| insulated fork terminal | 5 | 10 |
+| terminal block BR-500C 2P | 9 | 8 (**SHORT** 1) |
+| protoboard 6x8 cm (distribution board) | 1 | 13 (12 planned: "power 1" among them) |
+| 100 uF on the distribution board | 2 | 60 (55 on the breadboards above): 3 left |
+| 18 AWG red (m, ASSUMED lengths) | 7.6 | 10 m |
+| 18 AWG black (m, ASSUMED lengths) | 7.6 | 10 m |
+| 18 AWG green-yellow for earth (m) | 0.3 | not on the order: buy |

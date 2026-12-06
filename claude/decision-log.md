@@ -1132,6 +1132,63 @@ The last board of exhibition 1. The owner will buy the missing parts and asked f
 
 ---
 
+## DL-023 — 2026-12-06 — Power distribution (exhibition 1): LRS-50-5 set point, distribution board, branches, rail jumpers
+
+**Components:** power supply (LRS-50-5, alias TBD), AC power input (alias TBD), power distribution board (alias TBD); every board of exhibition 1 as a load (CPU board, clock module, I/O board, video card) and the off-board modules (ESP32-S3 board, Pico 2 W, LM386 module)
+
+### Context
+The last netlist of exhibition 1 ("Next netlist: power distribution", DL-022). Parts are fixed by DL-006 and the 12-01 order: Mean Well LRS-50-5 (5 V, 10 A), AC inlet JR-101-1FR with a 2 A time-lag 5x20 fuse, 18 AWG UL1007 red and black (10 m each), insulated fork terminals, BR-500C 2P terminal blocks ("power distribution", 6 used of 8 in the order plan), a 6x8 cm protoboard for the distribution board (DL-002), a 100 uF electrolytic per breadboard and a 0.1 uF per IC. DL-006 left "2 A fuse, rating to confirm against the LRS-50-5 datasheet" and "LRS-50-5 terminal screw vs fork terminal" open. The Mean Well LRS-50 specification was saved to `tests/datasheets/lrs-50.pdf` (file "LRS-50-SPEC 2025-04-07"; its notes block does not extract as text and is transcribed at the end of `lrs-50.txt`).
+
+### Decided (PROPOSED)
+
+| Item | Decision |
+|---|---|
+| Source of truth | `hardware/power.py` (topology, load model, network solve); `hardware/check_power.py` checks it against the four board netlists (`tools/loop.sh` stage `hw_power`); `hardware/report.py` writes `build/hw/power_wirelist.md`, `power_budget.md` and adds a power section to `parts_summary.md` |
+| AC side | Unmodified ML-PWB020 cable (C13) into the inlet; inlet L (after switch and fuse) -> LRS-50-5 terminal 1 AC/L, N -> terminal 2 AC/N (18 AWG red / black with "AC" heat-shrink labels: the order has no brown or blue), inlet earth -> terminal 3 FG in **green-yellow** wire (to buy, 0.3 m). Fork terminals at the LRS; terminal cover on (DL-003). Inlet tabs identified with a continuity tester (no inlet datasheet saved); both AC wires treated as live (Korean sockets are not polarized). DC output floating (not tied to FG) |
+| Set point | **5.25 V** across LRS-50-5 terminals 5 (+V) and 4 (-V), set with the ADJ trimmer while the whole machine runs. With +-2 % (datasheet tolerance: setup, line and load) and half the 80 mVp-p ripple: 5.395 V at most at a chip (CS18LV02565 and SST39SF010A: 5.5 V max), 5.105 V at least at the supply |
+| Trunk | One red / black 18 AWG pair, 0.3 m: LRS-50-5 terminals 5 / 4 (fork terminals) -> distribution board T0. The distribution board sits next to the LRS-50-5 |
+| Distribution board | 6x8 cm protoboard: nine BR-500C 2P blocks T0 (trunk in), T1-T7 (breadboard branches), T8 (modules); pole 1 VCC, pole 2 GND; a VCC bar and a GND bar (stripped 18 AWG or solder-filled tracks); 2 x 100 uF across the bars at T0 |
+| Branches | One twisted red / black 18 AWG pair per block (about 1 m, measured at the build). T1 BB1-8, T2 BB9-16, T3 BB17-24, T4 BB25-32 (CPU board), T5 BB33-40 (clock module and I/O board), T6 BB41-48, T7 BB49-55 (video card); breadboard numbers as in the board wire lists. Each conductor ends in a splice to four 0.6 mm solid-wire pigtails into the upper and lower rail pair of the **two middle breadboards** of its run |
+| Rail jumpers | The breadboards of a branch snapped together in a column, long sides touching. On every breadboard a bridge joins the upper and lower rail pair (VCC, GND) at both ends; between neighbours a link joins the lower pair of one to the upper pair of the next at both ends (four jumpers each). Split rails, if a board has them, bridged as well |
+| Modules | ESP32-S3 board, Pico 2 W (if powered from the machine) and the LM386 module get their own pigtail pair from the T8 splice, never through a breadboard rail; the oscillator cans, the NE555 and the piezo stage take their supply from the rails next to them |
+| Decoupling | 0.1 uF per IC at its VCC pin (as before), 100 uF per breadboard (on the feed breadboards next to the pigtails), 2 x 100 uF at T0 |
+| Not on the connectors | Power never runs over the inter-board connectors (DL-021); their GND pins join the boards' GND rails and carry a share of the return current |
+
+### Deviations from earlier documents
+- **Order plan "Terminal block BR-500C 2P: 6 used, 8 ordered":** 9 used. Buy 1 (2 with a spare), or solder the trunk straight to the bars and keep 8.
+- **Order plan "Insulated fork terminal: 6 used":** 5 (LRS-50-5 terminals 1-5).
+- **DL-006 "18AWG for the AC run and the 5 V/GND trunk":** also the branches (about 7.6 m of each colour with the assumed lengths, of 10 m); earth in green-yellow (not on the order).
+- **100 uF:** 55 on the breadboards + 2 at T0 = 57 of 60 ordered.
+
+### Rationale
+- **Verified** (`hardware/check_power.py`, 2026-12-06, Linux): every IC of the four netlists (131 + 15 + 23 + 68) sits on a breadboard of the plan, every breadboard BB1-BB55 is in exactly one branch, every branch is a run of neighbours with its feeds inside it. Load bound 4.54 A (CPU board 2.09, clock module 0.16, I/O board 0.41, video card 0.64, modules on T8 1.25): 45 % of the 10 A rating, inside the derating to 50 C. The tree solved as a resistor network (VCC a star; GND the same plus the connectors' GND jumpers) with the supply at its lowest and every load at its bound: **lowest chip supply 4.653 V** (BB8), modules 4.614 V and more; every assumed resistance may grow **x1.44** before a chip falls below 4.5 V. Noise margins on 2,837 driver -> receiver breadboard pairs (connector nets across boards included), with the rail offsets of both breadboards: high 0.586 V, low 0.905 V at the worst. Connector GND jumpers carry 21 mA at most. Four injected faults (a breadboard left out, a feed outside its run, set point 5.45 V, set point 4.9 V) are caught. All 22 `tools/loop.sh` stages pass (new stage `hw_power`).
+- **Load bounds** (all upper bounds, sources in `build/hw/power_budget.md`): HC static ICC (largest figure in each saved TI datasheet: 40 uA gates and flip-flops, 160 uA MSI); dynamic Cpd (typical, TI gives no maximum) x 5.5 V x f per section plus 50 pF per output, with f = 4 MHz on clock nets and 2 MHz on others (CPU board, clock module, I/O board) and 25 / 12.5 / 6.25 / 1.5625 MHz on the video card, each chip at its fastest net; CS18LV02565 30 mA (ICC max) and SST39SF010A 25 mA (IDD read max) always; SN74HCT245 +2.9 mA (delta ICC) per input from the ESP32; LEDs 5.5 mA each (5.5 V / 1k with Vf = 0: no LED datasheet saved); resistors 5.5 V / R. Modules: ASSUMED allowances (ESP32-S3 board 0.5 A, Pico 2 W 0.25 A, LM386 module 0.5 A, oscillator cans 0.05 A, NE555 0.02 A, piezo stage 0.05 A).
+- **Wiring resistances:** copper 1/58 ohm mm2/m (IEC 60028) x 1.2 for temperature and stranding; 18 AWG 0.823 mm2 (AWG definition); 0.6 mm solid 0.283 mm2 (diameter from the item name, UNVERIFIED). ASSUMED (no datasheets; bench measurement below): 50 mohm per breadboard contact, 10 mohm per screw clamp and fork terminal, 2 mohm per solder splice, 5 mohm per distribution bar, 30 mohm along a breadboard rail; lengths 0.3 m trunk, 1 m branches, 3 cm links, 7 cm bridges, 7 cm pigtails, 5 cm chip supply jumpers, 0.3 m connector jumpers.
+- **Fuse:** the LRS-50-5 draws 0.56 A typ at 230 VAC and rated load (about 0.59 A at 220 VAC); 2 A is more than twice that at full load, and the machine needs 45 % of it. Inrush 45 A typ cold start: whether the fuse survives depends on its I2t, not saved (bench).
+- **Why the modules have their own branch:** on the I/O board's rails (first version) the ESP32, Pico and LM386 allowances (1.25 A) crossed breadboard contacts and BB40 fell to 4.153 V. Their own pair also keeps the speaker amplifier's current pulses off the logic branches.
+- **Why two feed breadboards per branch:** with one feed in the middle of eight the lowest chip had 4.567 V and the assumed resistances could grow only x1.16; two feeds give 4.653 V and x1.44 for four more pigtails per branch.
+- **Why 5.25 V:** 5.20 V gives 4.604 V (x1.30); 5.30 V would put the highest chip at 5.446 V, too close to 5.5 V.
+- **Why a short trunk:** the trunk carries everything; 0.5 m gives 4.607 V (x1.31), 0.3 m 4.653 V. It still costs 0.30 V of the budget (both conductors): the first fix if the bench shows less than expected is a second trunk pair.
+
+### Rejected alternatives
+- **Feeding each board from one end through the rail chain:** a 32-breadboard chain crosses dozens of contacts in series.
+- **One branch per breadboard:** 55 pairs and terminal blocks.
+- **Modules on the breadboard rails:** BB40 4.153 V (above).
+- **A dummy load to keep the LRS-50-5 above 50 % (out of burst mode):** 5 W of heat per ampere of dummy load (the real load is below the 4.54 A bound, so likely 10 W or more), for a ripple the bench may show to be harmless.
+
+### Parts
+LRS-50-5, AC inlet, 2 A time-lag fuse, 5 fork terminals, 9 BR-500C 2P (8 ordered), 6x8 cm protoboard, 2 x 100 uF, about 7.6 m each of red and black 18 AWG, about 0.3 m green-yellow 18 AWG (not ordered), about 26 m of 0.6 mm solid wire for bridges, links and pigtails (estimate from the assumed lengths; the order has 50 m against 35 planned for signal wiring), heat-shrink.
+
+**Buy list (PROPOSED, adds to DL-022's):** BR-500C 2P x 1 (2 with a spare); 18 AWG green-yellow wire, 1 m; 0.6 mm solid wire if the signal wiring uses the planned 35 m (about 11 m short with the power jumpers).
+
+### Consequences / follow-ups
+- **Owner decisions:** (1) review DL-023; (2) set point 5.25 V; (3) the buy list (or solder the trunk and keep 8 blocks); (4) **short-circuit protection:** none in this proposal: a short across a breadboard's rails gets up to 15 A (150 % OLP) until the LRS-50-5 hiccups, 7.5 A in each rail jumper (2.8 W in a 50 mohm contact); option: a fuse per branch (holders and ratings not chosen); (5) Pico 2 W powered from T8 or from its own USB; (6) **ESP32 board powered from T8 while its USB is plugged into a PC:** whether the two 5 V supplies back-feed depends on the board's 5 V path (no schematic saved): check the board, or unplug one; (7) supply fault: the LRS-50-5 OVP trips at 5.9-7.3 V, above the chips' 7 V absolute maximum at its upper end (no crowbar).
+- **Bench items:** contact resistance of the MB-102 breadboards and whether their rails are split; each module's current with a meter (replace the allowances in `power.py`); with the self-test running, VCC to GND at the far breadboard of every branch (BB1, BB8, BB9, BB16, BB17, BB24, BB25, BB32, BB33, BB40, BB41, BB48, BB49, BB55): 4.6 V or more, else add the second trunk pair or another feed; ripple there with a scope (the LRS-50-5 is in burst mode below 50 % load, datasheet note 7); 20 cold starts on the 2 A fuse; plug earth pin to LRS case continuity; LRS-50-5 terminal screw vs the 4.3 mm fork terminals (terminal size not in the specification); LRS temperature after an hour at the exhibition load.
+- After the build, put the measured lengths and resistances into `hardware/power.py` and run `python3 hardware/check_power.py`.
+- Updated: `hardware/power.py`, `hardware/check_power.py` (new), `hardware/report.py`, `build/hw/` (generated), `tools/loop.sh` (stage `hw_power`), `tests/datasheets/lrs-50.pdf` / `.txt`, `hardware/README.md`, `docs/ORDER.md`, registry, README, hand-over.
+
+---
+
 ## Open items (not yet decided)
 
 - Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).
@@ -1146,6 +1203,6 @@ The last board of exhibition 1. The owner will buy the missing parts and asked f
 - ESP32 → Pico 2 W link protocol (DL-003).
 - ~~VBUSY bit and the DL-006 video address layout as interface contract (DL-004, DL-006).~~ **Resolved by DL-013.**
 - ~~JOY, SOUND, TONE, JOY2 port addresses (DL-005, DL-006).~~ **Resolved by DL-007** (+0xA JOY, +0xB SOUND, +0xC TONE, +0xD JOY2). ~~VCTRL b2~~ resolved by DL-013 (palette mode: 0 bank, 1 per-scanline).
-- Fuse rating and SMPS terminal hardware for the AC input (DL-006).
+- ~~Fuse rating and SMPS terminal hardware for the AC input (DL-006).~~ **Fuse vs input current checked by DL-023** (2 A >= 2 x 0.59 A); still open: fuse I2t against the 45 A inrush and the LRS-50-5 terminal screw size (bench, DL-023).
 - Simulation/EDA tools (PROPOSED by DL-018: Python netlists and the delta-cycle simulator in `hardware/`), repo layout, registry format (first entry in `claude/component-registry.md`, format PROPOSED).
 - Component aliases: machine, CPU board/modules, video board, I/O coprocessor, display renderer, keyboard, joystick panels, beeper, tone generator, control panel, AC power input, inter-board bus/connector, clock module, PSU, power distribution board, PLCC ROM adapter, microcode image, font image, boot ROM/monitor.
