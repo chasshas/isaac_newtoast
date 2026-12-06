@@ -1,5 +1,5 @@
 """Exhibition-1 machine as DOOM8 v3 sees it through the ports: a model of the contract (DL-007, DL-013, DL-020,
-DL-022, DL-028), not of the game. Used by run_doom8v3.py and tools/profile_mix.py.
+DL-022, DL-028, DL-032), not of the game. Used by run_doom8v3.py and tools/profile_mix.py.
 
 Video card: VADDR_L 0x00, VADDR_H 0x01, VDATA 0x02 (VADDR + 1 after each write), VCTRL 0x03 (b0 display enable,
 b2 palette mode); 64 KB video address space with random contents at power-on: characters row x 64 + col, attributes
@@ -12,10 +12,13 @@ ends 21 steps after the next line starts, about 31,000 writes/s) and 21 steps (8
 blanking or with the display off. Writes to VADDR / VCTRL take effect at once (their latches load while VBUSY is 0).
 STATUS 0x07: b2 VBLANK, b4 VBUSY, b7 BUSY (= VBUSY; TXBUSY stays 0 with the ESP32 unplugged unless esp32=True).
 JOY 0x0A / JOY2 0x0D: b0 up b1 down b2 left b3 right b4 fire, active low, b5-b7 read 1. TONE 0x0C: reload value N.
+SOUND 0x0B: b0 beeper, b1 tone on (DL-032), b2-b7 reserved; both bits cleared at power-on (RESET); the TONE latch
+has random contents at power-on.
 The read strobes decode port bits 2-0 only (DL-018): a read of a port with no device is a violation.
 
 Rules checked (Card.violations): a write to ports 0-3 while BUSY; VCTRL reserved bits (b1, b3-b7) set; a write to a
-port with no device; a read of a port with no device; the display switched on before the palette entries and font
+port with no device; a read of a port with no device; SOUND reserved bits (b2-b7) set; the tone switched on
+before TONE was written since power-on; the display switched on before the palette entries and font
 glyphs it shows were written since power-on (checked again for every picture rendered from a snapshot).
 
 joy_cb(frame) returns the game's own input bits (b0 forward b1 back b2 left b3 right b4 fire b5 strafe / use
@@ -81,7 +84,11 @@ class Card:
         self.vdata_writes = 0
         self.vreg_writes = 0                        # VADDR_L / VADDR_H / VCTRL
         self.version = 0                            # + 1 on every font, palette or register write
-        self.tone = []                              # (frame, N)
+        self.tone = []                              # TONE writes (frame, N)
+        self.sound = 0                              # SOUND latch (b0 beeper, b1 tone on): cleared by RESET
+        self.tone_n = None                          # TONE latch (None: random, never written)
+        self.heard = []                             # (frame, N) for every frame in which the tone is on
+        self.tone_on_frames = 0
         self.violations = []
         self.reads = {}
 
@@ -110,6 +117,8 @@ class Card:
             vb, tx = t < self.vbusy_until, self.esp32 and t < self.txbusy_until
             return (0x80 if (vb or tx) else 0) | (0x10 if vb else 0) | (4 if self.vblank(t) else 0) | (1 if tx else 0)
         if k == 0x0A:
+            if self.sound & 2:
+                self.tone_on_frames += 1
             self.frame += 1
             if self.frame_hook:
                 self.frame_hook(self.frame)
@@ -152,6 +161,15 @@ class Card:
             self.vctrl = v
         elif k == 0x0C:
             self.tone.append((self.frame, v))
+            self.tone_n = v
+        elif k == 0x0B:
+            if v & 0xFC:
+                self._bad(f"SOUND {v:#04x}: reserved bits set")
+            if v & 2 and self.tone_n is None:
+                self._bad("tone switched on before TONE was written")
+            self.sound = v
+            if v & 2:
+                self.heard.append((self.frame, self.tone_n))
 
     def store(self, a, v):
         if a >= 0x8000:

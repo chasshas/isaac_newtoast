@@ -13,7 +13,8 @@
    is checked for bus contention.
 3. Board alone: tone frequency for several N (f = 15625 / (2 (256 - N)) Hz, DL-006) from 4 MHz oscillator
    periods, with DIV_RCO1 made as the clock module makes it (high for one oscillator period in 256); ESP32 absent
-   (pull resistors) keeps TXBUSY clear; STATUS bits; RESET clears SOUND, TXBUSY and RXRDY.
+   (pull resistors) keeps TXBUSY clear; STATUS bits; RESET clears SOUND (b0 beeper, b1 tone on), TXBUSY and
+   RXRDY; the tone is silent while SOUND b1 = 0 and stops when it is cleared (DL-032).
 
     python3 hardware/check_io.py            # full run
     python3 hardware/check_io.py --quick    # what tools/loop.sh runs (tone N = 255, 254, 240 only)
@@ -48,8 +49,8 @@ PROGRAM = """
         ST   [IO:0x22]
         LD   [IO:0x0D]      ; JOY2
         ST   [IO:0x23]
-        LDI  A,#1
-        ST   [IO:0x0B]      ; SOUND b0 = 1
+        LDI  A,#3
+        ST   [IO:0x0B]      ; SOUND b0 = 1 (beeper), b1 = 1 (tone on, DL-032)
         LDI  A,#0xC8
         ST   [IO:0x0C]      ; TONE N = 200
 w1:     LD   [IO:0x07]
@@ -216,6 +217,7 @@ def system_run():
     out.append((f"ESP32 log [(port, byte)] = {[(p, hex(x)) for p, x in want_log]}", esp.log == want_log,
                 str([(p, hex(x)) for p, x in esp.log])))
     out.append(("SOUND b0 latched", s.get("SPK") == 1, str(s.get("SPK"))))
+    out.append(("SOUND b1 (tone on) latched", s.get("TONE_EN") == 1, str(s.get("TONE_EN"))))
     out.append(("TONE latch = 200", s.word([f"TN{i}" for i in range(8)]) == 200,
                 str(s.word([f"TN{i}" for i in range(8)]))))
     out.append(("KROW latch = 0xFB", s.word([f"KRQ{i}" for i in range(8)]) == 0xFB, ""))
@@ -292,21 +294,23 @@ def board_alone(quick):
     x = read("nPR7")
     out.append(("STATUS after an RX byte and a TX write reads 0x87 (b0 TXBUSY, b1 RXRDY, b2, b7)", x == 0x87,
                 f"{x:#04x}"))
-    write(11, 0x01)
+    write(11, 0x03)
+    out.append(("SOUND 0x03 sets b0 beeper and b1 tone on", (s.get("SPK"), s.get("TONE_EN")) == (1, 1),
+                str((s.get("SPK"), s.get("TONE_EN")))))
     s.set("RESET", 1)
     s.set("RESET", 0)
-    out.append(("RESET clears SOUND, TXBUSY and RXRDY", (s.get("SPK"), s.get("TXBUSY"), s.get("RXRDY")) == (0, 0, 0),
-                str((s.get("SPK"), s.get("TXBUSY"), s.get("RXRDY")))))
+    flags = (s.get("SPK"), s.get("TONE_EN"), s.get("TXBUSY"), s.get("RXRDY"))
+    out.append(("RESET clears SOUND b0 and b1, TXBUSY and RXRDY", flags == (0, 0, 0, 0), str(flags)))
     x = read("nPR6")
     out.append(("DDATA holds the ESP32 byte after its data lines changed: 0xA5", x == 0xA5, f"{x:#04x}"))
     # tone: frequency from oscillator periods; DIV_RCO1 high for one OSC period in 256 (clock module divider)
     div = 0
-    for n in ((255, 254, 240) if quick else (255, 254, 200, 0)):
-        write(12, n)
+
+    def run_osc(periods):
+        """Run the oscillator; return the periods at which TONE changed."""
+        nonlocal div
         last, edges = s.get("TONE"), []
-        want_half = 256 * (256 - n)          # oscillator periods per half period of the tone
-        # the divider starts anywhere (no clear): the first reload can take up to 256 ticks
-        for t in range(65536 + 3 * want_half + 600):
+        for t in range(periods):
             s.set("OSC", 1)                  # rising edge: the counters sample DIV_RCO1 of the period that ends
             div = (div + 1) & 0xFF
             s.set("DIV_RCO1", int(div == 255))
@@ -315,11 +319,31 @@ def board_alone(quick):
             if x != last:
                 edges.append(t)
                 last = x
+        return edges
+
+    # tone off after RESET (SOUND b1 = 0): TONE stays 0 for several half periods of N = 255 (DL-032)
+    write(12, 255)
+    edges = run_osc(65536 + 4 * 256 + 600)   # the divider starts anywhere: up to 256 ticks to the first reload
+    out.append(("tone off after RESET: TONE stays 0 with N = 255", not edges and s.get("TONE") == 0,
+                f"{len(edges)} edges, TONE {s.get('TONE')}"))
+    write(11, 0x02)                          # SOUND b1 = 1: tone on (beeper off)
+    for n in ((255, 254, 240) if quick else (255, 254, 200, 0)):
+        write(12, n)
+        want_half = 256 * (256 - n)          # oscillator periods per half period of the tone
+        # the divider starts anywhere (no clear): the first reload can take up to 256 ticks
+        edges = run_osc(65536 + 3 * want_half + 600)
         halves = [b - a for a, b in zip(edges[1:], edges[2:])]
         f = 4e6 / (2 * halves[-1]) if halves else 0
         out.append((f"TONE N = {n}: half period {want_half} oscillator periods, "
                     f"f = {15625 / (2 * (256 - n)):.1f} Hz", bool(halves) and all(h == want_half for h in halves),
                     f"measured {halves[:3]} -> {f:.1f} Hz"))
+    write(12, 255)                           # fast reloads again, so a tone that kept running would show edges
+    run_osc(65536 + 600)
+    write(11, 0x00)                          # SOUND b1 = 0: the tone stops at once and stays 0
+    stopped = s.get("TONE")
+    edges = run_osc(4 * 256 + 600)
+    out.append(("SOUND b1 = 0 stops the tone: TONE 0, no edges", stopped == 0 and not edges,
+                f"TONE {stopped}, {len(edges)} edges"))
     out.append(("no simulator errors", not s.errors, str(s.errors[:3])))
     return out
 

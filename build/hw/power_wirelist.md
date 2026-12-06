@@ -42,7 +42,7 @@ Turn the LRS-50-5 ADJ trimmer to **5.25 V** measured across its terminals 5 (+V)
 | T2 | CPU board BB9-BB16 | BB9-BB16 | BB12, BB13 | 1 m | 0.53 A |
 | T3 | CPU board BB17-BB24 | BB17-BB24 | BB20, BB21 | 1 m | 0.38 A |
 | T4 | CPU board BB25-BB32 | BB25-BB32 | BB28, BB29 | 1 m | 0.52 A |
-| T5 | clock module BB33-BB35, I/O board BB36-BB40 | BB33-BB40 | BB36, BB37 | 1 m | 0.56 A |
+| T5 | clock module BB33-BB35, I/O board BB36-BB40 | BB33-BB40 | BB36, BB37 | 1 m | 0.57 A |
 | T6 | video card BB41-BB48 | BB41-BB48 | BB44, BB45 | 1 m | 0.32 A |
 | T7 | video card BB49-BB55 | BB49-BB55 | BB51, BB52 | 1 m | 0.32 A |
 | T8 | off-board modules: ESP32-S3 board, Pico 2 W, LM386 module | (none) | (module leads) | 1 m | 1.25 A |

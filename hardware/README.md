@@ -1,9 +1,9 @@
 # Hardware netlists (first machine, exhibition 1)
 
-Status: CPU board revision 2 (DL-018) and the clock module and control panel with the CPU board reset change (DL-019)
-**accepted by the owner 2026-12-07**; everything else **PROPOSED** (the CPU board's DL-028 jumper details, I/O board
-DL-020, inter-board connectors DL-021, video card DL-022, power distribution DL-023), not reviewed by the owner. None
-built. Netlisted:
+Status: CPU board revision 2 (DL-018), the clock module and control panel with the CPU board reset change (DL-019)
+and the I/O board with the SOUND b1 tone on/off bit (DL-020, DL-032) **accepted by the owner 2026-12-07**; everything
+else **PROPOSED** (the CPU board's DL-028 jumper details, inter-board connectors DL-021, video card DL-022, power
+distribution DL-023), not reviewed by the owner. None built. Netlisted:
 the CPU board, the clock module, the I/O board, the video card, the connectors between them and the power
 distribution.
 
@@ -149,8 +149,8 @@ Time is compressed in the other runs (debounce clock = divider bit 3, 555 at abo
 delays (`tests/timing_b2.py` DL-019 rows), the analog 555 and oscillator, metastability. Seven injected wiring
 faults: six caught; removing the slow side's interlock is not (see DL-019).
 
-**Offered to the tone generator (PROPOSED):** `OSC` and `DIV_RCO1` (high for one oscillator period in 256), so the
-tone board needs no prescaler of its own.
+**Used by the tone generator (DL-019 offer, taken up by DL-020):** `OSC` and `DIV_RCO1` (high for one oscillator
+period in 256), so the tone generator on the I/O board needs no prescaler of its own.
 
 ## I/O board (DL-020)
 
@@ -164,8 +164,8 @@ listed at the end of `build/hw/io_wirelist.md`.
 | 0x7 STATUS R | 74HC574 sampled at every step edge (`CLK`): b0 TXBUSY, b1 RXRDY, b2 VBLANK, b3 ERR, b4 VBUSY, b7 BUSY |
 | 0x8 KROW W | 74HC574; each bit enables a 74HC125 gate with its input tied low (row driven low or open: no row diodes) |
 | 0x9 KCOL, 0xA JOY, 0xD JOY2 R | 74HC245 each; 10k pull-ups on the columns and buttons; JOY b5-b7 read 1 |
-| 0xB SOUND W | 74HC74 (b0, cleared by RESET) |
-| 0xC TONE W | 74HC574 (N) + 8-bit reload divider (two 74HC161) clocked by `OSC`, counting on the clock module's `DIV_RCO1` (OSC / 256), reload = NAND(counter = 255, tick), output = bit 0 of a third 161; mixed with the beeper into the LM386 module, MUTE toggle |
+| 0xB SOUND W | 74HC74, both halves: b0 beeper, b1 tone on (DL-032); both cleared by RESET |
+| 0xC TONE W | 74HC574 (N) + 8-bit reload divider (two 74HC161) clocked by `OSC`, counting on the clock module's `DIV_RCO1` (OSC / 256), reload = NAND(counter = 255, tick), output = bit 0 of a third 161, held clear (silent) while SOUND b1 = 0; mixed with the beeper into the LM386 module, MUTE toggle |
 
 Every write lands on its latch at the rising strobe; the CPU's hold step keeps `DB` and `AB` valid a full step
 after it. ESP32 levels: 1k / 1.5k dividers out (3.0 V), 74HCT245 in; 3.3k resistors define every ESP32 line

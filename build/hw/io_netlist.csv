@@ -4,7 +4,7 @@ AB1,U5,4,D1,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
 AB2,U5,7,D2,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
 ALL1,U18,1,u0.A,74HC00,tone reload: divider at 255 on a tick,io_sound,BB39
 ALL1,U20,15,RCO,74HC161,tone divider bits 4-7,io_sound,BB39
-ALL1,U21,10,ENT,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+ALL1,U21,10,ENT,74HC161,tone output (bit 0 toggles at each reload; held clear while SOUND b1 = 0),io_sound,BB40
 AUDIO,J2,IN,IN,HDR,LM386 amplifier module input (on the 12-01 order),io_sound,
 AUDIO,R56,2,2,R3K3,mix resistor: beeper (level into the LM386 module UNVERIFIED),io_sound,BB40
 AUDIO,R57,2,2,R3K3,mix resistor: tone (level into the LM386 module UNVERIFIED),io_sound,BB40
@@ -19,7 +19,7 @@ DB0,U15,18,B0,74HC245,JOY -> data bus,io_keys,BB38
 DB0,U16,18,B0,74HC245,JOY2 -> data bus,io_keys,BB39
 DB0,U17,2,D0,74HC574,KROW (keyboard row latch),io_keys,BB39
 DB0,U22,2,D0,74HC574,TONE latch (reload value N),io_sound,BB40
-DB0,U23,2,u0.D,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
+DB0,U23,2,u0.D,74HC74,"SOUND b0: beeper (cleared by RESET); SOUND b1: tone on (cleared by RESET, DL-032)",io_sound,BB40
 DB0,U4,3,D0,74HC273,ESP32 TX latch: data byte,io_esp,BB36
 DB0,U6,19,Q0,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
 DB1,U11,18,Q1,74HC574,STATUS (sampled at every step edge),io_status,BB38
@@ -28,6 +28,7 @@ DB1,U15,17,B1,74HC245,JOY -> data bus,io_keys,BB38
 DB1,U16,17,B1,74HC245,JOY2 -> data bus,io_keys,BB39
 DB1,U17,3,D1,74HC574,KROW (keyboard row latch),io_keys,BB39
 DB1,U22,3,D1,74HC574,TONE latch (reload value N),io_sound,BB40
+DB1,U23,12,u1.D,74HC74,"SOUND b0: beeper (cleared by RESET); SOUND b1: tone on (cleared by RESET, DL-032)",io_sound,BB40
 DB1,U4,4,D1,74HC273,ESP32 TX latch: data byte,io_esp,BB36
 DB1,U6,18,Q1,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
 DB2,U11,17,Q2,74HC574,STATUS (sampled at every step edge),io_status,BB38
@@ -81,7 +82,7 @@ DB7,U6,12,Q7,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
 DIV_RCO1,U18,2,u0.B,74HC00,tone reload: divider at 255 on a tick,io_sound,BB39
 DIV_RCO1,U19,7,ENP,74HC161,tone divider bits 0-3,io_sound,BB39
 DIV_RCO1,U20,7,ENP,74HC161,tone divider bits 4-7,io_sound,BB39
-DIV_RCO1,U21,7,ENP,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+DIV_RCO1,U21,7,ENP,74HC161,tone output (bit 0 toggles at each reload; held clear while SOUND b1 = 0),io_sound,BB40
 D_RXRDY,U2,8,u2.Y,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
 D_RXRDY,U7,12,u1.D,74HC74,"TXBUSY (set by a write to ports 0-6); RXRDY (set by the ESP32, cleared at the end of a DDATA read step)",io_esp,BB37
 ERR,U11,5,D3,74HC574,STATUS (sampled at every step edge),io_status,BB38
@@ -158,16 +159,14 @@ GND,U2,7,GND,74HC08,"write to ports 0-6 (rising edge: data valid, held in the ho
 GND,U2,12,u3.A,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
 GND,U2,13,u3.B,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
 GND,U20,8,GND,74HC161,tone divider bits 4-7,io_sound,BB39
-GND,U21,3,D0,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
-GND,U21,4,D1,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
-GND,U21,5,D2,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
-GND,U21,6,D3,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
-GND,U21,8,GND,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+GND,U21,3,D0,74HC161,tone output (bit 0 toggles at each reload; held clear while SOUND b1 = 0),io_sound,BB40
+GND,U21,4,D1,74HC161,tone output (bit 0 toggles at each reload; held clear while SOUND b1 = 0),io_sound,BB40
+GND,U21,5,D2,74HC161,tone output (bit 0 toggles at each reload; held clear while SOUND b1 = 0),io_sound,BB40
+GND,U21,6,D3,74HC161,tone output (bit 0 toggles at each reload; held clear while SOUND b1 = 0),io_sound,BB40
+GND,U21,8,GND,74HC161,tone output (bit 0 toggles at each reload; held clear while SOUND b1 = 0),io_sound,BB40
 GND,U22,10,GND,74HC574,TONE latch (reload value N),io_sound,BB40
 GND,U22,1,OE,74HC574,TONE latch (reload value N),io_sound,BB40
-GND,U23,7,GND,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
-GND,U23,11,u1.CLK,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
-GND,U23,12,u1.D,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
+GND,U23,7,GND,74HC74,"SOUND b0: beeper (cleared by RESET); SOUND b1: tone on (cleared by RESET, DL-032)",io_sound,BB40
 GND,U3,7,GND,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
 GND,U4,10,GND,74HC273,ESP32 TX latch: data byte,io_esp,BB36
 GND,U5,8,D3,74HC273,ESP32 TX latch: port number (AB2-AB0),io_esp,BB36
@@ -251,7 +250,7 @@ LO_ALL1,U19,15,RCO,74HC161,tone divider bits 0-3,io_sound,BB39
 LO_ALL1,U20,10,ENT,74HC161,tone divider bits 4-7,io_sound,BB39
 OSC,U19,2,CLK,74HC161,tone divider bits 0-3,io_sound,BB39
 OSC,U20,2,CLK,74HC161,tone divider bits 4-7,io_sound,BB39
-OSC,U21,2,CLK,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+OSC,U21,2,CLK,74HC161,tone output (bit 0 toggles at each reload; held clear while SOUND b1 = 0),io_sound,BB40
 RESET,U1,1,u0.A,74HC04,RESET inverted (flag clears); RX byte latch clock (falling edge of nRXSET),io_esp,BB36
 RXB0,U6,2,D0,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
 RXB0,U8,18,B0,74HCT245,ESP32 RX byte -> 5 V (always enabled),io_esp,BB37
@@ -304,7 +303,7 @@ RXSET,U1,4,u1.Y,74HC04,RESET inverted (flag clears); RX byte latch clock (fallin
 RXSET,U6,11,CLK,74HC574,DDATA: ESP32 byte -> data bus,io_esp,BB37
 SPK,J3,IN,IN,HDR,"piezo beeper NPN stage (on hand, DL-005)",io_sound,BB40
 SPK,R56,1,1,R3K3,mix resistor: beeper (level into the LM386 module UNVERIFIED),io_sound,BB40
-SPK,U23,5,u0.Q,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
+SPK,U23,5,u0.Q,74HC74,"SOUND b0: beeper (cleared by RESET); SOUND b1: tone on (cleared by RESET, DL-032)",io_sound,BB40
 TN0,U19,3,D0,74HC161,tone divider bits 0-3,io_sound,BB39
 TN0,U22,19,Q0,74HC574,TONE latch (reload value N),io_sound,BB40
 TN1,U19,4,D1,74HC161,tone divider bits 0-3,io_sound,BB39
@@ -322,7 +321,9 @@ TN6,U22,13,Q6,74HC574,TONE latch (reload value N),io_sound,BB40
 TN7,U20,6,D3,74HC161,tone divider bits 4-7,io_sound,BB39
 TN7,U22,12,Q7,74HC574,TONE latch (reload value N),io_sound,BB40
 TONE,R57,1,1,R3K3,mix resistor: tone (level into the LM386 module UNVERIFIED),io_sound,BB40
-TONE,U21,14,Q0,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+TONE,U21,14,Q0,74HC161,tone output (bit 0 toggles at each reload; held clear while SOUND b1 = 0),io_sound,BB40
+TONE_EN,U21,1,CLR,74HC161,tone output (bit 0 toggles at each reload; held clear while SOUND b1 = 0),io_sound,BB40
+TONE_EN,U23,9,u1.Q,74HC74,"SOUND b0: beeper (cleared by RESET); SOUND b1: tone on (cleared by RESET, DL-032)",io_sound,BB40
 TXBUSY,R12,1,1,R1K,divider top: TXBUSY -> ESP32,io_esp,BB37
 TXBUSY,U10,1,u0.A,74HC32,STATUS b7 BUSY = TXBUSY OR VBUSY (DL-013),io_status,BB37
 TXBUSY,U11,2,D0,74HC574,STATUS (sampled at every step edge),io_status,BB38
@@ -432,14 +433,12 @@ VCC,U19,16,VCC,74HC161,tone divider bits 0-3,io_sound,BB39
 VCC,U2,14,VCC,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
 VCC,U20,1,CLR,74HC161,tone divider bits 4-7,io_sound,BB39
 VCC,U20,16,VCC,74HC161,tone divider bits 4-7,io_sound,BB39
-VCC,U21,1,CLR,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
-VCC,U21,9,LOAD,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
-VCC,U21,16,VCC,74HC161,tone output (bit 0 toggles at each reload),io_sound,BB40
+VCC,U21,9,LOAD,74HC161,tone output (bit 0 toggles at each reload; held clear while SOUND b1 = 0),io_sound,BB40
+VCC,U21,16,VCC,74HC161,tone output (bit 0 toggles at each reload; held clear while SOUND b1 = 0),io_sound,BB40
 VCC,U22,20,VCC,74HC574,TONE latch (reload value N),io_sound,BB40
-VCC,U23,14,VCC,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
-VCC,U23,4,u0.PRE,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
-VCC,U23,13,u1.CLR,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
-VCC,U23,10,u1.PRE,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
+VCC,U23,14,VCC,74HC74,"SOUND b0: beeper (cleared by RESET); SOUND b1: tone on (cleared by RESET, DL-032)",io_sound,BB40
+VCC,U23,4,u0.PRE,74HC74,"SOUND b0: beeper (cleared by RESET); SOUND b1: tone on (cleared by RESET, DL-032)",io_sound,BB40
+VCC,U23,10,u1.PRE,74HC74,"SOUND b0: beeper (cleared by RESET); SOUND b1: tone on (cleared by RESET, DL-032)",io_sound,BB40
 VCC,U3,14,VCC,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
 VCC,U3,13,u1.D,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
 VCC,U4,1,CLR,74HC273,ESP32 TX latch: data byte,io_esp,BB36
@@ -464,7 +463,8 @@ nPW0,U3,1,u0.A,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),
 nPW03,U2,1,u0.A,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
 nPW03,U3,6,u0.Y,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
 nPW1,U3,2,u0.B,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
-nPW11,U23,3,u0.CLK,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
+nPW11,U23,3,u0.CLK,74HC74,"SOUND b0: beeper (cleared by RESET); SOUND b1: tone on (cleared by RESET, DL-032)",io_sound,BB40
+nPW11,U23,11,u1.CLK,74HC74,"SOUND b0: beeper (cleared by RESET); SOUND b1: tone on (cleared by RESET, DL-032)",io_sound,BB40
 nPW12,U22,11,CLK,74HC574,TONE latch (reload value N),io_sound,BB40
 nPW2,U3,4,u0.C,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
 nPW3,U3,5,u0.D,74HC21,write to a video port (0-3); write to an ESP32 port (4-6),io_esp,BB36
@@ -479,7 +479,8 @@ nRELOAD,U19,9,LOAD,74HC161,tone divider bits 0-3,io_sound,BB39
 nRELOAD,U20,9,LOAD,74HC161,tone divider bits 4-7,io_sound,BB39
 nRST_IO,U1,2,u0.Y,74HC04,RESET inverted (flag clears); RX byte latch clock (falling edge of nRXSET),io_esp,BB36
 nRST_IO,U2,5,u1.B,74HC08,"write to ports 0-6 (rising edge: data valid, held in the hold step); TXBUSY clear: ESP32 ack or reset; RXRDY stays unless DDATA is read in this step",io_esp,BB36
-nRST_IO,U23,1,u0.CLR,74HC74,SOUND b0: beeper (cleared by RESET),io_sound,BB40
+nRST_IO,U23,1,u0.CLR,74HC74,"SOUND b0: beeper (cleared by RESET); SOUND b1: tone on (cleared by RESET, DL-032)",io_sound,BB40
+nRST_IO,U23,13,u1.CLR,74HC74,"SOUND b0: beeper (cleared by RESET); SOUND b1: tone on (cleared by RESET, DL-032)",io_sound,BB40
 nRST_IO,U7,13,u1.CLR,74HC74,"TXBUSY (set by a write to ports 0-6); RXRDY (set by the ESP32, cleared at the end of a DDATA read step)",io_esp,BB37
 nRXSET,U1,3,u1.A,74HC04,RESET inverted (flag clears); RX byte latch clock (falling edge of nRXSET),io_esp,BB36
 nRXSET,U7,10,u1.PRE,74HC74,"TXBUSY (set by a write to ports 0-6); RXRDY (set by the ESP32, cleared at the end of a DDATA read step)",io_esp,BB37

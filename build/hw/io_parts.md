@@ -37,7 +37,7 @@ Columns per board assumed 56 of 63 (MB-102 figure not from a saved datasheet: UN
 | BB37 | io_esp + io_status | U6 74HC574 (DDATA: ESP32 byte -> data bus), U7 74HC74 (TXBUSY (set by a write to ports 0-6); RX), U8 74HCT245 (ESP32 RX byte -> 5 V (always enabled)), U9 74HCT245 (ESP32 flags -> 5 V (always enabled)), U10 74HC32 (STATUS b7 BUSY = TXBUSY OR VBUSY (DL-013) |
 | BB38 | io_status + io_keys | U11 74HC574 (STATUS (sampled at every step edge)), U12 74HC125 (keyboard row 0 driver (low or open); key), U13 74HC125 (keyboard row 4 driver (low or open); key), U14 74HC245 (KCOL -> data bus), U15 74HC245 (JOY -> data bus) |
 | BB39 | io_keys + io_sound | U16 74HC245 (JOY2 -> data bus), U17 74HC574 (KROW (keyboard row latch)), U18 74HC00 (tone reload: divider at 255 on a tick), U19 74HC161 (tone divider bits 0-3), U20 74HC161 (tone divider bits 4-7) |
-| BB40 | io_sound | U21 74HC161 (tone output (bit 0 toggles at each reloa), U22 74HC574 (TONE latch (reload value N)), U23 74HC74 (SOUND b0: beeper (cleared by RESET)) |
+| BB40 | io_sound | U21 74HC161 (tone output (bit 0 toggles at each reloa), U22 74HC574 (TONE latch (reload value N)), U23 74HC74 (SOUND b0: beeper (cleared by RESET); SOU) |
 
 ## Heavily loaded nets (10 or more inputs)
 

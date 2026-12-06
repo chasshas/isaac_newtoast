@@ -37,3 +37,6 @@ Task: games/doom8/TASK_V3.md. v2 untouched in games/doom8. (Run 2 started 2026-1
   frames / 44, call page copied from ROM (`build_v3.py`, `CP_IMG`). `dev_v3.py` rewritten as a model of the contract
   (card write timing, random RAM / VRAM, violation checks); `run_doom8v3.py` runs the ROM image; `t1.py` removed
   (its column check is in the runner). Boot checked on the CPU board netlist (`tests/rom/test_pack.py`).
+- 2026-12-07: SOUND b1 = tone on (DL-032). The frame loop writes TONE and SOUND 0x02 only in a frame with a sound
+  event, else SOUND 0; `waitkey` writes SOUND 0 first. `TONE_IDLE` removed; `dev_v3.py` models SOUND (b0, b1, reserved
+  bits, tone on before TONE written). Bot run: PROBLEMS 0, tone on in 120 frames (one per sound event), 44.4 fps.
