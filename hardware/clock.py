@@ -1,4 +1,4 @@
-"""Clock module and control panel netlist for the first machine, exhibition 1 (DL-019, PROPOSED).
+"""Clock module and control panel netlist for the first machine, exhibition 1 (DL-019, accepted 2026-12-07).
 
 Source of truth for the clock module wiring. `python3 hardware/check_clock.py` simulates it together with the
 CPU board netlist (hardware/cpu.py); `python3 hardware/report.py` writes the wire list and parts count.
@@ -24,7 +24,7 @@ What it does (DL-002, DL-004, DL-006, SEQUENCER.md section 6 ISTART, DL-018 rese
 Not in this netlist (no pinout datasheet in tests/datasheets/, see DL-019): the NE555 and its RC parts, the
 4 MHz oscillator can, the switches and the knob; their nets are externals (OSC, CK555, nBTN_*, nSW_*).
 No power-on reset (needs a Schmitt input: 74HC14 is on the order, its datasheet is not saved yet).
-Status: PROPOSED (not reviewed by the owner, not built).
+Status: accepted by the owner 2026-12-07 (DL-019), not built.
 """
 from netlist import Design
 

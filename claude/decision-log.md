@@ -908,7 +908,7 @@ No wiring or microcode change; `hardware/report.py` now labels the CPU wire list
 
 ## DL-019 — 2026-12-05 — Clock module and control panel netlist (exhibition 1); reset asserted through the synchronizer's /PRE
 
-**Status: PROPOSED** (owner review pending).
+**Status: accepted by the owner 2026-12-07** (as recorded here, including the CPU board reset change; see "Owner review 2026-12-07" at the end of this entry). Whether the tone generator uses the offered divider is part of the DL-020 review.
 
 **Components:** clock module (alias TBD), control panel (alias TBD), CPU board (function name, alias TBD: reset synchronizer changed), tone generator (alias TBD: optional prescaler offer)
 
@@ -964,6 +964,20 @@ After the CPU board netlist (DL-018) the owner asked to start the next netlist, 
 - **Bench items:** oscillator duty cycle and output level (every half-step row assumes 125 ns); NE555 output high level against HC VIH 3.15 V and its edge rate (no NE555 datasheet saved; if low, a pull-up on the output); contact bounce shorter than 16.4 ms; panel-wire capacitance; CLK wire between the boards; the 555 range and knob end points.
 - Next netlists: I/O boards on the port strobes, inter-board connector pinout (with the five clock signals above), video card, tone generator.
 - Updated: `hardware/clock.py`, `hardware/check_clock.py` (new), `hardware/cpu.py`, `hardware/check_cpu.py`, `hardware/netlist.py` (1k pull-ups), `hardware/parts.py` (R1K), `hardware/sim.py` (net traces), `hardware/report.py` (per-board outputs, `parts_summary.md`), `build/hw/` (generated), `tests/timing_b2.py` (DL-019 rows), `tools/loop.sh` (stage `hw_clock`), `SEQUENCER.md` (§4 reset, §6 ISTART), `hardware/README.md`, registry, README, hand-over.
+
+### Owner review 2026-12-07
+**Accepted as proposed**, item by item (owner decisions above):
+
+| # | Item | Owner decision |
+|---|---|---|
+| 1 | Clock module and control panel netlist | Accepted |
+| 2 | CPU board reset synchronizer /PRE on `nRST_REQ` (asynchronous assertion, synchronous release) | Accepted. A reset during a write step can corrupt that byte |
+| 3 | INSTRUCTION STEP and RUN -> STEP stop in fetch step 1 | Accepted |
+| 4 | STEP mode always on the oscillator | Accepted |
+| 5 | Power-on reset | **None for exhibition 1:** press RESET after power-on. Since this entry the SN74HC14 datasheet has been saved (`tests/datasheets/sn74hc14.txt`, with DL-022), but all three 74HC14 of the 12-01 list are used by the video card; an RC + 74HC14 power-on reset would take the top-up's only spare 74HC14 or another purchase. Possible later as a small add-on |
+| 6 | `OSC` / `DIV_RCO1` offered to the tone generator | Accepted (the signals stay on the clock link); their use by the tone generator is DL-020 owner decision (2) |
+
+No wiring change; `hardware/report.py` now labels the clock module wire list as accepted. Start-up step "press RESET after power-on" added to the bring-up list (`tests/diag/README.md`). Updated with this review: registry, README, `hardware/README.md`, `hardware/clock.py` and `hardware/cpu.py` docstrings, hand-over. Bench items unchanged (list above): oscillator duty and output level, NE555 output high level vs HC VIH and edge rate, bounce < 16.4 ms, panel-wire capacitance, CLK wire between the boards, 555 range and knob end points.
 
 ---
 

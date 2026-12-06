@@ -34,8 +34,9 @@ from parts import PARTS, pin_names  # noqa: E402
 OUT = ROOT / "build" / "hw"
 # wire list status of boards the owner has reviewed; the others stay "PROPOSED netlist, ... not reviewed by the owner"
 WIRELIST_STATUS = {
-    "cpu": "netlist revision 2 accepted by the owner 2026-12-07 (DL-018; the DL-019 reset change and the DL-028 "
-           "jumper details PROPOSED)",
+    "cpu": "netlist revision 2 and the DL-019 reset change accepted by the owner 2026-12-07 (DL-018, DL-019; the "
+           "DL-028 jumper details PROPOSED)",
+    "clock": "netlist accepted by the owner 2026-12-07 (DL-019)",
 }
 
 # part type -> order line (item text prefix in docs/order-2026-12-01.csv)

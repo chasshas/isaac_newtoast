@@ -9,8 +9,8 @@ interrupt hardware), DL-015/DL-016 (port select), DL-017 (step-1 decode), isaac_
 revision 2: fits the 12-01 order without a top-up, timing fixes), DL-019 (reset asserted through the
 synchronizer's /PRE from the clock module, hardware/clock.py), DL-028 (program ROM image select
 jumpers on U131 A15 / A16).
-Status: revision 2 accepted by the owner 2026-12-07 (DL-018); the DL-019 reset change and DL-028 jumper details
-PROPOSED. Not built.
+Status: revision 2 and the DL-019 reset change accepted by the owner 2026-12-07 (DL-018, DL-019); DL-028 jumper
+details PROPOSED. Not built.
 
 Clocking (one step = one clock period, step boundary = rising edge of CLK, first half CLK = 1):
 - CLK reaches every edge input through exactly two gate levels. Level 1: CLKD1, CLKD2 (74HC08, true) and

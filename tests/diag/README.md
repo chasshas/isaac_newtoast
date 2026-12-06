@@ -53,7 +53,8 @@ The program ROM holds all three programs and the system ROM at once (DL-028): `p
 move them with RESET held. Image 0 `cpu_selftest` (both jumpers), 1 `memtest` (A16), 2 `apps` (A15), 3 system ROM
 (none).
 
-1. Put both jumpers in (image 0, `cpu_selftest`) and run it from reset.
+1. Put both jumpers in (image 0, `cpu_selftest`), switch on and **press RESET** (there is no power-on reset, DL-019;
+   until RESET the CPU runs from random state), then run it from reset.
    - It needs RAM 0x8000-0x82FF and the fast page 0xFF20-0xFF3F.
    - It ends within about 1 ms at 4 MHz.
 2. Read the PC LEDs when it halts. `run_diag.py` prints the halt addresses, and the listing has them too.
