@@ -1,18 +1,28 @@
 ; =====================================================================
 ; DOOM8 v3 - textured Doom-style shooter for Isaac Newtoast (ISA rev 4, no ISA change)
 ;
-; VIDEO CARD MODEL (ASSUMED, DL-006 not final; also documented in run_doom8v3.py):
-;   ports (IO page 0xFF00+k): VADDR_L 0x00, VADDR_H 0x01, VDATA 0x02, VCTRL 0x03, JOY 0x05, STATUS 0x07, TONE 0x0C
-;   VCTRL b0 = display enable, b3 = select FONT RAM instead of text VRAM for VADDR/VDATA.
-;   Text VRAM: 64 x 19 cells, address = y*64 + x, one glyph number (0..255) per cell, no auto-increment.
-;   Font RAM: 256 glyphs x 8 bytes, 1 bpp, 8x8 px; address = glyph*8 + row; bit 7 = leftmost pixel.
-;     The CPU uploads it (gen_v3.py data) at boot and when the wall set / text set changes. Monochrome: no per-cell colour.
-;   JOY: b0 forward b1 back b2 left b3 right b4 fire b5 strafe-modifier/use b6 weapon switch.
-;   TONE (ASSUMED port 0x0C): write a period byte, 0 = silence; one write per frame.
-; Screen: 64 x 16 view cells (32 ray columns, 2 cells each) + 3 status-bar rows. Glyph 0 = blank, 255 unused.
+; HARDWARE CONTRACT (exhibition 1; ported 2026-12-06, DL-029): a 32 KB program ROM image (DL-028) that runs from
+; RESET with RAM in any state.
+;   Ports (IO page 0xFF00+k, DL-007): VADDR_L 0x00, VADDR_H 0x01, VDATA 0x02 (VADDR auto-increments after each write),
+;   VCTRL 0x03 (b0 display enable, b2 palette mode, others written 0), STATUS 0x07 (b2 VBLANK, b7 BUSY: polled
+;   before every write to ports 0-3, DL-013), JOY 0x0A and JOY2 0x0D (b0 up b1 down b2 left b3 right b4 fire,
+;   active low, b5-b7 read 1), TONE 0x0C (reload value N, f = 15625 / (2 (256 - N)) Hz; every N sounds, only the
+;   MUTE switch silences it, DL-020).
+;   Video address layout (DL-013): characters row x 64 + col, attributes 0x0800 + row x 64 + col (b3-0 foreground,
+;   b7-4 background, DL-022), ROWOFF 0x1000, COLOFF 0x1001, FONTPAGE 0x1002, PALBANK 0x1003, palette 0x2000
+;   (RGB332), font 0x8000 + page x 2048 + char x 8 + line (bit 7 = leftmost pixel). The screen shows 40 x 30 cells.
+;   The game uses VRAM rows 0-18, columns 0-39; ROWOFF = 27 puts them on screen rows 5-23. Font page 0 only.
+;   Colours are fixed per screen region (attributes written once at boot): one colour for the view, the status bar
+;   per cell (digits red, face skin, key blue). The view is monochrome, as before.
+;   Input: panel 1 = move / turn / fire; panel 2 = strafe left / right, fire = use (doors; also the strafe
+;   modifier for panel 1 left / right), up / down = weapon switch (`readjoy` maps both panels onto the INP bits).
+; Screen: 40 x 16 view cells (20 ray columns, 2 cells each, 90 degree field of view) + 3 status-bar rows.
+;   Glyph 0 = blank, 255 unused.
 ; Player: position 8.8 fixed point per axis (high byte = map cell), 64 facing angles (0 = east, +1 = turn right).
 ; Walls: DDA ray cast per column with per-angle-per-column tables (ray dir, delta dist), perpendicular distance
 ;   in 1/8 cell (camera-plane method, no fisheye), wall glyph = texture(cell type, u, v, shade).
+; Memory: code and tables in ROM below 0x8000; the call page (stdlib + qmul, assembled at 0x8000) is kept in ROM at
+;   CP_IMG (filled by build_v3.py) and copied to RAM at boot.
 ; =====================================================================
         INCLUDE "../../lib/stdlib.asm"
 
@@ -22,8 +32,14 @@ VADDR_L EQU 0x00
 VADDR_H EQU 0x01
 VDATA   EQU 0x02
 VCTRL   EQU 0x03
-JOY     EQU 0x05
+JOY     EQU 0x0A
 TONE    EQU 0x0C
+JOY2    EQU 0x0D
+NCOL    EQU 20                  ; ray columns (2 cells each): 40 visible cells
+VIEWW   EQU 40                  ; visible width in cells
+ROWOFF0 EQU 27                  ; ROWOFF: VRAM row 0 on screen row 5 (19 game rows centred on 30)
+TONE_IDLE EQU 0                 ; between sounds: N = 0 (30.5 Hz); the tone cannot be switched off (DL-020)
+TIMEFPS EQU 44                  ; intermission TIME: frames per second (average at 4 MHz, run_doom8v3.py)
 
 ; ---- memory map
 RAYT_ORG EQU 0x4000         ; 64 angles x 128 B: per column (rdx, rdy, ddx, ddy)
@@ -151,15 +167,17 @@ HUDK3   EQU 0x83
 HUDK4   EQU 0x84
 HUDK5   EQU 0x85
 VISL    EQU 0x8590          ; visible thing ids (RAM)
-SOUND_PISTOL EQU 40
-SOUND_SHOTGUN EQU 90
-SOUND_SIGHT EQU 150
-SOUND_FIRE EQU 25
-SOUND_PAIN EQU 120
-SOUND_DOOR EQU 200
-SOUND_PICKUP EQU 60
-SOUND_DENY EQU 230
-SOUND_DEATH EQU 170
+; sounds: TONE reload values N (f = 15625 / (2 (256 - N)) Hz); same pitch order as the earlier period bytes p,
+; N = 256 - p / 4 (PROPOSED, DL-029)
+SOUND_PISTOL EQU 246            ; 781 Hz
+SOUND_SHOTGUN EQU 234           ; 355 Hz
+SOUND_SIGHT EQU 218             ; 206 Hz
+SOUND_FIRE EQU 250              ; 1302 Hz
+SOUND_PAIN EQU 226              ; 260 Hz
+SOUND_DOOR EQU 206              ; 156 Hz
+SOUND_PICKUP EQU 241            ; 521 Hz
+SOUND_DENY EQU 198              ; 135 Hz
+SOUND_DEATH EQU 214             ; 186 Hz
 
 MACRO WAITB
 .wb\@:  LD   [IO:STATUS]
@@ -211,9 +229,21 @@ cp_end:
 ; ================================================================= main
         ORG 0x0100
 main:
+        LDP  X,#CP_IMG           ; call page: ROM copy -> RAM 0x8000-0x80FF (RAM is not initialised at power-on)
+        LDP  Y,#0x8000
+        LDI  R0,#0
+.cp:    LD   [X+]
+        ST   [Y+]
+        DECR R0
+        BNE  .cp
+        LDP  Y,#0xFF20           ; fast page 0xFF20-0xFFEF = 0 (game variables)
+        LDI  R0,#0xD0
+.cl:    LDI  A,#0
+        ST   [Y+]
+        DECR R0
+        BNE  .cl
         CALLP sl_init
-        LDI  A,#1
-        ST   [IO:VCTRL]
+        CALLR vinit              ; display off, registers, palette, characters and attributes
 start_level_ldi:
         LDI  A,#1
         ST   [IO:LEVEL]
@@ -232,6 +262,9 @@ start_level_ldi:
         LDI  R1,#B_GLYPHS
         CALLR upload_font
         CALLR loadlevel
+        WAITB                    ; font and palette are loaded: display on (DL-013)
+        LDI  A,#1
+        ST   [IO:VCTRL]
 .frame:
         CALLR frame
         LD   [IO:STATE]
@@ -267,4 +300,6 @@ start_level_ldi:
         INCLUDE "levels.inc"
         ALIGN 8
         INCLUDE "font.inc"
+        ALIGN 256
+CP_IMG: DS 256                   ; ROM copy of the call page 0x8000-0x80FF, filled by build_v3.py
 rom_end:

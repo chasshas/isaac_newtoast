@@ -1,4 +1,6 @@
 ; ---------------------------------------------------------------- hud: Doom-style status bar into the frame buffer (rows 16-18)
+; Columns (40 visible): 1 ammo icon, 2-4 ammo, 8 heart, 9-11 health, 12 %, 15-16 arms, 19-20 face, 23 key;
+; their colours are the attributes in ATTR_HUD.
         ALIGN 256
 hud:
         LD   [IO:HP]
@@ -101,7 +103,7 @@ hud_draw:
         LDP  X,#FB + 17 * 64 + 8
         LDI  A,#G_HEART
         ST   [X]
-        LDP  X,#FB + 17 * 64 + 16
+        LDP  X,#FB + 17 * 64 + 15
         LD   [IO:WEAP]
         BNE  .g1
         LDI  A,#G_GUN1_ON
@@ -123,7 +125,7 @@ hud_draw:
         LDI  A,#G_KEYBLUE
         BRA  .kw
 .nok:   LDI  A,#G_KEYSLOT
-.kw:    LDP  X,#FB + 17 * 64 + 38
+.kw:    LDP  X,#FB + 17 * 64 + 23
         ST   [X]
         LD   [IO:HUDF]           ; face: 2 x 2 glyphs
         SHL  A
@@ -141,12 +143,12 @@ hud_draw:
         ST   [IO:T3]
         LD   [X]
         ST   [IO:T4]
-        LDP  X,#FB + 17 * 64 + 30
+        LDP  X,#FB + 17 * 64 + 19
         LD   [IO:T1]
         ST   [X+]
         LD   [IO:T2]
         ST   [X]
-        LDP  X,#FB + 18 * 64 + 30
+        LDP  X,#FB + 18 * 64 + 19
         LD   [IO:T3]
         ST   [X+]
         LD   [IO:T4]
@@ -235,14 +237,30 @@ put_digit:
 
 ; ---------------------------------------------------------------- text screens
         ALIGN 256
+; clrscr: rows 0-18, columns 0-39 = glyph 0 (VADDR set once per row, auto-increment). Clobbers A, R0-R2.
 clrscr:
         LDI  R1,#0
-.row:   LDI  R0,#0
-        CALLP gotoxy
-        LDI  R2,#64
-.c:     LDI  A,#0
-        CALLP putc
-        DECR R2
+.row:   TRA  R1
+        AND  A,#3
+        SWAP A
+        SHL  A
+        SHL  A
+        TAR  R2                  ; (row & 3) << 6
+        WAITB
+        TRA  R2
+        ST   [IO:VADDR_L]
+        TRA  R1
+        SHR  A
+        SHR  A
+        TAR  R2                  ; row >> 2
+        WAITB
+        TRA  R2
+        ST   [IO:VADDR_H]
+        LDI  R0,#VIEWW
+.c:     WAITB
+        LDI  A,#0
+        ST   [IO:VDATA]
+        DECR R0
         BNE  .c
         INCR R1
         CMP  A,#19
@@ -347,22 +365,23 @@ pct:    LD   [IO:TMP2]
         BNE  .l
         LD   [IO:TMP3]
         RET
-; waitkey: a few frames, then fire / use or a timeout
+; waitkey: 0.5 s (30 VBLANKs), then fire / use (either panel), or 8 s (480 VBLANKs). Clobbers A, X, R0-R2.
 waitkey:
-        LDI  R0,#0
-.w:     LD   [IO:JOY]
-        ST   [IO:T1]
-        INCR R0
-        CMP  A,#80
+        LDI  R2,#0
+.w:     CALLR vbwait
+        CALLR vbwait
+        INCR R2                  ; R2 counts pairs of VBLANKs
+        CMP  A,#240
         BCS  .d
-        CMP  A,#12
+        CMP  A,#15
         BCC  .w
-        LD   [IO:T1]
+        CALLR readjoy
         AND  A,#0x30
         BEQ  .w
 .d:     RET
 
         ALIGN 256
+; text positions: 40 visible columns (DL-029)
 intermission:
         CALLR clrscr
         LDP  Y,#FONT_AT
@@ -371,7 +390,7 @@ intermission:
         CALLR upload_font
         LDI  A,#3
         ST   [IO:FONTSET]
-        LDI  R0,#28
+        LDI  R0,#16
         LDI  R1,#3
         CALLP gotoxy
         LD   [IO:LEVEL]
@@ -381,17 +400,17 @@ intermission:
         BRA  .m3
 .m2:    LDP  Y,#s_e1m2
 .m3:    CALLR puts255
-        LDI  R0,#24
+        LDI  R0,#12
         LDI  R1,#5
         CALLP gotoxy
         LDP  Y,#s_finished
         CALLR puts255
-        LDI  R0,#20
+        LDI  R0,#8
         LDI  R1,#8
         CALLP gotoxy
         LDP  Y,#s_kills
         CALLR puts255
-        LDI  R0,#34
+        LDI  R0,#22
         LDI  R1,#8
         CALLP gotoxy
         LD   [IO:KILLS]
@@ -402,12 +421,12 @@ intermission:
         CALLR putnum3
         LDP  Y,#s_pct
         CALLR puts255
-        LDI  R0,#20
+        LDI  R0,#8
         LDI  R1,#10
         CALLP gotoxy
         LDP  Y,#s_items
         CALLR puts255
-        LDI  R0,#34
+        LDI  R0,#22
         LDI  R1,#10
         CALLP gotoxy
         LD   [IO:PICKED]
@@ -418,7 +437,7 @@ intermission:
         CALLR putnum3
         LDP  Y,#s_pct
         CALLR puts255
-        LDI  R0,#20
+        LDI  R0,#8
         LDI  R1,#12
         CALLP gotoxy
         LDP  Y,#s_time
@@ -428,38 +447,36 @@ intermission:
 
         ALIGN 256
 intermission2:
-        ; seconds = frames / 10 (ASSUMED 10 frames per second)
+        ; seconds = frames / TIMEFPS (the game is not tied to VBLANK: an average frame rate, PROPOSED, DL-029)
         LD   R0,[IO:FRAMEL]
         LD   R1,[IO:FRAMEH]
+        LDI  R2,#0               ; minutes
         LDI  A,#0
-        ST   [IO:TMP5]
+        ST   [IO:TMP5]           ; seconds 0-59
 .ds:    TRA  R1
         BNE  .sub
         TRA  R0
-        CMP  A,#10
+        CMP  A,#TIMEFPS
         BCC  .dd
 .sub:   TRA  R0
-        SUB  A,#10
+        SUB  A,#TIMEFPS
         TAR  R0
         TRA  R1
         SBC  A,#0
         TAR  R1
         LD   [IO:TMP5]
         ADD  A,#1
-        ST   [IO:TMP5]
-        BRA  .ds
-.dd:    LDI  R2,#0               ; minutes
-.mm:    LD   [IO:TMP5]
         CMP  A,#60
-        BCC  .md
-        SUB  A,#60
-        ST   [IO:TMP5]
+        BNE  .s60
         INCR R2
-        BRA  .mm
+        LDI  A,#0
+.s60:   ST   [IO:TMP5]
+        BRA  .ds
+.dd:    LD   [IO:TMP5]
 .md:    ST   [IO:TMP6]
         TRA  R2
         ST   [IO:TMP7]
-        LDI  R0,#34
+        LDI  R0,#22
         LDI  R1,#12
         CALLP gotoxy
         LD   [IO:TMP7]
@@ -468,7 +485,7 @@ intermission2:
         CALLR puts255
         LD   [IO:TMP6]
         CALLR put2
-        LDI  R0,#22
+        LDI  R0,#10
         LDI  R1,#15
         CALLP gotoxy
         LD   [IO:LEVEL]
@@ -489,10 +506,70 @@ deathscreen:
         CALLR upload_font
         LDI  A,#3
         ST   [IO:FONTSET]
-        LDI  R0,#28
+        LDI  R0,#16
         LDI  R1,#8
         CALLP gotoxy
         LDP  Y,#s_died
         CALLR puts255
         CALLR waitkey
         RET
+
+; ---------------------------------------------------------------- input and timing (DL-029)
+        ALIGN 256
+; readjoy: both joystick panels (JOY, JOY2: active low, b5-b7 read 1, DL-007) -> A = INP bits:
+;   b0 forward b1 back b2 left b3 right b4 fire (panel 1); b5 use / strafe modifier (panel 2 fire, or panel 2
+;   left / right, which also set b2 / b3: strafe); b6 weapon switch (panel 2 up or down). Clobbers A, R0, R1.
+readjoy:
+        LD   [IO:JOY2]
+        XOR  A,#0x1F             ; 1 = pressed
+        AND  A,#0x1F
+        TAR  R0
+        LD   [IO:JOY]
+        XOR  A,#0x1F
+        AND  A,#0x1F
+        TAR  R1
+        TRA  R0
+        AND  A,#0x03
+        BEQ  .n1
+        TRA  R1
+        OR   A,#0x40
+        TAR  R1
+.n1:    TRA  R0
+        AND  A,#0x10
+        BEQ  .n2
+        TRA  R1
+        OR   A,#0x20
+        TAR  R1
+.n2:    TRA  R0
+        AND  A,#0x0C
+        BEQ  .n3
+        TAR  R0
+        TRA  R1
+        AND  A,#0xF3
+        OR   A,#0x20
+        OR   A,R0
+        TAR  R1
+.n3:    TRA  R1
+        RET
+; vbwait: wait for the start of the next VBLANK (STATUS b2 0 -> 1, 60 per second). Clobbers A.
+vbwait:
+.a:     LD   [IO:STATUS]
+        AND  A,#4
+        BNE  .a
+.b:     LD   [IO:STATUS]
+        AND  A,#4
+        BEQ  .b
+        RET
+
+; ---------------------------------------------------------------- video card set-up data (vinit), PROPOSED colours
+ATTR_VIEW EQU 0x01               ; attribute: b3-0 foreground index, b7-4 background index (DL-022)
+VREGS:  DB ROWOFF0, 0, 0, 0      ; ROWOFF, COLOFF, FONTPAGE, PALBANK
+PALETTE:                         ; bank 0, RGB332: b7-5 R, b4-2 G, b1-0 B
+        DB 0x00, 0xDA, 0xB6, 0xE4, 0xF6, 0x2B, 0x92, 0x00   ; black, view, status grey, red, skin, blue, border
+        DB 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+ATTR_HUD:                        ; rows 16-18 x 64 cells (columns 40-63 are not shown)
+        DS 64, 0x06
+        DB 2,2,3,3,3,2,2,2, 3,3,3,3,3,2,2,2, 2,2,2,4,4,2,2,5, 2,2,2,2,2,2,2,2, 2,2,2,2,2,2,2,2
+        DS 24, 0x02
+        DB 2,2,3,3,3,2,2,2, 3,3,3,3,3,2,2,2, 2,2,2,4,4,2,2,5, 2,2,2,2,2,2,2,2, 2,2,2,2,2,2,2,2
+        DS 24, 0x02

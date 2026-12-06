@@ -1,11 +1,18 @@
-"""Run DOOM8 v3 on the Isaac Newtoast emulator: device model, bot player (both maps), true-pixel renders, video, checks.
+"""Run DOOM8 v3 on the Isaac Newtoast emulator against the exhibition-1 hardware contract (DL-029): the 32 KB program
+ROM image from build_v3.py, RAM with random contents at power-on, the port model of dev_v3.py (video card with its
+blanking-only write timing, STATUS, both joystick panels, TONE), a bot that plays both maps through the two panels,
+pictures of what the card shows, checks. Exit code = number of problems.
 
-Video card model is ASSUMED (DL-006 not final), see dev_v3.py / top of doom8v3.asm:
-  VCTRL b3 selects font RAM; glyph*8+row addressing; 64 x 19 text VRAM; monochrome glyphs (tint below is display only);
-  JOY 0x05 (b0 fwd b1 back b2 left b3 right b4 fire b5 strafe/use b6 weapon switch); TONE 0x0C (period byte, 0 = silence).
-Outputs: build/doom8v3_screens.png, with --video build/doom8v3_play.mp4. Exit code = number of problems.
-Options: --video, --max-frames N, --start-level 2 (development only), --no-lockstep, --quick (stop after N frames, no checks)
+Checks: the bot finishes both maps; no contract violation (dev_v3.Card: a port write while BUSY, VCTRL reserved bits,
+ports with no device, anything shown that was never written: checked every frame); every sound event plays; the ray
+caster matches the Python reference (gen_v3.refcast) in all 20 columns every 10th gameplay frame; ROM never written;
+the first frames are the same with other RAM and card contents at power-on (no read of uninitialised memory);
+microcode lockstep from RESET and from snapshots taken during play.
+Outputs: build/doom8v3_screens.png, with --video build/doom8v3_play.mp4.
+Options: --video, --max-frames N, --start-level 2 (development only), --no-lockstep, --no-rerun, --esp32 (TXBUSY
+from an ESP32 that acks after 10-60 steps).
 """
+import hashlib
 import math
 import random
 import subprocess
@@ -23,8 +30,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 import isaac_newtoast as d  # noqa: E402
 import gen_v3  # noqa: E402
-import glyphs_v3  # noqa: E402
 import dev_v3  # noqa: E402
+import build_v3  # noqa: E402
 from tools.fontpath import dejavu  # noqa: E402
 
 ARGV = sys.argv[1:]
@@ -32,41 +39,38 @@ opt = lambda n, default=None: (ARGV[ARGV.index(n) + 1] if n in ARGV and ARGV.ind
 MAX_FRAMES = int(opt("--max-frames", 4000))
 START_LEVEL = int(opt("--start-level", 1))
 WANT_VIDEO = "--video" in ARGV
+ESP32 = "--esp32" in ARGV
+RERUN_FRAMES = 150
 
-gen_v3.main()
-src = (HERE / "doom8v3.asm").read_text(encoding="utf-8")
-mem, lab, _ = d.assemble(src, base_dir=HERE)
-S = d.SYMS
 problems = []
-if lab["cp_end"] > 0x8100:
-    problems.append("call page overflow")
-if lab["rom_end"] > 0x8000:
-    problems.append(f"code+tables do not fit below 0x8000: {lab['rom_end']:#x}")
-image = bytearray(65536)
-for k, v in mem.items():
-    image[k] = v
-if START_LEVEL != 1:
-    image[lab["start_level_ldi"] + 1] = START_LEVEL
-print(f"assembled: code+tables end {lab['rom_end']:#06x} (ROM limit 0x8000), call page end {lab['cp_end']:#06x}")
+try:
+    rom, lab, S = build_v3.build(START_LEVEL)
+except build_v3.BuildError as e:
+    print("PROBLEMS: 1\n  -", e)
+    sys.exit(1)
+print(f"assembled: code+tables end {lab['rom_end']:#06x} (ROM limit 0x8000), call page 0x8000-{lab['cp_end'] - 1:#06x} "
+      f"(ROM copy at {lab['CP_IMG']:#06x})")
 
-cpu = d.CPU()
-cpu.mem[:] = image
-io = lambda n: cpu.mem[0xFF00 + S[n]]
 THG, MAPR, IDB = 0x8400, 0x8300, 0x82A0
+COLE, COLO, DEPTH = 0x8200, 0x8240, 0x8280
+VIEWW = S["VIEWW"]
+CENTRE = VIEWW / 2 - 0.5                       # between columns 19 and 20
+SX0 = VIEWW // 2 + 32                          # thing screen x + 32 at the centre
+K = dev_v3
+JOY_FWD, JOY_BACK, JOY_L, JOY_R, JOY_FIRE, JOY_USE, JOY_SW = (K.KEY_FWD, K.KEY_BACK, K.KEY_L, K.KEY_R, K.KEY_FIRE,
+                                                              K.KEY_USE, K.KEY_SW)
 
-JOY_FWD, JOY_BACK, JOY_L, JOY_R, JOY_FIRE, JOY_USE, JOY_SW = 1, 2, 4, 8, 16, 32, 64
+
+def power_on(seed):
+    """CPU with the ROM image at 0x0000-0x7FFF and random RAM (reset state: PC 0)."""
+    c = d.CPU()
+    c.mem[:0x8000] = rom
+    r = random.Random(seed)
+    c.mem[0x8000:] = bytes(r.randrange(256) for _ in range(0x8000))
+    return c
 
 
 # ======================================================================= bot
-def things():
-    out = []
-    for i in range(24):
-        r = cpu.mem[THG + 16 * i:THG + 16 * i + 16]
-        if r[0]:
-            out.append(dict(id=i, k=r[0], x=r[1], y=r[2], st=r[3], tm=r[4], hp=r[5], vy=r[6], aux=r[7], dep=r[8], sx=r[9]))
-    return out
-
-
 def a_to(dx, dy):
     return int(round(math.atan2(dy, dx) / (2 * math.pi) * 64)) & 63
 
@@ -76,15 +80,29 @@ def angerr(want, have):
 
 
 class Bot:
-    def __init__(self):
+    """Plays from the game's RAM state; returns the game's input bits (dev_v3.panels() makes the button presses)."""
+    def __init__(self, cpu):
+        self.cpu = cpu
         self.stuck_ref = (0.0, 0.0)
         self.stuck_n = 0
         self.jig = 0
         self.use_toggle = 0
         self.sw_toggle = 0
-        self.log = []
+
+    def io(self, n):
+        return self.cpu.mem[0xFF00 + S[n]]
+
+    def things(self):
+        out = []
+        for i in range(24):
+            r = self.cpu.mem[THG + 16 * i:THG + 16 * i + 16]
+            if r[0]:
+                out.append(dict(id=i, k=r[0], x=r[1], y=r[2], st=r[3], tm=r[4], hp=r[5], vy=r[6], aux=r[7], dep=r[8],
+                                sx=r[9]))
+        return out
 
     def pos(self):
+        io = self.io
         return io("PXH") + io("PXL") / 256.0, io("PYH") + io("PYL") / 256.0
 
     def passable(self, mp, c, keys):
@@ -112,12 +130,13 @@ class Bot:
         return None
 
     def decide(self):
+        io, cpu = self.io, self.cpu
         st = io("STATE")
         if io("FONTSET") == 3 or st != 0:
             return JOY_FIRE if (self.use_toggle ^ 1) else 0
         mp = bytes(cpu.mem[MAPR:MAPR + 256])
         keys = io("KEYS")
-        th = things()
+        th = self.things()
         hp = io("HP")
         weap, wt = io("WEAP"), io("WEAPT")
         x, y = self.pos()
@@ -134,27 +153,27 @@ class Bot:
                 key |= JOY_SW
         # ---- fireball dodge: strafe away from an incoming ball
         for t in th:
-            if t["k"] == 3 and t["sx"] != 0xFF and t["dep"] <= 56 and abs(t["sx"] - 64) <= 9:
-                key |= JOY_USE | (JOY_L if t["sx"] >= 64 else JOY_R)
+            if t["k"] == 3 and t["sx"] != 0xFF and t["dep"] <= 56 and abs(t["sx"] - SX0) <= 6:
+                key |= JOY_USE | (JOY_L if t["sx"] >= SX0 else JOY_R)
                 break
         dodge = bool(key & JOY_USE)
         # ---- combat: imps drawn in the id buffer
-        idb = cpu.mem[IDB:IDB + 64]
+        idb = cpu.mem[IDB:IDB + VIEWW]
         imps = {t["id"]: t for t in th if t["k"] == 1 and t["st"] in (1, 2, 3)}
         cols = {}
-        for c in range(64):
+        for c in range(VIEWW):
             if idb[c] in imps:
                 cols.setdefault(idb[c], []).append(c)
         if cols:
             tid = min(cols, key=lambda i: imps[i]["dep"])
             cs = cols[tid]
-            c0 = min(cs, key=lambda c: abs(c - 31.5))
-            if 31 <= c0 <= 32:
+            c0 = min(cs, key=lambda c: abs(c - CENTRE))
+            if CENTRE - 0.5 <= c0 <= CENTRE + 0.5:
                 if wt == 0:
                     key |= JOY_FIRE
             elif not dodge:
-                key |= JOY_L if c0 < 31 else JOY_R
-            if imps[tid]["dep"] > 56 and not dodge and 28 <= c0 <= 35:
+                key |= JOY_L if c0 < CENTRE else JOY_R
+            if imps[tid]["dep"] > 56 and not dodge and abs(c0 - CENTRE) <= 2.5:
                 key |= JOY_FWD
             return key
         if dodge:
@@ -182,14 +201,9 @@ class Bot:
         cell = int(y) * 16 + int(x)
         path = self.bfs(cell, set(goals), mp, keys, allow_goal_wall=True)
         if path is None:
-            # try without the blue door being passable etc.: wander
             self.jig += 1
             return key | JOY_L | (JOY_FWD if (self.jig // 8) % 2 else 0)
-        kind = goals[path[-1]]
-        if len(path) == 1:
-            tgt = path[0]
-        else:
-            tgt = path[1]
+        tgt = path[0] if len(path) == 1 else path[1]
         tx, ty = (tgt & 15) + 0.5, (tgt >> 4) + 0.5
         # waypoint: aim at the next cell, or the one after when already close to its centre line
         if len(path) > 2 and math.hypot(tx - x, ty - y) < 0.45 and mp[tgt] == 0:
@@ -210,8 +224,6 @@ class Bot:
                 self.use_toggle ^= 1
                 if self.use_toggle:
                     key |= JOY_USE
-                elif exit_next or door_next:
-                    pass
                 if not (door_next and mp[nxt] == 5 and not keys):
                     return key
             key |= JOY_FWD
@@ -227,74 +239,124 @@ class Bot:
         return key
 
 
-# ======================================================================= device + run
-bot = Bot()
-card = dev_v3.Card()
-snap = []          # per JOY read: dict
-A_CLS = {1: {0: "blank", **glyphs_v3.level_wall_set(1)[1].classes()}, 2: {0: "blank", **glyphs_v3.level_wall_set(2)[1].classes()},
-         3: {0: "blank", **glyphs_v3.text_set()[1].classes()}}
-B_CLS = {0: "blank", **glyphs_v3.build()["B"].classes()}
+# ======================================================================= run
+class Play:
+    """One power-on: CPU, card, bot. snaps[i] = state at the i-th JOY read (start of a frame's logic)."""
+    def __init__(self, seed, max_frames, record):
+        self.cpu = cpu = power_on(seed)
+        self.init_mem = bytes(cpu.mem)
+        self.card = dev_v3.Card(joy_cb=self.joy, clock=lambda: cpu.cycles, seed=seed + 100, esp32=ESP32)
+        cpu.port_read, cpu.port_write = self.card.rd, self.port_write
+        self.bot = Bot(cpu)
+        self.max_frames = max_frames
+        self.record = record
+        self.snaps = []
+        self.trace = hashlib.sha256()
+        self.frame_hashes = []
+        self.saved = {}
+        self.vstore = {}              # card.version -> (palette 4 KB, font 32 KB)
+        self.dda_checked = self.dda_bad = 0
+        self.dda_msgs = []
+        self.shown_msgs = []
+
+    def io(self, n):
+        return self.cpu.mem[0xFF00 + S[n]]
+
+    def port_write(self, k, v):
+        self.trace.update(bytes((k, v)))
+        self.card.wr(k, v)
+
+    def joy(self, frame):
+        self.frame_hashes.append(self.trace.hexdigest()[:16])
+        if self.record:
+            self.snapshot()
+        if len(self.snaps) >= self.max_frames or frame > self.max_frames:
+            return 0
+        k = self.bot.decide()
+        if self.record:
+            self.snaps[-1]["input_out"] = k
+        return k
+
+    def snapshot(self):
+        io, card, cpu = self.io, self.card, self.cpu
+        if card.vctrl & 1:
+            for m in card.unwritten_shown():
+                if len(self.shown_msgs) < 10:
+                    self.shown_msgs.append(f"frame {len(self.snaps)}: {m}")
+        if card.version not in self.vstore:
+            self.vstore[card.version] = (bytes(card.vmem[0x2000:0x3000]), bytes(card.vmem[0x8000:]))
+        s = dict(low=bytes(card.vmem[0:0x1004]), ver=card.version, vctrl=card.vctrl, fontset=io("FONTSET"),
+                 pos=(io("PXH"), io("PXL"), io("PYH"), io("PYL")), ang=io("ANG"), hp=io("HP"), ammo=io("AMMO"),
+                 shells=io("SHELLS"), weap=io("WEAP"), wt=io("WEAPT"), state=io("STATE"), level=io("LEVEL"),
+                 kills=io("KILLS"), picked=io("PICKED"), keys=io("KEYS"), things=bytes(cpu.mem[THG:THG + 384]),
+                 map=bytes(cpu.mem[MAPR:MAPR + 256]), cycles=cpu.cycles, writes=card.writes,
+                 vdata=card.vdata_writes, vregs=card.vreg_writes, tone=len(card.tone), input_out=0)
+        self.snaps.append(s)
+        n = len(self.snaps)
+        if s["state"] == 0 and s["fontset"] in (1, 2) and n > 2 and n % 10 == 0:
+            self.dda_check(s)
+
+    def dda_check(self, s):
+        """COLE / COLO / DEPTH from the last render vs gen_v3.refcast at the same position and map."""
+        cpu = self.cpu
+        px, py = (s["pos"][0] << 8) | s["pos"][1], (s["pos"][2] << 8) | s["pos"][3]
+        cells = list(s["map"])
+        for c in range(gen_v3.NCOL):
+            hh, ga, gb, tt, *_ = gen_v3.refcast(px, py, s["ang"], cells, s["level"], c)
+            got = (cpu.mem[COLE + 2 * c], cpu.mem[COLE + 2 * c + 1], cpu.mem[COLO + 2 * c], cpu.mem[COLO + 2 * c + 1],
+                   cpu.mem[DEPTH + c])
+            self.dda_checked += 1
+            if got != (hh, ga, hh, gb, tt):
+                self.dda_bad += 1
+                if len(self.dda_msgs) < 5:
+                    self.dda_msgs.append(f"frame {len(self.snaps)} column {c}: asm {got} ref {(hh, ga, hh, gb, tt)}")
+
+    def save_state(self, tag):
+        c = self.cpu
+        self.saved[tag] = dict(mem=bytes(c.mem), A=c.A, R=list(c.R), pc=c.pc, SP=c.SP, Z=c.Z, C=c.C, N=c.N, I=c.I,
+                               frame=len(self.snaps))
+
+    def run(self):
+        cpu = self.cpu
+        while not cpu.halted and len(self.snaps) < self.max_frames and self.card.frame <= self.max_frames:
+            cpu.step()
+            if not self.record:
+                continue
+            n_ = len(self.snaps)
+            if n_ == 40 and "early play" not in self.saved:
+                self.save_state("early play")
+            elif n_ > 40 and "fireball" not in self.saved and n_ % 2 == 0 and \
+                    any(cpu.mem[THG + 16 * j] == 3 for j in range(24)):
+                self.save_state("fireball in flight")
+            elif n_ > 40 and "intermission" not in self.saved and self.io("FONTSET") == 3 and self.io("STATE") == 1:
+                self.save_state("intermission")
+        return self
 
 
-def snapshot():
-    return dict(vram=bytes(card.vram), fontset=io("FONTSET"), font=None, pos=(io("PXH"), io("PXL"), io("PYH"), io("PYL")),
-                ang=io("ANG"), hp=io("HP"), ammo=io("AMMO"), shells=io("SHELLS"), weap=io("WEAP"), wt=io("WEAPT"), state=io("STATE"),
-                level=io("LEVEL"), kills=io("KILLS"), picked=io("PICKED"), keys=io("KEYS"),
-                things=bytes(cpu.mem[THG:THG + 384]), map=bytes(cpu.mem[MAPR:MAPR + 256]), cycles=cpu.cycles, writes=card.writes,
-                tone=len(card.tone))
-
-
-last_key = [0]
-
-
-def joy(frame):
-    s = snapshot()
-    if len(snap) == 0 or frame % 1 == 0:
-        s["font"] = bytes(card.font) if (len(snap) < 2 or s["fontset"] != snap[-1]["fontset"] or frame % 40 == 0) else None
-    s["input"] = last_key[0]
-    snap.append(s)
-    if len(snap) > 1:
-        snap[-2]["input_next"] = None
-    k = bot.decide() if len(snap) < MAX_FRAMES else 0
-    snap[-1]["input_out"] = k
-    last_key[0] = k
-    return k
-
-
-card.joy_cb = joy
-cpu.port_read, cpu.port_write = card.rd, card.wr
 t0 = time.time()
-saved = {}          # CPU states captured during play, replayed under the microcode model afterwards
-
-
-def save_state(tag):
-    saved[tag] = dict(mem=bytes(cpu.mem), A=cpu.A, R=list(cpu.R), pc=cpu.pc, SP=cpu.SP, Z=cpu.Z, C=cpu.C, N=cpu.N, I=cpu.I, frame=len(snap))
-
-
-while not cpu.halted and len(snap) < MAX_FRAMES:
-    cpu.step()
-    n_ = len(snap)
-    if n_ == 40 and "early play" not in saved:
-        save_state("early play")
-    elif n_ > 40 and "fireball" not in saved and n_ % 2 == 0 and any(cpu.mem[THG + 16 * j] == 3 for j in range(24)):
-        save_state("fireball in flight")
-    elif n_ > 40 and "intermission" not in saved and io("FONTSET") == 3 and io("STATE") == 1:
-        save_state("intermission")
+P = Play(seed=29, max_frames=MAX_FRAMES, record=True).run()
+cpu, card, snap = P.cpu, P.card, P.snaps
 wall = time.time() - t0
-snap.append(snapshot())
-snap[-1]["font"] = bytes(card.font)
-snap[-1]["input_out"] = 0
-for s in snap:
-    s.setdefault("input_out", 0)
+P.snapshot()
+io = P.io
 state, level, hp = io("STATE"), io("LEVEL"), io("HP")
 print(f"run: halted={cpu.halted} state={state} level={level} HP={hp} frames={len(snap) - 1} wall {wall:.0f}s")
 if not (cpu.halted and state == 3 and level == 2):
-    problems.append(f"bot did not finish both maps (state {state}, level {level}, halted {cpu.halted}, pc {cpu.pc:04X}, frames {len(snap)})")
+    problems.append(f"bot did not finish both maps (state {state}, level {level}, halted {cpu.halted}, pc {cpu.pc:04X}, "
+                    f"frames {len(snap)})")
 for nm in ("illegal", "odd_fetch"):
     if getattr(cpu, nm):
         problems.append(f"{nm}: {getattr(cpu, nm)}")
-if bytes(cpu.mem[0:0x8000]) != bytes(image[0:0x8000]):
-    problems.append("ROM area (< 0x8000) was modified by the program")
+if bytes(cpu.mem[0:0x8000]) != rom:
+    problems.append("ROM area (< 0x8000) was written by the program")
+print(f"contract (dev_v3): {len(card.violations)} violations; port reads {dict(sorted((hex(k), n) for k, n in card.reads.items()))}")
+for v in card.violations[:10]:
+    problems.append(f"contract: {v}")
+for m in P.shown_msgs:
+    problems.append(f"shown but never written: {m}")
+print(f"ray caster vs gen_v3.refcast: {P.dda_checked} columns checked, {P.dda_bad} differ")
+if not P.dda_checked or P.dda_bad:
+    problems.append(f"ray caster: {P.dda_bad} of {P.dda_checked} columns differ {P.dda_msgs}")
 
 # ---- per-level results (take the frame before each intermission)
 res = {}
@@ -307,93 +369,92 @@ for lv in (1, 2):
     if START_LEVEL <= lv and lv not in res:
         problems.append(f"level {lv} intermission not reached")
 
-# ---- frame cost (gameplay frames only; first two frames after a level load re-blit everything and are reported separately)
-cyc, wr, boot = [], [], []
+# ---- frame cost (gameplay frames; the first frames after a level load re-blit everything and are reported apart)
+cyc, boot = [], []
 for i in range(1, len(snap)):
     a, b = snap[i - 1], snap[i]
-    c, w = b["cycles"] - a["cycles"], b["writes"] - a["writes"]
-    first_after_load = i <= 2 or (a["fontset"] != b["fontset"]) or (b["level"] != a["level"]) or b["state"] != 0 or a["state"] != 0 or b["fontset"] == 3
-    (boot if first_after_load else cyc).append((c, w))
+    c, w, vd, vr = b["cycles"] - a["cycles"], b["writes"] - a["writes"], b["vdata"] - a["vdata"], b["vregs"] - a["vregs"]
+    first_after_load = i <= 2 or (a["fontset"] != b["fontset"]) or (b["level"] != a["level"]) or b["state"] != 0 or \
+        a["state"] != 0 or b["fontset"] == 3
+    (boot if first_after_load else cyc).append((c, w, vd, vr))
 if cyc:
-    ac = sum(c for c, w in cyc) / len(cyc)
-    aw = sum(w for c, w in cyc) / len(cyc)
-    mc = max(c for c, w in cyc)
-    print(f"gameplay frames: {len(cyc)}: {ac:,.0f} clock steps avg (max {mc:,}) -> {4e6 / ac:.1f} fps CPU-bound at 4 MHz (measured steps); "
-          f"{aw:,.0f} port writes avg (max {max(w for c, w in cyc):,}) -> {30000 / aw:.1f} fps if the card takes 30,000 writes/s (ASSUMED)")
-    print(f"slowest gameplay frame: {4e6 / mc:.1f} fps CPU-bound; level-load / text frames: {len(boot)}, max {max((c for c, w in boot), default=0):,} steps, {max((w for c, w in boot), default=0):,} writes")
-else:
-    ac = aw = 0
+    n = len(cyc)
+    ac, aw = sum(x[0] for x in cyc) / n, sum(x[1] for x in cyc) / n
+    avd, avr = sum(x[2] for x in cyc) / n, sum(x[3] for x in cyc) / n
+    mc = max(x[0] for x in cyc)
+    print(f"gameplay frames: {n}: {ac:,.0f} clock steps avg (max {mc:,}) -> {4e6 / ac:.1f} fps at 4 MHz, slowest "
+          f"{4e6 / mc:.1f} fps (CPU and the card's write timing in dev_v3 together); port writes {aw:,.0f} avg "
+          f"({avd:,.0f} VDATA, {avr:,.0f} VADDR, max {max(x[1] for x in cyc):,})")
+    print(f"level-load / text frames: {len(boot)}, max {max((x[0] for x in boot), default=0):,} steps, "
+          f"{max((x[1] for x in boot), default=0):,} writes")
 sounds = {}
 for fr, v in card.tone:
     sounds[v] = sounds.get(v, 0) + 1
-names = {S["SOUND_PISTOL"]: "pistol", S["SOUND_SHOTGUN"]: "shotgun", S["SOUND_SIGHT"]: "imp sight", S["SOUND_FIRE"]: "fireball",
-         S["SOUND_PAIN"]: "pain", S["SOUND_DOOR"]: "door", S["SOUND_PICKUP"]: "pickup", S["SOUND_DENY"]: "locked", S["SOUND_DEATH"]: "imp death"}
-print("TONE events (period: count):", {names.get(v, v): n for v, n in sorted(sounds.items())})
+names = {S["SOUND_PISTOL"]: "pistol", S["SOUND_SHOTGUN"]: "shotgun", S["SOUND_SIGHT"]: "imp sight",
+         S["SOUND_FIRE"]: "fireball", S["SOUND_PAIN"]: "pain", S["SOUND_DOOR"]: "door", S["SOUND_PICKUP"]: "pickup",
+         S["SOUND_DENY"]: "locked", S["SOUND_DEATH"]: "imp death", S["TONE_IDLE"]: "idle"}
+print("TONE writes (N: count):", {names.get(v, v): n for v, n in sorted(sounds.items())})
 for v in names:
     if v not in sounds and names[v] not in ("locked",):
         problems.append(f"sound event never played: {names[v]}")
-print(f"vram writes {card.vram_writes}, font writes {card.font_writes}, total port writes {card.writes}")
+unknown = [v for v in sounds if v not in names]
+if unknown:
+    problems.append(f"TONE values that are no sound event: {unknown}")
+print(f"VDATA writes {card.vdata_writes} (characters / attributes {card.vram_writes}, font {card.font_writes}), "
+      f"VADDR / VCTRL writes {card.vreg_writes}, all port writes {card.writes}")
 
-# ======================================================================= rendering (true pixels from the uploaded font RAM)
-TINT = dev_v3.TINT
-FALLBACK_FONT = {}
+# ---- the same start with other RAM / VRAM contents at power-on
+if "--no-rerun" not in ARGV:
+    Q = Play(seed=7, max_frames=RERUN_FRAMES, record=False).run()
+    k = min(len(Q.frame_hashes), RERUN_FRAMES)
+    same = Q.frame_hashes[:k] == P.frame_hashes[:k]
+    print(f"other RAM / VRAM at power-on: first {k} frames' port writes {'identical' if same else 'DIFFER'}")
+    if not same or k < RERUN_FRAMES:
+        i = next((j for j in range(k) if Q.frame_hashes[j] != P.frame_hashes[j]), k)
+        problems.append(f"port writes depend on the RAM contents at power-on (first difference in frame {i})")
 
-
-def class_color_table(fontset):
-    tab = np.zeros((256, 3), np.uint8)
-    for g in range(256):
-        c = B_CLS.get(g) or A_CLS.get(fontset, {}).get(g) or ("blank" if g == 0 else "hud")
-        if g <= glyphs_v3.A_N:
-            c = A_CLS.get(fontset, {}).get(g, "blank")
-        else:
-            c = B_CLS.get(g, "blank")
-        tab[g] = TINT.get(c, (220, 220, 220))
-    return tab
-
-
-COLTAB = {fs: class_color_table(fs) for fs in (1, 2, 3)}
-cur_font = [bytes(2048)]
-
-
-def font_for(i):
-    j = i
-    while j >= 0 and snap[j]["font"] is None:
-        j -= 1
-    return snap[j]["font"] if j >= 0 else bytes(2048)
-
-
-def render_snap(i, scale=2):
-    s = snap[i]
-    font = font_for(i)
-    bits = np.unpackbits(np.frombuffer(font, np.uint8).reshape(256, 8, 1), axis=2)          # (256, 8, 8)
-    g = np.frombuffer(s["vram"], np.uint8).reshape(19, 64)
-    px = bits[g]                                                                         # (19, 64, 8, 8)
-    px = px.transpose(0, 2, 1, 3).reshape(152, 512)
-    col = COLTAB.get(s["fontset"], COLTAB[1])[g]                                         # (19, 64, 3)
-    col = np.repeat(np.repeat(col, 8, axis=0), 8, axis=1) if False else np.kron(col, np.ones((8, 8, 1), np.uint8)).astype(np.uint8)
-    col = col.reshape(152, 512, 3) if col.shape != (152, 512, 3) else col
-    img = (px[:, :, None] * col).astype(np.uint8)
-    im = Image.fromarray(img, "RGB")
-    return im.resize((512 * scale, 152 * scale), Image.NEAREST) if scale != 1 else im
-
-
+# ======================================================================= pictures (what the card shows)
 F = dejavu("DejaVuSansMono.ttf")
 f12, f15 = ImageFont.truetype(F, 12), ImageFont.truetype(F, 15)
-NAMES = {JOY_FWD: "FWD", JOY_BACK: "BACK", JOY_L: "LEFT", JOY_R: "RIGHT", JOY_FIRE: "FIRE", JOY_USE: "STRAFE/USE", JOY_SW: "SWITCH"}
+NAMES = {JOY_FWD: "FWD", JOY_BACK: "BACK", JOY_L: "LEFT", JOY_R: "RIGHT", JOY_FIRE: "FIRE", JOY_USE: "STRAFE/USE",
+         JOY_SW: "SWITCH"}
+SCALE = 2
+
+
+def vmem_of(s):
+    pal, font = P.vstore[s["ver"]]
+    vm = bytearray(0x10000)
+    vm[0:0x1004] = s["low"]
+    vm[0x2000:0x3000] = pal
+    vm[0x8000:] = font
+    return vm
+
+
+def picture(i):
+    s = snap[i]
+    return card.picture(vmem_of(s), s["vctrl"])
 
 
 def keys_text(k):
     return "+".join(n for b, n in NAMES.items() if k & b) or "-"
 
 
+def panels_text(k):
+    j1, j2 = dev_v3.panels(k)
+    b = ("U", "D", "L", "R", "F")
+    return " ".join(f"P{p}:" + ("".join(b[x] for x in range(5) if not (j >> x) & 1) or "-") for p, j in ((1, j1), (2, j2)))
+
+
 def minimap(i, size=14):
     s = snap[i]
     im = Image.new("RGB", (16 * size + 2, 16 * size + 2), (10, 10, 14))
     g = ImageDraw.Draw(im)
-    col = {0: (30, 30, 36), 1: (140, 80, 50), 2: (60, 110, 140), 3: (60, 220, 90), 4: (200, 200, 70), 5: (60, 90, 255), 6: (150, 150, 60), 7: (110, 110, 50)}
+    col = {0: (30, 30, 36), 1: (140, 80, 50), 2: (60, 110, 140), 3: (60, 220, 90), 4: (200, 200, 70), 5: (60, 90, 255),
+           6: (150, 150, 60), 7: (110, 110, 50)}
     for c in range(256):
         x, y = c & 15, c >> 4
-        g.rectangle((1 + x * size, 1 + y * size, 1 + x * size + size - 2, 1 + y * size + size - 2), fill=col.get(s["map"][c], (255, 0, 255)))
+        g.rectangle((1 + x * size, 1 + y * size, 1 + x * size + size - 2, 1 + y * size + size - 2),
+                    fill=col.get(s["map"][c], (255, 0, 255)))
     for j in range(24):
         r = s["things"][16 * j:16 * j + 16]
         if not r[0]:
@@ -410,17 +471,22 @@ def minimap(i, size=14):
     return im
 
 
+PW, PH = dev_v3.COLS * 8 * SCALE, dev_v3.ROWS * 8 * SCALE
+
+
 def full_frame(i, title=""):
     s = snap[i]
-    W, H = 1024 + 250, 372
+    W, H = PW + 260, PH + 70
     im = Image.new("RGB", (W, H), (6, 6, 8))
-    im.paste(render_snap(i), (8, 30))
-    im.paste(minimap(i), (1024 + 18, 30))
+    im.paste(Image.fromarray(picture(i), "RGB").resize((PW, PH), Image.NEAREST), (8, 30))
+    im.paste(minimap(i), (PW + 26, 30))
     g = ImageDraw.Draw(im)
-    g.text((8, 6), f"DOOM8 v3 on Isaac Newtoast (emulator, bot)  E1M{s['level']}  frame {i}/{len(snap) - 1}  {title}", font=f12, fill=(170, 170, 180))
-    g.text((8, 342), f"input: {keys_text(s.get('input_out', 0))}", font=f15, fill=(235, 235, 235))
-    g.text((300, 346), f"HP {s['hp']}  AMMO {s['ammo']}  SHELLS {s['shells']}  KILLS {s['kills']}  ITEMS {s['picked']}", font=f12, fill=(170, 170, 180))
-    g.text((1024 + 18, 256), "minimap (from RAM, debug)\nyellow = player, green = imp\nwhite = item, orange = fireball", font=f12, fill=(150, 150, 160))
+    g.text((8, 6), f"DOOM8 v3, video card contract 40x30 (emulator, bot)  E1M{s['level']}  frame {i}/{len(snap) - 1}  {title}",
+           font=f12, fill=(170, 170, 180))
+    k = s.get("input_out", 0)
+    g.text((8, PH + 38), f"input: {keys_text(k)}   panels: {panels_text(k)}", font=f15, fill=(235, 235, 235))
+    g.text((PW + 26, 270), "minimap (from RAM, debug)\nyellow = player\ngreen = imp\nwhite = item\norange = fireball",
+           font=f12, fill=(150, 150, 160))
     return im
 
 
@@ -433,9 +499,14 @@ def thing_list(s):
     return out
 
 
+def chars(s):
+    return np.frombuffer(s["low"][:0x800], np.uint8).reshape(32, 64)
+
+
 def pick_frames():
     picks = [(min(2, len(snap) - 1), "start of E1M1")]
     n = len(snap)
+
     def first(pred, lo=1):
         for i in range(lo, n):
             try:
@@ -444,15 +515,17 @@ def pick_frames():
             except Exception:
                 pass
         return None
-    p = first(lambda s, i: s["fontset"] == 1 and s["state"] == 0 and i > 25 and not any(t["k"] in (1, 3) and t["sx"] != 0xFF for t in thing_list(s))
-              and len(set(s["vram"][r * 64 + 20] for r in range(16))) > 1 and snap[i]["pos"] != snap[i - 5]["pos"])
+    p = first(lambda s, i: s["fontset"] == 1 and s["state"] == 0 and i > 25 and
+              not any(t["k"] in (1, 3) and t["sx"] != 0xFF for t in thing_list(s)) and
+              len(set(chars(s)[0:16, 12])) > 1 and snap[i]["pos"] != snap[i - 5]["pos"])
     if p:
         picks.append((p, "textured corridor / walls"))
     best = None
     for i in range(1, n):
         s = snap[i]
         for t in thing_list(s):
-            if t["k"] == 1 and t["st"] in (1, 2) and t["sx"] != 0xFF and 6 < t["dep"] < 40 and 24 <= t["sx"] <= 40 + 24 and s["state"] == 0:
+            if t["k"] == 1 and t["st"] in (1, 2) and t["sx"] != 0xFF and 6 < t["dep"] < 40 and \
+                    SX0 - 12 <= t["sx"] <= SX0 + 12 and s["state"] == 0:
                 if best is None or t["dep"] < best[0]:
                     best = (t["dep"], i)
     if best:
@@ -460,7 +533,8 @@ def pick_frames():
     p = first(lambda s, i: s["weap"] == 1 and s["wt"] == 1)
     if p:
         picks.append((p, "shotgun flash"))
-    p = first(lambda s, i: any(t["k"] == 3 and t["sx"] != 0xFF and t["dep"] < 44 and 40 < t["sx"] < 90 for t in thing_list(s)))
+    p = first(lambda s, i: any(t["k"] == 3 and t["sx"] != 0xFF and t["dep"] < 44 and SX0 - 15 < t["sx"] < SX0 + 15
+                               for t in thing_list(s)))
     if p:
         picks.append((p, "fireball incoming"))
     p = first(lambda s, i: s["picked"] > snap[i - 1]["picked"])
@@ -469,9 +543,11 @@ def pick_frames():
     p = first(lambda s, i: any(v in (6, 7) for v in s["map"]) and s["state"] == 0)
     if p:
         picks.append((p, "door opening"))
-    p = first(lambda s, i: s["fontset"] == 3 and i > 3 and s["state"] in (1, 0) and any(s["vram"][3 * 64:4 * 64]))
+    p = first(lambda s, i: s["fontset"] == 3 and i > 3 and s["state"] in (1, 0) and chars(s)[3].any())
     if p:
-        picks.append((min(p + 3, n - 1), "intermission"))
+        while p + 1 < n and snap[p + 1]["fontset"] == 3:     # the last frame of the text screen (it ends on fire)
+            p += 1
+        picks.append((p, "intermission"))
     return picks
 
 
@@ -485,30 +561,36 @@ for k, im in enumerate(imgs):
 (ROOT / "build").mkdir(exist_ok=True)
 sheet.save(ROOT / "build" / "doom8v3_screens.png")
 print("contact sheet:", ROOT / "build" / "doom8v3_screens.png", [(i, t) for i, t in picks])
-wanted = ["start", "textured", "imp close-up", "shotgun flash", "fireball", "item picked", "door opening", "intermission"]
-for w in wanted:
+for w in ["start", "textured", "imp close-up", "shotgun flash", "fireball", "item picked", "door opening", "intermission"]:
     if not any(w in t for i, t in picks):
         problems.append(f"contact sheet is missing: {w}")
 
-# ---- picture sanity: frames must not be garbage
+
 def sanity(i):
-    a = np.array(render_snap(i, 1))
+    """Lit pixels and colours of the 40 x 19 game area (screen rows 5-23)."""
+    a = picture(i)[5 * 8:24 * 8]
     lit = (a.sum(axis=2) > 0).mean()
     return lit, len(np.unique(a.reshape(-1, 3), axis=0))
+
+
 for i, t in picks:
     lit, ncol = sanity(i)
-    ok = (0.03 < lit < 0.8 and ncol >= 3) if snap[i]['fontset'] != 3 else (0.002 < lit < 0.3 and ncol >= 2)
+    ok = (0.03 < lit < 0.8 and ncol >= 3) if snap[i]["fontset"] != 3 else (0.002 < lit < 0.3 and ncol >= 2)
     print(f"  frame {i:4d} {t:28s} lit pixels {lit * 100:5.1f}%  colours {ncol}  {'ok' if ok else 'SUSPICIOUS'}")
     if not ok:
         problems.append(f"frame {i} ({t}) looks like garbage (lit {lit:.2f}, colours {ncol})")
+    blank = picture(i)
+    if blank[:5 * 8].any() or blank[24 * 8:].any():
+        problems.append(f"frame {i} ({t}): something is shown outside screen rows 5-23")
 
 # ---- video
 if WANT_VIDEO:
     out = ROOT / "build" / "doom8v3_play.mp4"
-    W, H = 1274, 372
-    W, H = W + (W % 2), H + (H % 2)
-    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-framerate", "8", "-i", "-",
-                           "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
+    im0 = full_frame(0)
+    W, H = im0.width + im0.width % 2, im0.height + im0.height % 2
+    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                           "-framerate", "8", "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags",
+                           "+faststart", str(out)], stdin=subprocess.PIPE)
     n = 0
     for i in range(len(snap)):
         im = full_frame(i)
@@ -527,11 +609,12 @@ if WANT_VIDEO:
 # ======================================================================= microcode lockstep
 if "--no-lockstep" not in ARGV:
     import microcode as mc
-    err = mc.lockstep(bytes(image), 60000)
-    print("microcode lockstep, first 60,000 instructions (boot + font upload):", err or "OK")
+    err = mc.lockstep(P.init_mem, 60000)
+    print("microcode lockstep, first 60,000 instructions from RESET (boot, call page copy, video set-up, fonts):",
+          err or "OK")
     if err:
         problems.append(err)
-    for tag, st in saved.items():
+    for tag, st in P.saved.items():
         def setup(c, st=st):
             c.mem[:] = st["mem"]
             c.A, c.pc, c.SP, c.Z, c.C, c.N, c.I = st["A"], st["pc"], st["SP"], st["Z"], st["C"], st["N"], st["I"]

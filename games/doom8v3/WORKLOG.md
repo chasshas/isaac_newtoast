@@ -31,3 +31,9 @@ Task: games/doom8/TASK_V3.md. v2 untouched in games/doom8. (Run 2 started 2026-1
   `TRA YL; AND A,#63; BNE` instead of the R1 column counter; R1/R3 row setup removed. fill: row end `TRA XL; AND A,#63;
   BNE` instead of `DECR R1` (FB 256-aligned). The two loops held 85 % of the INCR/DECR steps (15 % of all steps).
   Port-write trace identical (full run, 766,949 writes); gameplay steps avg 117,872 -> 107,169 (-9.08 %).
+- 2026-12-06: ported to the exhibition-1 hardware contract (DL-029). 20 ray columns on 40 x 19 cells (ROWOFF 27),
+  font page 0 at 0x8000 with auto-increment, `vinit` (registers, palette, characters, attributes), JOY / JOY2 active
+  low through `readjoy` (panel 2: strafe, use, weapon switch), TONE reload values, `waitkey` on VBLANK, TIME =
+  frames / 44, call page copied from ROM (`build_v3.py`, `CP_IMG`). `dev_v3.py` rewritten as a model of the contract
+  (card write timing, random RAM / VRAM, violation checks); `run_doom8v3.py` runs the ROM image; `t1.py` removed
+  (its column check is in the runner). Boot checked on the CPU board netlist (`tests/rom/test_pack.py`).

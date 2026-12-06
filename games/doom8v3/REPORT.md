@@ -29,6 +29,7 @@ ISA·마이크로코드·CPU 의미론은 변경하지 않았고, 어셈블러�
 6. **결정 문서**: 위에 적은 대로 추가했다.
 
 ## 측정 결과
+- **Update 2026-12-06/07 (English), hardware contract (DL-029):** 20 ray columns on 40 x 19 cells of the 40 x 30 screen, font at 0x8000 with auto-increment, palette and attributes, JOY / JOY2 active low, TONE reload values, 32 KB ROM image with the call page copied to RAM. Bot run on the contract model (card write timing included): 1,584 frames, both maps 5/5 kills and 5/5 items, HP 80; gameplay 90,024 clock steps avg (max 159,379), 44.4 fps at 4 MHz (slowest 25.1); 271 port writes per frame (was 685). 0 contract violations, ray caster equal to the reference, lockstep OK. The figures below are for the 64-column version.
 - **Update 2026-12-04 (English), loop counters:** blit and fill end their rows on the pointer low byte (`AND A,#63`)
   instead of an R1 counter (`INCR R1` / `DECR R1`); blit takes VADDR_L straight from YL. Default run, DL-017 microcode:
   gameplay frames 117,872 -> 107,169 clock steps avg (-9.08 %), max 165,852 -> 151,614; 33.9 -> 37.3 fps average at
@@ -51,6 +52,7 @@ ISA·마이크로코드·CPU 의미론은 변경하지 않았고, 어셈블러�
 - **크기**: 코드+표가 0x7AF0에서 끝나 ROM 한계(0x8000) 안이다. 콜 페이지는 0x80EC에서 끝나 0x8100 이하다. 어셈블러 경고는 0이다.
 
 ## ASSUMED (DL-006 미확정)
+- **Superseded 2026-12-06 (English) by DL-029:** the game now follows the exhibition-1 hardware contract; the assumptions below describe the version before the port (see the update under 측정 결과 and `claude/decision-log.md` DL-029).
 - VCTRL b3=1이면 폰트 RAM을 선택한다. 주소는 글리프*8+행이고, VDATA는 8픽셀 행 하나를 쓴다. 비트 7이 맨 왼쪽 픽셀이며 자동 증가는 없다.
 - 텍스트 화면은 64x19이고 글리프는 단색이다(셀별 팔레트 없음). 영상의 색은 글리프 클래스별 표시용 틴트일 뿐이다.
 - JOY b5 = 스트레이프 보조/사용, b6 = 무기 전환. TONE 포트 0x0C는 주기 바이트를 쓰며 0이면 무음이다. 프레임당 한 번 쓴다.

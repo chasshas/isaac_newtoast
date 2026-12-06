@@ -16,6 +16,7 @@ The exhibition layout (which games go into images 0-2) is the owner's decision; 
 
     python3 rom/pack.py                                 # bring-up layout -> build/rom/program_rom.bin (+ .txt)
     python3 rom/pack.py --image 2=build/game.bin        # any 32 KB image of 0x0000-0x7FFF into image 2
+    python3 rom/pack.py --image 2=doom8v3               # a program by name, built from source (SOURCES)
     python3 rom/pack.py --image 1=empty                 # leave image 1 erased (0xFF)
     python3 tools/romprog/romprog.py -p PORT burn program               # the whole chip
     python3 tools/romprog/romprog.py -p PORT write FILE --image 2       # one image only (erases its 8 sectors)
@@ -39,13 +40,19 @@ OUT = ROOT / "build" / "rom"
 # image -> jumpers to GND (the net names are those of hardware/cpu.py)
 JUMPERS = {0: ("ROM_A16", "ROM_A15"), 1: ("ROM_A16",), 2: ("ROM_A15",), 3: ()}
 BRINGUP = {0: "cpu_selftest", 1: "memtest", 2: "apps", 3: "system"}
+SOURCES = ("cpu_selftest", "memtest", "apps", "system", "doom8v3")   # --image N=NAME builds these from source
 
 
 def source_image(name):
-    """32 KB image of 0x0000-0x7FFF built from source: a tests/diag program or the system ROM."""
+    """32 KB image of 0x0000-0x7FFF built from source: a tests/diag program, the system ROM or games/doom8v3
+    (DL-029; from its committed generated .inc files)."""
     if name == "system":
         import build as rom_build
         img = rom_build.assemble()[0]
+    elif name == "doom8v3":
+        sys.path.insert(0, str(ROOT / "games" / "doom8v3"))
+        import build_v3
+        img = build_v3.build(generate=False)[0]
     else:
         import run_diag
         img = bytes(run_diag.build(name, write=False)[0][:IMAGE])
@@ -85,7 +92,7 @@ def layout_table(rom, names):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--image", action="append", default=[], metavar="N=FILE",
-                    help="image N (0-3) from a 32 KB file, or N=empty; repeatable")
+                    help="image N (0-3) from a 32 KB file, N=NAME (" + ", ".join(SOURCES) + ") or N=empty; repeatable")
     ap.add_argument("-o", "--out", default=str(OUT / "program_rom.bin"))
     a = ap.parse_args(argv)
     names = dict(BRINGUP)
@@ -100,6 +107,9 @@ def main(argv=None):
         if n in files:
             if files[n] == "empty":
                 names[n] = "erased"
+                continue
+            if files[n] in SOURCES:
+                images[n], names[n] = source_image(files[n]), f"`{files[n]}`"
                 continue
             images[n], names[n] = file_image(files[n]), f"`{files[n]}`"
         else:

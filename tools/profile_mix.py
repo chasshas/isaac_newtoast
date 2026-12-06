@@ -16,18 +16,17 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "games/doom8v3"))
 import isaac_newtoast as d  # noqa: E402
 from disasm import _disasm_raw  # noqa: E402
-import gen_v3  # noqa: E402
+import build_v3  # noqa: E402
 import dev_v3  # noqa: E402
 
 FRAMES = int(sys.argv[1]) if len(sys.argv) > 1 else 40
 HERE = ROOT / "games/doom8v3"
-gen_v3.main()
-mem, lab, _ = d.assemble((HERE / "doom8v3.asm").read_text(), base_dir=HERE)
+rom, lab, _ = build_v3.build()               # 32 KB program ROM image; the game copies its call page to RAM
 cpu = d.CPU()
-cpu.load(mem)
+cpu.mem[:0x8000] = rom
 script = [1, 1, 1, 8, 8, 1, 1, 16, 0, 1, 4, 4, 1, 1, 16, 1, 32, 1, 8, 1]
-card = dev_v3.Card(joy_cb=lambda f: script[f % len(script)])
-cpu.port_read, cpu.port_write = card.rd, card.wr
+card = dev_v3.Card(joy_cb=lambda f: script[f % len(script)], clock=lambda: cpu.cycles)
+cpu.port_read, cpu.port_write = card.rd, card.wr   # the steps include the waits for the video card (dev_v3 timing)
 
 
 def shape(txt):

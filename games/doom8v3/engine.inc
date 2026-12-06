@@ -20,7 +20,7 @@ frame:
         CALLR blit
         LD   [IO:SND]
         ST   [IO:TONE]
-        LDI  A,#0
+        LDI  A,#TONE_IDLE
         ST   [IO:SND]
         LD   [IO:FRAMEL]
         ADD  A,#1
@@ -31,46 +31,103 @@ frame:
         RET
 
 ; ---------------------------------------------------------------- upload_font
-; Y = source bytes, R0 = first glyph number, R1 = number of glyphs. Clobbers A, R0-R3.
+; Y = source bytes, R0 = first glyph number, R1 = number of glyphs. Font page 0: VADDR = 0x8000 + glyph x 8 + line,
+; set once; VADDR auto-increments after each VDATA write (DL-013). Clobbers A, R0-R3.
         ALIGN 256
 upload_font:
-        LDI  A,#9                ; display on + font RAM selected
-        ST   [IO:VCTRL]
         TRA  R0
         SHL  A
         SHL  A
         SHL  A
-        ST   [IO:T1]
+        TAR  R2                  ; (glyph x 8) low byte
         TRA  R0
         SHR  A
         SHR  A
         SHR  A
         SHR  A
         SHR  A
-        ST   [IO:T2]
+        OR   A,#0x80
+        TAR  R3                  ; 0x80 | glyph >> 5
+        WAITB
+        TRA  R2
+        ST   [IO:VADDR_L]
+        WAITB
+        TRA  R3
+        ST   [IO:VADDR_H]
 .g:     LDI  R2,#8
 .r:     LD   R3,[Y+]
         WAITB
-        LD   [IO:T1]
-        ST   [IO:VADDR_L]
-        WAITB
-        LD   [IO:T2]
-        ST   [IO:VADDR_H]
-        WAITB
         TRA  R3
         ST   [IO:VDATA]
-        LD   [IO:T1]
-        ADD  A,#1
-        ST   [IO:T1]
-        LD   [IO:T2]
-        ADC  A,#0
-        ST   [IO:T2]
         DECR R2
         BNE  .r
         DECR R1
         BNE  .g
-        LDI  A,#1                ; back to text VRAM
+        RET
+
+; ---------------------------------------------------------------- vinit: video card after RESET (DL-013, DL-022)
+; Display off; ROWOFF = 27, COLOFF = FONTPAGE = PALBANK = 0; palette bank 0 = PALETTE; characters 0x0000-0x07FF = 0
+; (blank glyph); attributes 0x0800-0x0FFF = ATTR_VIEW, rows 16-18 from ATTR_HUD. The display is switched on by main
+; once the fonts are loaded. Clobbers A, X, Y, R0-R3.
+vinit:
+        WAITB
+        LDI  A,#0
         ST   [IO:VCTRL]
+        LDI  R0,#0x00
+        LDI  R1,#0x10
+        CALLR vsetaddr
+        LDP  Y,#VREGS
+        LDI  R1,#4
+        CALLR vcopy
+        LDI  R0,#0x00
+        LDI  R1,#0x20
+        CALLR vsetaddr
+        LDP  Y,#PALETTE
+        LDI  R1,#16
+        CALLR vcopy
+        LDI  R0,#0x00
+        LDI  R1,#0x00
+        CALLR vsetaddr
+        LDI  A,#0
+        LDI  R1,#8               ; 0x0000-0x07FF
+        CALLR vfill
+        LDI  A,#ATTR_VIEW
+        LDI  R1,#8               ; 0x0800-0x0FFF (VADDR continues)
+        CALLR vfill
+        LDI  R0,#0x00
+        LDI  R1,#0x0C            ; 0x0800 + 16 x 64
+        CALLR vsetaddr
+        LDP  Y,#ATTR_HUD
+        LDI  R1,#192
+        CALLR vcopy
+        RET
+; vsetaddr: VADDR = R1:R0. Clobbers A.
+vsetaddr:
+        WAITB
+        TRA  R0
+        ST   [IO:VADDR_L]
+        WAITB
+        TRA  R1
+        ST   [IO:VADDR_H]
+        RET
+; vcopy: R1 bytes (1-255) from Y to VDATA. Clobbers A, R1, R3; Y advances.
+vcopy:  LD   R3,[Y+]
+        WAITB
+        TRA  R3
+        ST   [IO:VDATA]
+        DECR R1
+        BNE  vcopy
+        RET
+; vfill: A = byte, written R1 x 256 times to VDATA. Clobbers A, R0-R2.
+vfill:  TAR  R2
+        LDI  R0,#0
+.l:     WAITB
+        TRA  R2
+        ST   [IO:VDATA]
+        DECR R0
+        BNE  .l
+        DECR R1
+        BNE  .l
         RET
 
 ; ---------------------------------------------------------------- loadlevel
@@ -483,7 +540,7 @@ render:
         LD   [IO:COLN]
         ADD  A,#1
         ST   [IO:COLN]
-        CMP  A,#32
+        CMP  A,#NCOL
         BNE  .c
         RET
 
@@ -527,22 +584,33 @@ fill:
 .w:     LD   [Y+]
 .put:   ST   [X+]
         ST   [X+]
-        TRA  XL                  ; FB is 256-aligned, 64-byte rows: end of row when XL & 63 = 0
+        TRA  XL                  ; FB is 256-aligned, 64-byte rows: the visible cells end at XL & 63 = VIEWW
         AND  A,#63
+        CMP  A,#VIEWW
         BNE  .c
-        INCR R0
+        TRA  XL                  ; next row: skip the 24 cells the card does not show
+        ADD  A,#64 - VIEWW
+        TAR  XL
+        BCC  .nh
+        TRA  XH
+        ADD  A,#1
+        TAR  XH
+.nh:    INCR R0
         CMP  A,#16
         BNE  .row
         RET
 
 ; ---------------------------------------------------------------- blit: copy changed cells to the card
+; Rows 0-18, columns 0-39. VADDR_L is written only where a run of changed cells starts: after a VDATA write VADDR
+; already points at the next cell (auto-increment, DL-013). R1 = YL of the cell VADDR points at (0xFF = none).
         ALIGN 256
 blit:
         LDP  X,#FB
         LDP  Y,#SHADOW
         LDI  A,#0
         TAR  R0
-.row:   WAITB
+.row:   LDI  R1,#0xFF
+        WAITB
         TRA  R0
         SHR  A
         SHR  A
@@ -552,17 +620,35 @@ blit:
         BEQ  .same
         TAR  R2
         ST   [Y]
-        WAITB
         TRA  YL                  ; SHADOW is 256-aligned, 64-cell rows: YL = (row & 3) << 6 | column
-        ST   [IO:VADDR_L]
+        CMP  A,R1
+        BEQ  .run
         WAITB
+        TRA  YL
+        ST   [IO:VADDR_L]
+.run:   WAITB
         TRA  R2
         ST   [IO:VDATA]
+        TRA  YL
+        ADD  A,#1
+        TAR  R1
 .same:  INC  Y
         TRA  YL
-        AND  A,#63               ; end of the 64-cell row (replaces the R1 column counter)
+        AND  A,#63
+        CMP  A,#VIEWW            ; end of the visible 40 cells
         BNE  .c
-        INCR R0
+        TRA  YL                  ; next row: X and Y + 24 (XL = YL: both buffers are 256-aligned)
+        ADD  A,#64 - VIEWW
+        TAR  YL
+        TAR  XL
+        BCC  .nh
+        TRA  YH
+        ADD  A,#1
+        TAR  YH
+        TRA  XH
+        ADD  A,#1
+        TAR  XH
+.nh:    INCR R0
         CMP  A,#19
         BNE  .row
         RET
