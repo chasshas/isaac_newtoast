@@ -36,8 +36,9 @@ RESET held, then release RESET.
 | 2 | 0x10000-0x17FFF | A15 | `apps` |
 | 3 | 0x18000-0x1FFFF | none | system ROM (this folder) |
 
-Other images: `python3 rom/pack.py --image 2=FILE` (any 32 KB image of 0x0000-0x7FFF) or `--image 1=empty`. The
-exhibition layout (games in images 0-2) is the owner's decision.
+Other images: `python3 rom/pack.py --image 2=FILE` (any 32 KB image of 0x0000-0x7FFF), `--image 2=NAME` (built
+from source: `cpu_selftest`, `memtest`, `apps`, `system`, `doom8v3`, DL-029) or `--image 1=empty`. The exhibition
+layout (games in images 0-2) is the owner's decision.
 
 ## Boot (RESET)
 

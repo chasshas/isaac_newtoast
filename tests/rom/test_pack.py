@@ -8,7 +8,9 @@
     byte-equal to the image built from source; image 3 is the system ROM; --image N=FILE / N=empty; an image
     over 32 KB is refused;
   - the jumper settings on the board netlist simulation: with each jumper setting the board fetches its first
-    instruction from that image (hardware/check_cpu.py runs whole programs from all four images).
+    instruction from that image (hardware/check_cpu.py runs whole programs from all four images);
+  - games/doom8v3 (DL-029) as image 2 on the board netlist with random RAM: 12,000 clock steps in lockstep, its call
+    page copied from ROM to RAM and run from there, the first video set-up writes.
 
     python3 tests/rom/test_pack.py
 """
@@ -100,9 +102,37 @@ def board_fetch():
               f"board with jumpers {list(pack.JUMPERS[n]) or 'none'}: runs image {n} ({prob[:1]})")
 
 
+def doom8v3_on_board():
+    """DOOM8 v3 (DL-029) as image 2 on the board netlist, random RAM: the first 12,000 clock steps in lockstep with
+    the microcode model. The game copies its call page from ROM to RAM, runs sl_init from there and starts the video
+    set-up (first port writes as games/doom8v3 vinit)."""
+    import random
+    sys.path.insert(0, str(ROOT / "games" / "doom8v3"))
+    import build_v3
+    import check_cpu
+    import microcode as mc
+    rom, lab, _ = build_v3.build(generate=False)     # the committed .inc files (no font needed here)
+    check(len(rom) == 0x8000 and lab["rom_end"] <= 0x8000, f"doom8v3: 32 KB image, code + tables end {lab['rom_end']:#06x}")
+    with tempfile.TemporaryDirectory() as t:
+        out = Path(t) / "p.bin"
+        rc = pack.main(["--image", "2=doom8v3", "-o", str(out)])
+        check(rc == 0 and out.read_bytes()[0x10000:0x18000] == rom, "--image 2=doom8v3: built from source into image 2")
+    ram = bytes(random.Random(29).randrange(256) for _ in range(0x8000))
+    prob, p, b, steps = check_cpu.lockstep("doom8v3", rom, ram, seed=29, limit=12_000,
+                                           words=mc.load_words(ROOT / "build"), image=2)
+    check(not prob and steps == 12_000, f"doom8v3 from image 2 on the board: {steps} clock steps in lockstep {prob[:1]}")
+    cp = rom[lab["CP_IMG"]:lab["CP_IMG"] + 0x100]
+    check(bytes(b.ram[0:lab["cp_end"] - 0x8000]) == cp[:lab["cp_end"] - 0x8000] and b.ram[0x7FF2] == 0xA5,
+          "doom8v3 on the board: call page copied to 0x8000, sl_init ran from it (random seed 0xA5)")
+    want = [(3, 0), (0, 0x00), (1, 0x10), (2, 27), (2, 0), (2, 0), (2, 0)]
+    check(b.portlog[:7] == want, f"doom8v3 on the board: VCTRL = 0, VADDR = 0x1000, ROWOFF 27, COLOFF / FONTPAGE / "
+          f"PALBANK 0 ({b.portlog[:7]})")
+
+
 if __name__ == "__main__":
     netlist_contract()
     layout()
     board_fetch()
+    doom8v3_on_board()
     print(f"FAILURES: {len(failures)}")
     sys.exit(1 if failures else 0)

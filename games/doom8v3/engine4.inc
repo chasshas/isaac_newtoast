@@ -1,7 +1,7 @@
 ; ---------------------------------------------------------------- logic: input, turning, moving, use, weapons
         ALIGN 256
 logic:
-        LD   [IO:JOY]
+        CALLR readjoy            ; both joystick panels -> INP bits (DL-029)
         ST   [IO:INP]
         LD   [IO:STATE]
         BEQ  .play
@@ -127,7 +127,7 @@ doshoot:
         ST   [IO:PBASE]
         LDI  A,#SOUND_PISTOL
         ST   [IO:SND]
-        LDI  A,#32
+        LDI  A,#VIEWW / 2        ; pistol: the column right of the centre line
         CALLR pellet
 .r:     RET
 .sg:    LD   [IO:SHELLS]
@@ -140,14 +140,14 @@ doshoot:
         ST   [IO:PBASE]
         LDI  A,#SOUND_SHOTGUN
         ST   [IO:SND]
-        LDI  A,#29
+        LDI  A,#VIEWW / 2 - 3    ; shotgun: 7 pellets, columns 17-23
         ST   [IO:NPEL]
 .pl:    LD   [IO:NPEL]
         CALLR pellet
         LD   [IO:NPEL]
         ADD  A,#1
         ST   [IO:NPEL]
-        CMP  A,#36
+        CMP  A,#VIEWW / 2 + 4
         BNE  .pl
         RET
 
@@ -327,7 +327,7 @@ drawgun:
         ST   [IO:SPH]
         LD   R0,[Y+]
         LD   [IO:BOB]
-        ADD  A,#32
+        ADD  A,#VIEWW / 2
         SUB  A,R0
         ST   [IO:SPXL]
         LD   R0,[IO:SPH]

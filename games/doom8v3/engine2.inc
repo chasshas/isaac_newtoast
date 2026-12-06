@@ -1,6 +1,7 @@
 ; ---------------------------------------------------------------- thing records
 ; record (16 B): 0 kind (0 none, 1 imp, 2 item, 3 fireball, 4 explosion), 1 x, 2 y (1/8 cell), 3 state / item type,
-; 4 timer, 5 hp / vx, 6 cooldown / vy, 7 aux, 8 depth, 9 screen x + 32, 10 scale, 11 bottom row, 12 frame
+; 4 timer, 5 hp / vx, 6 cooldown / vy, 7 aux, 8 depth, 9 screen x + 32 (screen x 0-39 shown), 10 scale, 11 bottom row,
+; 12 frame
         ALIGN 256
 objload:
         LD   YL,[IO:CURL]
@@ -249,7 +250,7 @@ projB:
         TAR  R1
         LD   [IO:T5]
         OR   A,R1
-        ADD  A,#64
+        ADD  A,#VIEWW / 2 + 32   ; screen x + 32 (centre column 20)
         ST   [IO:O_SX]
         LD   XL,[IO:O_DEP]
         LDI  XH,#hi(WHT)
@@ -433,7 +434,7 @@ drawspr:
         CMP  A,#16
         BCS  .sk                 ; row outside the view (negative rows wrap high)
         TRA  R1
-        CMP  A,#64
+        CMP  A,#VIEWW
         BCS  .sk
         SHR  A
         ADD  A,#lo(DEPTH)

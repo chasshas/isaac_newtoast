@@ -1390,9 +1390,54 @@ The program ROM (CPU board U131, SST39SF010A, 128 KiB) had A15 and A16 tied to G
 
 ---
 
+## DL-029 — 2026-12-06 — DOOM8 v3 ported to the exhibition-1 hardware contract
+
+**Status:** port asked for by the owner (2026-12-06: "Port doom8v3 to the hardware contract", option (a) of the games open item, for this game). Screen layout, colours, panel-2 buttons, sound pitches and the TIME rate **PROPOSED**. `games/doom8` (v2) is not ported.
+
+**Components:** `games/doom8v3` (game, device model, runner, new ROM image builder); program ROM image (DL-028: `rom/pack.py` source name `doom8v3`); video board, I/O board (no change: the game now uses their contract); joystick panels (the game uses the second panel); `tools/profile_mix.py` (uses the new model)
+
+### Context
+The open item of 2026-12-06 found that doom8v3 was written against its own ASSUMED device model (`dev_v3.py`), not the DL-007 / DL-013 / DL-020 / DL-022 contract: VCTRL b3 font select and glyph x 8 + row font addresses, JOY at port 5 (which reads JOY2 on the I/O board), active-high joystick bits, b5 / b6 buttons that do not exist, a 64 x 19 screen (40 x 30 shown), TONE 0 = silence. Further mismatches found while porting: the call page (stdlib + `qmul`) was assembled into RAM at 0x8000 and only existed because the emulator loaded it, so a ROM image would call into random RAM; the font upload wrote VCTRL without polling BUSY (DL-013 asks for it before every write to ports 0-3); the game never wrote attributes or the palette (random at power-on); `waitkey` and the intermission TIME counted JOY reads as frames of an assumed 10 fps, so on the hardware the intermission would end after about 0.4 ms. No ISA, microcode, hardware or contract change.
+
+### Decided
+
+| Item | Decision |
+|---|---|
+| Screen (PROPOSED) | **20 ray columns x 2 cells = 40 cells**, same 90 degree field of view (camera plane -1..1); view 40 x 16 cells + 3 status-bar rows, in VRAM rows 0-18, columns 0-39; **ROWOFF = 27** puts them on screen rows 5-23 of 30 (rows 19-31 hold glyph 0). Sprite x projection 640 / depth (was 1024 / depth: 20 cells instead of 32 per unit of lateral / depth); centre column 20; pistol column 20, shotgun pellets 17-23 (7 pellets as before; 1.6 x the old spread angle); gun at the centre. Status bar for 40 columns: ammo 1-4, health 8-12, arms 15-16, face 19-20, key 23. Text screens 12 columns further left. Ray tables keep 128 bytes per angle (80 used) |
+| Video writes | Font page 0: VADDR = 0x8000 + glyph x 8 + line set once, then one VDATA write per byte (auto-increment). Blit: VADDR_H once per row, VADDR_L only where a run of changed cells starts. BUSY polled before every write to ports 0-3, VCTRL included. Text screens clear 40 x 19 cells with one VADDR per row |
+| Set-up after RESET | `vinit`: VCTRL = 0; ROWOFF 27, COLOFF / FONTPAGE / PALBANK 0; palette bank 0 (16 entries); characters 0x0000-0x07FF = 0; attributes 0x0800-0x0FFF = 0x01, status bar rows from a table. Fonts uploaded, then VCTRL = 1 (DL-013: font and palette before the display) |
+| Colours (PROPOSED) | Fixed per region, written once: view foreground 0xDA (light warm grey) on black; status bar grey 0xB6, digits and heart red 0xE4, face 0xF6, key blue 0x2B, top border 0x92 (RGB332). The view stays monochrome (one attribute) |
+| Input (PROPOSED) | `readjoy` reads JOY (+0xA) and JOY2 (+0xD), active low, into the game's input bits. Panel 1: up forward, down back, left / right turn, fire. Panel 2: left / right strafe, fire = use (doors, exit switch) and strafe modifier with panel 1 left / right, up / down = weapon switch |
+| Sound (PROPOSED) | TONE values are reload values N, f = 15625 / (2 (256 - N)): N = 256 - p / 4 from the old period bytes p keeps their pitch order, 135 Hz (locked door) to 1302 Hz (fireball). Between sounds the game writes N = 0 (30.5 Hz): the tone generator has no off value (DL-020), so a low tone sounds whenever MUTE is off |
+| Timing | `waitkey` (intermission, death screen): at least 0.5 s, then fire or use on either panel, at most 8 s, counted in VBLANK starts (STATUS b2). Intermission TIME = frames / 44 (`TIMEFPS`, the average gameplay rate on the contract model at 4 MHz, 44.4 fps; the game is not tied to VBLANK, so TIME is approximate); minutes counted while dividing (no 255 s wrap) |
+| Memory | `build_v3.py` assembles the game, copies the call page (0x8000-0x80E3) into the ROM block `CP_IMG` and refuses any other byte assembled at 0x8000 or above. At RESET the game copies `CP_IMG` to 0x8000-0x80FF and clears the fast page 0xFF20-0xFFEF |
+| ROM image | `python3 games/doom8v3/build_v3.py` -> `build/rom/doom8v3.bin` (32 KB, FF fill); `python3 rom/pack.py --image N=doom8v3` builds it into image N. Which image it takes in the exhibition layout is the owner's decision (DL-028); the bring-up layout is unchanged |
+| Device model | `dev_v3.py` is now a model of the contract: 64 KB video space with random contents, ROWOFF / COLOFF / FONTPAGE / PALBANK, palette, attributes, the write timing of DL-022 (one write per visible line, 21 steps in vertical blanking or with the display off), STATUS b2 / b4 / b7, JOY / JOY2 active low, TONE. It reports violations: a write to ports 0-3 while BUSY, VCTRL reserved bits, ports with no device, and anything shown that was never written (checked every frame) |
+
+### Rationale
+- **20 columns instead of showing the middle of 64:** the same field of view as before, and square projection: walls are 20 rows high per unit at distance 1 (half height 80 / t, t in 1/8 cell), and 40 cells across 2 units are 20 cells per unit; the 64-cell screen had 32 per unit (1.6 x wider than high). The engine also casts 20 rays instead of 32. Cropping the middle 40 cells (COLOFF 12) would keep the stretch and narrow the view to 64 degrees.
+- **ROWOFF instead of moving the game rows:** one register write; the blit, HUD and text code keep row x 64 + column.
+- **Auto-increment:** the font upload drops from 3 port writes per byte to 1 and the blit needs no VADDR_L inside a run.
+- **Panel 2 for strafe / use / switch:** panel 1 has five buttons and all are used; the panels are side by side on the exhibition table (DL-006). b5-b7 of JOY read 1.
+- **Verified** (2026-12-07, Windows, emulator + contract model `dev_v3.py`, `games/doom8v3/run_doom8v3.py` PROBLEMS 0): the bot finishes both maps through the two panels (1,584 frames; E1M1 5/5 kills, 5/5 items; E1M2 5/5, 5/5; HP 80); 0 contract violations and nothing shown that was never written (checked every frame); the ray caster equals `gen_v3.refcast` in all 3,160 columns checked; every sound plays; the ROM is never written; with other RAM and VRAM contents at power-on the first 150 frames write the same ports; microcode lockstep 60,000 instructions from RESET and from three snapshots. Gameplay frames 90,024 clock steps average (max 159,379): **44.4 fps at 4 MHz (slowest 25.1)** including the waits for the card, 271 port writes per frame (209 VDATA, 61 VADDR; the 64-column version wrote 685). On the CPU board netlist (`tests/rom/test_pack.py`): the image from program ROM image 2 with random RAM runs 12,000 clock steps in lockstep with the microcode model, copies its call page, runs `sl_init` from RAM and makes the first `vinit` writes. Not verified: the real card, panels and tone generator (not built); the ESP32 mirror (TXBUSY) only as `--esp32`, not in this run.
+
+### Rejected alternatives
+- **Crop to the middle 40 of 64 cells (COLOFF 12):** no projection change, but 64 degrees of view, the 1.6 x stretch stays and 12 of 32 rays are cast for nothing.
+- **A taller view (24 rows):** new wall heights and sprite scales (art), not a port.
+- **Colour per glyph class** (attributes written with the characters): about twice the writes for changed cells; a possible later step, not needed to run on the contract.
+- **Changing the contract** (option (b): a TONE off value, more buttons, a wider screen): hardware changes; the owner asked for the port.
+
+### Consequences / follow-ups
+- **Owner decisions:** review DL-029; **TONE silence** (accept the 30.5 Hz idle tone, keep MUTE on, or a tone-off gate as a DL-010-style I/O board change); **doors need panel 2** (a visitor using only panel 1 cannot open doors; option: open doors by walking into them); which program ROM image holds the game; HLT after the death screen and after the last map (the machine then needs RESET; option: restart at E1M1).
+- `games/doom8` still differs from the contract (open items).
+- `build/doom8v3_play.mp4` still shows the 64-column version (no ffmpeg on the machine that made this change; regenerate with `run_doom8v3.py --video`). `build/profile_mix.txt` was not regenerated; `tools/profile_mix.py` now counts the waits for the video card too.
+- Updated: `games/doom8v3/` (`doom8v3.asm`, `engine.inc`, `engine2.inc`, `engine4.inc`, `engine5.inc`, `gen_v3.py`, `tables.inc` regenerated, `dev_v3.py`, `run_doom8v3.py`, `build_v3.py` new, `t1.py` removed: a scratch script for the old model whose column check is now in the runner, `REPORT.md`, `WORKLOG.md`), `rom/pack.py`, `rom/README.md`, `tests/rom/test_pack.py`, `tools/profile_mix.py`, `isaac_newtoast_isa_rev3_decisions.md`, registry, hand-over, open items.
+
+---
+
 ## Open items (not yet decided)
 
-- **Games vs the exhibition-1 hardware (found 2026-12-06, owner decision needed).** `games/doom8` and `games/doom8v3` were written against their own ASSUMED device models (`run_doom8.py`, `dev_v3.py`), not against the DL-007 / DL-013 / DL-020 / DL-022 contract and netlists. DL-013 lists the first two rows below; the others were not recorded before. Nothing was changed.
+- **Games vs the exhibition-1 hardware (found 2026-12-06, owner decision needed).** `games/doom8` and `games/doom8v3` were written against their own ASSUMED device models (`run_doom8.py`, `dev_v3.py`), not against the DL-007 / DL-013 / DL-020 / DL-022 contract and netlists. DL-013 lists the first two rows below; the others were not recorded before. Nothing was changed. **`games/doom8v3` is ported by DL-029 (2026-12-06);** the rows below still apply to `games/doom8` (its rows with "(doom8v3)" do not), and the TONE row to every program: still open for doom8, together with which games are shown.
 
   | Games assume | Contract / netlist | Effect on the real machine |
   |---|---|---|
