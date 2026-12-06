@@ -7,7 +7,8 @@ Spec followed: SEQUENCER.md (sections 1-9), DL-004 (LEDs), DL-007 (memory and po
 interrupt hardware), DL-015/DL-016 (port select), DL-017 (step-1 decode), isaac_newtoast_isa_rev3_decisions.md
 (R2-B1 A loads from the bus, R2-B2 delayed Z, R3-B1 pre-decoded ADDR, tWR hold step), DL-018 (this netlist,
 revision 2: fits the 12-01 order without a top-up, timing fixes), DL-019 (reset asserted through the
-synchronizer's /PRE from the clock module, hardware/clock.py).
+synchronizer's /PRE from the clock module, hardware/clock.py), DL-028 (program ROM image select
+jumpers on U131 A15 / A16).
 Status: PROPOSED (not reviewed by the owner, not built).
 
 Clocking (one step = one clock period, step boundary = rising edge of CLK, first half CLK = 1):
@@ -371,7 +372,8 @@ def build():
 
     # ================================================================ memory and ports
     d.module = "mem"
-    rom = d.chip("SST39SF010A", "program ROM 0x0000-0x7FFF", CE=AB[15], OE="nBUS_MEM", WE=V, A15=G, A16=G)
+    rom = d.chip("SST39SF010A", "program ROM 0x0000-0x7FFF", CE=AB[15], OE="nBUS_MEM", WE=V,
+                 A15="ROM_A15", A16="ROM_A16")   # image select jumpers (DL-028), below
     rom.rom = "program"
     # RAM /CE is tied low; A15 and PORT gate /OE and /WE in one 74HC10 level, so a pointer read pays tAA from
     # the address, not an inverter plus tACE (timing_b2.py DL-018 rows)
@@ -410,6 +412,13 @@ def build():
     for n in DB:
         d.pull(n, "up", "data bus pull-up (10k SIP): defined level when no source drives")
         d.external(n, "I/O connector: data bus")
+    # program ROM image select (DL-028): flash A16 A15 pick one of four 32 KB images (image n at 0x8000 x n in
+    # the chip). 10k pull-up per line: no jumper = 1, so with no jumpers the CPU runs image 3 (the system ROM);
+    # a jumper wire from the line to GND makes it 0. Declared after the data bus pulls so DB0-DB7 keep their SIP.
+    for n, pin in (("ROM_A15", "A15 (image bit 0)"), ("ROM_A16", "A16 (image bit 1)")):
+        d.pull(n, "up", f"program ROM {pin}: open = 1")
+        d.external(n, f"image select jumper: wire from U131 {pin} to GND = 0, open = 1 (10k pull-up); "
+                      "move it only with power off or RESET held")
     d.external("RESET", "I/O connector: RESET (active high, synchronous)")
 
     # ================================================================ LEDs (DL-004: always-driven outputs only)

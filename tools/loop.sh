@@ -39,6 +39,7 @@ run hw_conn        python3 hardware/check_connectors.py
 run hw_power       python3 hardware/check_power.py
 run romprog        python3 tests/romprog/test_romprog.py
 run system_rom     python3 tests/rom/test_system_rom.py
+run rom_pack       python3 tests/rom/test_pack.py
 
 # counts come from the tool, not from docs
 python3 - > "$OUT/counts.txt" 2>&1 <<'PY'

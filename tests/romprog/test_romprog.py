@@ -6,6 +6,7 @@ ports, two 74HC595, SST39SF010A per its data sheet) wired from tools/romprog/rom
 it through a pseudo-terminal with the real PC program. Checks:
   - the wiring list is complete (every flash, 595 and Nano pin that must be tied is tied) and README.md shows it;
   - chip ID, chip erase, sector erase, programming and verifying a full 128 KB image, read-back, blank check;
+  - write / verify of one program ROM image (--image N, DL-028) against a Python flash model (no compiler needed);
   - a write over a sector that was not erased is reported;
   - the PC program end to end from the command line;
   - injected faults are caught: a stuck data line, an erase that never ends, two address lines swapped in the
@@ -90,8 +91,63 @@ def static_wiring():
     check(romprog.wiring_table() in readme, "README.md shows the wiring table of romprog.py")
 
 
+class FakeFlash:
+    """Programmer stand-in with flash rules (erase sets FF, programming only clears bits), for the image
+    commands (DL-028) without a compiler. Records which sectors were erased."""
+    def __init__(self, fill):
+        self.mem = bytearray(fill)
+        self.erased = []
+
+    def ident(self):
+        return 0xBF, 0xB5
+
+    def chip_erase(self):
+        self.mem[:] = b"\xff" * len(self.mem)
+        self.erased.append("chip")
+
+    def sector_erase(self, addr):
+        a = addr & ~0xFFF
+        self.mem[a:a + 0x1000] = b"\xff" * 0x1000
+        self.erased.append(a)
+
+    def write_block(self, addr, data):
+        for i, b in enumerate(data):
+            self.mem[addr + i] &= b
+
+    def read(self, size, progress=None, base=0):
+        return bytes(self.mem[base:base + size])
+
+
+def image_writes():
+    """write / verify with --image N (DL-028): only the eight sectors of that image are erased and written."""
+    rnd = random.Random(28)
+    old = bytes(rnd.randrange(256) for _ in range(romprog.FLASH_SIZE))
+    new = bytes(rnd.randrange(256) for _ in range(0x5000))          # shorter than 32 KB: padded with FF
+    f = FakeFlash(old)
+    romprog.write_image(f, new, image=2)
+    want = old[:0x10000] + new + b"\xff" * (0x8000 - len(new)) + old[0x18000:]
+    check(bytes(f.mem) == want, "write --image 2: image 2 = file + FF, images 0, 1, 3 unchanged")
+    check(f.erased == list(range(0x10000, 0x18000, 0x1000)), "write --image 2: erases sectors 0x10000-0x17000 only")
+    romprog.verify_image(f, want[0x10000:0x18000], romprog.image_base(2))
+    check(True, "verify --image 2 reads the image back from 0x10000")
+    for bad, what in ((lambda: romprog.write_image(f, bytes(0x8001), image=1), "an image over 32 KB"),
+                      (lambda: romprog.image_base(4), "image 4"),
+                      (lambda: romprog.verify_image(f, bytes(0x8000), romprog.image_base(3)), "a wrong image 3")):
+        try:
+            bad()
+            check(False, f"refused: {what}")
+        except romprog.ProgError:
+            check(True, f"refused: {what}")
+    f = FakeFlash(old)
+    romprog.write_image(f, new)
+    check(f.erased == ["chip"] and bytes(f.mem[:len(new)]) == new, "write without --image: chip erase, from 0")
+    check("program" in romprog.PLAN and romprog.PLAN["program"][0] == "build/rom/program_rom.bin"
+          and "system" not in romprog.PLAN, "burn plan: label program = packed 128 KB image (rom/pack.py)")
+
+
 def main():
     static_wiring()
+    image_writes()
     if not shutil.which(os.environ.get("CXX", "g++")):
         check(False, "a C++ compiler (g++) is installed")
         return

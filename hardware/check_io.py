@@ -161,8 +161,8 @@ def system_run():
         return [(f"static check: {p}", False, "") for p in problems]
     mcrom = [(ROOT / "build" / f"microcode_rom{c}.bin").read_bytes() for c in range(4)]
     flash = bytearray(b"\xff" * 0x20000)
-    for a, x in mem.items():
-        flash[a] = x
+    for a, x in mem.items():      # image 3 (0x18000): the image the CPU runs with the jumpers open (DL-028)
+        flash[0x18000 + a] = x
     mems = {f"microcode_rom{c}": mcrom[c] for c in range(4)}
     mems["program"] = flash
     rng = random.Random(7)

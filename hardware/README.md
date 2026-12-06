@@ -40,7 +40,8 @@ python3 hardware/report.py               # wire lists, net lists, parts count vs
 
 `check_cpu.py` builds the netlist, runs the static checks (every input driven or tied, no two totem-pole
 outputs on one net, no unused driven net), then simulates the board from reset: microcode ROMs from
-`build/microcode_rom0..3.bin`, program ROM from the test program, RAM with random power-up contents, a test
+`build/microcode_rom0..3.bin`, program ROM from the test program (in one of the four images the A15 / A16
+jumpers select, DL-028), RAM with random power-up contents, a test
 device on the port strobes. After every clock step it compares A, R0-R3, X, Y, PC, SP, Z C N I and IR_H with
 `microcode.PipeCPU` (Z only when no delayed Z load is pending, R2-B2; Z C N I not in the step right after DEST=F); at the end RAM and the port-write log.
 Every settled half step is checked for bus contention, and every register, counter and RAM write for an

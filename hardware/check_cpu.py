@@ -7,7 +7,8 @@ equal microcode.PipeCPU's state; RAM and the port-write log are compared at the 
 delayed Z load is pending (R2-B2: the hardware Z lands one step after the flag step).
 
 Runs: random programs (every rev 4 opcode with random operands, ports included), cpu_selftest, apps
-(tests/diag). Also: the static netlist checks, bus contention in every settled half step, undefined values
+(tests/diag). The program sits in one of the four program ROM images, picked by the image select jumpers
+(DL-028; the random programs use images 0-3 in turn); the other three images hold a scrambled copy. Also: the static netlist checks, bus contention in every settled half step, undefined values
 clocked into registers or RAM.
 
     python3 hardware/check_cpu.py            # everything (about 2 minutes)
@@ -80,13 +81,18 @@ class HWPipe(mc.PipeCPU):
 
 
 class Board:
-    def __init__(self, program, ram, seed):
+    def __init__(self, program, ram, seed, image=3):
+        """image: the program ROM image the jumpers select (DL-028, 0-3; 3 = no jumpers). The program goes into
+        that 32 KB of the flash, the other three hold a scrambled copy, so a fetch from the wrong image breaks
+        lockstep."""
         self.des, probs = design()
         if probs:
             raise SystemExit("static netlist check failed:\n  " + "\n  ".join(probs))
         mcrom = [(ROOT / "build" / f"microcode_rom{c}.bin").read_bytes() for c in range(4)]
+        prog = bytes(program[:ROM_END]).ljust(ROM_END, b"\xff")
         flash = bytearray(b"\xff" * 0x20000)
-        flash[:len(program)] = program
+        for k in range(4):
+            flash[k * ROM_END:(k + 1) * ROM_END] = prog if k == image else bytes(x ^ 0xA5 for x in prog)
         mems = {f"microcode_rom{c}": mcrom[c] for c in range(4)}
         mems["program"] = flash
         mems["RAM 0x8000-0xFFFF"] = bytearray(ram)
@@ -95,6 +101,9 @@ class Board:
         self.portlog = []
         s.add(PortDevice(s, port_value, lambda k, x: self.portlog.append((k, x))))
         s.step_no = "reset"
+        for bit, net in ((0, "ROM_A15"), (1, "ROM_A16")):
+            if not (image >> bit) & 1:
+                s.set(net, 0)     # jumper wire to GND; an open line is left to its pull-up
         s.set("RST_REQ", 1)
         s.set("nRST_REQ", 0)      # DL-019: RESET asserts through the synchronizer's /PRE
         s.set("CLK", 0)
@@ -142,9 +151,10 @@ def pipe_state(p):
     return dict(A=p.A, R=tuple(p.R), pc=p.pc, SP=p.SP, Z=p.Z, C=p.C, N=p.N, I=p.I, IRH=p.IRH)
 
 
-def lockstep(name, program, ram, seed, limit, words):
-    """Run the board and PipeCPU side by side. Returns (problems, pipe, board, steps)."""
-    b = Board(program, ram, seed)
+def lockstep(name, program, ram, seed, limit, words, image=3):
+    """Run the board and PipeCPU side by side, the program in ROM image `image` (DL-028).
+    Returns (problems, pipe, board, steps)."""
+    b = Board(program, ram, seed, image)
     hs = b.state()
     p = HWPipe(words)
     p.mem[:ROM_END] = bytes(program[:ROM_END]).ljust(ROM_END, b"\xff")
@@ -253,7 +263,8 @@ def main(argv):
     for t in range(n_rand):
         img = random_program(rng)
         ram = bytes(rng.randrange(256) for _ in range(0x8000))
-        problems, p, b, steps = lockstep(f"random {t}", img, ram, seed=t, limit=3000, words=words)
+        problems, p, b, steps = lockstep(f"random {t} (image {t % 4})", img, ram, seed=t, limit=3000, words=words,
+                                         image=t % 4)
         steps_total += steps
         port_ops += len(b.portlog)
         if problems:
@@ -262,11 +273,12 @@ def main(argv):
             print("FAIL", problems[0])
             for x in problems[1:3]:
                 print("     ", x)
-    print(f"random programs: {n_rand}, {steps_total} clock steps, {port_ops} port writes, "
+    print(f"random programs: {n_rand} (ROM images 0-3 in turn), {steps_total} clock steps, {port_ops} port writes, "
           f"{'all match' if not rand_fail else str(rand_fail) + ' failed'} ({time.time() - t0:.0f} s)")
 
     t1 = time.time()
-    problems, p, b, steps = lockstep("ports", port_program(), bytes(0x8000), seed=5, limit=20_000, words=words)
+    problems, p, b, steps = lockstep("ports", port_program(), bytes(0x8000), seed=5, limit=20_000, words=words,
+                                     image=0)
     nw = len(b.portlog)
     ok = not problems and p.halted and nw == 16 * 2
     print(f"[IO:k] program: {'PASS' if ok else 'FAIL'}, {steps} clock steps, {nw} port write strobes "
@@ -278,12 +290,14 @@ def main(argv):
     import run_diag  # noqa: E402
     for name in (["cpu_selftest"] if quick else ["cpu_selftest", "apps"]):
         t1 = time.time()
+        image = {"cpu_selftest": 0, "apps": 2}[name]      # their images in the bring-up layout (rom/pack.py)
         mem, labels, lines = run_diag.build(name, write=False)
         ram = run_diag.power_up_ram(7)
-        problems, p, b, steps = lockstep(name, bytes(mem[:ROM_END]), ram, seed=11, limit=200_000, words=words)
+        problems, p, b, steps = lockstep(name, bytes(mem[:ROM_END]), ram, seed=11, limit=200_000, words=words,
+                                         image=image)
         ok = not problems and run_diag.result_ok(name, p, labels, lines, verbose=False)
         where = run_diag.halt_label(p, labels)
-        print(f"{name}: {'PASS' if ok else 'FAIL'}, board and model in lockstep for {steps} clock steps, "
+        print(f"{name} (ROM image {image}): {'PASS' if ok else 'FAIL'}, board and model in lockstep for {steps} clock steps, "
               f"halted at {where} ({time.time() - t1:.0f} s)")
         for x in problems[:3]:
             print("     ", x)

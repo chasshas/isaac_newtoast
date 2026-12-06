@@ -34,7 +34,7 @@ Boards netlisted: CPU board (`cpu_parts.md`), Clock module and control panel (`c
 | LED3_G | 60 | 0 | 0 | 0 | 60 | 62 | 2 |  | 2 | A, R0-R3, IR |
 | LED3_R | 96 | 0 | 0 | 0 | 96 | 97 | 1 |  | 1 | Address, data, PC, SP, AR |
 | LED3_Y | 36 | 0 | 0 | 0 | 36 | 36 | 0 |  | 0 | Flags, microstep, control lines |
-| R10K | 6 | 0 | 18 | 0 | 24 | 30 | 6 |  | 6 | Pull-ups + joystick 2; school stock may substitute |
+| R10K | 8 | 0 | 18 | 0 | 26 | 30 | 4 |  | 4 | Pull-ups + joystick 2; school stock may substitute |
 | R1K | 0 | 7 | 13 | 0 | 20 | 30 | 10 |  | 10 | 555 R1; school stock may substitute |
 | R1K3 | 0 | 0 | 0 | 1 | 1 | 30 | 29 |  | 29 | DAC B low bit |
 | R1K5 | 0 | 0 | 13 | 2 | 15 | 30 | 15 |  | 15 | DAC R/G middle bit (no 1.6k, so 1.5k; max about 0.705 V) |
