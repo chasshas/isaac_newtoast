@@ -6,7 +6,7 @@ whole toolchain around it: assembler/emulator, a Fortran-subset compiler (NTF), 
 and games. It also carries the project's decision log, component registry and the hand-over notes a new team member
 needs.
 
-The first machine is built for **Exhibition 1 (build days 2026-12-07/08)**: a discrete 8-bit-data / 16-bit-address CPU
+The first machine is built for **Exhibition 1 (build days not set: the 2026-12-07/08 plan was dropped, DL-027)**: a discrete 8-bit-data / 16-bit-address CPU
 on breadboards, an LED display of machine state, a discrete text-mode VGA card, an ESP32-S3 I/O coprocessor, a
 keyboard, two joysticks and TUI games.
 
@@ -14,7 +14,7 @@ keyboard, two joysticks and TUI games.
 
 1. Read [`claude/handover-2026-11-30.md`](claude/handover-2026-11-30.md): current state, constraints, what is
    open. Despite the file name it is kept up to date (last update: 2026-12-06).
-2. Read [`claude/decision-log.md`](claude/decision-log.md) (DL-001 to DL-026). **The decision log wins** when it
+2. Read [`claude/decision-log.md`](claude/decision-log.md) (DL-001 to DL-027). **The decision log wins** when it
    disagrees with any other document. DL-007 is reserved for the ISA freeze sign-off; its draft is
    [`decision-log-with-dl007.md`](decision-log-with-dl007.md).
 3. Read [`claude/component-registry.md`](claude/component-registry.md): names, revisions, status.
@@ -31,12 +31,13 @@ Details and history of every item are in the decision log; this table shows only
 | Item | State |
 |---|---|
 | Isaac Newtoast rev 4 | **Frozen 2026-12-04** (owner sign-off, DL-007). May still change after the freeze (DL-010: review, DL entry, new revision number). Last ISA / microcode change: DL-017 (step-1 decode, 2026-12-04) |
-| Latest decision | **DL-026 (PROPOSED, 2026-12-06):** system ROM (`rom/`): boot code that loads palette and a temporary font before enabling the display, monitor / loader (D, M, G, C, Intel HEX from the keyboard or the ESP32), BRK / NMI traps, entry table for programs |
+| Latest decision | **DL-027 (2026-12-06):** the 12-01 order was never placed; build days 2026-12-07/08 dropped, new dates not set; one combined order (12-01 list + top-up) PROPOSED |
+| Previous decision | **DL-026 (PROPOSED, 2026-12-06):** system ROM (`rom/`): boot code that loads palette and a temporary font before enabling the display, monitor / loader (D, M, G, C, Intel HEX from the keyboard or the ESP32), BRK / NMI traps, entry table for programs |
 | Software checks | All 24 `tools/loop.sh` stages pass (74 unit tests, 114 instruction lines, 115/256 opcodes), run 2026-12-06 on Linux |
 | Video card contract | DL-013: VADDR_L/H, VDATA (auto-increment), VCTRL b0-b2, VBUSY polling, DL-006 address layout; details PROPOSED in DL-022 (attribute nibbles, font bit order, VCTRL cleared by RESET). Ports +0xA JOY, +0xB SOUND, +0xC TONE, +0xD JOY2 confirmed by DL-007 |
 | Hardware (all PROPOSED, checked by the `hardware/check_*.py` tools, none built) | CPU board 131 ICs (DL-018, `hardware/cpu.py`); clock module and control panel 15 ICs (DL-019, `hardware/clock.py`); I/O board 23 ICs (DL-020, `hardware/ioboard.py`); video card 68 ICs (DL-022, `hardware/video.py`; pixel-rate timing passes at 25 C only, owner decision); inter-board connectors (DL-021, `hardware/connectors.py`); power distribution (DL-023, `hardware/power.py`). Wire lists and parts counts in `build/hw/` |
 | Bring-up tools | ROM programmer (DL-025, `tools/romprog/`: Arduino Nano + two 74HC595); diagnostic ROM programs (`tests/diag/`); system ROM (DL-026, `rom/`). Burn plan: `python3 tools/romprog/romprog.py plan` |
-| Parts | 76-line order planned for 2026-12-01 (462,671 KRW incl. VAT); outcome of the order is not recorded here yet. Top-up planned 2026-12-06 (DL-024, not placed): 25 lines from DeviceMart, 37,185 KRW incl. VAT and delivery; with it no part in `build/hw/parts_summary.md` is short |
+| Parts | **None on hand: the 12-01 order was never placed (DL-027).** 76-line 12-01 list (462,671 KRW incl. VAT) and the top-up (DL-024, 25 lines, 34,485 KRW incl. VAT without its own delivery fee); PROPOSED as one order, 497,156 KRW incl. VAT at the recorded prices (re-check prices and stock first). With the top-up no part in `build/hw/parts_summary.md` is short |
 
 ## Layout
 
