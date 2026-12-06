@@ -38,6 +38,7 @@ run hw_video       python3 hardware/check_video.py --quick
 run hw_conn        python3 hardware/check_connectors.py
 run hw_power       python3 hardware/check_power.py
 run romprog        python3 tests/romprog/test_romprog.py
+run system_rom     python3 tests/rom/test_system_rom.py
 
 # counts come from the tool, not from docs
 python3 - > "$OUT/counts.txt" 2>&1 <<'PY'

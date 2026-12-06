@@ -12,6 +12,7 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | Video board (function name, no alias) | — | Discrete text-mode VGA card (40x30 text, RGB332 palette, font RAM, coarse scroll), port contract for exhibition 1 | contract DL-013; netlist PROPOSED (DL-022) | design (netlist simulated alone, frames compared with the contract; not built) | first machine (alias TBD) |
 | Power distribution (function names, no alias) | — | LRS-50-5 supply, AC input, distribution board (nine terminal blocks), branches T1-T8, breadboard rail jumpers, bulk decoupling | PROPOSED (DL-023) | design (checked against the four board netlists, network-solved; not built) | first machine (alias TBD) |
 | ROM programmer (function name, no alias) | — | Burns and verifies the SST39SF010A chips (microcode ROMs, program ROM, video timing flash): Arduino Nano + two 74HC595, firmware and PC program | PROPOSED (DL-025) | design (firmware built for the Nano; tested against a circuit and flash model; not built) | first machine (alias TBD), exhibition 1 (tool, not part of the machine) |
+| System ROM: boot code and monitor (function name, no alias; DL-001 "boot ROM/monitor") | — | Program ROM image: video set-up (palette, font, screen), monitor / loader (D, M, G, C, Intel HEX) on keyboard and ESP32 input, BRK / NMI traps, entry table for programs | PROPOSED (DL-026) | design (runs on the emulator and, for the boot, on the microcode model against a port model; not burned) | first machine (alias TBD) |
 
 ---
 
@@ -155,4 +156,22 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | Dependencies | DL-001 (prep work), DL-006 (order: Nano, 74HC595, PLCC socket), DL-022 (timing flash image); datasheets SST39SF010A (`tests/datasheets/sst39sf010a.pdf`), SN74HC595 (`tests/datasheets/sn74hc595.pdf`); Arduino AVR core 1.8.8 pin map |
 | Used by | Bring-up of the CPU board and the video card (every flash chip) |
 | Compatibility | No change to any board, the ISA, the microcode or the images |
-| Notes | Uses one breadboard and three 0.1 uF of the machine's count until all chips are burned; the PLCC adapter pinout is an assumption (continuity test first); no system ROM image exists yet (program ROM holds a diagnostic image) |
+| Notes | Uses one breadboard and three 0.1 uF of the machine's count until all chips are burned; the PLCC adapter pinout is an assumption (continuity test first); burn plan labels `program` (diagnostic, first power-on) and `system` (DL-026) both go into U131 |
+
+---
+
+## System ROM: boot code and monitor (function name; no alias assigned)
+
+| Field | Value |
+|---|---|
+| Alias | — (assigned by the owner only; DL-001 / DL-002 list "boot ROM/monitor (alias TBD)") |
+| Code | — |
+| Function | Contents of the program ROM (CPU board U131): boot (SP, video registers, palette bank 0, font page 0 + inverse, empty screen, display on), monitor / loader (`D`, `M`, `G`, `C`, Intel HEX) reading the keyboard matrix and the ESP32's DDATA, BRK / NMI traps, entry table putc / getc / puthex / warm |
+| Revision | PROPOSED 2026-12-06 (DL-026) |
+| Status | design: `rom/system.asm`, `rom/font.inc` (temporary font, `rom/gen_font.py`), `rom/build.py` -> `build/rom/system_rom.bin`; checked by `tests/rom/test_system_rom.py` (loop stage `system_rom`) on the emulator and (boot, `D`) the microcode model against a model of the video card, keyboard and ESP32 link; not burned, not run on hardware |
+| Machines | first machine (alias TBD), exhibition 1 |
+| Interfaces (contracts) | Uses: memory map and vectors (DL-007), video port contract and address layout (DL-013, DL-022 details), STATUS / DDATA / KROW / KCOL (DL-020). Offers (PROPOSED): entry table 0x0020 putc, 0x0028 getc, 0x0030 puthex, 0x0038 warm (`LDP X` / `CALL X`, Y kept); monitor commands and Intel HEX input; RAM use fast page 0xFFDC-0xFFEF, 0xFC00-0xFC4F, stack from 0xFEFF |
+| Dependencies | DL-001 (keyboard, 2-key rollover), DL-006 (font RAM, palette), DL-013, DL-020, DL-022, DL-025 (burn plan label `system`); font8x8 by Daniel Hepper (public domain, `rom/third_party/`) |
+| Used by | Every program loaded through the monitor; bring-up after the diagnostics |
+| Compatibility | No change to the ISA, microcode, boards or port contract. Programs may use the whole fast page (the monitor re-syncs after them); stdlib (0xF0-0xFF, call page) untouched |
+| Notes | Key map, font and palette are PROPOSED placeholders (owner's design). Bench items: keyboard settle time and bounce (DL-026) |

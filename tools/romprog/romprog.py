@@ -96,10 +96,12 @@ PLAN = {
     **{f"microcode{c}": (f"build/microcode_rom{c}.bin", "python3 microcode.py", "cpu", f"U{22 + c}")
        for c in range(4)},
     "program": ("build/diag/cpu_selftest.bin", "python3 tests/diag/run_diag.py --quick", "cpu", "U131"),
+    "system": ("build/rom/system_rom.bin", "python3 rom/build.py", "cpu", "U131"),
     "video_timing": ("build/hw/video_timing_rom.bin", "python3 hardware/report.py", "video", "U14"),
 }
-PLAN_NOTE = ("program: no system ROM (boot code, font, monitor) exists yet; for bring-up burn a diagnostic image "
-             "(build/diag/cpu_selftest.bin, memtest.bin or apps.bin, 32 KB at 0x0000). ")
+PLAN_NOTE = ("program and system share U131: for the first power-on burn a diagnostic image as program "
+             "(build/diag/cpu_selftest.bin, memtest.bin or apps.bin, 32 KB at 0x0000); once the CPU passes, burn the "
+             "system ROM (boot code, font, monitor; rom/README.md, DL-026). ")
 
 
 def plan_table():
