@@ -44,7 +44,7 @@ def sync_docs(truth):
         new = re.sub(r"\b\d+/256 opcode", f"{truth['opcodes']}/256 opcode", new)
         new = re.sub(r"\b[\d,]+/65,?536", f"{truth['encodings']:,}/65536", new)
         if new != t:
-            md.write_text(new, encoding="utf-8")
+            md.write_text(new, encoding="utf-8", newline="\n")
             changed.append(md.name)
     return changed
 
