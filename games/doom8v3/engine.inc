@@ -18,9 +18,12 @@ frame:
         CALLR drawgun
         CALLR hud
         CALLR blit
-        LD   [IO:SND]
+        LD   [IO:SND]             ; sound event of this frame (0 = none)
+        BEQ  .snd                 ; none: A = 0 switches the tone off
         ST   [IO:TONE]
-        LDI  A,#TONE_IDLE
+        LDI  A,#SOUND_ON
+.snd:   ST   [IO:SOUND]           ; tone on only in a frame with a sound event (DL-032)
+        LDI  A,#0
         ST   [IO:SND]
         LD   [IO:FRAMEL]
         ADD  A,#1

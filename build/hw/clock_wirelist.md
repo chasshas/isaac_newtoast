@@ -311,8 +311,8 @@ Nets that leave this board (connectors, panel, parts not in this netlist). Pins:
 |---|---|---|
 | CK555 | NE555 astable output (knob RV24 1M + 1k, R1 1k, 10 nF + switched 1 uF: about 0.7 Hz-48 kHz, DL-002). Output high level vs HC VIH not verified (no NE555 datasheet saved) | U8.3, U10.3 |
 | CLK | to the CPU board: master clock (clock distribution, BB1) | U11.11 |
-| DIV_RCO1 | OSC / 256 clock enable (one OSC period in 256), offered to the tone generator (PROPOSED: replaces its own two 74HC161 prescaler stages, DL-006) | U2.15, U3.10 |
-| OSC | 4 MHz can oscillator output (order: OSC 4M HALF; pinout, output levels and duty cycle not from a saved datasheet: UNVERIFIED). Also offered to the tone generator (PROPOSED) | U1.2, U2.2, U3.2, U4.2, U8.1, U7.1 |
+| DIV_RCO1 | OSC / 256 clock enable (one OSC period in 256), used by the tone generator on the I/O board (DL-020: replaces its own two 74HC161 prescaler stages, DL-006) | U2.15, U3.10 |
+| OSC | 4 MHz can oscillator output (order: OSC 4M HALF; pinout, output levels and duty cycle not from a saved datasheet: UNVERIFIED). Also clocks the tone generator on the I/O board (DL-020) | U1.2, U2.2, U3.2, U4.2, U8.1, U7.1 |
 | RESET | from the CPU board: RESET (synchronizer Q, active high) | U8.5 |
 | RST_REQ | to the CPU board: reset synchronizer D (active high) | U5.6 |
 | nBTN_IST | control panel: INSTRUCTION STEP button (tact) | U6.2, R3.1 |

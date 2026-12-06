@@ -29,6 +29,7 @@ ISA·마이크로코드·CPU 의미론은 변경하지 않았고, 어셈블러�
 6. **결정 문서**: 위에 적은 대로 추가했다.
 
 ## 측정 결과
+- **Update 2026-12-07 (English), tone on/off (DL-032):** SOUND b1 switches the tone generator on; the game sets it only in a frame with a sound event and clears it otherwise and before the intermission / death screens, so there is no 30.5 Hz idle tone. Bot run: PROBLEMS 0, tone on in 120 of 1,578 gameplay frames, 44.4 fps at 4 MHz (unchanged).
 - **Update 2026-12-06/07 (English), hardware contract (DL-029):** 20 ray columns on 40 x 19 cells of the 40 x 30 screen, font at 0x8000 with auto-increment, palette and attributes, JOY / JOY2 active low, TONE reload values, 32 KB ROM image with the call page copied to RAM. Bot run on the contract model (card write timing included): 1,584 frames, both maps 5/5 kills and 5/5 items, HP 80; gameplay 90,024 clock steps avg (max 159,379), 44.4 fps at 4 MHz (slowest 25.1); 271 port writes per frame (was 685). 0 contract violations, ray caster equal to the reference, lockstep OK. The figures below are for the 64-column version.
 - **Update 2026-12-04 (English), loop counters:** blit and fill end their rows on the pointer low byte (`AND A,#63`)
   instead of an R1 counter (`INCR R1` / `DECR R1`); blit takes VADDR_L straight from YL. Default run, DL-017 microcode:

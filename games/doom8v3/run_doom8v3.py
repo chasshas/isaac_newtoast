@@ -388,12 +388,15 @@ if cyc:
     print(f"level-load / text frames: {len(boot)}, max {max((x[0] for x in boot), default=0):,} steps, "
           f"{max((x[1] for x in boot), default=0):,} writes")
 sounds = {}
-for fr, v in card.tone:
+for fr, v in card.heard:                # frames in which the game switched the tone on (SOUND b1, DL-032)
     sounds[v] = sounds.get(v, 0) + 1
 names = {S["SOUND_PISTOL"]: "pistol", S["SOUND_SHOTGUN"]: "shotgun", S["SOUND_SIGHT"]: "imp sight",
          S["SOUND_FIRE"]: "fireball", S["SOUND_PAIN"]: "pain", S["SOUND_DOOR"]: "door", S["SOUND_PICKUP"]: "pickup",
-         S["SOUND_DENY"]: "locked", S["SOUND_DEATH"]: "imp death", S["TONE_IDLE"]: "idle"}
-print("TONE writes (N: count):", {names.get(v, v): n for v, n in sorted(sounds.items())})
+         S["SOUND_DENY"]: "locked", S["SOUND_DEATH"]: "imp death"}
+print("sounds heard (tone on, N: count):", {names.get(v, v): n for v, n in sorted(sounds.items())})
+print(f"frames with the tone on: {card.tone_on_frames} (one per sound event; no idle tone, DL-032)")
+if card.tone_on_frames > len(card.heard):
+    problems.append(f"tone on in {card.tone_on_frames} frames but only {len(card.heard)} sound events")
 for v in names:
     if v not in sounds and names[v] not in ("locked",):
         problems.append(f"sound event never played: {names[v]}")

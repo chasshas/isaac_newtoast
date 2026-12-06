@@ -6,8 +6,8 @@
 ;   Ports (IO page 0xFF00+k, DL-007): VADDR_L 0x00, VADDR_H 0x01, VDATA 0x02 (VADDR auto-increments after each write),
 ;   VCTRL 0x03 (b0 display enable, b2 palette mode, others written 0), STATUS 0x07 (b2 VBLANK, b7 BUSY: polled
 ;   before every write to ports 0-3, DL-013), JOY 0x0A and JOY2 0x0D (b0 up b1 down b2 left b3 right b4 fire,
-;   active low, b5-b7 read 1), TONE 0x0C (reload value N, f = 15625 / (2 (256 - N)) Hz; every N sounds, only the
-;   MUTE switch silences it, DL-020).
+;   active low, b5-b7 read 1), SOUND 0x0B (b1 = tone on, cleared by RESET, DL-032; b0 beeper not used), TONE 0x0C
+;   (reload value N, f = 15625 / (2 (256 - N)) Hz). The tone is on only in a frame with a sound event (DL-032).
 ;   Video address layout (DL-013): characters row x 64 + col, attributes 0x0800 + row x 64 + col (b3-0 foreground,
 ;   b7-4 background, DL-022), ROWOFF 0x1000, COLOFF 0x1001, FONTPAGE 0x1002, PALBANK 0x1003, palette 0x2000
 ;   (RGB332), font 0x8000 + page x 2048 + char x 8 + line (bit 7 = leftmost pixel). The screen shows 40 x 30 cells.
@@ -33,12 +33,13 @@ VADDR_H EQU 0x01
 VDATA   EQU 0x02
 VCTRL   EQU 0x03
 JOY     EQU 0x0A
+SOUND   EQU 0x0B
 TONE    EQU 0x0C
 JOY2    EQU 0x0D
 NCOL    EQU 20                  ; ray columns (2 cells each): 40 visible cells
 VIEWW   EQU 40                  ; visible width in cells
 ROWOFF0 EQU 27                  ; ROWOFF: VRAM row 0 on screen row 5 (19 game rows centred on 30)
-TONE_IDLE EQU 0                 ; between sounds: N = 0 (30.5 Hz); the tone cannot be switched off (DL-020)
+SOUND_ON EQU 2                  ; SOUND b1: tone on (DL-032); SOUND = 0 switches the tone off
 TIMEFPS EQU 44                  ; intermission TIME: frames per second (average at 4 MHz, run_doom8v3.py)
 
 ; ---- memory map
@@ -168,7 +169,7 @@ HUDK4   EQU 0x84
 HUDK5   EQU 0x85
 VISL    EQU 0x8590          ; visible thing ids (RAM)
 ; sounds: TONE reload values N (f = 15625 / (2 (256 - N)) Hz); same pitch order as the earlier period bytes p,
-; N = 256 - p / 4 (PROPOSED, DL-029)
+; N = 256 - p / 4 (PROPOSED, DL-029). SND = 0 means no sound this frame (every N below is non-zero)
 SOUND_PISTOL EQU 246            ; 781 Hz
 SOUND_SHOTGUN EQU 234           ; 355 Hz
 SOUND_SIGHT EQU 218             ; 206 Hz

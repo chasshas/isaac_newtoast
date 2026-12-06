@@ -1,4 +1,4 @@
-"""I/O board netlist for the first machine, exhibition 1 (DL-020, PROPOSED): ESP32 link, STATUS, keyboard,
+"""I/O board netlist for the first machine, exhibition 1 (DL-020, accepted 2026-12-07; DL-032): ESP32 link, STATUS, keyboard,
 joysticks, beeper and tone generator.
 
 Source of truth for the I/O board wiring. `python3 hardware/check_io.py` simulates it on its own and together
@@ -8,7 +8,8 @@ Spec followed: DL-002 (latch-and-flag ESP32 interface, keyboard matrix, level sh
 DL-006 (JOY2, tone generator, mute toggle), DL-007 (port map and bits), DL-013 (STATUS b4 VBUSY, b7 BUSY, the
 ESP32 snoops the video ports), DL-016 / DL-018 (port strobes from the CPU board: write strobes nPW0-15 rise at
 the step edge with the data valid and held through the hold step; read selects nPR0-7 serve ports k and k + 8),
-DL-019 (CLK from the clock module; OSC and the OSC / 256 enable DIV_RCO1 offered to the tone generator).
+DL-019 (CLK from the clock module; OSC and the OSC / 256 enable DIV_RCO1 offered to the tone generator),
+DL-032 (SOUND b1 = tone on, cleared by RESET).
 
 | Port | Dir | Strobe | Parts | Function |
 |---|---|---|---|---|
@@ -18,8 +19,8 @@ DL-019 (CLK from the clock module; OSC and the OSC / 256 enable DIV_RCO1 offered
 | 0x8 KROW | W | nPW8 | 74HC574 + 74HC125 x2 | keyboard rows; a 0 bit pulls its row low, a 1 bit leaves it open (no row diodes) |
 | 0x9 KCOL | R | nPR1 | 74HC245 | keyboard columns, 10k pull-ups, active low |
 | 0xA JOY | R | nPR2 | 74HC245 | b0 up b1 down b2 left b3 right b4 fire, active low, b5-b7 read 1 |
-| 0xB SOUND | W | nPW11 | 74HC74 | b0 beeper; cleared by RESET |
-| 0xC TONE | W | nPW12 | 74HC574 + 74HC161 x3 + 74HC00 | f = 15625 / (2 (256 - N)) Hz, from OSC with the DIV_RCO1 enable |
+| 0xB SOUND | W | nPW11 | 74HC74 (both halves) | b0 beeper, b1 tone on (DL-032); both cleared by RESET |
+| 0xC TONE | W | nPW12 | 74HC574 + 74HC161 x3 + 74HC00 | f = 15625 / (2 (256 - N)) Hz, from OSC with the DIV_RCO1 enable; sounds only while SOUND b1 = 1 |
 | 0xD JOY2 | R | nPR5 | 74HC245 | as JOY |
 
 ESP32 link (DL-002 bus-timing rule: the ESP32 is never in a bus cycle):
@@ -151,6 +152,9 @@ def build(d=None):
     # ================================================================ sound and tone
     d.module = "io_sound"
     d.ff("DB0", "nPW11", q="SPK", clr="nRST_IO", label="SOUND b0: beeper (cleared by RESET)")
+    # SOUND b1 = tone on (DL-032), the second half of the SOUND 74HC74; cleared by RESET, so the machine is silent
+    # after reset. It holds the tone output counter cleared (asynchronous /CLR), so TONE stays 0 while it is 0.
+    d.ff("DB1", "nPW11", q="TONE_EN", clr="nRST_IO", label="SOUND b1: tone on (cleared by RESET, DL-032)")
     tone = d.chip("74HC574", "TONE latch (reload value N)", OE=G, CLK="nPW12")
     d.bus(tone, "D", DB)
     d.bus(tone, "Q", [f"TN{i}" for i in range(8)])
@@ -169,7 +173,8 @@ def build(d=None):
     d.nand("ALL1", "DIV_RCO1", out="nRELOAD", label="tone reload: divider at 255 on a tick")
     # Tone output: bit 0 of a third 161 counts once per reload on the same OSC edge (50 % duty). A 74HC74 clocked
     # by the carry would see the RCO glitch (SN74HC161 datasheet, application information).
-    d.chip("74HC161", "tone output (bit 0 toggles at each reload)", CLR=V, CLK="OSC", ENP="DIV_RCO1", ENT="ALL1",
+    d.chip("74HC161", "tone output (bit 0 toggles at each reload; held clear while SOUND b1 = 0)", CLR="TONE_EN",
+           CLK="OSC", ENP="DIV_RCO1", ENT="ALL1",
            LOAD=V, D0=G, D1=G, D2=G, D3=G, Q0="TONE")
     # analog: beeper and tone mixed into the LM386 module input; the MUTE toggle shorts it (DL-006)
     res(d, "R3K3", "SPK", "AUDIO", "mix resistor: beeper (level into the LM386 module UNVERIFIED)")

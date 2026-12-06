@@ -37,6 +37,7 @@ WIRELIST_STATUS = {
     "cpu": "netlist revision 2 and the DL-019 reset change accepted by the owner 2026-12-07 (DL-018, DL-019; the "
            "DL-028 jumper details PROPOSED)",
     "clock": "netlist accepted by the owner 2026-12-07 (DL-019)",
+    "io": "netlist accepted by the owner 2026-12-07 with the SOUND b1 tone on/off bit (DL-020, DL-032)",
 }
 
 # part type -> order line (item text prefix in docs/order-2026-12-01.csv)

@@ -277,6 +277,9 @@ PORT_574_TO_B_150 = IO_READ[:3] + [("574 OE->Q (ten) @150 pF", 59, "sn74hc574"),
 RXRDY_CLEAR = IO_READ[:3] + [("74HC08 AND2 (RXRDY, /PR6) -> D", 25, "sn74hc08"), ("74HC74 setup (RXRDY)", 25, "sn74hc74")]
 # Port write latches (TX 273, KROW / TONE 574, SOUND 74) clock on the rising write strobe at the end of the write
 # step; their data come from the data bus (WRITE_DATA without the SRAM figure) and stay through the hold step.
+# SOUND b1 (tone on, DL-032) is the second half of the same 74HC74 (this row). Its Q drives the tone output 161's
+# asynchronous /CLR: no timed path. If its release falls inside the 161's CLR-inactive setup before an OSC edge,
+# the output only starts one oscillator period (250 ns) later: audio only.
 IO_WRITE_DATA = WRITE_DATA[:3] + [("273 / 574 / 74 setup (port latch)", 25, "sn74hc273")]
 # Tone divider (OSC domain, 250 ns): the clock module's DIV_RCO1 is the only timed input; ALL1 (counter = 255)
 # settles 255 oscillator periods earlier. Wiring delay between the boards not included.

@@ -49,7 +49,7 @@ def build(d=None, fast_src="OSC", dclk_bit=15):
     # ================================================================ oscillator, divider, debounce
     d.module = "clk_div"
     d.external("OSC", "4 MHz can oscillator output (order: OSC 4M HALF; pinout, output levels and duty cycle not "
-                      "from a saved datasheet: UNVERIFIED). Also offered to the tone generator (PROPOSED)")
+                      "from a saved datasheet: UNVERIFIED). Also clocks the tone generator on the I/O board (DL-020)")
     stages = (dclk_bit // 4) + 1
     if fast_src == "DIV2":
         stages = max(stages, 1)
@@ -67,8 +67,8 @@ def build(d=None, fast_src="OSC", dclk_bit=15):
             d.connect(c, "RCO", f"DIV_RCO{k}")
             ent = f"DIV_RCO{k}"
     if stages >= 3:
-        d.external("DIV_RCO1", "OSC / 256 clock enable (one OSC period in 256), offered to the tone generator "
-                               "(PROPOSED: replaces its own two 74HC161 prescaler stages, DL-006)")
+        d.external("DIV_RCO1", "OSC / 256 clock enable (one OSC period in 256), used by the tone generator "
+                               "on the I/O board (DL-020: replaces its own two 74HC161 prescaler stages, DL-006)")
     # panel lines: switch to GND, 1k pull-up (fast rising edge for the HC input)
     for n, what in (("nBTN_RST", "RESET button (tact, to GND when pressed)"),
                     ("nBTN_STEP", "STEP button (tact)"),

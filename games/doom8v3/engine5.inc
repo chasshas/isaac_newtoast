@@ -366,7 +366,10 @@ pct:    LD   [IO:TMP2]
         LD   [IO:TMP3]
         RET
 ; waitkey: 0.5 s (30 VBLANKs), then fire / use (either panel), or 8 s (480 VBLANKs). Clobbers A, X, R0-R2.
+; The tone is switched off first, so a sound of the last game frame does not run on (DL-032).
 waitkey:
+        LDI  A,#0
+        ST   [IO:SOUND]
         LDI  R2,#0
 .w:     CALLR vbwait
         CALLR vbwait
