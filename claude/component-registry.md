@@ -9,7 +9,7 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | Clock module and control panel (function names, no alias) | — | CPU clock (4 MHz oscillator, 555 knob, glitch-free switch), RUN/STEP, step, instruction step, reset debounce | netlist PROPOSED (DL-019) | design (netlist simulated with the CPU board netlist, not built) | first machine (alias TBD) |
 | I/O board (function name, no alias) | — | Port devices: ESP32 link (TX latch, DDATA, flags), STATUS, keyboard, joysticks, beeper, tone generator | netlist PROPOSED (DL-020) | design (netlist simulated with the CPU board netlist, not built) | first machine (alias TBD) |
 | Inter-board connectors (function names, no alias) | — | Clock link (CPU board <-> clock module), clock-to-I/O link (clock module -> I/O board), I/O bus (CPU board -> I/O board, video card; IRQ/NMI pins reserved) | pinout PROPOSED (DL-021) | design (checked against the three board netlists, not built) | first machine (alias TBD) |
-| Video board (function name, no alias) | — | Discrete text-mode VGA card, port contract for exhibition 1 | contract DL-013 | design (contract fixed, hardware not built) | first machine (alias TBD) |
+| Video board (function name, no alias) | — | Discrete text-mode VGA card (40x30 text, RGB332 palette, font RAM, coarse scroll), port contract for exhibition 1 | contract DL-013; netlist PROPOSED (DL-022) | design (netlist simulated alone, frames compared with the contract; not built) | first machine (alias TBD) |
 
 ---
 
@@ -38,14 +38,14 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | Alias | — (assigned by the owner only) |
 | Code | — |
 | Function | Discrete text-mode VGA card, 40x30 cells of 8x8, RGB332 palette, font RAM, coarse scroll (DL-004, DL-006); the ESP32/Pico interim display uses the same ports |
-| Revision | Port contract fixed by DL-013 (2026-12-03) for exhibition 1. Registry format PROPOSED |
-| Status | design; contract decided, hardware not built |
+| Revision | Port contract fixed by DL-013 (2026-12-03). Netlist PROPOSED 2026-12-06 (DL-022): 68 ICs on 15 breadboards; needs one 74HC157 and two 74HC245 beyond the 12-01 order (buy list in DL-022). Registry format PROPOSED |
+| Status | design: netlist in `hardware/video.py`, simulated from its 25 MHz input with a bench CPU writing through the port protocol, whole frames compared with a model of the contract (`hardware/check_video.py`); timing flash image `build/hw/video_timing_rom.bin`; not reviewed by the owner, not built |
 | Machines | first machine (alias TBD), exhibition 1 only; another machine or card version is its own configuration |
 | Interfaces (contracts) | I/O page offsets: **+0x0 VADDR_L, +0x1 VADDR_H, +0x2 VDATA (VADDR auto-increments after the write), +0x3 VCTRL (b0 display enable, b1 text/tile mode, b2 palette mode 0 = bank / 1 = per-scanline, others reserved)**. Transfer: single pending-write latch, VRAM write during blanking only, CPU polls STATUS b4 VBUSY before each write to +0x0..+0x3 (wait loop on b7 BUSY = TXBUSY OR VBUSY); about 31,000 writes/s, up to about 32 µs latency. Video address layout: 0x0000-0x07FF characters (row x 64 + col), 0x0800-0x0FFF attributes, 0x1000 ROWOFF, 0x1001 COLOFF, 0x1002 FONTPAGE, 0x1003 PALBANK, 0x2000-0x2FFF palette (RGB332), 0x8000-0xFFFF font (page x 2048 + char x 8 + line). +0xA JOY, +0xB SOUND, +0xC TONE, +0xD JOY2 remain PROPOSED |
-| Dependencies | DL-002, DL-004, DL-006 (origin of the items), DL-008 (STATUS b7 BUSY); STATUS register of the I/O coprocessor |
+| Dependencies | DL-002, DL-004, DL-006 (origin of the items), DL-008 (STATUS b7 BUSY); STATUS register of the I/O coprocessor; DL-021 (I/O bus pins), DL-022 (netlist; pixel-rate timing at 25 C is an owner decision); datasheets SN74HC11, SN74HC14, SN74HC165 |
 | Used by | `lib/stdlib.asm`, `games/doom8`, `games/doom8v3` (differs: see DL-013), `tests/game_sim.asm`, `tools/screenshot.py`, NTF `PORT` variables |
 | Compatibility | Games that assume no auto-increment or a VCTRL b3 font select (`games/doom8*`) differ from the contract; listed in DL-013 |
-| Notes | Rejected write paths: FIFO per H-blank, VBLANK-only burst, interleaved CPU/display slots (DL-013) |
+| Notes | Rejected write paths: FIFO per H-blank, VBLANK-only burst, interleaved CPU/display slots (DL-013). Netlist details (PROPOSED, DL-022): attribute b3-0 foreground / b7-4 background, font bit 7 = left pixel, VCTRL cleared by RESET, VCTRL b1 not built, registers alias over 0x1000-0x1FFF; I/O bus inputs `DB0-7`, `nPW0-3`, `RESET`, outputs `VBLANK` (lines 480-524), `VBUSY`. Bench items in DL-022 |
 
 ---
 
@@ -111,10 +111,10 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | Code | — |
 | Function | Every signal between boards of exhibition 1: **clock link** (CPU board <-> clock module, 8 pins: CLK, RST_REQ, nRST_REQ, nD_IRH, RESET), **clock-to-I/O link** (clock module -> I/O board, 7 pins: CLK, OSC, DIV_RCO1), **I/O bus** (CPU board -> I/O board and video card, 50 pins: DB0-7, AB0-2, RESET, nPW0-15, nPR0-7, VBLANK, VBUSY, nIRQ and nNMI reserved), GND pins between groups |
 | Revision | Pinout PROPOSED 2026-12-06 (DL-021) |
-| Status | design: pin tables in `hardware/connectors.py`, checked against the CPU board, clock module and I/O board netlists (`hardware/check_connectors.py`); tap pins per board in `build/hw/connectors.md`; not reviewed by the owner, not built |
+| Status | design: pin tables in `hardware/connectors.py`, checked against the CPU board, clock module, I/O board and video card netlists (`hardware/check_connectors.py`, four boards since DL-022); tap pins per board in `build/hw/connectors.md`; not reviewed by the owner, not built |
 | Machines | first machine (alias TBD), exhibition 1 only |
 | Interfaces (contracts) | The pin numbers and signal directions in DL-021. Exhibition 1 builds each pin as one jumper wire; pins with no load stay unwired but keep their numbers |
 | Dependencies | DL-002 (inter-module bus), DL-008 (IRQ/NMI reserved), DL-013 (VBLANK, VBUSY), DL-018, DL-019, DL-020 (the boards' connector signals) |
-| Used by | CPU board, clock module, I/O board; video card (taps added when it is netlisted) |
+| Used by | CPU board, clock module, I/O board, video card (taps added by DL-022) |
 | Compatibility | No change to any board's wiring, the port map, the microcode or the ISA |
 | Notes | Wiring capacitance and delay not included in `tests/timing_b2.py` (data bus rows have +1 to +12 ns at 150 pF): bench items in DL-021. Power is not on these connectors (power distribution board) |

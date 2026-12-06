@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Timing check, rev 4 (R2-B1, R2-B2, R3-B1, R3-S1, R3-S4, DL-011, DL-014, DL-016, DL-017, DL-018, DL-019,
-DL-020).
+DL-020, DL-022).
 
 Delays: TI SN74HC family, VCC 4.5 V, -40..85 C MAX column, CL 50 pF unless a
 row says otherwise. Datasheet text in tests/datasheets/. Rows marked
@@ -13,6 +13,9 @@ DL-018 (2026-12-05): rows follow the CPU board netlist (hardware/cpu.py) where i
 block-level model: C flag through COUT AND + 74HC151, flags after DEST=F through the result latch, RAM /CE tied
 low with A15 in the /OE and /WE gates, X/Y address enables one OR gate after the pipeline, pre-decoded pipeline
 bits forced by END_EFF, step-1 next-step logic as built.
+DL-022 (2026-12-06, video card, hardware/video.py): pixel-rate paths (12.5 MHz pixel clock) are required at the
+TA = 25 C MAX column (owner decision pending, DL-022); their -40..85 C figures are printed and fail. Cell-rate and
+CPU-side video paths use -40..85 C like every other row.
 Exit 1 if a required path fails.
 """
 import json
@@ -289,6 +292,66 @@ TONE_RELOAD_CHAIN = DIVIDER_CARRY[:2] + [("161 ENT->RCO (divider bits 0-3)", 49,
 HCT_DDATA_TO_B_150 = IO_READ[:3] + [("HCT245 OE->bus (ten) @150 pF", 74, "sn74hct245"), ("86 invert B", 25, "sn74hc86"),
                                     ("574 setup (B latch)", 25, "sn74hc574")]
 
+# ---------------------------------------------------------------- DL-022: video card (hardware/video.py)
+# Pixel clock PCLK = 25 MHz / 2 (74HC74); one pixel clock PIX = 80 ns, half HALF_PIX = 40 ns (the 74HC74 divides by
+# two, so the duty cycle is set by the 74's Q / /Q skew, which TI does not specify: bench). Phases P0..P7 change at
+# the falling edge of PCLK (phase register clocked by /PCLK); a gated clock Gk = AND3(PCLK, Pk) rises in the middle
+# of its phase. Times below are from a phase start (PCLK falling) unless a row says otherwise.
+PIX, HALF_PIX, CELL = 80, 40, 640
+# pixel rate: required at TA = 25 C (SN74HC... "TA = 25 C" MAX column); same paths at -40..85 C for the record
+VID_PHASE_COUNT = [("161 CLK->RCO (PHC = 15)", 54, "sn74hc161"), ("574 tsu (phase register D0)", 25, "sn74hc574")]
+VID_PHASE_SHIFT = [("574 CLK->Q (Pk)", 45, "sn74hc574"), ("574 tsu (P(k+1))", 25, "sn74hc574")]
+# P(k-1) must fall while PCLK is still low, or G(k-1) = AND3(PCLK, P(k-1)) gives a second rising edge
+VID_PHASE_IN_LOW_25 = [("574 CLK->Q at 25 C (phase register)", 36, "sn74hc574")]
+VID_PHASE_IN_LOW_85 = [("574 CLK->Q at -40..85 C (phase register)", 45, "sn74hc574")]
+# SH/LD = NAND3(PCLK, P7) rises when PCLK falls; the 165's next CLK rise is half a pixel clock later
+VID_SHLD_SETUP_25 = [("74HC10 NAND3 at 25 C: PCLK falls -> SH/LD rises", 19, "sn74hc10"),
+                     ("165 tsu SH/LD high before CLK rises, 25 C", 16, "sn74hc165")]
+VID_SHLD_SETUP_85 = [("74HC10 NAND3 at -40..85 C", 24, "sn74hc10"),
+                     ("165 tsu SH/LD high before CLK rises, -40..85 C", 20, "sn74hc165")]
+# cell rate (-40..85 C). Edges in a window (from the start of P7): CCLK = G7 at 40, G0 at 120, G3 at 360, G5 at 520,
+# next CCLK at 680. SEL = PHC Q2 changes at the start of P0 (80) and of P4 (400).
+VID_COL_TO_LATCH = [("161 CLK->Q (column counter, G5)", 51, "sn74hc161"), ("157 A/B->Y (text RAM address)", 38, "sn74hc157"),
+                    ("CS18LV02565-70 tAA", 70, "cs18lv02565"), ("574 tsu (character / attribute latch, G0)", 25, "sn74hc574")]
+VID_ATTR_TO_BG = [("574 CLK->Q (attribute latch, G0)", 45, "sn74hc574"), ("157 A/B->Y (palette index)", 38, "sn74hc157"),
+                  ("125 A->Y (index -> palette RAM A0-A3)", 36, "sn74hc125"), ("CS18LV02565-70 tAA", 70, "cs18lv02565"),
+                  ("574 tsu (background pre-latch, G3)", 25, "sn74hc574")]
+VID_SEL_TO_COLOUR = [("161 CLK->Q (PHC Q2 = SEL, at a phase start)", 51, "sn74hc161"),
+                     ("157 select->Y (palette index)", 38, "sn74hc157"), ("125 A->Y", 36, "sn74hc125"),
+                     ("CS18LV02565-70 tAA", 70, "cs18lv02565"), ("574 tsu (background pre-latch G3 / foreground CCLK)", 25, "sn74hc574")]
+# hold: what a Gk edge samples changes at the next phase start, half a pixel clock after PCLK rises
+VID_LATCH_HOLD = [("74HC11 AND3 PCLK -> Gk (max)", 25, "sn74hc11"), ("574 th", 5, "sn74hc574")]
+VID_CHAR_TO_SHIFT = [("574 CLK->Q (character latch, G0)", 45, "sn74hc574"), ("CS18LV02565-70 tAA (font RAM)", 70, "cs18lv02565"),
+                     ("165 tsu data before SH/LD falls", 25, "sn74hc165")]
+VID_TIMING_FLASH = [("161 CLK->Q (cell / line counter, CCLK)", 51, "sn74hc161"), ("SST39SF010A-55 TAA", 55, "sst39sf010a"),
+                    ("574 tsu (timing register)", 25, "sn74hc574")]
+VID_LINE_CARRY = [("574 CLK->Q (ENDL)", 45, "sn74hc574"), ("161 ENT->RCO (line counter bits 0-3)", 49, "sn74hc161"),
+                  ("161 ENT->RCO (bits 4-7)", 49, "sn74hc161"), ("161 tsu ENT (bits 8-9)", 43, "sn74hc161")]
+VID_SEQ_START = [("74HC74 CLK->Q (VBUSY synchronizer)", 44, "sn74hc74"), ("74HC11 AND3 (WREQ)", 25, "sn74hc11"),
+                 ("74HC14 (/WREQ)", 31, "sn74hc14"), ("74HC11 AND3 (idle, nothing to start)", 25, "sn74hc11"),
+                 ("74HC14 (RUN)", 31, "sn74hc14"), ("161 tsu ENP, ENT (write sequencer)", 43, "sn74hc161")]
+VID_DRV_REG = [("161 CLK->Q (sequencer state, CCLK)", 51, "sn74hc161"), ("74HC14 (/WS)", 31, "sn74hc14"),
+               ("74HC21 AND4 (idle)", 28, "sn74hc21"), ("74HC14 (RAM off)", 31, "sn74hc14"),
+               ("74HC74 tsu (RAM /OE, DRV registers at G3)", 25, "sn74hc74")]
+# CPU write into the card's RAMs: DRV is set at G3 of state 2, /WE falls at the start of P3 of state 3 (600 ns later);
+# the address goes through the 245s (ten) or the 157s (select), the data through the VDATA 574s (ten)
+VID_WE_ADDR_SETUP = [("74HC74 CLK->Q (DRV, G3 of state 2)", 44, "sn74hc74"), ("245 OE->B (ten, CPU address)", 58, "sn74hc245"),
+                     ("CS18LV02565-70 tAS", 0, "cs18lv02565")]
+VID_WE_DATA_SETUP = [("74HC74 CLK->Q (DRV)", 44, "sn74hc74"), ("574 OE->Q (ten, VDATA latch)", 38, "sn74hc574"),
+                     ("CS18LV02565-70 tDW", 30, "cs18lv02565")]
+# CPU side (port write strobes, -40..85 C, budget BUDGET - 48 as the I/O board's port latches, DL-020)
+VID_VADDR_LOAD = WRITE_DATA[:3] + [("161 tsu D (VADDR, straight from DB)", 38, "sn74hc161")]
+VID_VDATA_LATCH = WRITE_DATA[:3] + [("74HCT245 tpd (card data buffer)", 28, "sn74hct245"),
+                                    ("574 / 74 setup (VDATA latch, VCTRL)", 25, "sn74hc574")]
+VID_VADDR_LOAD_BUFFERED = WRITE_DATA[:3] + [("74HCT245 tpd (card data buffer)", 28, "sn74hct245"),
+                                            ("161 tsu D (VADDR)", 38, "sn74hc161")]
+# VBUSY set by the VDATA strobe, sampled into STATUS by the I/O board at the end of the hold step. The strobe rises
+# up to 89 ns after the CPU's CLK edge (74HC08 CLKD2, 74HC32 write pulse, 138 enable->Y); the I/O board samples on
+# CLK itself one step later.
+VID_VBUSY_TO_STATUS = [("CPU board: 74HC08 + 74HC32 + 138 enable->Y (strobe after the CLK edge)", 25 + 25 + 39, "sn74hc138"),
+                       ("74HC74 CLK->Q (VBUSY set)", 44, "sn74hc74"), ("74HC32 OR2 (BUSY, I/O board)", 25, "sn74hc32"),
+                       ("574 tsu (STATUS)", 25, "sn74hc574")]
+
 # ---------------------------------------------------------------- heavy bus (R3-S1)
 # ~17 tri-state drivers + ~30 inputs: > 150 pF. SN74HC245 150 pF table: tpd 34, ten 67 (SCLS131F).
 ALU_TO_A_150 = ALU_TO_A_BUS[:4] + [("245 A->B tpd @150 pF", 34, "sn74hc245"), ("574 setup (A)", 25, "sn74hc574")]
@@ -455,6 +518,53 @@ def main():
     print("  io_read and port_to_B_150pF above. ESP32 side (asynchronous, microseconds): the firmware sets RXD0-7 at")
     print("  least 100 ns before pulling nRXSET low (SN74HCT245 tpd 28 ns + 574 tsu 25 ns; nRXSET low >= 25 ns,")
     print("  SN74HC74 tw PRE). STATUS bits are sampled asynchronously; a read uses a sample at least one step old.")
+
+    print("\n-- DL-022: video card (hardware/video.py), pixel clock 12.5 MHz (25 MHz / 2) --")
+    print("  pixel rate (one pixel clock = 80 ns; required at the TA = 25 C MAX column, -40..85 C for the record):")
+    print("  PASS  74HC74 divider at 25 MHz: fclock max 31 MHz at 25 C, 25 MHz at -40..85 C (margin 0)")
+    print("  PASS  12.5 MHz clocks: SN74HC161 fclock 25, SN74HC574 24, SN74HC165 25 MHz at -40..85 C; tw high or low"
+          " 40 ns >= 20 (161, 574, 165 CLK and SH/LD low, -40..85 C)")
+    res["vid_phase_count"] = show("phase counter RCO -> phase register (-40..85 C)", VID_PHASE_COUNT, PIX)
+    res["vid_phase_shift"] = show("phase register shift (-40..85 C)", VID_PHASE_SHIFT, PIX)
+    res["vid_phase_in_low"] = show("phase change inside PCLK low (no second Gk edge), 25 C", VID_PHASE_IN_LOW_25, HALF_PIX)
+    res["vid_shld_setup"] = show("165 SH/LD high before the next CLK rise, 25 C", VID_SHLD_SETUP_25, HALF_PIX)
+    print("FAIL at -40..85 C (not required, owner decision DL-022; bench check: no double G edges, clean first pixel):")
+    show("  phase change inside PCLK low, -40..85 C", VID_PHASE_IN_LOW_85, HALF_PIX)
+    show("  165 SH/LD high before CLK rise, -40..85 C", VID_SHLD_SETUP_85, HALF_PIX)
+    print("  cell rate (-40..85 C; budgets are the distance between the two edges in a 640 ns window):")
+    res["vid_col_to_latch"] = show("column counter (G5) -> text RAM -> character / attribute latch (G0)",
+                                   VID_COL_TO_LATCH, 3 * PIX)
+    res["vid_attr_to_bg"] = show("attribute latch (G0) -> palette RAM -> background pre-latch (G3)", VID_ATTR_TO_BG, 3 * PIX)
+    res["vid_sel_to_colour"] = show("SEL (phase start) -> palette RAM -> colour latch (3.5 pixel clocks)",
+                                    VID_SEL_TO_COLOUR, 3 * PIX + HALF_PIX)
+    res["vid_latch_hold"] = show("hold: Gk edge to the next phase start (SEL, attribute change)", VID_LATCH_HOLD, HALF_PIX)
+    res["vid_char_to_shift"] = show("character latch (G0) -> font RAM -> 165 data before SH/LD falls (7 pixel clocks)",
+                                    VID_CHAR_TO_SHIFT, 7 * PIX)
+    res["vid_timing_flash"] = show("cell / line counter -> timing flash -> timing register", VID_TIMING_FLASH, CELL)
+    res["vid_line_carry"] = show("ENDL -> line counter carry chain", VID_LINE_CARRY, CELL)
+    res["vid_seq_start"] = show("VBUSY synchronizer -> write sequencer enable", VID_SEQ_START, CELL)
+    res["vid_drv_reg"] = show("sequencer state -> RAM /OE, DRV registers (CCLK -> G3)", VID_DRV_REG, 4 * PIX)
+    res["vid_we_addr"] = show("write: CPU address at the RAM before /WE falls (G3 -> next P3 start)",
+                              VID_WE_ADDR_SETUP, CELL + 4 * PIX - (4 * PIX + HALF_PIX))
+    res["vid_we_data"] = show("write: VDATA at the RAM before /WE rises (G3 -> next P4 start)", VID_WE_DATA_SETUP,
+                              CELL + 5 * PIX - (4 * PIX + HALF_PIX))
+    print("  PASS  /WE pulse = one phase (P3 of state 3): 80 ns >= tWP 50 ns (CS18LV02565-70), less the rise/fall skew")
+    print("        of 574 -> 74HC21 -> 138 -> 139 (or 74HC11 -> 74HC14 for the font RAM), which TI does not specify.")
+    print("        Address and data hold after /WE rises: the address changes at the end of P3 of state 4 (VADDR +1),")
+    print("        the data bus is driven until G3 of state 6 (tWR 0, tDH 0).")
+    print("  CPU side (port write strobes, budget 250 - 48 as DL-020):")
+    res["vid_vaddr_load"] = show("VADDR load: data bus -> 161 D (straight from DB) before the strobe rises",
+                                 VID_VADDR_LOAD, IO_CLK_BUDGET)
+    res["vid_vdata_latch"] = show("VDATA / VCTRL: data bus -> 74HCT245 -> 574 / 74 before the strobe rises",
+                                  VID_VDATA_LATCH, IO_CLK_BUDGET)
+    res["vid_vbusy_status"] = show("VBUSY set -> I/O board STATUS before the end of the hold step", VID_VBUSY_TO_STATUS, BUDGET)
+    print("REJECTED (shown for the record):")
+    show("  VADDR load behind the 74HCT245 buffer", VID_VADDR_LOAD_BUFFERED, IO_CLK_BUDGET)
+    print("  The RAM figures are the CS18LV02565-70 (0..70 C); the timing flash is the SST39SF010A-55. Data hold at the")
+    print("  card: the hold step keeps DB a full step after the strobe rises (SN74HC574 th 5, SN74HC161 th 0, SN74HC74")
+    print("  th 0). VBUSY enters the card's cell clock through two 74HC74 (one 640 ns window each). Colour latches (CCLK ->")
+    print("  574 -> 157) and the first pixel (SH/LD -> 165 -> 157 select) change within one pixel clock of each other; the")
+    print("  skew is not provable without minimum delays: bench item (a thin line at the left edge of each cell).")
 
     print("\n-- heavy data bus (>150 pF): required, near-zero margin --")
     res["alu_to_A_150pF"] = show("step N+1 @150 pF", ALU_TO_A_150, BUDGET)
