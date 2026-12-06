@@ -24,6 +24,7 @@ import isaac_newtoast as d  # noqa: E402
 import gen_tables  # noqa: E402
 from tools.fontpath import dejavu  # noqa: E402
 
+F = dejavu("DejaVuSansMono.ttf")  # look it up before the game run, so a missing font fails at once
 gen_tables.main()
 mem, lab, _ = d.assemble((HERE / "doom8.asm").read_text(encoding="utf-8"), base_dir=HERE)
 problems = []
@@ -145,7 +146,6 @@ for scr, meta, key in dev.frames:
 print("imp states seen:", sorted(seen))
 
 # ---------------------------------------------------------------- drawing
-F = dejavu("DejaVuSansMono.ttf")
 font, small, big = ImageFont.truetype(F, 15), ImageFont.truetype(F, 12), ImageFont.truetype(F, 18)
 WALL = {"#": 250, "%": 230, "H": 200, "X": 185, "+": 150, "*": 140, "=": 110, ":": 100, "-": 80, "~": 75}
 IMPC = set("&ow^vx,()O/\\|_")
