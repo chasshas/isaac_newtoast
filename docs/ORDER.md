@@ -1,5 +1,11 @@
 # Parts order for Exhibition 1
 
+> **Status (DL-027, owner 2026-12-06): the 12-01 order was never placed; no parts are on hand.** The 12/6 arrival
+> deadline is void; new order, build and exhibition dates are not set. "Ordered" below means "on the 12-01 list".
+> PROPOSED: place the 12-01 list and the 12-06 top-up as one DeviceMart order: 451,960 KRW excl. VAT, **497,156 KRW
+> incl. VAT** at the recorded prices (2,844 KRW under budget), no delivery fee above 66,000 KRW. Read prices and stock
+> again before ordering (the 12-01 prices date from 2026-12-01).
+
 Source of truth for quantities is the order list `order-2026-12-01.csv` (this folder), a snapshot of the sheet tab
 "12-01 revised order" (revision 23 of the owner's order spreadsheet, prices checked on DeviceMart 2026-12-01).
 Prices are **excluding VAT**.
@@ -56,7 +62,7 @@ the owner places it and records the outcome.
 | Spares | 7,950 KRW excl. VAT (8,745 incl.): one each of 74HC574, 74, 125, 138, 139, 14, 11, 21, 273, 10, SN74HC08N, 00, 04, 32, 02, 86, 151, 153 |
 | Total incl. VAT | 34,485 KRW + 2,700 KRW delivery (below 66,000 KRW) = **37,185 KRW** |
 | Budget left after it | 144 KRW (order sheet total) or 246 KRW (school form total) |
-| Delivery | Cannot meet the 2026-12-06 deadline: paid before 15:00 on Monday 2026-12-07, shipped that day. Build the CPU board, clock module and I/O board first; the video card and the power distribution board when it arrives |
+| Delivery | ~~Cannot meet the 2026-12-06 deadline: paid before 15:00 on Monday 2026-12-07, shipped that day. Build the CPU board, clock module and I/O board first; the video card and the power distribution board when it arrives~~ No deadline since DL-027; PROPOSED to go out with the 12-01 list as one order |
 
 ## Still to verify before or during the build
 
@@ -67,4 +73,5 @@ the owner places it and records the outcome.
 - ~~After the netlist is complete: a top-up order (DL-008 suggests 74HC574 +2, 74HC245 +3, 74HC02 +2, 74HC00 +1; the
   round-3 review expects more 74HC245 and 74HC138). A netlist-versus-order BOM comparison script is a Claude Code task.~~
   Done: `hardware/report.py` writes `build/hw/parts_summary.md`; the top-up is planned below (DL-024).
-- Outcome of the order itself (out-of-stock or short items) is not recorded yet; the owner reports it.
+- ~~Outcome of the order itself (out-of-stock or short items) is not recorded yet; the owner reports it.~~ Never
+  placed (DL-027). Record out-of-stock or short items once the order goes in.

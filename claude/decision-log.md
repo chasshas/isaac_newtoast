@@ -1312,6 +1312,45 @@ DL-025 left the program ROM without a system image: the video card has a font RA
 
 ---
 
+## DL-027 — 2026-12-06 — Exhibition 1 schedule delayed: the 12-01 order was never placed, build days 12/7-12/8 dropped
+
+**Status:** the facts below are the owner's (2026-12-06); the single combined order is **PROPOSED**.
+
+**Components:** first machine (alias TBD) as a whole: parts and schedule only, no design or interface change
+
+### Context
+DL-006 moved the order up to 2026-12-01 (`docs/order-2026-12-01.csv`, 76 lines, 462,671 KRW incl. VAT) so that every part would arrive by 2026-12-06 for the build days 2026-12-07/08 (DL-002, DL-006). DL-024 planned a top-up (`docs/order-2026-12-06-topup.csv`) and a build order (CPU board, clock module and I/O board first) because the top-up could not arrive by then. The outcome of the 12-01 order was never recorded.
+
+### Recorded (owner, 2026-12-06)
+
+| Item | State |
+|---|---|
+| 12-01 order | **Never placed.** No part of it is on hand. The `qty_ordered` / "ordered" figures in `docs/order-2026-12-01.csv` and `build/hw/*_parts.md` mean "on the 12-01 order list", not bought |
+| Top-up (DL-024) | Not placed (unchanged) |
+| Schedule | Plan delayed. The build days 2026-12-07/08 no longer apply and the machine does not have to be done by 2026-12-09. **New order, build and exhibition dates: not set** (owner) |
+| "Everything arrives by 12/6" (hand-over §2, `docs/ORDER.md`) | Void |
+
+### Proposed
+- **One order:** place the 12-01 list and the 12-06 top-up together as one DeviceMart order once the new dates are set. Both lists already name DeviceMart only. At the prices recorded (12-01 list: 420,610 KRW excl. VAT; top-up items: 31,350) the combined items come to 451,960 KRW excl. VAT, **497,156 KRW incl. VAT**, 2,844 KRW under the 500,000 KRW budget (DL-008: the owner pays any excess). Above 66,000 KRW incl. VAT DeviceMart charges no delivery (product-page rule recorded in DL-024), so the top-up's own 2,700 KRW delivery drops out. **Prices and stock must be read again before ordering:** the 12-01 prices date from 2026-12-01 and stock was never shown.
+- **The DL-024 build order** (video card and power distribution board after the top-up arrives) is no longer needed once everything arrives together.
+
+### Rationale
+- Owner's statement, 2026-12-06. Nothing in the repo recorded the order as placed or delivered, so no tool output changes: `hardware/report.py` and `hardware/check_power.py` already count the 12-01 list as "ordered" and the top-up as PLANNED.
+- The top-up was a separate order only because of the deadline (DL-024); with no deadline a second order only adds a delivery fee and a second check of what arrived.
+
+### Rejected alternatives
+- **Place the 12-01 list now, unchanged, and the top-up separately:** the 12-01 list is short of what the netlists need (DL-022 to DL-024), and two deliveries cost the 2,700 KRW fee again.
+
+### Consequences / follow-ups
+- **Owner decisions:** new order, build and exhibition dates; place one order or two; whether the 74HC245 x10 decided on 2026-12-03 was bought (if not, the top-up's x2 covers the netlists); the spare SST39SF010A x3 (private purchase, `docs/ORDER.md`; the video card's timing flash is one of the spares, DL-022): bought or not, now without the 12/6 deadline.
+- **Time freed before the build:** decisions accepted under the deadline can be reopened by the owner, for example the video card's pixel-rate paths that pass at 25 C only (DL-022), no power-on reset (DL-019), the COND gate (DL-017 / DL-018). Nothing is reopened by this entry.
+- **Labour plan** (hand-over §5) assumed the build days 2026-12-07/08 and the prep days 12/4-12/6: re-plan when the dates are set.
+- **Outside the repo** (owner): the Korean working copy of the hand-over, the order spreadsheet and the school order forms (`MACROHARD_주문목록_1201.xlsx`, `MACROHARD_부품주문_1206.xlsx`).
+- Optional: `hardware/report.py` could label the 12-01 column "on 12-01 list" instead of "ordered" (generated `build/hw/` would change); not done here.
+- Updated: decision log, hand-over, README, `docs/ORDER.md`. Registry unchanged (no component changes).
+
+---
+
 ## Open items (not yet decided)
 
 - Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).
