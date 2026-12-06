@@ -20,11 +20,12 @@ Rules (checked by `hardware/check_connectors.py`):
 - the driver named for a pin drives that net on its board (an output pin there), and no other board drives it
   (except DB0-7, a three-state bus);
 - at most 8 signals between two GND pins; the 4 MHz clock lines (CLK, OSC) have a GND pin on both sides;
-- reserved pins have no net on any netlisted board.
+- reserved pins have no net on any netlisted board;
+- a driven pin has a load on a far board, except the I/O bus port strobes and selects no device uses yet (spare).
 """
 
-# board keys: "cpu" hardware/cpu.py, "clock" hardware/clock.py, "io" hardware/ioboard.py, "video" (not netlisted)
-NETLISTED = ("cpu", "clock", "io")
+# board keys: "cpu" hardware/cpu.py, "clock" hardware/clock.py, "io" hardware/ioboard.py, "video" hardware/video.py
+NETLISTED = ("cpu", "clock", "io", "video")
 BOARD_TITLE = {"cpu": "CPU board", "clock": "clock module", "io": "I/O board", "video": "video card"}
 
 G = ("GND", None, "ground return, bundled with the signals next to it")
@@ -59,10 +60,12 @@ CONNECTORS = [
                _pin("DIV_RCO1", "clock", "OSC / 256 count enable (high one OSC period in 256)"),
                G]),
     dict(key="io_bus", title="I/O bus", boards=("cpu", "io", "video"),
-         at={"cpu": "mem", "io": "io_esp", "video": None},
-         desc="CPU board -> port devices: the I/O board (DL-020) and the video card (DL-013, not netlisted). "
+         at={"cpu": "mem", "io": "io_esp", "video": "vid_cpu"},
+         desc="CPU board -> port devices: the I/O board (DL-020) and the video card (DL-013, DL-022). "
               "Strobes and selects for every port 0x00-0x0F are on the bus, used or not, so a later port device "
               "needs no new pins.",
+         spare=lambda net: net.startswith(("nPW", "nPR")),    # port strobes / selects no device uses yet
+
          pins=[G]
          + [_pin(f"DB{i}", "cpu", "data bus (three-state: CPU board and port devices)") for i in range(8)]
          + [G]

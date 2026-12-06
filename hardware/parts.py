@@ -3,7 +3,8 @@
 Every pinout below was checked against the manufacturer's datasheet in tests/datasheets/ (2026-12-05):
 TI SN74HC00/02/04/08/10/32/74/86/138/139/151/153/157/161/193/245/574, TI CD74HC283, Microchip SST39SF010A
 (32-pin PDIP, Figure 4), Chiplus CS18LV02565 (28L PDIP, page 2); 2026-12-06: TI SN74HC21 (SCLS087F),
-SN74HC125 (SCLS104F), SN74HC273 (SCLS136F), SN74HCT245 (SCLS020H). Pin names follow the datasheet, with
+SN74HC125 (SCLS104F), SN74HC273 (SCLS136F), SN74HCT245 (SCLS020H); TI SN74HC11 (SCLS084E), SN74HC14
+(SCLS085L), SN74HC165 (SCLS116H) for the video card (DL-022). Pin names follow the datasheet, with
 0-based bit names (D0..D7) where the datasheet counts 1D..8D; the comment on each part gives the mapping.
 
 The SST39SF010A on the order is the PLCC32 part on a PLCC32-to-DIP32 adapter (CONNFLY). The pin numbers
@@ -30,6 +31,8 @@ PARTS = {
     "74HC02": dict(npins=14, vcc=14, gnd=7, units=QUAD2_02, fn="nor", desc="quad 2-input NOR", ds="sn74hc02"),
     "74HC04": dict(npins=14, vcc=14, gnd=7, units=HEX1, fn="inv", desc="hex inverter", ds="sn74hc04"),
     "74HC10": dict(npins=14, vcc=14, gnd=7, units=TRI3, fn="nand3", desc="triple 3-input NAND", ds="sn74hc10"),
+    "74HC11": dict(npins=14, vcc=14, gnd=7, units=TRI3, fn="and3", desc="triple 3-input AND (SN74HC11N)", ds="sn74hc11"),
+    "74HC14": dict(npins=14, vcc=14, gnd=7, units=HEX1, fn="inv", desc="hex Schmitt-trigger inverter", ds="sn74hc14"),
     "74HC08": dict(npins=14, vcc=14, gnd=7, units=QUAD2, fn="and", desc="quad 2-input AND (SN74HC08N)", ds="sn74hc08"),
     "74HC21": dict(npins=14, vcc=14, gnd=7, units=DUAL4, fn="and4", desc="dual 4-input AND (SN74HC21N)", ds="sn74hc21"),
     "74HC125": dict(npins=14, vcc=14, gnd=7, units=QUAD125, desc="quad buffer, 3-state, /OE per gate",
@@ -55,6 +58,10 @@ PARTS = {
     "74HC151": dict(npins=16, vcc=16, gnd=8, desc="8-to-1 multiplexer", ds="sn74hc151",
                     pins={"D3": 1, "D2": 2, "D1": 3, "D0": 4, "Y": 5, "W": 6, "G": 7, "C": 9, "B": 10, "A": 11,
                           "D7": 12, "D6": 13, "D5": 14, "D4": 15}),
+    # 165: A..H -> P0..P7 (H = P7 is the first bit out on QH after a load); QH pin 9, /QH pin 7
+    "74HC165": dict(npins=16, vcc=16, gnd=8, desc="8-bit parallel-load shift register (async load)", ds="sn74hc165",
+                    pins={"SHLD": 1, "CLK": 2, "P4": 3, "P5": 4, "P6": 5, "P7": 6, "nQH": 7, "QH": 9, "SER": 10,
+                          "P0": 11, "P1": 12, "P2": 13, "P3": 14, "CLKINH": 15}),
     # 161: QA..QD -> Q0..Q3, A..D -> D0..D3
     "74HC161": dict(npins=16, vcc=16, gnd=8, desc="4-bit synchronous counter (async clear)", ds="sn74hc161",
                     pins={"CLR": 1, "CLK": 2, "D0": 3, "D1": 4, "D2": 5, "D3": 6, "ENP": 7, "LOAD": 9, "ENT": 10,
@@ -105,6 +112,9 @@ PARTS = {
     "R1K": dict(npins=2, desc="resistor 1k 1/4 W", passive=True),
     "R1K5": dict(npins=2, desc="resistor 1.5k 1/4 W", passive=True),
     "R3K3": dict(npins=2, desc="resistor 3.3k 1/4 W", passive=True),
+    "R820": dict(npins=2, desc="resistor 820R 1/4 W", passive=True),
+    "R680": dict(npins=2, desc="resistor 680R 1/4 W", passive=True),
+    "R1K3": dict(npins=2, desc="resistor 1.3k 1/4 W", passive=True),
     "TOGGLE": dict(npins=3, desc="toggle switch MTS-102 (SPDT, pin 2 common)", passive=True),
     "HDR": dict(npins=0, desc="connector to an off-board module (pins named by signal)", passive=True),
     "LED3_R": dict(npins=2, desc="LED 3 mm red (pin 1 anode, pin 2 cathode)", passive=True),
@@ -118,7 +128,8 @@ OUTPUTS_3STATE = {"74HC574": {f"Q{i}" for i in range(8)}, "74HC245": {f"B{i}" fo
                   "SST39SF010A": {f"DQ{i}" for i in range(8)}, "CS18LV02565": {f"DQ{i}" for i in range(8)}}
 OUTPUTS = {"74HC138": {f"Y{i}" for i in range(8)}, "74HC151": {"Y", "W"},
            "74HC161": {"Q0", "Q1", "Q2", "Q3", "RCO"}, "74HC193": {"Q0", "Q1", "Q2", "Q3", "CO", "BO"},
-           "74HC283": {"S0", "S1", "S2", "S3", "COUT"}, "74HC273": {f"Q{i}" for i in range(8)}}
+           "74HC283": {"S0", "S1", "S2", "S3", "COUT"},
+           "74HC165": {"QH", "nQH"}, "74HC273": {f"Q{i}" for i in range(8)}}
 NO_CONNECT = {"SST39SF010A": {"NC1", "NC30"}, "74HC21": {"NC3", "NC11"}}
 
 
@@ -129,7 +140,7 @@ def unit_roles(ptype):
         return ("A", "B", "Y")
     if fn == "inv":
         return ("A", "Y")
-    if fn == "nand3":
+    if fn in ("nand3", "and3"):
         return ("A", "B", "C", "Y")
     if fn == "and4":
         return ("A", "B", "C", "D", "Y")

@@ -43,62 +43,62 @@ Wires between the clock module and I/O board: 7 (of 7 pins).
 
 ## I/O bus
 
-CPU board -> port devices: the I/O board (DL-020) and the video card (DL-013, not netlisted). Strobes and selects for every port 0x00-0x0F are on the bus, used or not, so a later port device needs no new pins.
+CPU board -> port devices: the I/O board (DL-020) and the video card (DL-013, DL-022). Strobes and selects for every port 0x00-0x0F are on the bus, used or not, so a later port device needs no new pins.
 
-Place: CPU board BB30, I/O board BB36, video card (not netlisted)
+Place: CPU board BB30, I/O board BB36, video card BB44
 
 | pin | signal | from | CPU board | I/O board | video card | note |
 |---|---|---|---|---|---|---|
-| 1 | GND | — | GND rail BB30 | GND rail BB36 | (not netlisted) | ground return, bundled with the signals next to it |
-| 2 | DB0 | CPU board | U126.2 (BB30) | U4.3 (BB36) | (not netlisted) | data bus (three-state: CPU board and port devices) |
-| 3 | DB1 | CPU board | U126.3 (BB30) | U4.4 (BB36) | (not netlisted) | data bus (three-state: CPU board and port devices) |
-| 4 | DB2 | CPU board | U126.4 (BB30) | U4.7 (BB36) | (not netlisted) | data bus (three-state: CPU board and port devices) |
-| 5 | DB3 | CPU board | U126.5 (BB30) | U4.8 (BB36) | (not netlisted) | data bus (three-state: CPU board and port devices) |
-| 6 | DB4 | CPU board | U126.6 (BB30) | U4.13 (BB36) | (not netlisted) | data bus (three-state: CPU board and port devices) |
-| 7 | DB5 | CPU board | U126.7 (BB30) | U4.14 (BB36) | (not netlisted) | data bus (three-state: CPU board and port devices) |
-| 8 | DB6 | CPU board | U126.8 (BB30) | U4.17 (BB36) | (not netlisted) | data bus (three-state: CPU board and port devices) |
-| 9 | DB7 | CPU board | U126.9 (BB30) | U4.18 (BB36) | (not netlisted) | data bus (three-state: CPU board and port devices) |
-| 10 | GND | — | GND rail BB30 | GND rail BB36 | (not netlisted) | ground return, bundled with the signals next to it |
-| 11 | AB0 | CPU board | U127.2 (BB31) | U5.3 (BB36) | (not netlisted) | address bus bit (port number for the ESP32 TX latch) |
-| 12 | AB1 | CPU board | U127.3 (BB31) | U5.4 (BB36) | (not netlisted) | address bus bit (port number for the ESP32 TX latch) |
-| 13 | AB2 | CPU board | U127.4 (BB31) | U5.7 (BB36) | (not netlisted) | address bus bit (port number for the ESP32 TX latch) |
-| 14 | RESET | CPU board | U20.1 (BB5) | U1.1 (BB36) | (not netlisted) | RESET (active high, synchronous) |
-| 15 | GND | — | GND rail BB30 | GND rail BB36 | (not netlisted) | ground return, bundled with the signals next to it |
-| 16 | nPW0 | CPU board | U124.15 (BB30) | U3.1 (BB36) | (not netlisted) | port 0x0 write strobe (rising edge = data valid, data held through the hold step) |
-| 17 | nPW1 | CPU board | U124.14 (BB30) | U3.2 (BB36) | (not netlisted) | port 0x1 write strobe (rising edge = data valid, data held through the hold step) |
-| 18 | nPW2 | CPU board | U124.13 (BB30) | U3.4 (BB36) | (not netlisted) | port 0x2 write strobe (rising edge = data valid, data held through the hold step) |
-| 19 | nPW3 | CPU board | U124.12 (BB30) | U3.5 (BB36) | (not netlisted) | port 0x3 write strobe (rising edge = data valid, data held through the hold step) |
-| 20 | GND | — | GND rail BB30 | GND rail BB36 | (not netlisted) | ground return, bundled with the signals next to it |
-| 21 | nPW4 | CPU board | U124.11 (BB30) | U3.9 (BB36) | (not netlisted) | port 0x4 write strobe (rising edge = data valid, data held through the hold step) |
-| 22 | nPW5 | CPU board | U124.10 (BB30) | U3.10 (BB36) | (not netlisted) | port 0x5 write strobe (rising edge = data valid, data held through the hold step) |
-| 23 | nPW6 | CPU board | U124.9 (BB30) | U3.12 (BB36) | (not netlisted) | port 0x6 write strobe (rising edge = data valid, data held through the hold step) |
-| 24 | nPW7 | CPU board | U124.7 (BB30) | not wired | (not netlisted) | port 0x7 write strobe (rising edge = data valid, data held through the hold step) |
-| 25 | GND | — | GND rail BB30 | GND rail BB36 | (not netlisted) | ground return, bundled with the signals next to it |
-| 26 | nPW8 | CPU board | U125.15 (BB30) | U17.11 (BB39) | (not netlisted) | port 0x8 write strobe (rising edge = data valid, data held through the hold step) |
-| 27 | nPW9 | CPU board | U125.14 (BB30) | not wired | (not netlisted) | port 0x9 write strobe (rising edge = data valid, data held through the hold step) |
-| 28 | nPW10 | CPU board | U125.13 (BB30) | not wired | (not netlisted) | port 0xA write strobe (rising edge = data valid, data held through the hold step) |
-| 29 | nPW11 | CPU board | U125.12 (BB30) | U23.3 (BB40) | (not netlisted) | port 0xB write strobe (rising edge = data valid, data held through the hold step) |
-| 30 | GND | — | GND rail BB30 | GND rail BB36 | (not netlisted) | ground return, bundled with the signals next to it |
-| 31 | nPW12 | CPU board | U125.11 (BB30) | U22.11 (BB40) | (not netlisted) | port 0xC write strobe (rising edge = data valid, data held through the hold step) |
-| 32 | nPW13 | CPU board | U125.10 (BB30) | not wired | (not netlisted) | port 0xD write strobe (rising edge = data valid, data held through the hold step) |
-| 33 | nPW14 | CPU board | U125.9 (BB30) | not wired | (not netlisted) | port 0xE write strobe (rising edge = data valid, data held through the hold step) |
-| 34 | nPW15 | CPU board | U125.7 (BB30) | not wired | (not netlisted) | port 0xF write strobe (rising edge = data valid, data held through the hold step) |
-| 35 | GND | — | GND rail BB30 | GND rail BB36 | (not netlisted) | ground return, bundled with the signals next to it |
-| 36 | nPR0 | CPU board | U123.15 (BB30) | not wired | (not netlisted) | port read select, ports 0x0 and 0x8 (device /OE) |
-| 37 | nPR1 | CPU board | U123.14 (BB30) | U14.19 (BB38) | (not netlisted) | port read select, ports 0x1 and 0x9 (device /OE) |
-| 38 | nPR2 | CPU board | U123.13 (BB30) | U15.19 (BB38) | (not netlisted) | port read select, ports 0x2 and 0xA (device /OE) |
-| 39 | nPR3 | CPU board | U123.12 (BB30) | not wired | (not netlisted) | port read select, ports 0x3 and 0xB (device /OE) |
-| 40 | GND | — | GND rail BB30 | GND rail BB36 | (not netlisted) | ground return, bundled with the signals next to it |
-| 41 | nPR4 | CPU board | U123.11 (BB30) | not wired | (not netlisted) | port read select, ports 0x4 and 0xC (device /OE) |
-| 42 | nPR5 | CPU board | U123.10 (BB30) | U16.19 (BB39) | (not netlisted) | port read select, ports 0x5 and 0xD (device /OE) |
-| 43 | nPR6 | CPU board | U123.9 (BB30) | U2.10 (BB36) | (not netlisted) | port read select, ports 0x6 and 0xE (device /OE) |
-| 44 | nPR7 | CPU board | U123.7 (BB30) | U11.1 (BB38) | (not netlisted) | port read select, ports 0x7 and 0xF (device /OE) |
-| 45 | GND | — | GND rail BB30 | GND rail BB36 | (not netlisted) | ground return, bundled with the signals next to it |
-| 46 | VBLANK | video card | not wired | U11.4 (BB38) | (not netlisted) | STATUS b2: vertical blanking (DL-013) |
-| 47 | VBUSY | video card | not wired | U10.2 (BB37) | (not netlisted) | STATUS b4: video write pending (DL-013) |
-| 48 | — | reserved | not wired | not wired | (not netlisted) | nIRQ: reserved for phase 2 (DL-008); not wired in exhibition 1 |
-| 49 | — | reserved | not wired | not wired | (not netlisted) | nNMI: reserved for phase 2 (DL-008); not wired in exhibition 1 |
-| 50 | GND | — | GND rail BB30 | GND rail BB36 | (not netlisted) | ground return, bundled with the signals next to it |
+| 1 | GND | — | GND rail BB30 | GND rail BB36 | GND rail BB44 | ground return, bundled with the signals next to it |
+| 2 | DB0 | CPU board | U126.2 (BB30) | U4.3 (BB36) | U19.3 (BB44) | data bus (three-state: CPU board and port devices) |
+| 3 | DB1 | CPU board | U126.3 (BB30) | U4.4 (BB36) | U19.4 (BB44) | data bus (three-state: CPU board and port devices) |
+| 4 | DB2 | CPU board | U126.4 (BB30) | U4.7 (BB36) | U19.5 (BB44) | data bus (three-state: CPU board and port devices) |
+| 5 | DB3 | CPU board | U126.5 (BB30) | U4.8 (BB36) | U19.6 (BB44) | data bus (three-state: CPU board and port devices) |
+| 6 | DB4 | CPU board | U126.6 (BB30) | U4.13 (BB36) | U20.3 (BB45) | data bus (three-state: CPU board and port devices) |
+| 7 | DB5 | CPU board | U126.7 (BB30) | U4.14 (BB36) | U20.4 (BB45) | data bus (three-state: CPU board and port devices) |
+| 8 | DB6 | CPU board | U126.8 (BB30) | U4.17 (BB36) | U20.5 (BB45) | data bus (three-state: CPU board and port devices) |
+| 9 | DB7 | CPU board | U126.9 (BB30) | U4.18 (BB36) | U20.6 (BB45) | data bus (three-state: CPU board and port devices) |
+| 10 | GND | — | GND rail BB30 | GND rail BB36 | GND rail BB44 | ground return, bundled with the signals next to it |
+| 11 | AB0 | CPU board | U127.2 (BB31) | U5.3 (BB36) | not wired | address bus bit (port number for the ESP32 TX latch) |
+| 12 | AB1 | CPU board | U127.3 (BB31) | U5.4 (BB36) | not wired | address bus bit (port number for the ESP32 TX latch) |
+| 13 | AB2 | CPU board | U127.4 (BB31) | U5.7 (BB36) | not wired | address bus bit (port number for the ESP32 TX latch) |
+| 14 | RESET | CPU board | U20.1 (BB5) | U1.1 (BB36) | U7.3 (BB42) | RESET (active high, synchronous) |
+| 15 | GND | — | GND rail BB30 | GND rail BB36 | GND rail BB44 | ground return, bundled with the signals next to it |
+| 16 | nPW0 | CPU board | U124.15 (BB30) | U3.1 (BB36) | U3.3 (BB41) | port 0x0 write strobe (rising edge = data valid, data held through the hold step) |
+| 17 | nPW1 | CPU board | U124.14 (BB30) | U3.2 (BB36) | U3.9 (BB41) | port 0x1 write strobe (rising edge = data valid, data held through the hold step) |
+| 18 | nPW2 | CPU board | U124.13 (BB30) | U3.4 (BB36) | U27.11 (BB46) | port 0x2 write strobe (rising edge = data valid, data held through the hold step) |
+| 19 | nPW3 | CPU board | U124.12 (BB30) | U3.5 (BB36) | U6.11 (BB42) | port 0x3 write strobe (rising edge = data valid, data held through the hold step) |
+| 20 | GND | — | GND rail BB30 | GND rail BB36 | GND rail BB44 | ground return, bundled with the signals next to it |
+| 21 | nPW4 | CPU board | U124.11 (BB30) | U3.9 (BB36) | not wired | port 0x4 write strobe (rising edge = data valid, data held through the hold step) |
+| 22 | nPW5 | CPU board | U124.10 (BB30) | U3.10 (BB36) | not wired | port 0x5 write strobe (rising edge = data valid, data held through the hold step) |
+| 23 | nPW6 | CPU board | U124.9 (BB30) | U3.12 (BB36) | not wired | port 0x6 write strobe (rising edge = data valid, data held through the hold step) |
+| 24 | nPW7 | CPU board | U124.7 (BB30) | not wired | not wired | port 0x7 write strobe (rising edge = data valid, data held through the hold step) |
+| 25 | GND | — | GND rail BB30 | GND rail BB36 | GND rail BB44 | ground return, bundled with the signals next to it |
+| 26 | nPW8 | CPU board | U125.15 (BB30) | U17.11 (BB39) | not wired | port 0x8 write strobe (rising edge = data valid, data held through the hold step) |
+| 27 | nPW9 | CPU board | U125.14 (BB30) | not wired | not wired | port 0x9 write strobe (rising edge = data valid, data held through the hold step) |
+| 28 | nPW10 | CPU board | U125.13 (BB30) | not wired | not wired | port 0xA write strobe (rising edge = data valid, data held through the hold step) |
+| 29 | nPW11 | CPU board | U125.12 (BB30) | U23.3 (BB40) | not wired | port 0xB write strobe (rising edge = data valid, data held through the hold step) |
+| 30 | GND | — | GND rail BB30 | GND rail BB36 | GND rail BB44 | ground return, bundled with the signals next to it |
+| 31 | nPW12 | CPU board | U125.11 (BB30) | U22.11 (BB40) | not wired | port 0xC write strobe (rising edge = data valid, data held through the hold step) |
+| 32 | nPW13 | CPU board | U125.10 (BB30) | not wired | not wired | port 0xD write strobe (rising edge = data valid, data held through the hold step) |
+| 33 | nPW14 | CPU board | U125.9 (BB30) | not wired | not wired | port 0xE write strobe (rising edge = data valid, data held through the hold step) |
+| 34 | nPW15 | CPU board | U125.7 (BB30) | not wired | not wired | port 0xF write strobe (rising edge = data valid, data held through the hold step) |
+| 35 | GND | — | GND rail BB30 | GND rail BB36 | GND rail BB44 | ground return, bundled with the signals next to it |
+| 36 | nPR0 | CPU board | U123.15 (BB30) | not wired | not wired | port read select, ports 0x0 and 0x8 (device /OE) |
+| 37 | nPR1 | CPU board | U123.14 (BB30) | U14.19 (BB38) | not wired | port read select, ports 0x1 and 0x9 (device /OE) |
+| 38 | nPR2 | CPU board | U123.13 (BB30) | U15.19 (BB38) | not wired | port read select, ports 0x2 and 0xA (device /OE) |
+| 39 | nPR3 | CPU board | U123.12 (BB30) | not wired | not wired | port read select, ports 0x3 and 0xB (device /OE) |
+| 40 | GND | — | GND rail BB30 | GND rail BB36 | GND rail BB44 | ground return, bundled with the signals next to it |
+| 41 | nPR4 | CPU board | U123.11 (BB30) | not wired | not wired | port read select, ports 0x4 and 0xC (device /OE) |
+| 42 | nPR5 | CPU board | U123.10 (BB30) | U16.19 (BB39) | not wired | port read select, ports 0x5 and 0xD (device /OE) |
+| 43 | nPR6 | CPU board | U123.9 (BB30) | U2.10 (BB36) | not wired | port read select, ports 0x6 and 0xE (device /OE) |
+| 44 | nPR7 | CPU board | U123.7 (BB30) | U11.1 (BB38) | not wired | port read select, ports 0x7 and 0xF (device /OE) |
+| 45 | GND | — | GND rail BB30 | GND rail BB36 | GND rail BB44 | ground return, bundled with the signals next to it |
+| 46 | VBLANK | video card | not wired | U11.4 (BB38) | U13.16 (BB43) | STATUS b2: vertical blanking (DL-013) |
+| 47 | VBUSY | video card | not wired | U10.2 (BB37) | U19.9 (BB44) | STATUS b4: video write pending (DL-013) |
+| 48 | — | reserved | not wired | not wired | not wired | nIRQ: reserved for phase 2 (DL-008); not wired in exhibition 1 |
+| 49 | — | reserved | not wired | not wired | not wired | nNMI: reserved for phase 2 (DL-008); not wired in exhibition 1 |
+| 50 | GND | — | GND rail BB30 | GND rail BB36 | GND rail BB44 | ground return, bundled with the signals next to it |
 
-Wires between the CPU board and I/O board: 37 (of 50 pins).
+Wires between the CPU board and I/O board and video card: 39 (of 50 pins).
 

@@ -1,14 +1,15 @@
 # Hardware netlists (first machine, exhibition 1)
 
 Status: **PROPOSED** (CPU board DL-018, clock module and control panel DL-019, I/O board DL-020, inter-board
-connectors DL-021). Not reviewed by the owner, not built. Netlisted so far: the CPU board, the clock module and the
-I/O board, and the connectors between them.
+connectors DL-021, video card DL-022). Not reviewed by the owner, not built. Netlisted so far: the CPU board, the
+clock module, the I/O board, the video card, and the connectors between them.
 
 | File | Contents |
 |---|---|
 | `cpu.py` | CPU board netlist: the source of truth for its wiring. Function-level Python: chips by function, gates packed into packages automatically |
 | `clock.py` | Clock module and control panel netlist (DL-019): oscillator, 555 switch, step, instruction step, reset debounce |
 | `ioboard.py` | I/O board netlist (DL-020): ESP32 link, STATUS, keyboard, joysticks, beeper, tone generator |
+| `video.py` | Video card netlist (DL-022): text-mode VGA, palette, font RAM, scroll, CPU write sequencer; `timing_rom()` makes the timing flash image |
 | `connectors.py` | Inter-board connector pinout (DL-021): clock link, clock-to-I/O link, I/O bus |
 | `parts.py` | Part library: DIP pinouts (each checked against the datasheet in `tests/datasheets/`) and the logic models |
 | `netlist.py` | Netlist builder: nets, chips, gate packing, unused-input tie-off, LEDs and pull resistors, static checks |
@@ -16,8 +17,9 @@ I/O board, and the connectors between them.
 | `check_cpu.py` | Runs the netlist from the real microcode ROM images in lockstep with `microcode.PipeCPU` |
 | `check_clock.py` | Clock module driving the CPU board netlist: panel scenarios with bouncing buttons, glitch check, lockstep |
 | `check_io.py` | I/O board: connector names against the CPU board and clock module, the board alone (tone, flags), and a program on the CPU board netlist using every I/O port |
-| `check_connectors.py` | The three boards in one netlist: every shared net is on a connector, drivers match the pinout, only the video card's nets stay undriven |
-| `report.py` | Writes `build/hw/<board>_wirelist.md`, `<board>_netlist.csv`, `<board>_parts.md` (cpu, clock, io), `parts_summary.md` and `connectors.md` |
+| `check_video.py` | Video card alone: timing image, CPU writes through the port protocol, whole frames compared pixel by pixel with a model of the contract, fault injection |
+| `check_connectors.py` | The four boards in one netlist: every shared net is on a connector, drivers match the pinout, every input driven |
+| `report.py` | Writes `build/hw/<board>_wirelist.md`, `<board>_netlist.csv`, `<board>_parts.md` (cpu, clock, io, video), `parts_summary.md`, `connectors.md` and `video_timing_rom.bin` |
 
 ```
 python3 hardware/check_cpu.py            # full check, about 2.5 minutes
@@ -25,7 +27,8 @@ python3 hardware/check_cpu.py --quick    # what tools/loop.sh runs, about 40 s
 python3 hardware/check_clock.py          # clock module + CPU board, about 1.5 minutes
 python3 hardware/check_clock.py --quick  # what tools/loop.sh runs, about 20 s
 python3 hardware/check_io.py             # I/O board, about 6 s (--quick: tone N = 255, 254, 240 only)
-python3 hardware/check_connectors.py     # connector pinout against the three boards, under 1 s
+python3 hardware/check_video.py          # video card, about 3 minutes (--quick: one palette mode, no fault injection, about 40 s)
+python3 hardware/check_connectors.py     # connector pinout against the four boards, under 1 s
 python3 hardware/report.py               # wire lists, net lists, parts count vs the order, connectors
 ```
 
@@ -48,8 +51,9 @@ write select, R0-R3 write-clock enable) were all caught. It also checks the micr
 COND (bit 28) never set, no flag use in the step after DEST=F.
 
 Not covered: real propagation delays (that is `tests/timing_b2.py`), minimum delays and hold margins (datasheets
-give maxima only), analog effects (ringing, ground bounce, wiring capacitance) and the video card.
-The clock module and the I/O board have their own checks, `check_clock.py` and `check_io.py` (below). The simulator gives every part one delta of delay, so it does check that every clock edge
+give maxima only) and analog effects (ringing, ground bounce, wiring capacitance).
+The clock module, the I/O board and the video card have their own checks, `check_clock.py`, `check_io.py` and
+`check_video.py` (below). The simulator gives every part one delta of delay, so it does check that every clock edge
 reaches its register through the same number of parts (see "Clocking").
 
 ## CPU board design notes
@@ -165,6 +169,33 @@ contention; the board alone checks the tone frequency for several N, the flags, 
 Nine injected wiring faults were caught (two by the static check only). Not covered: the ESP32 firmware, analog
 levels (dividers, audio mix), metastability of the asynchronous flags.
 
+## Video card (DL-022)
+
+Discrete text-mode VGA card on the I/O bus (`DB0-7`, `nPW0-3`, `RESET` in; `VBLANK`, `VBUSY` out), port contract
+DL-013. 68 ICs on 15 breadboards; the 25 MHz oscillator can and the VGA D-SUB are off-board connections.
+
+| Block | Parts |
+|---|---|
+| Pixel clock and phases | 74HC74 divides 25 MHz by 2 (PCLK 12.5 MHz). A 74HC161 on the falling edge (states 9..15, 0) and a 74HC574 shift chain give one-hot phases P0-P7 (nets `PH0-PH7`); gated clocks Gk = AND3(PCLK, Pk) (74HC11). Cell clock `CCLK` = G7 |
+| H/V timing | Cell counter (0-49) and line counter (0-524), five 74HC161, address a spare SST39SF010A (`build/hw/video_timing_rom.bin`, from `video.timing_rom()`); a 74HC574 registers /HSYNC, /VSYNC, BLANK, VBLANK, end of line, end of frame, column load and write-allowed for the next cell. No decode gates |
+| Text | Row (ROWOFF, +1 every 16 lines) and column (COLOFF, +1 per cell) counters; three 74HC157 select them or VADDR for the character and attribute RAMs (two CS18LV02565, address row x 64 + column) |
+| Font | Character latch (574, /OE) + FONTPAGE (574, /OE) + line bits (74HC125), or VADDR through two 74HC245, address the font RAM; its byte goes straight into a 74HC165 (bit 7 = left pixel) |
+| Palette | Read twice per cell: background index (attribute b7-4) then foreground (b3-0) through a 74HC157 (select = the phase counter's Q2) and four 74HC125; high address PALBANK (574) or the scanline copy (574) by VCTRL b2; background pre-latch at G3, both colour latches at `CCLK` |
+| Output | Two 74HC157 select foreground or background colour per pixel from the 165; their strobe = BLANK forces black; RGB332 resistor DAC (820 / 1.5k / 3.3k, 680 / 1.3k) |
+| CPU side | VADDR: four 74HC161 loaded from `DB` while idle, +1 after each card write; VDATA: four 74HC574 (one per RAM data bus) through the spare 74HCT245; VCTRL b0, b2 in a 74HC74 (cleared by RESET); VBUSY set by the VDATA strobe. A 74HC161 sequencer writes in blanking only (flash bit "write allowed"): RAM outputs off, address and data on, one-phase /WE (74HC138 + 74HC139 target decode), VADDR + 1, VBUSY clear; RAM /OE and the drive enable are registered at G3 |
+
+`check_video.py` checks the timing image (400 pixel clocks per line: 320 visible, 8 / 48 / 24; 525 lines: 480
+visible, 10 / 2 / 33), then simulates the card from its 25 MHz input: a bench CPU writes font bytes (across a 256-byte
+VADDR boundary), palette entries, characters and attributes (across a row end) and the four registers, polling
+VBUSY as the software does; every byte is checked in the RAMs. With the display on it writes to hidden rows and an
+unused palette bank during visible lines (horizontal blanking only) while a whole frame (525 x 400 pixel clocks) is
+recorded and compared with a software model of
+the contract (scroll, font page, bank and per-scanline palette, attribute nibbles, sync). Bus contention is checked
+in every write sequence and on sampled pixel clocks. Three injected wiring faults (165 bit order, palette nibble
+select, VADDR bits) are caught. Not covered: real delays (`tests/timing_b2.py`, DL-022 rows; two pixel-rate paths
+pass at 25 C only), the analog DAC levels, the floating RAM data buses during the write sequence (held by wiring
+capacitance in the model, `keepers`).
+
 ## Inter-board connectors (DL-021)
 
 Three connectors, named by function; pin numbers are the contract (`connectors.py`), the tap pins on each board are
@@ -178,11 +209,11 @@ in `build/hw/connectors.md`.
 
 Exhibition 1 builds each pin as one jumper wire (no headers on the order); a GND pin is a wire between the two
 boards' GND rails, bundled with its signals; a pin with no load on the far board stays unwired but keeps its number.
-CLK reaches the I/O board straight from the clock module. `check_connectors.py` builds the three boards into one
+CLK reaches the I/O board straight from the clock module. `check_connectors.py` builds the four boards into one
 netlist (gates packed per board, `Design.board`) and checks that every net on two boards is on a connector joining
-them, that each pin's driver is the only board driving it (DB0-7 three-state) and that only VBLANK and VBUSY stay
-undriven. Not covered: wiring capacitance and delay (bench items in DL-021).
+them, that each pin's driver is the only board driving it (DB0-7 three-state), that every input is driven, and that
+a driven pin without a load is a spare port strobe or select. Not covered: wiring capacitance and delay (bench items in DL-021).
 
 ## Not netlisted yet
 
-Video card (it drives `VBLANK` and `VBUSY` to the I/O board and adds its taps on the I/O bus), power distribution.
+Power distribution.

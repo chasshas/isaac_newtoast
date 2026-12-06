@@ -3,13 +3,13 @@
 
 1. Pinout: pins numbered 1..N, no net twice on a connector, at most 8 signals between two GND pins, a GND pin on
    both sides of CLK and OSC, every driver a board of the connector.
-2. Boards: the CPU board, the clock module and the I/O board are built into one netlist (as check_clock.py and
-   check_io.py do in pairs), each chip tagged with its board. Every net with pins on two boards must be on a
-   connector that joins those boards (a net name shared by accident would be a false connection); every
-   connector net must exist on its driver board with an output there, no other board may drive it (DB0-7
-   excepted: three-state), and reserved pins have no net anywhere.
-3. Closure: the static check of the three-board netlist leaves exactly the nets the video card drives (VBLANK,
-   VBUSY) without a driver: every other input on every board is driven from some board.
+2. Boards: the CPU board, the clock module, the I/O board and the video card are built into one netlist (as
+   check_clock.py and check_io.py do in pairs), each chip tagged with its board. Every net with pins on two boards
+   must be on a connector that joins those boards (a net name shared by accident would be a false connection); every
+   connector net must exist on its driver board with an output there, no other board may drive it (DB0-7 excepted:
+   three-state), and reserved pins have no net anywhere.
+3. Closure: the static check of the four-board netlist finds nothing: every input on every board is driven from
+   some board (VBLANK and VBUSY by the video card since DL-022).
 
     python3 hardware/check_connectors.py
 """
@@ -23,6 +23,7 @@ sys.path.insert(0, str(HERE))
 import clock  # noqa: E402
 import cpu  # noqa: E402
 import ioboard  # noqa: E402
+import video  # noqa: E402
 from connectors import CONNECTORS, NETLISTED, numbered, signal_pins  # noqa: E402
 from parts import PARTS, is_output  # noqa: E402
 
@@ -30,17 +31,20 @@ THREE_STATE_BUS = {f"DB{i}" for i in range(8)}
 
 
 def combined():
-    """CPU board + clock module + I/O board in one netlist; returns (design, problems, board of each chip)."""
+    """CPU board + clock module + I/O board + video card in one netlist; returns (design, problems, board of each
+    chip)."""
     d = cpu.build()
     d.board = "clock"                 # gates are packed per board, as on the boards built from report.py
     clock.build(d)
     d.board = "io"
     ioboard.build(d)
+    d.board = "video"
+    video.build(d)
     d.materialize_passives(sips=set(cpu.MODULES))     # as check_io.py: the CPU board takes the 10k SIPs
-    of_module = {m: b for b, mods in (("cpu", cpu.MODULES), ("clock", clock.MODULES), ("io", ioboard.MODULES))
-                 for m in mods}
+    of_module = {m: b for b, mods in (("cpu", cpu.MODULES), ("clock", clock.MODULES), ("io", ioboard.MODULES),
+                                      ("video", video.MODULES)) for m in mods}
     board = {id(c): of_module[c.module] for c in d.chips}
-    problems = d.finalize(cpu.MODULES + clock.MODULES + ioboard.MODULES)
+    problems = d.finalize(cpu.MODULES + clock.MODULES + ioboard.MODULES + video.MODULES)
     return d, problems, board
 
 
@@ -100,21 +104,21 @@ def board_checks(d, board):
                     ok = net in d.externals and drv in boards_of.get(net, set())
                     what = f"off-netlist source on the {drv} board ({d.externals.get(net, '')[:40]}...)"
                 out.append((f"{name} pin {n} {net}: {what}", ok, f"drivers on {sorted(drv_on)}"))
-            else:                          # video card or reserved: no netlisted board may drive it
+            else:                          # a board not netlisted, or reserved: no netlisted board may drive it
                 ok = not drivers_on.get(net, set())
                 out.append((f"{name} pin {n} {net}: from the {drv} (not netlisted), no netlisted board drives it",
                             ok, ""))
             loads = sorted(b for b in boards_of.get(net, set()) if b in conn["boards"] and b != drv)
             if drv in NETLISTED and not loads and not any(b not in NETLISTED for b in conn["boards"]):
-                out.append((f"{name} pin {n} {net}: has a load on the far board", False, ""))
+                spare = conn.get("spare", lambda _: False)(net)
+                out.append((f"{name} pin {n} {net}: " + ("no load: spare port pin, kept for a later port device"
+                                                         if spare else "has a load on the far board"), spare, ""))
     return out
 
 
 def closure(problems):
-    want = {"net VBUSY", "net VBLANK"}
-    got = {p.split(":")[0] for p in problems}
-    ok = got == want and all("no driver" in p for p in problems)
-    return [("three-board netlist: only VBLANK and VBUSY (video card) undriven", ok, "; ".join(problems))]
+    return [("four-board netlist: static check clean (every input driven from some board)", not problems,
+             "; ".join(problems[:5]))]
 
 
 def main():

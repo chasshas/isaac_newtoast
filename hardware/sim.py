@@ -84,11 +84,14 @@ def make_model(chip, idx, sim):
         m.ins = [n for u in units for n in u]
         m.outs = [p.get(f"u{k}.Y") for k in range(4)]
         m.eval = lambda v: [tab[v[a] * 4 + v[b]] for a, b in units]
-    elif fn == "nand3":
+    elif fn in ("nand3", "and3"):
         units = [(p[f"u{k}.A"], p[f"u{k}.B"], p[f"u{k}.C"]) for k in range(3)]
         m.ins = [n for u in units for n in u]
         m.outs = [p.get(f"u{k}.Y") for k in range(3)]
-        n3 = lambda a, b, c: 1 if 0 in (a, b, c) else (0 if a == b == c == 1 else X)
+        if fn == "nand3":
+            n3 = lambda a, b, c: 1 if 0 in (a, b, c) else (0 if a == b == c == 1 else X)
+        else:
+            n3 = lambda a, b, c: 0 if 0 in (a, b, c) else (1 if a == b == c == 1 else X)
         m.eval = lambda v: [n3(v[a], v[b], v[c]) for a, b, c in units]
     elif fn == "and4":
         units = [tuple(p[f"u{k}.{r}"] for r in "ABCD") for k in range(2)]
@@ -312,6 +315,30 @@ def make_model(chip, idx, sim):
             rco = (1 if m.q == 15 else 0) if v[ent] == 1 else (0 if v[ent] == 0 else X)
             return [(m.q >> i) & 1 for i in range(4)] + [rco]
         m.eval = ev
+    elif t == "74HC165":
+        d = [p[f"P{i}"] for i in range(8)]
+        ld, clk, inh, ser = m.pins("SHLD", "CLK", "CLKINH", "SER")
+        m.ins = d + [ld, clk, inh, ser]
+        m.outs = [p.get("QH"), p.get("nQH")]
+        m.seq = True
+        m.state = [sim.init_bit() for _ in range(8)]
+        m.last = [X]
+
+        def ev(v):
+            c = v[clk]
+            if v[ld] == 0:                      # asynchronous parallel load (SH/LD low)
+                m.state = [v[n] if v[n] < 2 else sim.undef_bit() for n in d]
+                if sim.armed and any(v[n] > 1 for n in d):
+                    sim.error(f"{chip.ref} ({chip.label}) loaded an undefined input")
+            elif v[ld] == 1 and m.last[0] == 0 and c == 1 and v[inh] == 0:
+                s_in = v[ser] if v[ser] < 2 else sim.undef_bit()
+                m.state = [s_in] + m.state[:7]  # shift toward QH (state[7] = QH)
+            elif v[ld] != 1 and sim.armed:
+                sim.error(f"{chip.ref} ({chip.label}) SH/LD undefined")
+            m.last[0] = c
+            q = m.state[7]
+            return [q, INV[q]]
+        m.eval = ev
     elif t == "74HC193":
         d = [p[f"D{i}"] for i in range(4)]
         up, dn, ld, clr = m.pins("UP", "DOWN", "LOAD", "CLR")
@@ -433,6 +460,7 @@ class Sim:
             self.models.append(make_model(c, self.idx, self))
         self.by_label = {m.chip.label: m for m in self.models}
         self.max_deltas = max_deltas
+        self.keep = {self.idx[n] for n in getattr(design, "keepers", {}) if n in self.idx}
         self.fixed = {self.idx["VCC"]: 1, self.idx["GND"]: 0}
         self.now = 0              # time stamp for traces (set by the test bench; the simulator has no delays)
         self.trace = {}           # net index -> [(now, value)], every change of a watched net
@@ -481,7 +509,9 @@ class Sim:
         vals = [self.outv[mi][slot] for mi, slot in self.drivers[net]]
         act = [x for x in vals if x != Z]
         if not act:
-            return self.pull[net] if self.pull[net] is not None else Z
+            if self.pull[net] is not None:
+                return self.pull[net]
+            return self.v[net] if net in self.keep and self.v[net] < 2 else Z
         if len(act) == 1:
             return act[0]
         return X

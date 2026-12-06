@@ -36,6 +36,7 @@ class Design:
         self.pull_ohms = {}               # net -> resistor value when not the default 10k
         self.notes = defaultdict(list)    # net -> notes
         self.externals = {}               # net -> description (driven from outside the board)
+        self.keepers = {}                 # net -> note: holds its last value while no driver is enabled (DL-022)
         self._n = 0
         self.module = "misc"
         self.board = None                 # set when several boards share one design: packing stays per board
@@ -124,6 +125,8 @@ class Design:
     def inv(self, a, out=None, label=None): return self._gate("inv", "74HC04", (a,), out, label)
     def nand3(self, a, b, c, out=None, label=None): return self._gate("nand3", "74HC10", (a, b, c), out, label)
     def and4(self, a, b, c, e, out=None, label=None): return self._gate("and4", "74HC21", (a, b, c, e), out, label)
+    def and3(self, a, b, c, out=None, label=None): return self._gate("and3", "74HC11", (a, b, c), out, label)
+    def sinv(self, a, out=None, label=None): return self._gate("inv", "74HC14", (a,), out, label)
 
     def buf125(self, oe, a, y, label=None):
         """One 74HC125 gate: y = a while /oe = 0, high impedance while /oe = 1."""
@@ -260,7 +263,7 @@ class Design:
             if len(drivers) > 1 and len(tri) != len(drivers):
                 problems.append(f"net {net}: {len(drivers)} drivers, not all 3-state: "
                                 + ", ".join(f"{c.label}.{p}" for c, p in drivers))
-            if not drivers and net not in self.externals and net not in self.pulls:
+            if not drivers and net not in self.externals and net not in self.pulls and net not in self.keepers:
                 problems.append(f"net {net}: no driver ({', '.join(f'{c.label}.{p}' for c, p in loads)})")
             if drivers and not loads and net not in self.externals:
                 problems.append(f"net {net}: driven but unused")

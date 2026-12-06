@@ -1,0 +1,1158 @@
+net,ref,pin,pin_name,part,function,module,breadboard
+AD0,U28,19,Q0,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+AD0,U46,2,D0,74HC574,attribute latch (G0),vid_text,BB50
+AD0,U48,11,DQ0,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+AD1,U28,18,Q1,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+AD1,U46,3,D1,74HC574,attribute latch (G0),vid_text,BB50
+AD1,U48,12,DQ1,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+AD2,U28,17,Q2,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+AD2,U46,4,D2,74HC574,attribute latch (G0),vid_text,BB50
+AD2,U48,13,DQ2,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+AD3,U28,16,Q3,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+AD3,U46,5,D3,74HC574,attribute latch (G0),vid_text,BB50
+AD3,U48,15,DQ3,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+AD4,U28,15,Q4,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+AD4,U46,6,D4,74HC574,attribute latch (G0),vid_text,BB50
+AD4,U48,16,DQ4,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+AD5,U28,14,Q5,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+AD5,U46,7,D5,74HC574,attribute latch (G0),vid_text,BB50
+AD5,U48,17,DQ5,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+AD6,U28,13,Q6,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+AD6,U46,8,D6,74HC574,attribute latch (G0),vid_text,BB50
+AD6,U48,18,DQ6,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+AD7,U28,12,Q7,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+AD7,U46,9,D7,74HC574,attribute latch (G0),vid_text,BB50
+AD7,U48,19,DQ7,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+AT0,U46,19,Q0,74HC574,attribute latch (G0),vid_text,BB50
+AT0,U58,3,u0.B,74HC157,palette index bit 0: background / foreground; palette index bit 1: background / foreground; palette index bit 2: background / foreground; palette index bit 3: background / foreground,vid_pal,BB52
+AT1,U46,18,Q1,74HC574,attribute latch (G0),vid_text,BB50
+AT1,U58,6,u1.B,74HC157,palette index bit 0: background / foreground; palette index bit 1: background / foreground; palette index bit 2: background / foreground; palette index bit 3: background / foreground,vid_pal,BB52
+AT2,U46,17,Q2,74HC574,attribute latch (G0),vid_text,BB50
+AT2,U58,10,u2.B,74HC157,palette index bit 0: background / foreground; palette index bit 1: background / foreground; palette index bit 2: background / foreground; palette index bit 3: background / foreground,vid_pal,BB52
+AT3,U46,16,Q3,74HC574,attribute latch (G0),vid_text,BB50
+AT3,U58,13,u3.B,74HC157,palette index bit 0: background / foreground; palette index bit 1: background / foreground; palette index bit 2: background / foreground; palette index bit 3: background / foreground,vid_pal,BB52
+AT4,U46,15,Q4,74HC574,attribute latch (G0),vid_text,BB50
+AT4,U58,2,u0.A,74HC157,palette index bit 0: background / foreground; palette index bit 1: background / foreground; palette index bit 2: background / foreground; palette index bit 3: background / foreground,vid_pal,BB52
+AT5,U46,14,Q5,74HC574,attribute latch (G0),vid_text,BB50
+AT5,U58,5,u1.A,74HC157,palette index bit 0: background / foreground; palette index bit 1: background / foreground; palette index bit 2: background / foreground; palette index bit 3: background / foreground,vid_pal,BB52
+AT6,U46,13,Q6,74HC574,attribute latch (G0),vid_text,BB50
+AT6,U58,11,u2.A,74HC157,palette index bit 0: background / foreground; palette index bit 1: background / foreground; palette index bit 2: background / foreground; palette index bit 3: background / foreground,vid_pal,BB52
+AT7,U46,12,Q7,74HC574,attribute latch (G0),vid_text,BB50
+AT7,U58,14,u3.A,74HC157,palette index bit 0: background / foreground; palette index bit 1: background / foreground; palette index bit 2: background / foreground; palette index bit 3: background / foreground,vid_pal,BB52
+BANK_EN,U18,13,u5.A,74HC14,"no write request; sequencer counts (started, or running); VADDR increment (rising edge at the end of P3); VBUSY clear pulse; font RAM /WE; PALBANK /OE",vid_cpu,BB44
+BANK_EN,U55,12,u0.Y,74HC11,bank mode and not writing; per-scanline mode and not writing,vid_pal,BB52
+BGC0,U64,19,Q0,74HC574,background colour latch (CCLK),vid_pal,BB54
+BGC0,U67,2,u0.A,74HC157,pixel colour bit 0 (BLANK forces 0); pixel colour bit 1 (BLANK forces 0); pixel colour bit 2 (BLANK forces 0); pixel colour bit 3 (BLANK forces 0),vid_out,BB55
+BGC1,U64,18,Q1,74HC574,background colour latch (CCLK),vid_pal,BB54
+BGC1,U67,5,u1.A,74HC157,pixel colour bit 0 (BLANK forces 0); pixel colour bit 1 (BLANK forces 0); pixel colour bit 2 (BLANK forces 0); pixel colour bit 3 (BLANK forces 0),vid_out,BB55
+BGC2,U64,17,Q2,74HC574,background colour latch (CCLK),vid_pal,BB54
+BGC2,U67,11,u2.A,74HC157,pixel colour bit 0 (BLANK forces 0); pixel colour bit 1 (BLANK forces 0); pixel colour bit 2 (BLANK forces 0); pixel colour bit 3 (BLANK forces 0),vid_out,BB55
+BGC3,U64,16,Q3,74HC574,background colour latch (CCLK),vid_pal,BB54
+BGC3,U67,14,u3.A,74HC157,pixel colour bit 0 (BLANK forces 0); pixel colour bit 1 (BLANK forces 0); pixel colour bit 2 (BLANK forces 0); pixel colour bit 3 (BLANK forces 0),vid_out,BB55
+BGC4,U64,15,Q4,74HC574,background colour latch (CCLK),vid_pal,BB54
+BGC4,U68,2,u0.A,74HC157,pixel colour bit 4 (BLANK forces 0); pixel colour bit 5 (BLANK forces 0); pixel colour bit 6 (BLANK forces 0); pixel colour bit 7 (BLANK forces 0),vid_out,BB55
+BGC5,U64,14,Q5,74HC574,background colour latch (CCLK),vid_pal,BB54
+BGC5,U68,5,u1.A,74HC157,pixel colour bit 4 (BLANK forces 0); pixel colour bit 5 (BLANK forces 0); pixel colour bit 6 (BLANK forces 0); pixel colour bit 7 (BLANK forces 0),vid_out,BB55
+BGC6,U64,13,Q6,74HC574,background colour latch (CCLK),vid_pal,BB54
+BGC6,U68,11,u2.A,74HC157,pixel colour bit 4 (BLANK forces 0); pixel colour bit 5 (BLANK forces 0); pixel colour bit 6 (BLANK forces 0); pixel colour bit 7 (BLANK forces 0),vid_out,BB55
+BGC7,U64,12,Q7,74HC574,background colour latch (CCLK),vid_pal,BB54
+BGC7,U68,14,u3.A,74HC157,pixel colour bit 4 (BLANK forces 0); pixel colour bit 5 (BLANK forces 0); pixel colour bit 6 (BLANK forces 0); pixel colour bit 7 (BLANK forces 0),vid_out,BB55
+BGP0,U63,19,Q0,74HC574,background colour pre-latch (G3),vid_pal,BB54
+BGP0,U64,2,D0,74HC574,background colour latch (CCLK),vid_pal,BB54
+BGP1,U63,18,Q1,74HC574,background colour pre-latch (G3),vid_pal,BB54
+BGP1,U64,3,D1,74HC574,background colour latch (CCLK),vid_pal,BB54
+BGP2,U63,17,Q2,74HC574,background colour pre-latch (G3),vid_pal,BB54
+BGP2,U64,4,D2,74HC574,background colour latch (CCLK),vid_pal,BB54
+BGP3,U63,16,Q3,74HC574,background colour pre-latch (G3),vid_pal,BB54
+BGP3,U64,5,D3,74HC574,background colour latch (CCLK),vid_pal,BB54
+BGP4,U63,15,Q4,74HC574,background colour pre-latch (G3),vid_pal,BB54
+BGP4,U64,6,D4,74HC574,background colour latch (CCLK),vid_pal,BB54
+BGP5,U63,14,Q5,74HC574,background colour pre-latch (G3),vid_pal,BB54
+BGP5,U64,7,D5,74HC574,background colour latch (CCLK),vid_pal,BB54
+BGP6,U63,13,Q6,74HC574,background colour pre-latch (G3),vid_pal,BB54
+BGP6,U64,8,D6,74HC574,background colour latch (CCLK),vid_pal,BB54
+BGP7,U63,12,Q7,74HC574,background colour pre-latch (G3),vid_pal,BB54
+BGP7,U64,9,D7,74HC574,background colour latch (CCLK),vid_pal,BB54
+BLANK,U13,17,Q2,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+BLANK,U67,15,G,74HC157,pixel colour bit 0 (BLANK forces 0); pixel colour bit 1 (BLANK forces 0); pixel colour bit 2 (BLANK forces 0); pixel colour bit 3 (BLANK forces 0),vid_out,BB55
+BLANK,U68,15,G,74HC157,pixel colour bit 4 (BLANK forces 0); pixel colour bit 5 (BLANK forces 0); pixel colour bit 6 (BLANK forces 0); pixel colour bit 7 (BLANK forces 0),vid_out,BB55
+CA0,U36,4,u0.Y,74HC157,text RAM address bit 0: display / CPU; text RAM address bit 1: display / CPU; text RAM address bit 2: display / CPU; text RAM address bit 3: display / CPU,vid_text,BB48
+CA0,U47,10,A0,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CA0,U48,10,A0,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+CA1,U36,7,u1.Y,74HC157,text RAM address bit 0: display / CPU; text RAM address bit 1: display / CPU; text RAM address bit 2: display / CPU; text RAM address bit 3: display / CPU,vid_text,BB48
+CA1,U47,9,A1,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CA1,U48,9,A1,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+CA10,U38,9,u2.Y,74HC157,text RAM address bit 8: display / CPU; text RAM address bit 9: display / CPU; text RAM address bit 10: display / CPU,vid_text,BB48
+CA10,U47,21,A10,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CA10,U48,21,A10,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+CA2,U36,9,u2.Y,74HC157,text RAM address bit 0: display / CPU; text RAM address bit 1: display / CPU; text RAM address bit 2: display / CPU; text RAM address bit 3: display / CPU,vid_text,BB48
+CA2,U47,8,A2,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CA2,U48,8,A2,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+CA3,U36,12,u3.Y,74HC157,text RAM address bit 0: display / CPU; text RAM address bit 1: display / CPU; text RAM address bit 2: display / CPU; text RAM address bit 3: display / CPU,vid_text,BB48
+CA3,U47,7,A3,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CA3,U48,7,A3,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+CA4,U37,4,u0.Y,74HC157,text RAM address bit 4: display / CPU; text RAM address bit 5: display / CPU; text RAM address bit 6: display / CPU; text RAM address bit 7: display / CPU,vid_text,BB48
+CA4,U47,6,A4,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CA4,U48,6,A4,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+CA5,U37,7,u1.Y,74HC157,text RAM address bit 4: display / CPU; text RAM address bit 5: display / CPU; text RAM address bit 6: display / CPU; text RAM address bit 7: display / CPU,vid_text,BB48
+CA5,U47,5,A5,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CA5,U48,5,A5,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+CA6,U37,9,u2.Y,74HC157,text RAM address bit 4: display / CPU; text RAM address bit 5: display / CPU; text RAM address bit 6: display / CPU; text RAM address bit 7: display / CPU,vid_text,BB48
+CA6,U47,4,A6,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CA6,U48,4,A6,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+CA7,U37,12,u3.Y,74HC157,text RAM address bit 4: display / CPU; text RAM address bit 5: display / CPU; text RAM address bit 6: display / CPU; text RAM address bit 7: display / CPU,vid_text,BB48
+CA7,U47,3,A7,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CA7,U48,3,A7,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+CA8,U38,4,u0.Y,74HC157,text RAM address bit 8: display / CPU; text RAM address bit 9: display / CPU; text RAM address bit 10: display / CPU,vid_text,BB48
+CA8,U47,25,A8,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CA8,U48,25,A8,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+CA9,U38,7,u1.Y,74HC157,text RAM address bit 8: display / CPU; text RAM address bit 9: display / CPU; text RAM address bit 10: display / CPU,vid_text,BB48
+CA9,U47,24,A9,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CA9,U48,24,A9,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+CCLK,U10,2,CLK,74HC161,line counter bits 0-3 (counts at the end of a line),vid_timing,BB42
+CCLK,U11,2,CLK,74HC161,line counter bits 4-7,vid_timing,BB43
+CCLK,U12,2,CLK,74HC161,line counter bits 8-9,vid_timing,BB43
+CCLK,U13,11,CLK,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+CCLK,U2,12,u0.Y,74HC11,"CCLK = G7: cell clock (shift register load, colours, counters); G0: character and attribute latches; G3: background colour pre-latch",vid_clock,BB41
+CCLK,U23,2,CLK,74HC161,"write sequencer state (0 idle, 1..7)",vid_cpu,BB45
+CCLK,U32,3,u0.CLK,74HC74,VBUSY synchronizer 1 (cell clock); VBUSY synchronizer 2,vid_cpu,BB47
+CCLK,U32,11,u1.CLK,74HC74,VBUSY synchronizer 1 (cell clock); VBUSY synchronizer 2,vid_cpu,BB47
+CCLK,U39,2,CLK,74HC161,"row counter bits 0-3 (ROWOFF at frame start, +1 every 16 lines)",vid_text,BB48
+CCLK,U40,2,CLK,74HC161,row counter bit 4,vid_text,BB49
+CCLK,U62,11,CLK,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+CCLK,U64,11,CLK,74HC574,background colour latch (CCLK),vid_pal,BB54
+CCLK,U65,11,CLK,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+CCLK,U8,2,CLK,74HC161,cell counter bits 0-3,vid_timing,BB42
+CCLK,U9,2,CLK,74HC161,cell counter bits 4-5,vid_timing,BB42
+CD0,U27,19,Q0,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+CD0,U43,3,D0,74HC273,ROWOFF (0x1000),vid_text,BB49
+CD0,U44,3,D0,74HC273,COLOFF (0x1001),vid_text,BB49
+CD0,U45,2,D0,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+CD0,U47,11,DQ0,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CD0,U53,2,D0,74HC574,FONTPAGE (0x1002) -> font RAM address A11-A14,vid_font,BB51
+CD0,U61,2,D0,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+CD1,U27,18,Q1,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+CD1,U43,4,D1,74HC273,ROWOFF (0x1000),vid_text,BB49
+CD1,U44,4,D1,74HC273,COLOFF (0x1001),vid_text,BB49
+CD1,U45,3,D1,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+CD1,U47,12,DQ1,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CD1,U53,3,D1,74HC574,FONTPAGE (0x1002) -> font RAM address A11-A14,vid_font,BB51
+CD1,U61,3,D1,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+CD2,U27,17,Q2,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+CD2,U43,7,D2,74HC273,ROWOFF (0x1000),vid_text,BB49
+CD2,U44,7,D2,74HC273,COLOFF (0x1001),vid_text,BB49
+CD2,U45,4,D2,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+CD2,U47,13,DQ2,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CD2,U53,4,D2,74HC574,FONTPAGE (0x1002) -> font RAM address A11-A14,vid_font,BB51
+CD2,U61,4,D2,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+CD3,U27,16,Q3,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+CD3,U43,8,D3,74HC273,ROWOFF (0x1000),vid_text,BB49
+CD3,U44,8,D3,74HC273,COLOFF (0x1001),vid_text,BB49
+CD3,U45,5,D3,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+CD3,U47,15,DQ3,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CD3,U53,5,D3,74HC574,FONTPAGE (0x1002) -> font RAM address A11-A14,vid_font,BB51
+CD3,U61,5,D3,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+CD4,U27,15,Q4,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+CD4,U43,13,D4,74HC273,ROWOFF (0x1000),vid_text,BB49
+CD4,U44,13,D4,74HC273,COLOFF (0x1001),vid_text,BB49
+CD4,U45,6,D4,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+CD4,U47,16,DQ4,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CD4,U53,6,D4,74HC574,FONTPAGE (0x1002) -> font RAM address A11-A14,vid_font,BB51
+CD4,U61,6,D4,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+CD5,U27,14,Q5,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+CD5,U43,14,D5,74HC273,ROWOFF (0x1000),vid_text,BB49
+CD5,U44,14,D5,74HC273,COLOFF (0x1001),vid_text,BB49
+CD5,U45,7,D5,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+CD5,U47,17,DQ5,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CD5,U53,7,D5,74HC574,FONTPAGE (0x1002) -> font RAM address A11-A14,vid_font,BB51
+CD5,U61,7,D5,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+CD6,U27,13,Q6,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+CD6,U43,17,D6,74HC273,ROWOFF (0x1000),vid_text,BB49
+CD6,U44,17,D6,74HC273,COLOFF (0x1001),vid_text,BB49
+CD6,U45,8,D6,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+CD6,U47,18,DQ6,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CD6,U53,8,D6,74HC574,FONTPAGE (0x1002) -> font RAM address A11-A14,vid_font,BB51
+CD6,U61,8,D6,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+CD7,U27,12,Q7,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+CD7,U43,18,D7,74HC273,ROWOFF (0x1000),vid_text,BB49
+CD7,U44,18,D7,74HC273,COLOFF (0x1001),vid_text,BB49
+CD7,U45,9,D7,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+CD7,U47,19,DQ7,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+CD7,U53,9,D7,74HC574,FONTPAGE (0x1002) -> font RAM address A11-A14,vid_font,BB51
+CD7,U61,9,D7,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+COL0,U36,2,u0.A,74HC157,text RAM address bit 0: display / CPU; text RAM address bit 1: display / CPU; text RAM address bit 2: display / CPU; text RAM address bit 3: display / CPU,vid_text,BB48
+COL0,U41,14,Q0,74HC161,"column counter bits 0-3 (COLOFF at line start, +1 per cell)",vid_text,BB49
+COL1,U36,5,u1.A,74HC157,text RAM address bit 0: display / CPU; text RAM address bit 1: display / CPU; text RAM address bit 2: display / CPU; text RAM address bit 3: display / CPU,vid_text,BB48
+COL1,U41,13,Q1,74HC161,"column counter bits 0-3 (COLOFF at line start, +1 per cell)",vid_text,BB49
+COL2,U36,11,u2.A,74HC157,text RAM address bit 0: display / CPU; text RAM address bit 1: display / CPU; text RAM address bit 2: display / CPU; text RAM address bit 3: display / CPU,vid_text,BB48
+COL2,U41,12,Q2,74HC161,"column counter bits 0-3 (COLOFF at line start, +1 per cell)",vid_text,BB49
+COL3,U36,14,u3.A,74HC157,text RAM address bit 0: display / CPU; text RAM address bit 1: display / CPU; text RAM address bit 2: display / CPU; text RAM address bit 3: display / CPU,vid_text,BB48
+COL3,U41,11,Q3,74HC161,"column counter bits 0-3 (COLOFF at line start, +1 per cell)",vid_text,BB49
+COL4,U37,2,u0.A,74HC157,text RAM address bit 4: display / CPU; text RAM address bit 5: display / CPU; text RAM address bit 6: display / CPU; text RAM address bit 7: display / CPU,vid_text,BB48
+COL4,U42,14,Q0,74HC161,column counter bits 4-5,vid_text,BB49
+COL5,U37,5,u1.A,74HC157,text RAM address bit 4: display / CPU; text RAM address bit 5: display / CPU; text RAM address bit 6: display / CPU; text RAM address bit 7: display / CPU,vid_text,BB48
+COL5,U42,13,Q1,74HC161,column counter bits 4-5,vid_text,BB49
+COLOFF0,U41,3,D0,74HC161,"column counter bits 0-3 (COLOFF at line start, +1 per cell)",vid_text,BB49
+COLOFF0,U44,2,Q0,74HC273,COLOFF (0x1001),vid_text,BB49
+COLOFF1,U41,4,D1,74HC161,"column counter bits 0-3 (COLOFF at line start, +1 per cell)",vid_text,BB49
+COLOFF1,U44,5,Q1,74HC273,COLOFF (0x1001),vid_text,BB49
+COLOFF2,U41,5,D2,74HC161,"column counter bits 0-3 (COLOFF at line start, +1 per cell)",vid_text,BB49
+COLOFF2,U44,6,Q2,74HC273,COLOFF (0x1001),vid_text,BB49
+COLOFF3,U41,6,D3,74HC161,"column counter bits 0-3 (COLOFF at line start, +1 per cell)",vid_text,BB49
+COLOFF3,U44,9,Q3,74HC273,COLOFF (0x1001),vid_text,BB49
+COLOFF4,U42,3,D0,74HC161,column counter bits 4-5,vid_text,BB49
+COLOFF4,U44,12,Q4,74HC273,COLOFF (0x1001),vid_text,BB49
+COLOFF5,U42,4,D1,74HC161,column counter bits 4-5,vid_text,BB49
+COLOFF5,U44,15,Q5,74HC273,COLOFF (0x1001),vid_text,BB49
+COL_RCO0,U41,15,RCO,74HC161,"column counter bits 0-3 (COLOFF at line start, +1 per cell)",vid_text,BB49
+COL_RCO0,U42,10,ENT,74HC161,column counter bits 4-5,vid_text,BB49
+DB0,U19,3,D0,74HC161,"VADDR bits 0-3 (load while idle, +1 after a card write)",vid_cpu,BB44
+DB0,U21,3,D0,74HC161,"VADDR bits 8-11 (load while idle, +1 after a card write)",vid_cpu,BB45
+DB0,U35,2,A0,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+DB1,U19,4,D1,74HC161,"VADDR bits 0-3 (load while idle, +1 after a card write)",vid_cpu,BB44
+DB1,U21,4,D1,74HC161,"VADDR bits 8-11 (load while idle, +1 after a card write)",vid_cpu,BB45
+DB1,U35,3,A1,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+DB2,U19,5,D2,74HC161,"VADDR bits 0-3 (load while idle, +1 after a card write)",vid_cpu,BB44
+DB2,U21,5,D2,74HC161,"VADDR bits 8-11 (load while idle, +1 after a card write)",vid_cpu,BB45
+DB2,U35,4,A2,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+DB3,U19,6,D3,74HC161,"VADDR bits 0-3 (load while idle, +1 after a card write)",vid_cpu,BB44
+DB3,U21,6,D3,74HC161,"VADDR bits 8-11 (load while idle, +1 after a card write)",vid_cpu,BB45
+DB3,U35,5,A3,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+DB4,U20,3,D0,74HC161,"VADDR bits 4-7 (load while idle, +1 after a card write)",vid_cpu,BB45
+DB4,U22,3,D0,74HC161,"VADDR bits 12-15 (load while idle, +1 after a card write)",vid_cpu,BB45
+DB4,U35,6,A4,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+DB5,U20,4,D1,74HC161,"VADDR bits 4-7 (load while idle, +1 after a card write)",vid_cpu,BB45
+DB5,U22,4,D1,74HC161,"VADDR bits 12-15 (load while idle, +1 after a card write)",vid_cpu,BB45
+DB5,U35,7,A5,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+DB6,U20,5,D2,74HC161,"VADDR bits 4-7 (load while idle, +1 after a card write)",vid_cpu,BB45
+DB6,U22,5,D2,74HC161,"VADDR bits 12-15 (load while idle, +1 after a card write)",vid_cpu,BB45
+DB6,U35,8,A6,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+DB7,U20,6,D3,74HC161,"VADDR bits 4-7 (load while idle, +1 after a card write)",vid_cpu,BB45
+DB7,U22,6,D3,74HC161,"VADDR bits 12-15 (load while idle, +1 after a card write)",vid_cpu,BB45
+DB7,U35,9,A7,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+DEN,U14,2,A16,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+DEN,U6,9,u1.Q,74HC74,pixel clock: 25 MHz / 2 (74HC74 fclock max 25 MHz); VCTRL b0: display enable (cleared by RESET),vid_clock,BB42
+DONEP,U18,9,u3.A,74HC14,"no write request; sequencer counts (started, or running); VADDR increment (rising edge at the end of P3); VBUSY clear pulse; font RAM /WE; PALBANK /OE",vid_cpu,BB44
+DONEP,U25,8,u1.Y,74HC21,"VADDR increment pulse: state 4, phase P3; write done: state 5, phase P1",vid_cpu,BB46
+DRV,U33,9,u1.Q,74HC74,"RAM /OE: registered at G3 (glitch-free; the counter's two-bit steps 1-2 and 3-4 can glitch a decode); DRV: CPU address and data on the buses, registered at G3 (glitch-free)",vid_cpu,BB47
+DRV,U36,1,S,74HC157,text RAM address bit 0: display / CPU; text RAM address bit 1: display / CPU; text RAM address bit 2: display / CPU; text RAM address bit 3: display / CPU,vid_text,BB48
+DRV,U37,1,S,74HC157,text RAM address bit 4: display / CPU; text RAM address bit 5: display / CPU; text RAM address bit 6: display / CPU; text RAM address bit 7: display / CPU,vid_text,BB48
+DRV,U38,1,S,74HC157,text RAM address bit 8: display / CPU; text RAM address bit 9: display / CPU; text RAM address bit 10: display / CPU,vid_text,BB48
+DRV,U45,1,OE,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+DRV,U49,1,u0.OE,74HC125,glyph line bit 0 (V1) -> font RAM A0; glyph line bit 1 (V2) -> font RAM A1; glyph line bit 2 (V3) -> font RAM A2; palette index bit 0 -> palette RAM A0,vid_font,BB51
+DRV,U49,4,u1.OE,74HC125,glyph line bit 0 (V1) -> font RAM A0; glyph line bit 1 (V2) -> font RAM A1; glyph line bit 2 (V3) -> font RAM A2; palette index bit 0 -> palette RAM A0,vid_font,BB51
+DRV,U49,10,u2.OE,74HC125,glyph line bit 0 (V1) -> font RAM A0; glyph line bit 1 (V2) -> font RAM A1; glyph line bit 2 (V3) -> font RAM A2; palette index bit 0 -> palette RAM A0,vid_font,BB51
+DRV,U49,13,u3.OE,74HC125,glyph line bit 0 (V1) -> font RAM A0; glyph line bit 1 (V2) -> font RAM A1; glyph line bit 2 (V3) -> font RAM A2; palette index bit 0 -> palette RAM A0,vid_font,BB51
+DRV,U53,1,OE,74HC574,FONTPAGE (0x1002) -> font RAM address A11-A14,vid_font,BB51
+DRV,U56,1,u0.OE,74HC125,palette index bit 1 -> palette RAM A1; palette index bit 2 -> palette RAM A2; palette index bit 3 -> palette RAM A3,vid_pal,BB52
+DRV,U56,4,u1.OE,74HC125,palette index bit 1 -> palette RAM A1; palette index bit 2 -> palette RAM A2; palette index bit 3 -> palette RAM A3,vid_pal,BB52
+DRV,U56,10,u2.OE,74HC125,palette index bit 1 -> palette RAM A1; palette index bit 2 -> palette RAM A2; palette index bit 3 -> palette RAM A3,vid_pal,BB52
+DRV_D,U33,12,u1.D,74HC74,"RAM /OE: registered at G3 (glitch-free; the counter's two-bit steps 1-2 and 3-4 can glitch a decode); DRV: CPU address and data on the buses, registered at G3 (glitch-free)",vid_cpu,BB47
+DRV_D,U34,3,u0.Y,74HC86,"CPU address and data on the buses (states 2-5), before the G3 register",vid_cpu,BB47
+ENDL,U10,10,ENT,74HC161,line counter bits 0-3 (counts at the end of a line),vid_timing,BB42
+ENDL,U13,15,Q4,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+ENDL,U7,1,u0.A,74HC14,"cell counter reload after the last cell of a line; RESET inverted; write state bit 0 inverted; write state bit 1 inverted; write state bit 2 inverted; RAM outputs off (states 1-7), before the G3 register",vid_timing,BB42
+FD0,U29,19,Q0,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+FD0,U50,11,P0,74HC165,pixel shift register (FD7 = leftmost pixel),vid_font,BB51
+FD0,U54,11,DQ0,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FD1,U29,18,Q1,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+FD1,U50,12,P1,74HC165,pixel shift register (FD7 = leftmost pixel),vid_font,BB51
+FD1,U54,12,DQ1,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FD2,U29,17,Q2,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+FD2,U50,13,P2,74HC165,pixel shift register (FD7 = leftmost pixel),vid_font,BB51
+FD2,U54,13,DQ2,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FD3,U29,16,Q3,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+FD3,U50,14,P3,74HC165,pixel shift register (FD7 = leftmost pixel),vid_font,BB51
+FD3,U54,15,DQ3,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FD4,U29,15,Q4,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+FD4,U50,3,P4,74HC165,pixel shift register (FD7 = leftmost pixel),vid_font,BB51
+FD4,U54,16,DQ4,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FD5,U29,14,Q5,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+FD5,U50,4,P5,74HC165,pixel shift register (FD7 = leftmost pixel),vid_font,BB51
+FD5,U54,17,DQ5,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FD6,U29,13,Q6,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+FD6,U50,5,P6,74HC165,pixel shift register (FD7 = leftmost pixel),vid_font,BB51
+FD6,U54,18,DQ6,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FD7,U29,12,Q7,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+FD7,U50,6,P7,74HC165,pixel shift register (FD7 = leftmost pixel),vid_font,BB51
+FD7,U54,19,DQ7,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FGC0,U65,19,Q0,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+FGC0,U67,3,u0.B,74HC157,pixel colour bit 0 (BLANK forces 0); pixel colour bit 1 (BLANK forces 0); pixel colour bit 2 (BLANK forces 0); pixel colour bit 3 (BLANK forces 0),vid_out,BB55
+FGC1,U65,18,Q1,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+FGC1,U67,6,u1.B,74HC157,pixel colour bit 0 (BLANK forces 0); pixel colour bit 1 (BLANK forces 0); pixel colour bit 2 (BLANK forces 0); pixel colour bit 3 (BLANK forces 0),vid_out,BB55
+FGC2,U65,17,Q2,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+FGC2,U67,10,u2.B,74HC157,pixel colour bit 0 (BLANK forces 0); pixel colour bit 1 (BLANK forces 0); pixel colour bit 2 (BLANK forces 0); pixel colour bit 3 (BLANK forces 0),vid_out,BB55
+FGC3,U65,16,Q3,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+FGC3,U67,13,u3.B,74HC157,pixel colour bit 0 (BLANK forces 0); pixel colour bit 1 (BLANK forces 0); pixel colour bit 2 (BLANK forces 0); pixel colour bit 3 (BLANK forces 0),vid_out,BB55
+FGC4,U65,15,Q4,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+FGC4,U68,3,u0.B,74HC157,pixel colour bit 4 (BLANK forces 0); pixel colour bit 5 (BLANK forces 0); pixel colour bit 6 (BLANK forces 0); pixel colour bit 7 (BLANK forces 0),vid_out,BB55
+FGC5,U65,14,Q5,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+FGC5,U68,6,u1.B,74HC157,pixel colour bit 4 (BLANK forces 0); pixel colour bit 5 (BLANK forces 0); pixel colour bit 6 (BLANK forces 0); pixel colour bit 7 (BLANK forces 0),vid_out,BB55
+FGC6,U65,13,Q6,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+FGC6,U68,10,u2.B,74HC157,pixel colour bit 4 (BLANK forces 0); pixel colour bit 5 (BLANK forces 0); pixel colour bit 6 (BLANK forces 0); pixel colour bit 7 (BLANK forces 0),vid_out,BB55
+FGC7,U65,12,Q7,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+FGC7,U68,13,u3.B,74HC157,pixel colour bit 4 (BLANK forces 0); pixel colour bit 5 (BLANK forces 0); pixel colour bit 6 (BLANK forces 0); pixel colour bit 7 (BLANK forces 0),vid_out,BB55
+FNA0,U49,3,u0.Y,74HC125,glyph line bit 0 (V1) -> font RAM A0; glyph line bit 1 (V2) -> font RAM A1; glyph line bit 2 (V3) -> font RAM A2; palette index bit 0 -> palette RAM A0,vid_font,BB51
+FNA0,U51,18,B0,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+FNA0,U54,10,A0,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FNA1,U49,6,u1.Y,74HC125,glyph line bit 0 (V1) -> font RAM A0; glyph line bit 1 (V2) -> font RAM A1; glyph line bit 2 (V3) -> font RAM A2; palette index bit 0 -> palette RAM A0,vid_font,BB51
+FNA1,U51,17,B1,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+FNA1,U54,9,A1,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FNA10,U45,12,Q7,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+FNA10,U52,16,B2,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+FNA10,U54,21,A10,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FNA11,U52,15,B3,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+FNA11,U53,19,Q0,74HC574,FONTPAGE (0x1002) -> font RAM address A11-A14,vid_font,BB51
+FNA11,U54,23,A11,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FNA12,U52,14,B4,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+FNA12,U53,18,Q1,74HC574,FONTPAGE (0x1002) -> font RAM address A11-A14,vid_font,BB51
+FNA12,U54,2,A12,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FNA13,U52,13,B5,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+FNA13,U53,17,Q2,74HC574,FONTPAGE (0x1002) -> font RAM address A11-A14,vid_font,BB51
+FNA13,U54,26,A13,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FNA14,U52,12,B6,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+FNA14,U53,16,Q3,74HC574,FONTPAGE (0x1002) -> font RAM address A11-A14,vid_font,BB51
+FNA14,U54,1,A14,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FNA2,U49,8,u2.Y,74HC125,glyph line bit 0 (V1) -> font RAM A0; glyph line bit 1 (V2) -> font RAM A1; glyph line bit 2 (V3) -> font RAM A2; palette index bit 0 -> palette RAM A0,vid_font,BB51
+FNA2,U51,16,B2,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+FNA2,U54,8,A2,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FNA3,U45,19,Q0,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+FNA3,U51,15,B3,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+FNA3,U54,7,A3,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FNA4,U45,18,Q1,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+FNA4,U51,14,B4,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+FNA4,U54,6,A4,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FNA5,U45,17,Q2,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+FNA5,U51,13,B5,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+FNA5,U54,5,A5,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FNA6,U45,16,Q3,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+FNA6,U51,12,B6,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+FNA6,U54,4,A6,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FNA7,U45,15,Q4,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+FNA7,U51,11,B7,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+FNA7,U54,3,A7,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FNA8,U45,14,Q5,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+FNA8,U52,18,B0,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+FNA8,U54,25,A8,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+FNA9,U45,13,Q6,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+FNA9,U52,17,B1,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+FNA9,U54,24,A9,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+G0,U2,6,u1.Y,74HC11,"CCLK = G7: cell clock (shift register load, colours, counters); G0: character and attribute latches; G3: background colour pre-latch",vid_clock,BB41
+G0,U45,11,CLK,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+G0,U46,11,CLK,74HC574,attribute latch (G0),vid_text,BB50
+G3,U2,8,u2.Y,74HC11,"CCLK = G7: cell clock (shift register load, colours, counters); G0: character and attribute latches; G3: background colour pre-latch",vid_clock,BB41
+G3,U33,3,u0.CLK,74HC74,"RAM /OE: registered at G3 (glitch-free; the counter's two-bit steps 1-2 and 3-4 can glitch a decode); DRV: CPU address and data on the buses, registered at G3 (glitch-free)",vid_cpu,BB47
+G3,U33,11,u1.CLK,74HC74,"RAM /OE: registered at G3 (glitch-free; the counter's two-bit steps 1-2 and 3-4 can glitch a decode); DRV: CPU address and data on the buses, registered at G3 (glitch-free)",vid_cpu,BB47
+G3,U63,11,CLK,74HC574,background colour pre-latch (G3),vid_pal,BB54
+G5,U3,12,u0.Y,74HC11,G5: column counter; VADDR low byte clock: CPU write (load) or card increment; VADDR high byte clock: CPU write (load) or card increment,vid_clock,BB41
+G5,U41,2,CLK,74HC161,"column counter bits 0-3 (COLOFF at line start, +1 per cell)",vid_text,BB49
+G5,U42,2,CLK,74HC161,column counter bits 4-5,vid_text,BB49
+GND,J1,GND,GND,HDR,25 MHz oscillator can (OSC 25M HALF; pinout not from a saved datasheet),vid_clock,BB42
+GND,J2,GND,GND,HDR,"VGA connector (D-SUB 15 female AO1001): 1 R, 2 G, 3 B, 13 HSYNC, 14 VSYNC, 5-8 / 10 GND",vid_out,BB43
+GND,U1,7,GND,74HC10,74HC165 SH/LD: low while PCLK is high in P7 (with CCLK),vid_clock,BB41
+GND,U1,3,u1.A,74HC10,74HC165 SH/LD: low while PCLK is high in P7 (with CCLK),vid_clock,BB41
+GND,U1,4,u1.B,74HC10,74HC165 SH/LD: low while PCLK is high in P7 (with CCLK),vid_clock,BB41
+GND,U1,5,u1.C,74HC10,74HC165 SH/LD: low while PCLK is high in P7 (with CCLK),vid_clock,BB41
+GND,U1,9,u2.A,74HC10,74HC165 SH/LD: low while PCLK is high in P7 (with CCLK),vid_clock,BB41
+GND,U1,10,u2.B,74HC10,74HC165 SH/LD: low while PCLK is high in P7 (with CCLK),vid_clock,BB41
+GND,U1,11,u2.C,74HC10,74HC165 SH/LD: low while PCLK is high in P7 (with CCLK),vid_clock,BB41
+GND,U10,3,D0,74HC161,line counter bits 0-3 (counts at the end of a line),vid_timing,BB42
+GND,U10,4,D1,74HC161,line counter bits 0-3 (counts at the end of a line),vid_timing,BB42
+GND,U10,5,D2,74HC161,line counter bits 0-3 (counts at the end of a line),vid_timing,BB42
+GND,U10,6,D3,74HC161,line counter bits 0-3 (counts at the end of a line),vid_timing,BB42
+GND,U10,8,GND,74HC161,line counter bits 0-3 (counts at the end of a line),vid_timing,BB42
+GND,U11,3,D0,74HC161,line counter bits 4-7,vid_timing,BB43
+GND,U11,4,D1,74HC161,line counter bits 4-7,vid_timing,BB43
+GND,U11,5,D2,74HC161,line counter bits 4-7,vid_timing,BB43
+GND,U11,6,D3,74HC161,line counter bits 4-7,vid_timing,BB43
+GND,U11,8,GND,74HC161,line counter bits 4-7,vid_timing,BB43
+GND,U12,3,D0,74HC161,line counter bits 8-9,vid_timing,BB43
+GND,U12,4,D1,74HC161,line counter bits 8-9,vid_timing,BB43
+GND,U12,5,D2,74HC161,line counter bits 8-9,vid_timing,BB43
+GND,U12,6,D3,74HC161,line counter bits 8-9,vid_timing,BB43
+GND,U12,8,GND,74HC161,line counter bits 8-9,vid_timing,BB43
+GND,U13,10,GND,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+GND,U13,1,OE,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+GND,U14,22,CE,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+GND,U14,16,GND,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+GND,U14,24,OE,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+GND,U15,7,GND,74HC11,write pending and the timing allows a sequence; idle and nothing to start; font write (0x8000-0xFFFF),vid_cpu,BB44
+GND,U16,5,G2B,74HC138,"write target decode (VADDR 14-12, 15 excluded)",vid_cpu,BB44
+GND,U16,8,GND,74HC138,"write target decode (VADDR 14-12, 15 excluded)",vid_cpu,BB44
+GND,U17,8,GND,74HC139,character / attribute /WE; register write strobes (0x1000-0x1003),vid_cpu,BB44
+GND,U17,3,u0.B,74HC139,character / attribute /WE; register write strobes (0x1000-0x1003),vid_cpu,BB44
+GND,U18,7,GND,74HC14,"no write request; sequencer counts (started, or running); VADDR increment (rising edge at the end of P3); VBUSY clear pulse; font RAM /WE; PALBANK /OE",vid_cpu,BB44
+GND,U19,8,GND,74HC161,"VADDR bits 0-3 (load while idle, +1 after a card write)",vid_cpu,BB44
+GND,U2,7,GND,74HC11,"CCLK = G7: cell clock (shift register load, colours, counters); G0: character and attribute latches; G3: background colour pre-latch",vid_clock,BB41
+GND,U20,8,GND,74HC161,"VADDR bits 4-7 (load while idle, +1 after a card write)",vid_cpu,BB45
+GND,U21,8,GND,74HC161,"VADDR bits 8-11 (load while idle, +1 after a card write)",vid_cpu,BB45
+GND,U22,8,GND,74HC161,"VADDR bits 12-15 (load while idle, +1 after a card write)",vid_cpu,BB45
+GND,U23,3,D0,74HC161,"write sequencer state (0 idle, 1..7)",vid_cpu,BB45
+GND,U23,4,D1,74HC161,"write sequencer state (0 idle, 1..7)",vid_cpu,BB45
+GND,U23,5,D2,74HC161,"write sequencer state (0 idle, 1..7)",vid_cpu,BB45
+GND,U23,6,D3,74HC161,"write sequencer state (0 idle, 1..7)",vid_cpu,BB45
+GND,U23,8,GND,74HC161,"write sequencer state (0 idle, 1..7)",vid_cpu,BB45
+GND,U24,7,GND,74HC21,"write sequencer idle (state 0); write pulse: state 3, phase P3 (80 ns)",vid_cpu,BB45
+GND,U25,7,GND,74HC21,"VADDR increment pulse: state 4, phase P3; write done: state 5, phase P1",vid_cpu,BB46
+GND,U26,7,GND,74HC21,VBUSY /CLR: write done or RESET,vid_cpu,BB46
+GND,U26,9,u1.A,74HC21,VBUSY /CLR: write done or RESET,vid_cpu,BB46
+GND,U26,10,u1.B,74HC21,VBUSY /CLR: write done or RESET,vid_cpu,BB46
+GND,U26,12,u1.C,74HC21,VBUSY /CLR: write done or RESET,vid_cpu,BB46
+GND,U26,13,u1.D,74HC21,VBUSY /CLR: write done or RESET,vid_cpu,BB46
+GND,U27,10,GND,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+GND,U28,10,GND,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+GND,U29,10,GND,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+GND,U3,7,GND,74HC11,G5: column counter; VADDR low byte clock: CPU write (load) or card increment; VADDR high byte clock: CPU write (load) or card increment,vid_clock,BB41
+GND,U30,10,GND,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+GND,U31,7,GND,74HC74,"VCTRL b2: palette mode, 0 bank / 1 per scanline (cleared by RESET); VBUSY: set by a VDATA write, cleared by the card",vid_cpu,BB47
+GND,U32,7,GND,74HC74,VBUSY synchronizer 1 (cell clock); VBUSY synchronizer 2,vid_cpu,BB47
+GND,U33,7,GND,74HC74,"RAM /OE: registered at G3 (glitch-free; the counter's two-bit steps 1-2 and 3-4 can glitch a decode); DRV: CPU address and data on the buses, registered at G3 (glitch-free)",vid_cpu,BB47
+GND,U34,7,GND,74HC86,"CPU address and data on the buses (states 2-5), before the G3 register",vid_cpu,BB47
+GND,U34,4,u1.A,74HC86,"CPU address and data on the buses (states 2-5), before the G3 register",vid_cpu,BB47
+GND,U34,5,u1.B,74HC86,"CPU address and data on the buses (states 2-5), before the G3 register",vid_cpu,BB47
+GND,U34,9,u2.A,74HC86,"CPU address and data on the buses (states 2-5), before the G3 register",vid_cpu,BB47
+GND,U34,10,u2.B,74HC86,"CPU address and data on the buses (states 2-5), before the G3 register",vid_cpu,BB47
+GND,U34,12,u3.A,74HC86,"CPU address and data on the buses (states 2-5), before the G3 register",vid_cpu,BB47
+GND,U34,13,u3.B,74HC86,"CPU address and data on the buses (states 2-5), before the G3 register",vid_cpu,BB47
+GND,U35,10,GND,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+GND,U35,19,OE,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+GND,U36,15,G,74HC157,text RAM address bit 0: display / CPU; text RAM address bit 1: display / CPU; text RAM address bit 2: display / CPU; text RAM address bit 3: display / CPU,vid_text,BB48
+GND,U36,8,GND,74HC157,text RAM address bit 0: display / CPU; text RAM address bit 1: display / CPU; text RAM address bit 2: display / CPU; text RAM address bit 3: display / CPU,vid_text,BB48
+GND,U37,15,G,74HC157,text RAM address bit 4: display / CPU; text RAM address bit 5: display / CPU; text RAM address bit 6: display / CPU; text RAM address bit 7: display / CPU,vid_text,BB48
+GND,U37,8,GND,74HC157,text RAM address bit 4: display / CPU; text RAM address bit 5: display / CPU; text RAM address bit 6: display / CPU; text RAM address bit 7: display / CPU,vid_text,BB48
+GND,U38,15,G,74HC157,text RAM address bit 8: display / CPU; text RAM address bit 9: display / CPU; text RAM address bit 10: display / CPU,vid_text,BB48
+GND,U38,8,GND,74HC157,text RAM address bit 8: display / CPU; text RAM address bit 9: display / CPU; text RAM address bit 10: display / CPU,vid_text,BB48
+GND,U38,14,u3.A,74HC157,text RAM address bit 8: display / CPU; text RAM address bit 9: display / CPU; text RAM address bit 10: display / CPU,vid_text,BB48
+GND,U38,13,u3.B,74HC157,text RAM address bit 8: display / CPU; text RAM address bit 9: display / CPU; text RAM address bit 10: display / CPU,vid_text,BB48
+GND,U39,8,GND,74HC161,"row counter bits 0-3 (ROWOFF at frame start, +1 every 16 lines)",vid_text,BB48
+GND,U4,4,D1,74HC161,"phase counter (falling edge; states 9..15, 0)",vid_clock,BB41
+GND,U4,5,D2,74HC161,"phase counter (falling edge; states 9..15, 0)",vid_clock,BB41
+GND,U4,8,GND,74HC161,"phase counter (falling edge; states 9..15, 0)",vid_clock,BB41
+GND,U40,4,D1,74HC161,row counter bit 4,vid_text,BB49
+GND,U40,5,D2,74HC161,row counter bit 4,vid_text,BB49
+GND,U40,6,D3,74HC161,row counter bit 4,vid_text,BB49
+GND,U40,8,GND,74HC161,row counter bit 4,vid_text,BB49
+GND,U41,8,GND,74HC161,"column counter bits 0-3 (COLOFF at line start, +1 per cell)",vid_text,BB49
+GND,U42,5,D2,74HC161,column counter bits 4-5,vid_text,BB49
+GND,U42,6,D3,74HC161,column counter bits 4-5,vid_text,BB49
+GND,U42,8,GND,74HC161,column counter bits 4-5,vid_text,BB49
+GND,U43,10,GND,74HC273,ROWOFF (0x1000),vid_text,BB49
+GND,U44,10,GND,74HC273,COLOFF (0x1001),vid_text,BB49
+GND,U45,10,GND,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+GND,U46,10,GND,74HC574,attribute latch (G0),vid_text,BB50
+GND,U46,1,OE,74HC574,attribute latch (G0),vid_text,BB50
+GND,U47,23,A11,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+GND,U47,2,A12,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+GND,U47,26,A13,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+GND,U47,1,A14,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+GND,U47,20,CE,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+GND,U47,14,GND,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+GND,U48,23,A11,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+GND,U48,2,A12,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+GND,U48,26,A13,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+GND,U48,1,A14,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+GND,U48,20,CE,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+GND,U48,14,GND,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+GND,U49,7,GND,74HC125,glyph line bit 0 (V1) -> font RAM A0; glyph line bit 1 (V2) -> font RAM A1; glyph line bit 2 (V3) -> font RAM A2; palette index bit 0 -> palette RAM A0,vid_font,BB51
+GND,U5,10,GND,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+GND,U5,1,OE,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+GND,U50,15,CLKINH,74HC165,pixel shift register (FD7 = leftmost pixel),vid_font,BB51
+GND,U50,8,GND,74HC165,pixel shift register (FD7 = leftmost pixel),vid_font,BB51
+GND,U50,10,SER,74HC165,pixel shift register (FD7 = leftmost pixel),vid_font,BB51
+GND,U51,10,GND,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+GND,U52,9,A7,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+GND,U52,10,GND,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+GND,U53,10,GND,74HC574,FONTPAGE (0x1002) -> font RAM address A11-A14,vid_font,BB51
+GND,U54,20,CE,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+GND,U54,14,GND,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+GND,U55,7,GND,74HC11,bank mode and not writing; per-scanline mode and not writing,vid_pal,BB52
+GND,U55,9,u2.A,74HC11,bank mode and not writing; per-scanline mode and not writing,vid_pal,BB52
+GND,U55,10,u2.B,74HC11,bank mode and not writing; per-scanline mode and not writing,vid_pal,BB52
+GND,U55,11,u2.C,74HC11,bank mode and not writing; per-scanline mode and not writing,vid_pal,BB52
+GND,U56,7,GND,74HC125,palette index bit 1 -> palette RAM A1; palette index bit 2 -> palette RAM A2; palette index bit 3 -> palette RAM A3,vid_pal,BB52
+GND,U56,12,u3.A,74HC125,palette index bit 1 -> palette RAM A1; palette index bit 2 -> palette RAM A2; palette index bit 3 -> palette RAM A3,vid_pal,BB52
+GND,U57,7,GND,74HC14,scanline copy /OE,vid_pal,BB52
+GND,U57,3,u1.A,74HC14,scanline copy /OE,vid_pal,BB52
+GND,U57,5,u2.A,74HC14,scanline copy /OE,vid_pal,BB52
+GND,U57,9,u3.A,74HC14,scanline copy /OE,vid_pal,BB52
+GND,U57,11,u4.A,74HC14,scanline copy /OE,vid_pal,BB52
+GND,U57,13,u5.A,74HC14,scanline copy /OE,vid_pal,BB52
+GND,U58,15,G,74HC157,palette index bit 0: background / foreground; palette index bit 1: background / foreground; palette index bit 2: background / foreground; palette index bit 3: background / foreground,vid_pal,BB52
+GND,U58,8,GND,74HC157,palette index bit 0: background / foreground; palette index bit 1: background / foreground; palette index bit 2: background / foreground; palette index bit 3: background / foreground,vid_pal,BB52
+GND,U59,10,GND,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+GND,U6,7,GND,74HC74,pixel clock: 25 MHz / 2 (74HC74 fclock max 25 MHz); VCTRL b0: display enable (cleared by RESET),vid_clock,BB42
+GND,U60,6,A4,74HC245,CPU address VADDR8-11 -> palette RAM,vid_pal,BB53
+GND,U60,7,A5,74HC245,CPU address VADDR8-11 -> palette RAM,vid_pal,BB53
+GND,U60,8,A6,74HC245,CPU address VADDR8-11 -> palette RAM,vid_pal,BB53
+GND,U60,9,A7,74HC245,CPU address VADDR8-11 -> palette RAM,vid_pal,BB53
+GND,U60,10,GND,74HC245,CPU address VADDR8-11 -> palette RAM,vid_pal,BB53
+GND,U61,10,GND,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+GND,U62,10,GND,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+GND,U63,10,GND,74HC574,background colour pre-latch (G3),vid_pal,BB54
+GND,U63,1,OE,74HC574,background colour pre-latch (G3),vid_pal,BB54
+GND,U64,10,GND,74HC574,background colour latch (CCLK),vid_pal,BB54
+GND,U64,1,OE,74HC574,background colour latch (CCLK),vid_pal,BB54
+GND,U65,10,GND,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+GND,U65,1,OE,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+GND,U66,2,A12,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+GND,U66,26,A13,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+GND,U66,1,A14,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+GND,U66,20,CE,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+GND,U66,14,GND,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+GND,U67,8,GND,74HC157,pixel colour bit 0 (BLANK forces 0); pixel colour bit 1 (BLANK forces 0); pixel colour bit 2 (BLANK forces 0); pixel colour bit 3 (BLANK forces 0),vid_out,BB55
+GND,U68,8,GND,74HC157,pixel colour bit 4 (BLANK forces 0); pixel colour bit 5 (BLANK forces 0); pixel colour bit 6 (BLANK forces 0); pixel colour bit 7 (BLANK forces 0),vid_out,BB55
+GND,U7,7,GND,74HC14,"cell counter reload after the last cell of a line; RESET inverted; write state bit 0 inverted; write state bit 1 inverted; write state bit 2 inverted; RAM outputs off (states 1-7), before the G3 register",vid_timing,BB42
+GND,U8,3,D0,74HC161,cell counter bits 0-3,vid_timing,BB42
+GND,U8,4,D1,74HC161,cell counter bits 0-3,vid_timing,BB42
+GND,U8,5,D2,74HC161,cell counter bits 0-3,vid_timing,BB42
+GND,U8,6,D3,74HC161,cell counter bits 0-3,vid_timing,BB42
+GND,U8,8,GND,74HC161,cell counter bits 0-3,vid_timing,BB42
+GND,U9,3,D0,74HC161,cell counter bits 4-5,vid_timing,BB42
+GND,U9,4,D1,74HC161,cell counter bits 4-5,vid_timing,BB42
+GND,U9,5,D2,74HC161,cell counter bits 4-5,vid_timing,BB42
+GND,U9,6,D3,74HC161,cell counter bits 4-5,vid_timing,BB42
+GND,U9,8,GND,74HC161,cell counter bits 4-5,vid_timing,BB42
+HC0,U14,12,A0,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+HC0,U8,14,Q0,74HC161,cell counter bits 0-3,vid_timing,BB42
+HC1,U14,11,A1,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+HC1,U8,13,Q1,74HC161,cell counter bits 0-3,vid_timing,BB42
+HC2,U14,10,A2,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+HC2,U8,12,Q2,74HC161,cell counter bits 0-3,vid_timing,BB42
+HC3,U14,9,A3,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+HC3,U8,11,Q3,74HC161,cell counter bits 0-3,vid_timing,BB42
+HC4,U14,8,A4,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+HC4,U9,14,Q0,74HC161,cell counter bits 4-5,vid_timing,BB42
+HC5,U14,7,A5,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+HC5,U9,13,Q1,74HC161,cell counter bits 4-5,vid_timing,BB42
+HC_RCO0,U8,15,RCO,74HC161,cell counter bits 0-3,vid_timing,BB42
+HC_RCO0,U9,10,ENT,74HC161,cell counter bits 4-5,vid_timing,BB42
+INCP,U18,5,u2.A,74HC14,"no write request; sequencer counts (started, or running); VADDR increment (rising edge at the end of P3); VBUSY clear pulse; font RAM /WE; PALBANK /OE",vid_cpu,BB44
+INCP,U25,6,u0.Y,74HC21,"VADDR increment pulse: state 4, phase P3; write done: state 5, phase P1",vid_cpu,BB46
+IX0,U49,12,u3.A,74HC125,glyph line bit 0 (V1) -> font RAM A0; glyph line bit 1 (V2) -> font RAM A1; glyph line bit 2 (V3) -> font RAM A2; palette index bit 0 -> palette RAM A0,vid_font,BB51
+IX0,U58,4,u0.Y,74HC157,palette index bit 0: background / foreground; palette index bit 1: background / foreground; palette index bit 2: background / foreground; palette index bit 3: background / foreground,vid_pal,BB52
+IX1,U56,2,u0.A,74HC125,palette index bit 1 -> palette RAM A1; palette index bit 2 -> palette RAM A2; palette index bit 3 -> palette RAM A3,vid_pal,BB52
+IX1,U58,7,u1.Y,74HC157,palette index bit 0: background / foreground; palette index bit 1: background / foreground; palette index bit 2: background / foreground; palette index bit 3: background / foreground,vid_pal,BB52
+IX2,U56,5,u1.A,74HC125,palette index bit 1 -> palette RAM A1; palette index bit 2 -> palette RAM A2; palette index bit 3 -> palette RAM A3,vid_pal,BB52
+IX2,U58,9,u2.Y,74HC157,palette index bit 0: background / foreground; palette index bit 1: background / foreground; palette index bit 2: background / foreground; palette index bit 3: background / foreground,vid_pal,BB52
+IX3,U56,9,u2.A,74HC125,palette index bit 1 -> palette RAM A1; palette index bit 2 -> palette RAM A2; palette index bit 3 -> palette RAM A3,vid_pal,BB52
+IX3,U58,12,u3.Y,74HC157,palette index bit 0: background / foreground; palette index bit 1: background / foreground; palette index bit 2: background / foreground; palette index bit 3: background / foreground,vid_pal,BB52
+LDB0,U27,2,D0,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB0,U28,2,D0,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB0,U29,2,D0,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB0,U30,2,D0,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+LDB0,U35,18,B0,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+LDB0,U6,12,u1.D,74HC74,pixel clock: 25 MHz / 2 (74HC74 fclock max 25 MHz); VCTRL b0: display enable (cleared by RESET),vid_clock,BB42
+LDB1,U27,3,D1,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB1,U28,3,D1,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB1,U29,3,D1,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB1,U30,3,D1,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+LDB1,U35,17,B1,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+LDB2,U27,4,D2,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB2,U28,4,D2,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB2,U29,4,D2,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB2,U30,4,D2,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+LDB2,U31,2,u0.D,74HC74,"VCTRL b2: palette mode, 0 bank / 1 per scanline (cleared by RESET); VBUSY: set by a VDATA write, cleared by the card",vid_cpu,BB47
+LDB2,U35,16,B2,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+LDB3,U27,5,D3,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB3,U28,5,D3,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB3,U29,5,D3,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB3,U30,5,D3,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+LDB3,U35,15,B3,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+LDB4,U27,6,D4,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB4,U28,6,D4,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB4,U29,6,D4,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB4,U30,6,D4,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+LDB4,U35,14,B4,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+LDB5,U27,7,D5,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB5,U28,7,D5,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB5,U29,7,D5,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB5,U30,7,D5,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+LDB5,U35,13,B5,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+LDB6,U27,8,D6,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB6,U28,8,D6,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB6,U29,8,D6,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB6,U30,8,D6,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+LDB6,U35,12,B6,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+LDB7,U27,9,D7,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB7,U28,9,D7,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB7,U29,9,D7,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+LDB7,U30,9,D7,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+LDB7,U35,11,B7,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+OSC25,J1,OUT,OUT,HDR,25 MHz oscillator can (OSC 25M HALF; pinout not from a saved datasheet),vid_clock,BB42
+OSC25,U6,3,u0.CLK,74HC74,pixel clock: 25 MHz / 2 (74HC74 fclock max 25 MHz); VCTRL b0: display enable (cleared by RESET),vid_clock,BB42
+PA0,U49,11,u3.Y,74HC125,glyph line bit 0 (V1) -> font RAM A0; glyph line bit 1 (V2) -> font RAM A1; glyph line bit 2 (V3) -> font RAM A2; palette index bit 0 -> palette RAM A0,vid_font,BB51
+PA0,U59,18,B0,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+PA0,U66,10,A0,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PA1,U56,3,u0.Y,74HC125,palette index bit 1 -> palette RAM A1; palette index bit 2 -> palette RAM A2; palette index bit 3 -> palette RAM A3,vid_pal,BB52
+PA1,U59,17,B1,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+PA1,U66,9,A1,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PA10,U60,16,B2,74HC245,CPU address VADDR8-11 -> palette RAM,vid_pal,BB53
+PA10,U61,13,Q6,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+PA10,U62,13,Q6,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+PA10,U66,21,A10,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PA11,U60,15,B3,74HC245,CPU address VADDR8-11 -> palette RAM,vid_pal,BB53
+PA11,U61,12,Q7,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+PA11,U62,12,Q7,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+PA11,U66,23,A11,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PA2,U56,6,u1.Y,74HC125,palette index bit 1 -> palette RAM A1; palette index bit 2 -> palette RAM A2; palette index bit 3 -> palette RAM A3,vid_pal,BB52
+PA2,U59,16,B2,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+PA2,U66,8,A2,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PA3,U56,8,u2.Y,74HC125,palette index bit 1 -> palette RAM A1; palette index bit 2 -> palette RAM A2; palette index bit 3 -> palette RAM A3,vid_pal,BB52
+PA3,U59,15,B3,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+PA3,U66,7,A3,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PA4,U59,14,B4,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+PA4,U61,19,Q0,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+PA4,U62,19,Q0,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+PA4,U66,6,A4,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PA5,U59,13,B5,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+PA5,U61,18,Q1,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+PA5,U62,18,Q1,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+PA5,U66,5,A5,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PA6,U59,12,B6,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+PA6,U61,17,Q2,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+PA6,U62,17,Q2,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+PA6,U66,4,A6,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PA7,U59,11,B7,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+PA7,U61,16,Q3,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+PA7,U62,16,Q3,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+PA7,U66,3,A7,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PA8,U60,18,B0,74HC245,CPU address VADDR8-11 -> palette RAM,vid_pal,BB53
+PA8,U61,15,Q4,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+PA8,U62,15,Q4,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+PA8,U66,25,A8,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PA9,U60,17,B1,74HC245,CPU address VADDR8-11 -> palette RAM,vid_pal,BB53
+PA9,U61,14,Q5,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+PA9,U62,14,Q5,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+PA9,U66,24,A9,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PCLK,U1,1,u0.A,74HC10,74HC165 SH/LD: low while PCLK is high in P7 (with CCLK),vid_clock,BB41
+PCLK,U2,1,u0.A,74HC11,"CCLK = G7: cell clock (shift register load, colours, counters); G0: character and attribute latches; G3: background colour pre-latch",vid_clock,BB41
+PCLK,U2,3,u1.A,74HC11,"CCLK = G7: cell clock (shift register load, colours, counters); G0: character and attribute latches; G3: background colour pre-latch",vid_clock,BB41
+PCLK,U2,9,u2.A,74HC11,"CCLK = G7: cell clock (shift register load, colours, counters); G0: character and attribute latches; G3: background colour pre-latch",vid_clock,BB41
+PCLK,U3,1,u0.A,74HC11,G5: column counter; VADDR low byte clock: CPU write (load) or card increment; VADDR high byte clock: CPU write (load) or card increment,vid_clock,BB41
+PCLK,U50,2,CLK,74HC165,pixel shift register (FD7 = leftmost pixel),vid_font,BB51
+PCLK,U6,5,u0.Q,74HC74,pixel clock: 25 MHz / 2 (74HC74 fclock max 25 MHz); VCTRL b0: display enable (cleared by RESET),vid_clock,BB42
+PD0,U30,19,Q0,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+PD0,U63,2,D0,74HC574,background colour pre-latch (G3),vid_pal,BB54
+PD0,U65,2,D0,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+PD0,U66,11,DQ0,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PD1,U30,18,Q1,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+PD1,U63,3,D1,74HC574,background colour pre-latch (G3),vid_pal,BB54
+PD1,U65,3,D1,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+PD1,U66,12,DQ1,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PD2,U30,17,Q2,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+PD2,U63,4,D2,74HC574,background colour pre-latch (G3),vid_pal,BB54
+PD2,U65,4,D2,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+PD2,U66,13,DQ2,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PD3,U30,16,Q3,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+PD3,U63,5,D3,74HC574,background colour pre-latch (G3),vid_pal,BB54
+PD3,U65,5,D3,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+PD3,U66,15,DQ3,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PD4,U30,15,Q4,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+PD4,U63,6,D4,74HC574,background colour pre-latch (G3),vid_pal,BB54
+PD4,U65,6,D4,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+PD4,U66,16,DQ4,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PD5,U30,14,Q5,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+PD5,U63,7,D5,74HC574,background colour pre-latch (G3),vid_pal,BB54
+PD5,U65,7,D5,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+PD5,U66,17,DQ5,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PD6,U30,13,Q6,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+PD6,U63,8,D6,74HC574,background colour pre-latch (G3),vid_pal,BB54
+PD6,U65,8,D6,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+PD6,U66,18,DQ6,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PD7,U30,12,Q7,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+PD7,U63,9,D7,74HC574,background colour pre-latch (G3),vid_pal,BB54
+PD7,U65,9,D7,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+PD7,U66,19,DQ7,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+PH0,U2,4,u1.B,74HC11,"CCLK = G7: cell clock (shift register load, colours, counters); G0: character and attribute latches; G3: background colour pre-latch",vid_clock,BB41
+PH0,U5,3,D1,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+PH0,U5,19,Q0,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+PH1,U25,13,u1.D,74HC21,"VADDR increment pulse: state 4, phase P3; write done: state 5, phase P1",vid_cpu,BB46
+PH1,U5,4,D2,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+PH1,U5,18,Q1,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+PH2,U5,5,D3,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+PH2,U5,17,Q2,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+PH3,U2,10,u2.B,74HC11,"CCLK = G7: cell clock (shift register load, colours, counters); G0: character and attribute latches; G3: background colour pre-latch",vid_clock,BB41
+PH3,U24,13,u1.D,74HC21,"write sequencer idle (state 0); write pulse: state 3, phase P3 (80 ns)",vid_cpu,BB45
+PH3,U25,5,u0.D,74HC21,"VADDR increment pulse: state 4, phase P3; write done: state 5, phase P1",vid_cpu,BB46
+PH3,U5,6,D4,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+PH3,U5,16,Q3,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+PH4,U5,7,D5,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+PH4,U5,15,Q4,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+PH5,U3,2,u0.B,74HC11,G5: column counter; VADDR low byte clock: CPU write (load) or card increment; VADDR high byte clock: CPU write (load) or card increment,vid_clock,BB41
+PH5,U5,8,D6,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+PH5,U5,14,Q5,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+PH6,U5,9,D7,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+PH6,U5,13,Q6,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+PH7,U1,2,u0.B,74HC10,74HC165 SH/LD: low while PCLK is high in P7 (with CCLK),vid_clock,BB41
+PH7,U2,2,u0.B,74HC11,"CCLK = G7: cell clock (shift register load, colours, counters); G0: character and attribute latches; G3: background colour pre-latch",vid_clock,BB41
+PH7,U5,12,Q7,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+PHC3,U4,9,LOAD,74HC161,"phase counter (falling edge; states 9..15, 0)",vid_clock,BB41
+PHC3,U4,11,Q3,74HC161,"phase counter (falling edge; states 9..15, 0)",vid_clock,BB41
+PHC_RCO,U4,15,RCO,74HC161,"phase counter (falling edge; states 9..15, 0)",vid_clock,BB41
+PHC_RCO,U5,2,D0,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+PIXB,U50,9,QH,74HC165,pixel shift register (FD7 = leftmost pixel),vid_font,BB51
+PIXB,U67,1,S,74HC157,pixel colour bit 0 (BLANK forces 0); pixel colour bit 1 (BLANK forces 0); pixel colour bit 2 (BLANK forces 0); pixel colour bit 3 (BLANK forces 0),vid_out,BB55
+PIXB,U68,1,S,74HC157,pixel colour bit 4 (BLANK forces 0); pixel colour bit 5 (BLANK forces 0); pixel colour bit 6 (BLANK forces 0); pixel colour bit 7 (BLANK forces 0),vid_out,BB55
+PMODE,U31,5,u0.Q,74HC74,"VCTRL b2: palette mode, 0 bank / 1 per scanline (cleared by RESET); VBUSY: set by a VDATA write, cleared by the card",vid_cpu,BB47
+PMODE,U55,4,u1.B,74HC11,bank mode and not writing; per-scanline mode and not writing,vid_pal,BB52
+PX0,R1,1,1,R1K3,DAC B: bit 0,vid_out,BB55
+PX0,U67,4,u0.Y,74HC157,pixel colour bit 0 (BLANK forces 0); pixel colour bit 1 (BLANK forces 0); pixel colour bit 2 (BLANK forces 0); pixel colour bit 3 (BLANK forces 0),vid_out,BB55
+PX1,R6,1,1,R680,DAC B: bit 1,vid_out,BB55
+PX1,U67,7,u1.Y,74HC157,pixel colour bit 0 (BLANK forces 0); pixel colour bit 1 (BLANK forces 0); pixel colour bit 2 (BLANK forces 0); pixel colour bit 3 (BLANK forces 0),vid_out,BB55
+PX2,R5,1,1,R3K3,DAC G: bit 2,vid_out,BB55
+PX2,U67,9,u2.Y,74HC157,pixel colour bit 0 (BLANK forces 0); pixel colour bit 1 (BLANK forces 0); pixel colour bit 2 (BLANK forces 0); pixel colour bit 3 (BLANK forces 0),vid_out,BB55
+PX3,R3,1,1,R1K5,DAC G: bit 3,vid_out,BB55
+PX3,U67,12,u3.Y,74HC157,pixel colour bit 0 (BLANK forces 0); pixel colour bit 1 (BLANK forces 0); pixel colour bit 2 (BLANK forces 0); pixel colour bit 3 (BLANK forces 0),vid_out,BB55
+PX4,R8,1,1,R820,DAC G: bit 4,vid_out,BB55
+PX4,U68,4,u0.Y,74HC157,pixel colour bit 4 (BLANK forces 0); pixel colour bit 5 (BLANK forces 0); pixel colour bit 6 (BLANK forces 0); pixel colour bit 7 (BLANK forces 0),vid_out,BB55
+PX5,R4,1,1,R3K3,DAC R: bit 5,vid_out,BB55
+PX5,U68,7,u1.Y,74HC157,pixel colour bit 4 (BLANK forces 0); pixel colour bit 5 (BLANK forces 0); pixel colour bit 6 (BLANK forces 0); pixel colour bit 7 (BLANK forces 0),vid_out,BB55
+PX6,R2,1,1,R1K5,DAC R: bit 6,vid_out,BB55
+PX6,U68,9,u2.Y,74HC157,pixel colour bit 4 (BLANK forces 0); pixel colour bit 5 (BLANK forces 0); pixel colour bit 6 (BLANK forces 0); pixel colour bit 7 (BLANK forces 0),vid_out,BB55
+PX7,R7,1,1,R820,DAC R: bit 7,vid_out,BB55
+PX7,U68,12,u3.Y,74HC157,pixel colour bit 4 (BLANK forces 0); pixel colour bit 5 (BLANK forces 0); pixel colour bit 6 (BLANK forces 0); pixel colour bit 7 (BLANK forces 0),vid_out,BB55
+RAMOFF,U33,5,u0.Q,74HC74,"RAM /OE: registered at G3 (glitch-free; the counter's two-bit steps 1-2 and 3-4 can glitch a decode); DRV: CPU address and data on the buses, registered at G3 (glitch-free)",vid_cpu,BB47
+RAMOFF,U47,22,OE,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+RAMOFF,U48,22,OE,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+RAMOFF,U54,22,OE,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+RAMOFF,U66,22,OE,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+RAMOFF_D,U33,2,u0.D,74HC74,"RAM /OE: registered at G3 (glitch-free; the counter's two-bit steps 1-2 and 3-4 can glitch a decode); DRV: CPU address and data on the buses, registered at G3 (glitch-free)",vid_cpu,BB47
+RAMOFF_D,U7,12,u5.Y,74HC14,"cell counter reload after the last cell of a line; RESET inverted; write state bit 0 inverted; write state bit 1 inverted; write state bit 2 inverted; RAM outputs off (states 1-7), before the G3 register",vid_timing,BB42
+RESET,U7,3,u1.A,74HC14,"cell counter reload after the last cell of a line; RESET inverted; write state bit 0 inverted; write state bit 1 inverted; write state bit 2 inverted; RAM outputs off (states 1-7), before the G3 register",vid_timing,BB42
+ROW0,U37,11,u2.A,74HC157,text RAM address bit 4: display / CPU; text RAM address bit 5: display / CPU; text RAM address bit 6: display / CPU; text RAM address bit 7: display / CPU,vid_text,BB48
+ROW0,U39,14,Q0,74HC161,"row counter bits 0-3 (ROWOFF at frame start, +1 every 16 lines)",vid_text,BB48
+ROW1,U37,14,u3.A,74HC157,text RAM address bit 4: display / CPU; text RAM address bit 5: display / CPU; text RAM address bit 6: display / CPU; text RAM address bit 7: display / CPU,vid_text,BB48
+ROW1,U39,13,Q1,74HC161,"row counter bits 0-3 (ROWOFF at frame start, +1 every 16 lines)",vid_text,BB48
+ROW2,U38,2,u0.A,74HC157,text RAM address bit 8: display / CPU; text RAM address bit 9: display / CPU; text RAM address bit 10: display / CPU,vid_text,BB48
+ROW2,U39,12,Q2,74HC161,"row counter bits 0-3 (ROWOFF at frame start, +1 every 16 lines)",vid_text,BB48
+ROW3,U38,5,u1.A,74HC157,text RAM address bit 8: display / CPU; text RAM address bit 9: display / CPU; text RAM address bit 10: display / CPU,vid_text,BB48
+ROW3,U39,11,Q3,74HC161,"row counter bits 0-3 (ROWOFF at frame start, +1 every 16 lines)",vid_text,BB48
+ROW4,U38,11,u2.A,74HC157,text RAM address bit 8: display / CPU; text RAM address bit 9: display / CPU; text RAM address bit 10: display / CPU,vid_text,BB48
+ROW4,U40,14,Q0,74HC161,row counter bit 4,vid_text,BB49
+ROWOFF0,U39,3,D0,74HC161,"row counter bits 0-3 (ROWOFF at frame start, +1 every 16 lines)",vid_text,BB48
+ROWOFF0,U43,2,Q0,74HC273,ROWOFF (0x1000),vid_text,BB49
+ROWOFF1,U39,4,D1,74HC161,"row counter bits 0-3 (ROWOFF at frame start, +1 every 16 lines)",vid_text,BB48
+ROWOFF1,U43,5,Q1,74HC273,ROWOFF (0x1000),vid_text,BB49
+ROWOFF2,U39,5,D2,74HC161,"row counter bits 0-3 (ROWOFF at frame start, +1 every 16 lines)",vid_text,BB48
+ROWOFF2,U43,6,Q2,74HC273,ROWOFF (0x1000),vid_text,BB49
+ROWOFF3,U39,6,D3,74HC161,"row counter bits 0-3 (ROWOFF at frame start, +1 every 16 lines)",vid_text,BB48
+ROWOFF3,U43,9,Q3,74HC273,ROWOFF (0x1000),vid_text,BB49
+ROWOFF4,U40,3,D0,74HC161,row counter bit 4,vid_text,BB49
+ROWOFF4,U43,12,Q4,74HC273,ROWOFF (0x1000),vid_text,BB49
+ROW_RCO0,U39,15,RCO,74HC161,"row counter bits 0-3 (ROWOFF at frame start, +1 every 16 lines)",vid_text,BB48
+ROW_RCO0,U40,10,ENT,74HC161,row counter bit 4,vid_text,BB49
+RUN,U18,4,u1.Y,74HC14,"no write request; sequencer counts (started, or running); VADDR increment (rising edge at the end of P3); VBUSY clear pulse; font RAM /WE; PALBANK /OE",vid_cpu,BB44
+RUN,U23,7,ENP,74HC161,"write sequencer state (0 idle, 1..7)",vid_cpu,BB45
+RUN,U23,10,ENT,74HC161,"write sequencer state (0 idle, 1..7)",vid_cpu,BB45
+SCAN_EN,U55,6,u1.Y,74HC11,bank mode and not writing; per-scanline mode and not writing,vid_pal,BB52
+SCAN_EN,U57,1,u0.A,74HC14,scanline copy /OE,vid_pal,BB52
+SEL,U4,12,Q2,74HC161,"phase counter (falling edge; states 9..15, 0)",vid_clock,BB41
+SEL,U58,1,S,74HC157,palette index bit 0: background / foreground; palette index bit 1: background / foreground; palette index bit 2: background / foreground; palette index bit 3: background / foreground,vid_pal,BB52
+TD0,U13,2,D0,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+TD0,U14,13,DQ0,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+TD1,U13,3,D1,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+TD1,U14,14,DQ1,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+TD2,U13,4,D2,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+TD2,U14,15,DQ2,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+TD3,U13,5,D3,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+TD3,U14,17,DQ3,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+TD4,U13,6,D4,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+TD4,U14,18,DQ4,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+TD5,U13,7,D5,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+TD5,U14,19,DQ5,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+TD6,U13,8,D6,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+TD6,U14,20,DQ6,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+TD7,U13,9,D7,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+TD7,U14,21,DQ7,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+V0,U10,14,Q0,74HC161,line counter bits 0-3 (counts at the end of a line),vid_timing,BB42
+V0,U14,6,A6,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+V1,U10,13,Q1,74HC161,line counter bits 0-3 (counts at the end of a line),vid_timing,BB42
+V1,U14,5,A7,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+V1,U49,2,u0.A,74HC125,glyph line bit 0 (V1) -> font RAM A0; glyph line bit 1 (V2) -> font RAM A1; glyph line bit 2 (V3) -> font RAM A2; palette index bit 0 -> palette RAM A0,vid_font,BB51
+V1,U62,2,D0,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+V2,U10,12,Q2,74HC161,line counter bits 0-3 (counts at the end of a line),vid_timing,BB42
+V2,U14,27,A8,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+V2,U49,5,u1.A,74HC125,glyph line bit 0 (V1) -> font RAM A0; glyph line bit 1 (V2) -> font RAM A1; glyph line bit 2 (V3) -> font RAM A2; palette index bit 0 -> palette RAM A0,vid_font,BB51
+V2,U62,3,D1,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+V3,U10,11,Q3,74HC161,line counter bits 0-3 (counts at the end of a line),vid_timing,BB42
+V3,U14,26,A9,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+V3,U49,9,u2.A,74HC125,glyph line bit 0 (V1) -> font RAM A0; glyph line bit 1 (V2) -> font RAM A1; glyph line bit 2 (V3) -> font RAM A2; palette index bit 0 -> palette RAM A0,vid_font,BB51
+V3,U62,4,D2,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+V4,U11,14,Q0,74HC161,line counter bits 4-7,vid_timing,BB43
+V4,U14,23,A10,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+V4,U62,5,D3,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+V5,U11,13,Q1,74HC161,line counter bits 4-7,vid_timing,BB43
+V5,U14,25,A11,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+V5,U62,6,D4,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+V6,U11,12,Q2,74HC161,line counter bits 4-7,vid_timing,BB43
+V6,U14,4,A12,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+V6,U62,7,D5,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+V7,U11,11,Q3,74HC161,line counter bits 4-7,vid_timing,BB43
+V7,U14,28,A13,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+V7,U62,8,D6,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+V8,U12,14,Q0,74HC161,line counter bits 8-9,vid_timing,BB43
+V8,U14,29,A14,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+V8,U62,9,D7,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+V9,U12,13,Q1,74HC161,line counter bits 8-9,vid_timing,BB43
+V9,U14,3,A15,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+VADDR0,U17,14,u1.A,74HC139,character / attribute /WE; register write strobes (0x1000-0x1003),vid_cpu,BB44
+VADDR0,U19,14,Q0,74HC161,"VADDR bits 0-3 (load while idle, +1 after a card write)",vid_cpu,BB44
+VADDR0,U36,3,u0.B,74HC157,text RAM address bit 0: display / CPU; text RAM address bit 1: display / CPU; text RAM address bit 2: display / CPU; text RAM address bit 3: display / CPU,vid_text,BB48
+VADDR0,U51,2,A0,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+VADDR0,U59,2,A0,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+VADDR1,U17,13,u1.B,74HC139,character / attribute /WE; register write strobes (0x1000-0x1003),vid_cpu,BB44
+VADDR1,U19,13,Q1,74HC161,"VADDR bits 0-3 (load while idle, +1 after a card write)",vid_cpu,BB44
+VADDR1,U36,6,u1.B,74HC157,text RAM address bit 0: display / CPU; text RAM address bit 1: display / CPU; text RAM address bit 2: display / CPU; text RAM address bit 3: display / CPU,vid_text,BB48
+VADDR1,U51,3,A1,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+VADDR1,U59,3,A1,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+VADDR10,U21,12,Q2,74HC161,"VADDR bits 8-11 (load while idle, +1 after a card write)",vid_cpu,BB45
+VADDR10,U38,10,u2.B,74HC157,text RAM address bit 8: display / CPU; text RAM address bit 9: display / CPU; text RAM address bit 10: display / CPU,vid_text,BB48
+VADDR10,U52,4,A2,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+VADDR10,U60,4,A2,74HC245,CPU address VADDR8-11 -> palette RAM,vid_pal,BB53
+VADDR11,U17,2,u0.A,74HC139,character / attribute /WE; register write strobes (0x1000-0x1003),vid_cpu,BB44
+VADDR11,U21,11,Q3,74HC161,"VADDR bits 8-11 (load while idle, +1 after a card write)",vid_cpu,BB45
+VADDR11,U52,5,A3,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+VADDR11,U60,5,A3,74HC245,CPU address VADDR8-11 -> palette RAM,vid_pal,BB53
+VADDR12,U16,1,A,74HC138,"write target decode (VADDR 14-12, 15 excluded)",vid_cpu,BB44
+VADDR12,U22,14,Q0,74HC161,"VADDR bits 12-15 (load while idle, +1 after a card write)",vid_cpu,BB45
+VADDR12,U52,6,A4,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+VADDR13,U16,2,B,74HC138,"write target decode (VADDR 14-12, 15 excluded)",vid_cpu,BB44
+VADDR13,U22,13,Q1,74HC161,"VADDR bits 12-15 (load while idle, +1 after a card write)",vid_cpu,BB45
+VADDR13,U52,7,A5,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+VADDR14,U16,3,C,74HC138,"write target decode (VADDR 14-12, 15 excluded)",vid_cpu,BB44
+VADDR14,U22,12,Q2,74HC161,"VADDR bits 12-15 (load while idle, +1 after a card write)",vid_cpu,BB45
+VADDR14,U52,8,A6,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+VADDR15,U15,10,u2.B,74HC11,write pending and the timing allows a sequence; idle and nothing to start; font write (0x8000-0xFFFF),vid_cpu,BB44
+VADDR15,U16,4,G2A,74HC138,"write target decode (VADDR 14-12, 15 excluded)",vid_cpu,BB44
+VADDR15,U22,11,Q3,74HC161,"VADDR bits 12-15 (load while idle, +1 after a card write)",vid_cpu,BB45
+VADDR2,U19,12,Q2,74HC161,"VADDR bits 0-3 (load while idle, +1 after a card write)",vid_cpu,BB44
+VADDR2,U36,10,u2.B,74HC157,text RAM address bit 0: display / CPU; text RAM address bit 1: display / CPU; text RAM address bit 2: display / CPU; text RAM address bit 3: display / CPU,vid_text,BB48
+VADDR2,U51,4,A2,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+VADDR2,U59,4,A2,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+VADDR3,U19,11,Q3,74HC161,"VADDR bits 0-3 (load while idle, +1 after a card write)",vid_cpu,BB44
+VADDR3,U36,13,u3.B,74HC157,text RAM address bit 0: display / CPU; text RAM address bit 1: display / CPU; text RAM address bit 2: display / CPU; text RAM address bit 3: display / CPU,vid_text,BB48
+VADDR3,U51,5,A3,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+VADDR3,U59,5,A3,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+VADDR4,U20,14,Q0,74HC161,"VADDR bits 4-7 (load while idle, +1 after a card write)",vid_cpu,BB45
+VADDR4,U37,3,u0.B,74HC157,text RAM address bit 4: display / CPU; text RAM address bit 5: display / CPU; text RAM address bit 6: display / CPU; text RAM address bit 7: display / CPU,vid_text,BB48
+VADDR4,U51,6,A4,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+VADDR4,U59,6,A4,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+VADDR5,U20,13,Q1,74HC161,"VADDR bits 4-7 (load while idle, +1 after a card write)",vid_cpu,BB45
+VADDR5,U37,6,u1.B,74HC157,text RAM address bit 4: display / CPU; text RAM address bit 5: display / CPU; text RAM address bit 6: display / CPU; text RAM address bit 7: display / CPU,vid_text,BB48
+VADDR5,U51,7,A5,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+VADDR5,U59,7,A5,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+VADDR6,U20,12,Q2,74HC161,"VADDR bits 4-7 (load while idle, +1 after a card write)",vid_cpu,BB45
+VADDR6,U37,10,u2.B,74HC157,text RAM address bit 4: display / CPU; text RAM address bit 5: display / CPU; text RAM address bit 6: display / CPU; text RAM address bit 7: display / CPU,vid_text,BB48
+VADDR6,U51,8,A6,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+VADDR6,U59,8,A6,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+VADDR7,U20,11,Q3,74HC161,"VADDR bits 4-7 (load while idle, +1 after a card write)",vid_cpu,BB45
+VADDR7,U37,13,u3.B,74HC157,text RAM address bit 4: display / CPU; text RAM address bit 5: display / CPU; text RAM address bit 6: display / CPU; text RAM address bit 7: display / CPU,vid_text,BB48
+VADDR7,U51,9,A7,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+VADDR7,U59,9,A7,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+VADDR8,U21,14,Q0,74HC161,"VADDR bits 8-11 (load while idle, +1 after a card write)",vid_cpu,BB45
+VADDR8,U38,3,u0.B,74HC157,text RAM address bit 8: display / CPU; text RAM address bit 9: display / CPU; text RAM address bit 10: display / CPU,vid_text,BB48
+VADDR8,U52,2,A0,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+VADDR8,U60,2,A0,74HC245,CPU address VADDR8-11 -> palette RAM,vid_pal,BB53
+VADDR9,U21,13,Q1,74HC161,"VADDR bits 8-11 (load while idle, +1 after a card write)",vid_cpu,BB45
+VADDR9,U38,6,u1.B,74HC157,text RAM address bit 8: display / CPU; text RAM address bit 9: display / CPU; text RAM address bit 10: display / CPU,vid_text,BB48
+VADDR9,U52,3,A1,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+VADDR9,U60,3,A1,74HC245,CPU address VADDR8-11 -> palette RAM,vid_pal,BB53
+VA_RCO0,U19,15,RCO,74HC161,"VADDR bits 0-3 (load while idle, +1 after a card write)",vid_cpu,BB44
+VA_RCO0,U20,10,ENT,74HC161,"VADDR bits 4-7 (load while idle, +1 after a card write)",vid_cpu,BB45
+VA_RCO1,U20,15,RCO,74HC161,"VADDR bits 4-7 (load while idle, +1 after a card write)",vid_cpu,BB45
+VA_RCO1,U21,10,ENT,74HC161,"VADDR bits 8-11 (load while idle, +1 after a card write)",vid_cpu,BB45
+VA_RCO2,U21,15,RCO,74HC161,"VADDR bits 8-11 (load while idle, +1 after a card write)",vid_cpu,BB45
+VA_RCO2,U22,10,ENT,74HC161,"VADDR bits 12-15 (load while idle, +1 after a card write)",vid_cpu,BB45
+VBLANK,U13,16,Q3,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+VBS,U15,1,u0.A,74HC11,write pending and the timing allows a sequence; idle and nothing to start; font write (0x8000-0xFFFF),vid_cpu,BB44
+VBS,U32,9,u1.Q,74HC74,VBUSY synchronizer 1 (cell clock); VBUSY synchronizer 2,vid_cpu,BB47
+VBS1,U32,5,u0.Q,74HC74,VBUSY synchronizer 1 (cell clock); VBUSY synchronizer 2,vid_cpu,BB47
+VBS1,U32,12,u1.D,74HC74,VBUSY synchronizer 1 (cell clock); VBUSY synchronizer 2,vid_cpu,BB47
+VBUSY,U19,9,LOAD,74HC161,"VADDR bits 0-3 (load while idle, +1 after a card write)",vid_cpu,BB44
+VBUSY,U20,9,LOAD,74HC161,"VADDR bits 4-7 (load while idle, +1 after a card write)",vid_cpu,BB45
+VBUSY,U21,9,LOAD,74HC161,"VADDR bits 8-11 (load while idle, +1 after a card write)",vid_cpu,BB45
+VBUSY,U22,9,LOAD,74HC161,"VADDR bits 12-15 (load while idle, +1 after a card write)",vid_cpu,BB45
+VBUSY,U31,9,u1.Q,74HC74,"VCTRL b2: palette mode, 0 bank / 1 per scanline (cleared by RESET); VBUSY: set by a VDATA write, cleared by the card",vid_cpu,BB47
+VBUSY,U32,2,u0.D,74HC74,VBUSY synchronizer 1 (cell clock); VBUSY synchronizer 2,vid_cpu,BB47
+VCC,U1,14,VCC,74HC10,74HC165 SH/LD: low while PCLK is high in P7 (with CCLK),vid_clock,BB41
+VCC,U1,13,u0.C,74HC10,74HC165 SH/LD: low while PCLK is high in P7 (with CCLK),vid_clock,BB41
+VCC,U10,1,CLR,74HC161,line counter bits 0-3 (counts at the end of a line),vid_timing,BB42
+VCC,U10,7,ENP,74HC161,line counter bits 0-3 (counts at the end of a line),vid_timing,BB42
+VCC,U10,16,VCC,74HC161,line counter bits 0-3 (counts at the end of a line),vid_timing,BB42
+VCC,U11,1,CLR,74HC161,line counter bits 4-7,vid_timing,BB43
+VCC,U11,7,ENP,74HC161,line counter bits 4-7,vid_timing,BB43
+VCC,U11,16,VCC,74HC161,line counter bits 4-7,vid_timing,BB43
+VCC,U12,1,CLR,74HC161,line counter bits 8-9,vid_timing,BB43
+VCC,U12,7,ENP,74HC161,line counter bits 8-9,vid_timing,BB43
+VCC,U12,16,VCC,74HC161,line counter bits 8-9,vid_timing,BB43
+VCC,U13,20,VCC,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+VCC,U14,32,VCC,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+VCC,U14,31,WE,SST39SF010A,timing flash (spare SST39SF010A; image build/hw/video_timing_rom.bin),vid_timing,BB43
+VCC,U15,14,VCC,74HC11,write pending and the timing allows a sequence; idle and nothing to start; font write (0x8000-0xFFFF),vid_cpu,BB44
+VCC,U15,13,u0.C,74HC11,write pending and the timing allows a sequence; idle and nothing to start; font write (0x8000-0xFFFF),vid_cpu,BB44
+VCC,U15,5,u1.C,74HC11,write pending and the timing allows a sequence; idle and nothing to start; font write (0x8000-0xFFFF),vid_cpu,BB44
+VCC,U15,11,u2.C,74HC11,write pending and the timing allows a sequence; idle and nothing to start; font write (0x8000-0xFFFF),vid_cpu,BB44
+VCC,U16,16,VCC,74HC138,"write target decode (VADDR 14-12, 15 excluded)",vid_cpu,BB44
+VCC,U17,16,VCC,74HC139,character / attribute /WE; register write strobes (0x1000-0x1003),vid_cpu,BB44
+VCC,U18,14,VCC,74HC14,"no write request; sequencer counts (started, or running); VADDR increment (rising edge at the end of P3); VBUSY clear pulse; font RAM /WE; PALBANK /OE",vid_cpu,BB44
+VCC,U19,1,CLR,74HC161,"VADDR bits 0-3 (load while idle, +1 after a card write)",vid_cpu,BB44
+VCC,U19,7,ENP,74HC161,"VADDR bits 0-3 (load while idle, +1 after a card write)",vid_cpu,BB44
+VCC,U19,10,ENT,74HC161,"VADDR bits 0-3 (load while idle, +1 after a card write)",vid_cpu,BB44
+VCC,U19,16,VCC,74HC161,"VADDR bits 0-3 (load while idle, +1 after a card write)",vid_cpu,BB44
+VCC,U2,14,VCC,74HC11,"CCLK = G7: cell clock (shift register load, colours, counters); G0: character and attribute latches; G3: background colour pre-latch",vid_clock,BB41
+VCC,U2,13,u0.C,74HC11,"CCLK = G7: cell clock (shift register load, colours, counters); G0: character and attribute latches; G3: background colour pre-latch",vid_clock,BB41
+VCC,U2,5,u1.C,74HC11,"CCLK = G7: cell clock (shift register load, colours, counters); G0: character and attribute latches; G3: background colour pre-latch",vid_clock,BB41
+VCC,U2,11,u2.C,74HC11,"CCLK = G7: cell clock (shift register load, colours, counters); G0: character and attribute latches; G3: background colour pre-latch",vid_clock,BB41
+VCC,U20,1,CLR,74HC161,"VADDR bits 4-7 (load while idle, +1 after a card write)",vid_cpu,BB45
+VCC,U20,7,ENP,74HC161,"VADDR bits 4-7 (load while idle, +1 after a card write)",vid_cpu,BB45
+VCC,U20,16,VCC,74HC161,"VADDR bits 4-7 (load while idle, +1 after a card write)",vid_cpu,BB45
+VCC,U21,1,CLR,74HC161,"VADDR bits 8-11 (load while idle, +1 after a card write)",vid_cpu,BB45
+VCC,U21,7,ENP,74HC161,"VADDR bits 8-11 (load while idle, +1 after a card write)",vid_cpu,BB45
+VCC,U21,16,VCC,74HC161,"VADDR bits 8-11 (load while idle, +1 after a card write)",vid_cpu,BB45
+VCC,U22,1,CLR,74HC161,"VADDR bits 12-15 (load while idle, +1 after a card write)",vid_cpu,BB45
+VCC,U22,7,ENP,74HC161,"VADDR bits 12-15 (load while idle, +1 after a card write)",vid_cpu,BB45
+VCC,U22,16,VCC,74HC161,"VADDR bits 12-15 (load while idle, +1 after a card write)",vid_cpu,BB45
+VCC,U23,9,LOAD,74HC161,"write sequencer state (0 idle, 1..7)",vid_cpu,BB45
+VCC,U23,16,VCC,74HC161,"write sequencer state (0 idle, 1..7)",vid_cpu,BB45
+VCC,U24,14,VCC,74HC21,"write sequencer idle (state 0); write pulse: state 3, phase P3 (80 ns)",vid_cpu,BB45
+VCC,U24,5,u0.D,74HC21,"write sequencer idle (state 0); write pulse: state 3, phase P3 (80 ns)",vid_cpu,BB45
+VCC,U25,14,VCC,74HC21,"VADDR increment pulse: state 4, phase P3; write done: state 5, phase P1",vid_cpu,BB46
+VCC,U26,14,VCC,74HC21,VBUSY /CLR: write done or RESET,vid_cpu,BB46
+VCC,U26,4,u0.C,74HC21,VBUSY /CLR: write done or RESET,vid_cpu,BB46
+VCC,U26,5,u0.D,74HC21,VBUSY /CLR: write done or RESET,vid_cpu,BB46
+VCC,U27,20,VCC,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+VCC,U28,20,VCC,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+VCC,U29,20,VCC,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+VCC,U3,14,VCC,74HC11,G5: column counter; VADDR low byte clock: CPU write (load) or card increment; VADDR high byte clock: CPU write (load) or card increment,vid_clock,BB41
+VCC,U3,13,u0.C,74HC11,G5: column counter; VADDR low byte clock: CPU write (load) or card increment; VADDR high byte clock: CPU write (load) or card increment,vid_clock,BB41
+VCC,U3,5,u1.C,74HC11,G5: column counter; VADDR low byte clock: CPU write (load) or card increment; VADDR high byte clock: CPU write (load) or card increment,vid_clock,BB41
+VCC,U3,11,u2.C,74HC11,G5: column counter; VADDR low byte clock: CPU write (load) or card increment; VADDR high byte clock: CPU write (load) or card increment,vid_clock,BB41
+VCC,U30,20,VCC,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+VCC,U31,14,VCC,74HC74,"VCTRL b2: palette mode, 0 bank / 1 per scanline (cleared by RESET); VBUSY: set by a VDATA write, cleared by the card",vid_cpu,BB47
+VCC,U31,4,u0.PRE,74HC74,"VCTRL b2: palette mode, 0 bank / 1 per scanline (cleared by RESET); VBUSY: set by a VDATA write, cleared by the card",vid_cpu,BB47
+VCC,U31,12,u1.D,74HC74,"VCTRL b2: palette mode, 0 bank / 1 per scanline (cleared by RESET); VBUSY: set by a VDATA write, cleared by the card",vid_cpu,BB47
+VCC,U31,10,u1.PRE,74HC74,"VCTRL b2: palette mode, 0 bank / 1 per scanline (cleared by RESET); VBUSY: set by a VDATA write, cleared by the card",vid_cpu,BB47
+VCC,U32,14,VCC,74HC74,VBUSY synchronizer 1 (cell clock); VBUSY synchronizer 2,vid_cpu,BB47
+VCC,U32,1,u0.CLR,74HC74,VBUSY synchronizer 1 (cell clock); VBUSY synchronizer 2,vid_cpu,BB47
+VCC,U32,4,u0.PRE,74HC74,VBUSY synchronizer 1 (cell clock); VBUSY synchronizer 2,vid_cpu,BB47
+VCC,U32,13,u1.CLR,74HC74,VBUSY synchronizer 1 (cell clock); VBUSY synchronizer 2,vid_cpu,BB47
+VCC,U32,10,u1.PRE,74HC74,VBUSY synchronizer 1 (cell clock); VBUSY synchronizer 2,vid_cpu,BB47
+VCC,U33,14,VCC,74HC74,"RAM /OE: registered at G3 (glitch-free; the counter's two-bit steps 1-2 and 3-4 can glitch a decode); DRV: CPU address and data on the buses, registered at G3 (glitch-free)",vid_cpu,BB47
+VCC,U33,4,u0.PRE,74HC74,"RAM /OE: registered at G3 (glitch-free; the counter's two-bit steps 1-2 and 3-4 can glitch a decode); DRV: CPU address and data on the buses, registered at G3 (glitch-free)",vid_cpu,BB47
+VCC,U33,10,u1.PRE,74HC74,"RAM /OE: registered at G3 (glitch-free; the counter's two-bit steps 1-2 and 3-4 can glitch a decode); DRV: CPU address and data on the buses, registered at G3 (glitch-free)",vid_cpu,BB47
+VCC,U34,14,VCC,74HC86,"CPU address and data on the buses (states 2-5), before the G3 register",vid_cpu,BB47
+VCC,U35,1,DIR,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+VCC,U35,20,VCC,74HCT245,"data bus buffer (I/O bus DB0-7 -> VDATA, VCTRL; always enabled)",vid_cpu,BB48
+VCC,U36,16,VCC,74HC157,text RAM address bit 0: display / CPU; text RAM address bit 1: display / CPU; text RAM address bit 2: display / CPU; text RAM address bit 3: display / CPU,vid_text,BB48
+VCC,U37,16,VCC,74HC157,text RAM address bit 4: display / CPU; text RAM address bit 5: display / CPU; text RAM address bit 6: display / CPU; text RAM address bit 7: display / CPU,vid_text,BB48
+VCC,U38,16,VCC,74HC157,text RAM address bit 8: display / CPU; text RAM address bit 9: display / CPU; text RAM address bit 10: display / CPU,vid_text,BB48
+VCC,U39,1,CLR,74HC161,"row counter bits 0-3 (ROWOFF at frame start, +1 every 16 lines)",vid_text,BB48
+VCC,U39,10,ENT,74HC161,"row counter bits 0-3 (ROWOFF at frame start, +1 every 16 lines)",vid_text,BB48
+VCC,U39,16,VCC,74HC161,"row counter bits 0-3 (ROWOFF at frame start, +1 every 16 lines)",vid_text,BB48
+VCC,U4,1,CLR,74HC161,"phase counter (falling edge; states 9..15, 0)",vid_clock,BB41
+VCC,U4,3,D0,74HC161,"phase counter (falling edge; states 9..15, 0)",vid_clock,BB41
+VCC,U4,6,D3,74HC161,"phase counter (falling edge; states 9..15, 0)",vid_clock,BB41
+VCC,U4,7,ENP,74HC161,"phase counter (falling edge; states 9..15, 0)",vid_clock,BB41
+VCC,U4,10,ENT,74HC161,"phase counter (falling edge; states 9..15, 0)",vid_clock,BB41
+VCC,U4,16,VCC,74HC161,"phase counter (falling edge; states 9..15, 0)",vid_clock,BB41
+VCC,U40,1,CLR,74HC161,row counter bit 4,vid_text,BB49
+VCC,U40,16,VCC,74HC161,row counter bit 4,vid_text,BB49
+VCC,U41,1,CLR,74HC161,"column counter bits 0-3 (COLOFF at line start, +1 per cell)",vid_text,BB49
+VCC,U41,7,ENP,74HC161,"column counter bits 0-3 (COLOFF at line start, +1 per cell)",vid_text,BB49
+VCC,U41,10,ENT,74HC161,"column counter bits 0-3 (COLOFF at line start, +1 per cell)",vid_text,BB49
+VCC,U41,16,VCC,74HC161,"column counter bits 0-3 (COLOFF at line start, +1 per cell)",vid_text,BB49
+VCC,U42,1,CLR,74HC161,column counter bits 4-5,vid_text,BB49
+VCC,U42,7,ENP,74HC161,column counter bits 4-5,vid_text,BB49
+VCC,U42,16,VCC,74HC161,column counter bits 4-5,vid_text,BB49
+VCC,U43,1,CLR,74HC273,ROWOFF (0x1000),vid_text,BB49
+VCC,U43,20,VCC,74HC273,ROWOFF (0x1000),vid_text,BB49
+VCC,U44,1,CLR,74HC273,COLOFF (0x1001),vid_text,BB49
+VCC,U44,20,VCC,74HC273,COLOFF (0x1001),vid_text,BB49
+VCC,U45,20,VCC,74HC574,character latch (G0) -> font RAM address A3-A10,vid_text,BB50
+VCC,U46,20,VCC,74HC574,attribute latch (G0),vid_text,BB50
+VCC,U47,28,VCC,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+VCC,U48,28,VCC,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+VCC,U49,14,VCC,74HC125,glyph line bit 0 (V1) -> font RAM A0; glyph line bit 1 (V2) -> font RAM A1; glyph line bit 2 (V3) -> font RAM A2; palette index bit 0 -> palette RAM A0,vid_font,BB51
+VCC,U5,20,VCC,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+VCC,U50,16,VCC,74HC165,pixel shift register (FD7 = leftmost pixel),vid_font,BB51
+VCC,U51,1,DIR,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+VCC,U51,20,VCC,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+VCC,U52,1,DIR,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+VCC,U52,20,VCC,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+VCC,U53,20,VCC,74HC574,FONTPAGE (0x1002) -> font RAM address A11-A14,vid_font,BB51
+VCC,U54,28,VCC,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+VCC,U55,14,VCC,74HC11,bank mode and not writing; per-scanline mode and not writing,vid_pal,BB52
+VCC,U55,13,u0.C,74HC11,bank mode and not writing; per-scanline mode and not writing,vid_pal,BB52
+VCC,U55,5,u1.C,74HC11,bank mode and not writing; per-scanline mode and not writing,vid_pal,BB52
+VCC,U56,14,VCC,74HC125,palette index bit 1 -> palette RAM A1; palette index bit 2 -> palette RAM A2; palette index bit 3 -> palette RAM A3,vid_pal,BB52
+VCC,U56,13,u3.OE,74HC125,palette index bit 1 -> palette RAM A1; palette index bit 2 -> palette RAM A2; palette index bit 3 -> palette RAM A3,vid_pal,BB52
+VCC,U57,14,VCC,74HC14,scanline copy /OE,vid_pal,BB52
+VCC,U58,16,VCC,74HC157,palette index bit 0: background / foreground; palette index bit 1: background / foreground; palette index bit 2: background / foreground; palette index bit 3: background / foreground,vid_pal,BB52
+VCC,U59,1,DIR,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+VCC,U59,20,VCC,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+VCC,U6,14,VCC,74HC74,pixel clock: 25 MHz / 2 (74HC74 fclock max 25 MHz); VCTRL b0: display enable (cleared by RESET),vid_clock,BB42
+VCC,U6,1,u0.CLR,74HC74,pixel clock: 25 MHz / 2 (74HC74 fclock max 25 MHz); VCTRL b0: display enable (cleared by RESET),vid_clock,BB42
+VCC,U6,4,u0.PRE,74HC74,pixel clock: 25 MHz / 2 (74HC74 fclock max 25 MHz); VCTRL b0: display enable (cleared by RESET),vid_clock,BB42
+VCC,U6,10,u1.PRE,74HC74,pixel clock: 25 MHz / 2 (74HC74 fclock max 25 MHz); VCTRL b0: display enable (cleared by RESET),vid_clock,BB42
+VCC,U60,1,DIR,74HC245,CPU address VADDR8-11 -> palette RAM,vid_pal,BB53
+VCC,U60,20,VCC,74HC245,CPU address VADDR8-11 -> palette RAM,vid_pal,BB53
+VCC,U61,20,VCC,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+VCC,U62,20,VCC,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+VCC,U63,20,VCC,74HC574,background colour pre-latch (G3),vid_pal,BB54
+VCC,U64,20,VCC,74HC574,background colour latch (CCLK),vid_pal,BB54
+VCC,U65,20,VCC,74HC574,foreground colour latch (CCLK),vid_pal,BB54
+VCC,U66,28,VCC,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+VCC,U67,16,VCC,74HC157,pixel colour bit 0 (BLANK forces 0); pixel colour bit 1 (BLANK forces 0); pixel colour bit 2 (BLANK forces 0); pixel colour bit 3 (BLANK forces 0),vid_out,BB55
+VCC,U68,16,VCC,74HC157,pixel colour bit 4 (BLANK forces 0); pixel colour bit 5 (BLANK forces 0); pixel colour bit 6 (BLANK forces 0); pixel colour bit 7 (BLANK forces 0),vid_out,BB55
+VCC,U7,14,VCC,74HC14,"cell counter reload after the last cell of a line; RESET inverted; write state bit 0 inverted; write state bit 1 inverted; write state bit 2 inverted; RAM outputs off (states 1-7), before the G3 register",vid_timing,BB42
+VCC,U8,1,CLR,74HC161,cell counter bits 0-3,vid_timing,BB42
+VCC,U8,7,ENP,74HC161,cell counter bits 0-3,vid_timing,BB42
+VCC,U8,10,ENT,74HC161,cell counter bits 0-3,vid_timing,BB42
+VCC,U8,16,VCC,74HC161,cell counter bits 0-3,vid_timing,BB42
+VCC,U9,1,CLR,74HC161,cell counter bits 4-5,vid_timing,BB42
+VCC,U9,7,ENP,74HC161,cell counter bits 4-5,vid_timing,BB42
+VCC,U9,16,VCC,74HC161,cell counter bits 4-5,vid_timing,BB42
+VCK_H,U21,2,CLK,74HC161,"VADDR bits 8-11 (load while idle, +1 after a card write)",vid_cpu,BB45
+VCK_H,U22,2,CLK,74HC161,"VADDR bits 12-15 (load while idle, +1 after a card write)",vid_cpu,BB45
+VCK_H,U3,8,u2.Y,74HC11,G5: column counter; VADDR low byte clock: CPU write (load) or card increment; VADDR high byte clock: CPU write (load) or card increment,vid_clock,BB41
+VCK_L,U19,2,CLK,74HC161,"VADDR bits 0-3 (load while idle, +1 after a card write)",vid_cpu,BB44
+VCK_L,U20,2,CLK,74HC161,"VADDR bits 4-7 (load while idle, +1 after a card write)",vid_cpu,BB45
+VCK_L,U3,6,u1.Y,74HC11,G5: column counter; VADDR low byte clock: CPU write (load) or card increment; VADDR high byte clock: CPU write (load) or card increment,vid_clock,BB41
+VGA_B,J2,B,B,HDR,"VGA connector (D-SUB 15 female AO1001): 1 R, 2 G, 3 B, 13 HSYNC, 14 VSYNC, 5-8 / 10 GND",vid_out,BB43
+VGA_B,R1,2,2,R1K3,DAC B: bit 0,vid_out,BB55
+VGA_B,R6,2,2,R680,DAC B: bit 1,vid_out,BB55
+VGA_G,J2,G,G,HDR,"VGA connector (D-SUB 15 female AO1001): 1 R, 2 G, 3 B, 13 HSYNC, 14 VSYNC, 5-8 / 10 GND",vid_out,BB43
+VGA_G,R3,2,2,R1K5,DAC G: bit 3,vid_out,BB55
+VGA_G,R5,2,2,R3K3,DAC G: bit 2,vid_out,BB55
+VGA_G,R8,2,2,R820,DAC G: bit 4,vid_out,BB55
+VGA_R,J2,R,R,HDR,"VGA connector (D-SUB 15 female AO1001): 1 R, 2 G, 3 B, 13 HSYNC, 14 VSYNC, 5-8 / 10 GND",vid_out,BB43
+VGA_R,R2,2,2,R1K5,DAC R: bit 6,vid_out,BB55
+VGA_R,R4,2,2,R3K3,DAC R: bit 5,vid_out,BB55
+VGA_R,R7,2,2,R820,DAC R: bit 7,vid_out,BB55
+V_RCO0,U10,15,RCO,74HC161,line counter bits 0-3 (counts at the end of a line),vid_timing,BB42
+V_RCO0,U11,10,ENT,74HC161,line counter bits 4-7,vid_timing,BB43
+V_RCO0,U39,7,ENP,74HC161,"row counter bits 0-3 (ROWOFF at frame start, +1 every 16 lines)",vid_text,BB48
+V_RCO0,U40,7,ENP,74HC161,row counter bit 4,vid_text,BB49
+V_RCO1,U11,15,RCO,74HC161,line counter bits 4-7,vid_timing,BB43
+V_RCO1,U12,10,ENT,74HC161,line counter bits 8-9,vid_timing,BB43
+WEF,U15,8,u2.Y,74HC11,write pending and the timing allows a sequence; idle and nothing to start; font write (0x8000-0xFFFF),vid_cpu,BB44
+WEF,U18,11,u4.A,74HC14,"no write request; sequencer counts (started, or running); VADDR increment (rising edge at the end of P3); VBUSY clear pulse; font RAM /WE; PALBANK /OE",vid_cpu,BB44
+WIDLE,U15,3,u1.A,74HC11,write pending and the timing allows a sequence; idle and nothing to start; font write (0x8000-0xFFFF),vid_cpu,BB44
+WIDLE,U24,6,u0.Y,74HC21,"write sequencer idle (state 0); write pulse: state 3, phase P3 (80 ns)",vid_cpu,BB45
+WIDLE,U7,13,u5.A,74HC14,"cell counter reload after the last cell of a line; RESET inverted; write state bit 0 inverted; write state bit 1 inverted; write state bit 2 inverted; RAM outputs off (states 1-7), before the G3 register",vid_timing,BB42
+WOK,U13,12,Q7,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+WOK,U15,2,u0.B,74HC11,write pending and the timing allows a sequence; idle and nothing to start; font write (0x8000-0xFFFF),vid_cpu,BB44
+WP,U15,9,u2.A,74HC11,write pending and the timing allows a sequence; idle and nothing to start; font write (0x8000-0xFFFF),vid_cpu,BB44
+WP,U16,6,G1,74HC138,"write target decode (VADDR 14-12, 15 excluded)",vid_cpu,BB44
+WP,U24,8,u1.Y,74HC21,"write sequencer idle (state 0); write pulse: state 3, phase P3 (80 ns)",vid_cpu,BB45
+WREQ,U15,12,u0.Y,74HC11,write pending and the timing allows a sequence; idle and nothing to start; font write (0x8000-0xFFFF),vid_cpu,BB44
+WREQ,U18,1,u0.A,74HC14,"no write request; sequencer counts (started, or running); VADDR increment (rising edge at the end of P3); VBUSY clear pulse; font RAM /WE; PALBANK /OE",vid_cpu,BB44
+WS0,U23,14,Q0,74HC161,"write sequencer state (0 idle, 1..7)",vid_cpu,BB45
+WS0,U24,9,u1.A,74HC21,"write sequencer idle (state 0); write pulse: state 3, phase P3 (80 ns)",vid_cpu,BB45
+WS0,U25,9,u1.A,74HC21,"VADDR increment pulse: state 4, phase P3; write done: state 5, phase P1",vid_cpu,BB46
+WS0,U7,5,u2.A,74HC14,"cell counter reload after the last cell of a line; RESET inverted; write state bit 0 inverted; write state bit 1 inverted; write state bit 2 inverted; RAM outputs off (states 1-7), before the G3 register",vid_timing,BB42
+WS1,U23,13,Q1,74HC161,"write sequencer state (0 idle, 1..7)",vid_cpu,BB45
+WS1,U24,10,u1.B,74HC21,"write sequencer idle (state 0); write pulse: state 3, phase P3 (80 ns)",vid_cpu,BB45
+WS1,U34,1,u0.A,74HC86,"CPU address and data on the buses (states 2-5), before the G3 register",vid_cpu,BB47
+WS1,U7,9,u3.A,74HC14,"cell counter reload after the last cell of a line; RESET inverted; write state bit 0 inverted; write state bit 1 inverted; write state bit 2 inverted; RAM outputs off (states 1-7), before the G3 register",vid_timing,BB42
+WS2,U23,12,Q2,74HC161,"write sequencer state (0 idle, 1..7)",vid_cpu,BB45
+WS2,U25,4,u0.C,74HC21,"VADDR increment pulse: state 4, phase P3; write done: state 5, phase P1",vid_cpu,BB46
+WS2,U25,12,u1.C,74HC21,"VADDR increment pulse: state 4, phase P3; write done: state 5, phase P1",vid_cpu,BB46
+WS2,U34,2,u0.B,74HC86,"CPU address and data on the buses (states 2-5), before the G3 register",vid_cpu,BB47
+WS2,U7,11,u4.A,74HC14,"cell counter reload after the last cell of a line; RESET inverted; write state bit 0 inverted; write state bit 1 inverted; write state bit 2 inverted; RAM outputs off (states 1-7), before the G3 register",vid_timing,BB42
+nCOLLOAD,U13,13,Q6,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+nCOLLOAD,U41,9,LOAD,74HC161,"column counter bits 0-3 (COLOFF at line start, +1 per cell)",vid_text,BB49
+nCOLLOAD,U42,9,LOAD,74HC161,column counter bits 4-5,vid_text,BB49
+nDONE,U18,8,u3.Y,74HC14,"no write request; sequencer counts (started, or running); VADDR increment (rising edge at the end of P3); VBUSY clear pulse; font RAM /WE; PALBANK /OE",vid_cpu,BB44
+nDONE,U26,2,u0.B,74HC21,VBUSY /CLR: write done or RESET,vid_cpu,BB46
+nDRV,U27,1,OE,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+nDRV,U28,1,OE,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+nDRV,U29,1,OE,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+nDRV,U30,1,OE,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+nDRV,U33,8,u1.nQ,74HC74,"RAM /OE: registered at G3 (glitch-free; the counter's two-bit steps 1-2 and 3-4 can glitch a decode); DRV: CPU address and data on the buses, registered at G3 (glitch-free)",vid_cpu,BB47
+nDRV,U51,19,OE,74HC245,CPU address VADDR0-7 -> font RAM,vid_font,BB51
+nDRV,U52,19,OE,74HC245,CPU address VADDR8-14 -> font RAM,vid_font,BB51
+nDRV,U55,1,u0.A,74HC11,bank mode and not writing; per-scanline mode and not writing,vid_pal,BB52
+nDRV,U55,3,u1.A,74HC11,bank mode and not writing; per-scanline mode and not writing,vid_pal,BB52
+nDRV,U59,19,OE,74HC245,CPU address VADDR0-7 -> palette RAM,vid_pal,BB53
+nDRV,U60,19,OE,74HC245,CPU address VADDR8-11 -> palette RAM,vid_pal,BB53
+nHLOAD,U7,2,u0.Y,74HC14,"cell counter reload after the last cell of a line; RESET inverted; write state bit 0 inverted; write state bit 1 inverted; write state bit 2 inverted; RAM outputs off (states 1-7), before the G3 register",vid_timing,BB42
+nHLOAD,U8,9,LOAD,74HC161,cell counter bits 0-3,vid_timing,BB42
+nHLOAD,U9,9,LOAD,74HC161,cell counter bits 4-5,vid_timing,BB42
+nHSYNC,J2,HSYNC,HSYNC,HDR,"VGA connector (D-SUB 15 female AO1001): 1 R, 2 G, 3 B, 13 HSYNC, 14 VSYNC, 5-8 / 10 GND",vid_out,BB43
+nHSYNC,U13,19,Q0,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+nINC,U18,6,u2.Y,74HC14,"no write request; sequencer counts (started, or running); VADDR increment (rising edge at the end of P3); VBUSY clear pulse; font RAM /WE; PALBANK /OE",vid_cpu,BB44
+nINC,U3,4,u1.B,74HC11,G5: column counter; VADDR low byte clock: CPU write (load) or card increment; VADDR high byte clock: CPU write (load) or card increment,vid_clock,BB41
+nINC,U3,10,u2.B,74HC11,G5: column counter; VADDR low byte clock: CPU write (load) or card increment; VADDR high byte clock: CPU write (load) or card increment,vid_clock,BB41
+nOE_BANK,U18,12,u5.Y,74HC14,"no write request; sequencer counts (started, or running); VADDR increment (rising edge at the end of P3); VBUSY clear pulse; font RAM /WE; PALBANK /OE",vid_cpu,BB44
+nOE_BANK,U61,1,OE,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+nOE_SCAN,U57,2,u0.Y,74HC14,scanline copy /OE,vid_pal,BB52
+nOE_SCAN,U62,1,OE,74HC574,scanline copy V8-V1 (CCLK) -> palette RAM A4-A11,vid_pal,BB53
+nPCLK,U4,2,CLK,74HC161,"phase counter (falling edge; states 9..15, 0)",vid_clock,BB41
+nPCLK,U5,11,CLK,74HC574,phase shift chain: one-hot P0..P7 (P0 = the period after PHC = 15),vid_clock,BB41
+nPCLK,U6,2,u0.D,74HC74,pixel clock: 25 MHz / 2 (74HC74 fclock max 25 MHz); VCTRL b0: display enable (cleared by RESET),vid_clock,BB42
+nPCLK,U6,6,u0.nQ,74HC74,pixel clock: 25 MHz / 2 (74HC74 fclock max 25 MHz); VCTRL b0: display enable (cleared by RESET),vid_clock,BB42
+nPMODE,U31,6,u0.nQ,74HC74,"VCTRL b2: palette mode, 0 bank / 1 per scanline (cleared by RESET); VBUSY: set by a VDATA write, cleared by the card",vid_cpu,BB47
+nPMODE,U55,2,u0.B,74HC11,bank mode and not writing; per-scanline mode and not writing,vid_pal,BB52
+nPW0,U3,3,u1.A,74HC11,G5: column counter; VADDR low byte clock: CPU write (load) or card increment; VADDR high byte clock: CPU write (load) or card increment,vid_clock,BB41
+nPW1,U3,9,u2.A,74HC11,G5: column counter; VADDR low byte clock: CPU write (load) or card increment; VADDR high byte clock: CPU write (load) or card increment,vid_clock,BB41
+nPW2,U27,11,CLK,74HC574,VDATA latch -> character RAM data bus (driven in states 2-5),vid_cpu,BB46
+nPW2,U28,11,CLK,74HC574,VDATA latch -> attribute RAM data bus (driven in states 2-5),vid_cpu,BB46
+nPW2,U29,11,CLK,74HC574,VDATA latch -> font RAM data bus (driven in states 2-5),vid_cpu,BB46
+nPW2,U30,11,CLK,74HC574,VDATA latch -> palette RAM data bus (driven in states 2-5),vid_cpu,BB47
+nPW2,U31,11,u1.CLK,74HC74,"VCTRL b2: palette mode, 0 bank / 1 per scanline (cleared by RESET); VBUSY: set by a VDATA write, cleared by the card",vid_cpu,BB47
+nPW3,U31,3,u0.CLK,74HC74,"VCTRL b2: palette mode, 0 bank / 1 per scanline (cleared by RESET); VBUSY: set by a VDATA write, cleared by the card",vid_cpu,BB47
+nPW3,U6,11,u1.CLK,74HC74,pixel clock: 25 MHz / 2 (74HC74 fclock max 25 MHz); VCTRL b0: display enable (cleared by RESET),vid_clock,BB42
+nRUN_,U15,6,u1.Y,74HC11,write pending and the timing allows a sequence; idle and nothing to start; font write (0x8000-0xFFFF),vid_cpu,BB44
+nRUN_,U18,3,u1.A,74HC14,"no write request; sequencer counts (started, or running); VADDR increment (rising edge at the end of P3); VBUSY clear pulse; font RAM /WE; PALBANK /OE",vid_cpu,BB44
+nSHLD,U1,12,u0.Y,74HC10,74HC165 SH/LD: low while PCLK is high in P7 (with CCLK),vid_clock,BB41
+nSHLD,U50,1,SHLD,74HC165,pixel shift register (FD7 = leftmost pixel),vid_font,BB51
+nVBCLR,U26,6,u0.Y,74HC21,VBUSY /CLR: write done or RESET,vid_cpu,BB46
+nVBCLR,U31,13,u1.CLR,74HC74,"VCTRL b2: palette mode, 0 bank / 1 per scanline (cleared by RESET); VBUSY: set by a VDATA write, cleared by the card",vid_cpu,BB47
+nVLOAD,U10,9,LOAD,74HC161,line counter bits 0-3 (counts at the end of a line),vid_timing,BB42
+nVLOAD,U11,9,LOAD,74HC161,line counter bits 4-7,vid_timing,BB43
+nVLOAD,U12,9,LOAD,74HC161,line counter bits 8-9,vid_timing,BB43
+nVLOAD,U13,14,Q5,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+nVLOAD,U39,9,LOAD,74HC161,"row counter bits 0-3 (ROWOFF at frame start, +1 every 16 lines)",vid_text,BB48
+nVLOAD,U40,9,LOAD,74HC161,row counter bit 4,vid_text,BB49
+nVRESET,U23,1,CLR,74HC161,"write sequencer state (0 idle, 1..7)",vid_cpu,BB45
+nVRESET,U26,1,u0.A,74HC21,VBUSY /CLR: write done or RESET,vid_cpu,BB46
+nVRESET,U31,1,u0.CLR,74HC74,"VCTRL b2: palette mode, 0 bank / 1 per scanline (cleared by RESET); VBUSY: set by a VDATA write, cleared by the card",vid_cpu,BB47
+nVRESET,U33,1,u0.CLR,74HC74,"RAM /OE: registered at G3 (glitch-free; the counter's two-bit steps 1-2 and 3-4 can glitch a decode); DRV: CPU address and data on the buses, registered at G3 (glitch-free)",vid_cpu,BB47
+nVRESET,U33,13,u1.CLR,74HC74,"RAM /OE: registered at G3 (glitch-free; the counter's two-bit steps 1-2 and 3-4 can glitch a decode); DRV: CPU address and data on the buses, registered at G3 (glitch-free)",vid_cpu,BB47
+nVRESET,U6,13,u1.CLR,74HC74,pixel clock: 25 MHz / 2 (74HC74 fclock max 25 MHz); VCTRL b0: display enable (cleared by RESET),vid_clock,BB42
+nVRESET,U7,4,u1.Y,74HC14,"cell counter reload after the last cell of a line; RESET inverted; write state bit 0 inverted; write state bit 1 inverted; write state bit 2 inverted; RAM outputs off (states 1-7), before the G3 register",vid_timing,BB42
+nVSYNC,J2,VSYNC,VSYNC,HDR,"VGA connector (D-SUB 15 female AO1001): 1 R, 2 G, 3 B, 13 HSYNC, 14 VSYNC, 5-8 / 10 GND",vid_out,BB43
+nVSYNC,U13,18,Q1,74HC574,"timing register (next window's signals, loaded at CCLK)",vid_timing,BB43
+nWE_A,U17,5,u0.Y1,74HC139,character / attribute /WE; register write strobes (0x1000-0x1003),vid_cpu,BB44
+nWE_A,U48,27,WE,CS18LV02565,attribute RAM (2 KB used),vid_text,BB50
+nWE_C,U17,4,u0.Y0,74HC139,character / attribute /WE; register write strobes (0x1000-0x1003),vid_cpu,BB44
+nWE_C,U47,27,WE,CS18LV02565,character RAM (2 KB used),vid_text,BB50
+nWE_F,U18,10,u4.Y,74HC14,"no write request; sequencer counts (started, or running); VADDR increment (rising edge at the end of P3); VBUSY clear pulse; font RAM /WE; PALBANK /OE",vid_cpu,BB44
+nWE_F,U54,27,WE,CS18LV02565,font RAM (16 pages x 2 KB),vid_font,BB52
+nWE_P,U16,13,Y2,74HC138,"write target decode (VADDR 14-12, 15 excluded)",vid_cpu,BB44
+nWE_P,U66,27,WE,CS18LV02565,"palette RAM (4 KB used: 256 banks or 240 scanlines x 16 entries, RGB332)",vid_pal,BB54
+nWG_REG,U16,14,Y1,74HC138,"write target decode (VADDR 14-12, 15 excluded)",vid_cpu,BB44
+nWG_REG,U17,15,u1.G,74HC139,character / attribute /WE; register write strobes (0x1000-0x1003),vid_cpu,BB44
+nWG_TEXT,U16,15,Y0,74HC138,"write target decode (VADDR 14-12, 15 excluded)",vid_cpu,BB44
+nWG_TEXT,U17,1,u0.G,74HC139,character / attribute /WE; register write strobes (0x1000-0x1003),vid_cpu,BB44
+nWREQ,U15,4,u1.B,74HC11,write pending and the timing allows a sequence; idle and nothing to start; font write (0x8000-0xFFFF),vid_cpu,BB44
+nWREQ,U18,2,u0.Y,74HC14,"no write request; sequencer counts (started, or running); VADDR increment (rising edge at the end of P3); VBUSY clear pulse; font RAM /WE; PALBANK /OE",vid_cpu,BB44
+nWR_COLOFF,U17,11,u1.Y1,74HC139,character / attribute /WE; register write strobes (0x1000-0x1003),vid_cpu,BB44
+nWR_COLOFF,U44,11,CLK,74HC273,COLOFF (0x1001),vid_text,BB49
+nWR_FONTPAGE,U17,10,u1.Y2,74HC139,character / attribute /WE; register write strobes (0x1000-0x1003),vid_cpu,BB44
+nWR_FONTPAGE,U53,11,CLK,74HC574,FONTPAGE (0x1002) -> font RAM address A11-A14,vid_font,BB51
+nWR_PALBANK,U17,9,u1.Y3,74HC139,character / attribute /WE; register write strobes (0x1000-0x1003),vid_cpu,BB44
+nWR_PALBANK,U61,11,CLK,74HC574,PALBANK (0x1003) -> palette RAM A4-A11,vid_pal,BB53
+nWR_ROWOFF,U17,12,u1.Y0,74HC139,character / attribute /WE; register write strobes (0x1000-0x1003),vid_cpu,BB44
+nWR_ROWOFF,U43,11,CLK,74HC273,ROWOFF (0x1000),vid_text,BB49
+nWS0,U24,1,u0.A,74HC21,"write sequencer idle (state 0); write pulse: state 3, phase P3 (80 ns)",vid_cpu,BB45
+nWS0,U25,1,u0.A,74HC21,"VADDR increment pulse: state 4, phase P3; write done: state 5, phase P1",vid_cpu,BB46
+nWS0,U7,6,u2.Y,74HC14,"cell counter reload after the last cell of a line; RESET inverted; write state bit 0 inverted; write state bit 1 inverted; write state bit 2 inverted; RAM outputs off (states 1-7), before the G3 register",vid_timing,BB42
+nWS1,U24,2,u0.B,74HC21,"write sequencer idle (state 0); write pulse: state 3, phase P3 (80 ns)",vid_cpu,BB45
+nWS1,U25,2,u0.B,74HC21,"VADDR increment pulse: state 4, phase P3; write done: state 5, phase P1",vid_cpu,BB46
+nWS1,U25,10,u1.B,74HC21,"VADDR increment pulse: state 4, phase P3; write done: state 5, phase P1",vid_cpu,BB46
+nWS1,U7,8,u3.Y,74HC14,"cell counter reload after the last cell of a line; RESET inverted; write state bit 0 inverted; write state bit 1 inverted; write state bit 2 inverted; RAM outputs off (states 1-7), before the G3 register",vid_timing,BB42
+nWS2,U24,4,u0.C,74HC21,"write sequencer idle (state 0); write pulse: state 3, phase P3 (80 ns)",vid_cpu,BB45
+nWS2,U24,12,u1.C,74HC21,"write sequencer idle (state 0); write pulse: state 3, phase P3 (80 ns)",vid_cpu,BB45
+nWS2,U7,10,u4.Y,74HC14,"cell counter reload after the last cell of a line; RESET inverted; write state bit 0 inverted; write state bit 1 inverted; write state bit 2 inverted; RAM outputs off (states 1-7), before the G3 register",vid_timing,BB42
