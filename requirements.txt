@@ -1,3 +1,4 @@
 # Python 3.10+ packages needed by the tools and loop.sh
 Pillow
 numpy
+pyserial
