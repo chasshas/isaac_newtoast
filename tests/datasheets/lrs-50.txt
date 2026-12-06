@@ -1,0 +1,329 @@
+                                                    50W Single Output Switching Power Supply                                                           L R S - 5 0 series
+                                                                                                                                                                                   User’s Manual
+
+
+
+
+                                                                                                                                                                                     Click Me
+
+
+
+
+                 IS 13252
+                    THOMAS SAMUEL
+                                    THOMAS SAMUEL
+
+
+
+
+       (NOTE 10)
+
+
+                                                                      Bauar t gepruft
+                                                                      Sicherheit
+                                                                       egel ma ge
+                                                                        od     o s
+                                                                       be wac      g
+
+
+                                                                      www. tuv.com
+                                                                      ID 2000000000
+
+
+ AS/NZS60950-1    GB 4943.1                                                                                     (for LRS-50-12/24 only)
+                                                      UL62368-1                         TP TC004   IEC62368-1
+
+■                                                                                                                                 ■ 
+‧                                                                                                          ‧
+‧                                                                                                ‧
+‧                                                                                                           ‧ 
+‧                                                                                                        ‧
+‧℃                                                                                                       
+‧                                                                                     ‧
+‧                                                                                                           ■ 
+‧                                                                                                   
+
+‧
+‧
+‧
+‧
+‧Ⅲ
+‧
+‧
+■ 
+     
+     
+     
+     
+     ℃℃
+     
+     
+     
+     
+     
+
+■ 
+      
+                                                                  
+                                                                  
+                                                                  
+
+                                                                                                                                                                    File Name:LRS-50-SPEC 2025-04-07
+                      50W Single Output Switching Power Supply                                                      L R S - 5 0 series
+SPECIFICATION
+MODEL                                   LRS-50-3.3      LRS-50-5          LRS-50-12       LRS-50-15       LRS-50-24        LRS-50-36           LRS-50-48
+             DC VOLTAGE                 3.3V            5V                12V             15V               24V             36V               48V
+             RATED CURRENT              10A             10A               4.2A            3.4A              2.2A           1.45A              1.1A
+             CURRENT RANGE              0 ~ 10A         0 ~ 10A           0 ~ 4.2A        0 ~ 3.4A          0 ~ 2.2A        0 ~ 1.45A         0 ~ 1.1A
+             RATED POWER                33W             50W               50.4W           51W               52.8W           52.2W             52.8W
+             RIPPLE & NOISE (max.) Note.2 80mVp-p       80mVp-p           120mVp-p        120mVp-p          150mVp-p       200mVp-p           200mVp-p
+OUTPUT       VOLTAGE ADJ. RANGE         2.97 ~ 3.6V     4.5 ~ 5.5V        10.2 ~ 13.8V    13.5 ~ 18V        21.6 ~ 28.8V    32.4 ~ 39.6V      43.2 ~ 52.8V
+             VOLTAGE TOLERANCE Note.3 ±3.0%             ±2.0%             ±1.0%           ±1.0%             ±1.0%           ±1.0%             ±1.0%
+             LINE REGULATION Note.4 ±0.5%               ±0.5%             ±0.5%           ±0.5%             ±0.5%           ±0.5%             ±0.5%
+             LOAD REGULATION Note.5 ±2.0%               ±1.0%             ±0.5%           ±0.5%             ±0.5%           ±0.5%             ±0.5%
+             SETUP, RISE TIME           1000ms, 30ms/230VAC          2000ms,30ms/115VAC at full load
+             HOLD UP TIME (Typ.)        30ms/230VAC        12ms/115VAC at full load
+             VOLTAGE RANGE              85 ~ 264VAC         120 ~ 373VDC
+             FREQUENCY RANGE            47 ~ 63Hz
+             EFFICIENCY (Typ.)          80%             83%               86%             88%               88%            89%                90%
+INPUT
+             AC CURRENT (Typ.)          0.95A/115VAC          0.56A/230VAC
+             INRUSH CURRENT (Typ.)      COLD START 45A/230VAC
+             LEAKAGE CURRENT            <0.75mA / 240VAC
+                                        110 ~ 150% rated output power
+             OVER LOAD
+                                        Protection type : Hiccup mode, recovers automatically after fault condition is removed
+PROTECTION
+                                        3.8 ~ 4.45V     5.9~ 7.3V         13.8 ~ 17.2V    18.75 ~ 25.75V 28.8 ~ 36.6V      41.4 ~ 51.6V        55.2 ~ 67.8V
+             OVER VOLTAGE
+                                        Protection type : Shut down o/p voltage, re-power on to recover
+             WORKING TEMP.              -30 ~ +70℃ (Refer to "Derating Curve")
+             WORKING HUMIDITY           20 ~ 90% RH non-condensing
+            STORAGE TEMP., HUMIDITY -40 ~ +85℃, 10 ~ 95% RH non-condensing
+ENVIRONMENT TEMP. COEFFICIENT       ±0.03%/℃ (0 ~ 50℃)
+             VIBRATION                  10 ~ 500Hz, 5G 10min./1cycle, 60min. each along X, Y, Z axes
+             OVER VOLTAGE CATEGORY Ⅲ; Compliance to BS EN/EN61558, BS EN/EN50178, BS EN/EN60664-1, BS EN/EN62477-1; altitude up to 2000 meters
+                                        UL62368-1, TUV BS EN/EN62368-1, BS EN/EN60335-1, BS EN/EN61558-1/-2-16,GB 4943.1,
+             SAFETY STANDARDS           BSMI CNS15598-1, EAC TP TC 004, AS/NZS 60950.1(by CB),KC K60950-1(for LRS-50-12/24 only),
+                                        BIS IS13252(Part1): 2010/IEC 60950-1: 2005(NOTE 10) approved
+
+SAFETY & WITHSTAND VOLTAGE              I/P-O/P:4KVAC      I/P-FG:2KVAC      O/P-FG:1.25KVAC
+EMC      ISOLATION RESISTANCE           I/P-O/P, I/P-FG, O/P-FG:100M Ohms / 500VDC / 25℃/ 70% RH
+(Note 9)                                Compliance to BS EN/EN55032 (CISPR32) Class B, BS EN/EN55014, BS EN/EN61000-3-2,-3,
+         EMC EMISSION                   GB17625.1,GB/T 9254.1, BSMI CNS15936, EAC TP TC 020,KC KN32,KN35(for LRS-50-12/24 only)
+                                        Compliance to BS EN/EN61000-4-2,3,4,5,6,8,11, BS EN/EN61000-6-2 (BS EN/EN50082-2),BS EN/EN55035,
+             EMC IMMUNITY               heavy industry level, EAC TP TC 020,KC KN32,KN35(for LRS-50-12/24 only)
+             MTBF                       3149.8K hrs min.     Telcordia SR-332 (Bellcore) ; 561.6Khrs min.      MIL-HDBK-217F (25℃)
+OTHERS DIMENSION                        99*82*30mm (L*W*H)
+             PACKING                    0.21Kg; 60pcs/14Kg/0.93CUFT
+         ℃
+             
+             
+             
+             
+             
+             
+             
+             
+             ℃
+             
+             
+             
+             (as available on https://www.meanwell.com//Upload/PDF/EMI_statement_en.pdf)
+             10. Some model may not have the BIS logo, please contact your MEAN WELL sales for more information.
+             ※   ：  ,    https://www.meanwell.com/serviceDisclaimer.aspx
+                                                                                                                                 File Name:LRS-50-SPEC 2025-04-07
+                           50W Single Output Switching Power Supply                                                                        L R S - 5 0 series
+   Block Diagram
+                                                                                                                                                        fosc : 115Vac : 75KHz
+                                                                                                                                                               230Vac :110KHz
+
+                                   EMI                   RECTIFIERS                POWER                             RECTIFIERS                                      +V
+            I/P                   FILTER                      &                   SWITCHING                              &
+                                                                                                                                                                     -V
+                                                           FILTER                                                      FILTER
+
+                                                                                             O.V.P.
+            FG
+                                                                                                                               DETECTION
+                                                                   O.L.P.         CONTROL
+                                                                                                                                CIRCUIT
+
+
+
+
+   Derating Curve                                                                       Static Characteristics
+
+
+                            230VAC                                                                 100
+           100
+                                                                                                    90
+            75
+                                                                                                    80
+                   100VAC                            100VAC
+            60     Input only                        for 5V                                         70
+LOAD (%)
+
+
+
+
+                                                                                        LOAD (%)
+
+
+
+
+                                                                                                    60
+            40
+                                                                                                    50
+            20
+                                                                                                    40
+
+
+             -30 -25   0     10      20    30   40      50    60      70 (HORIZONTAL)                    85   95   100   115   120   140   160   180   200   220   240    264
+
+                           AMBIENT TEMPERATURE (℃)                                                                       INPUT VOLTAGE (VAC) 60Hz
+
+
+
+
+                                                                                                                                                         File Name:LRS-50-SPEC 2025-04-07
+                           50W Single Output Switching Power Supply                              L R S - 5 0 series
+Mechanical Specification                                                            Case No.239A        Unit:mm       Tolerance:±1
+
+
+              4.5                           92.5
+
+
+
+        3.5
+       ψ
+                           1
+      9.5
+
+
+
+
+                                       .0
+
+
+
+
+                           2
+                                      =3
+                                  3L
+                                 M
+
+
+
+
+                           3
+                                 2-
+
+
+
+
+                                                                           82
+                                                                    70
+                           4
+      8
+
+
+
+
+                           5
+                                                      40.5
+
+
+
+
+                                                              3.5
+                                                                    6.5
+
+
+
+
+                    20.5                    55
+                                             99
+
+
+              6.5                                90
+
+                                                                                Terminal Pin No. Assignment
+                      ψ
+
+
+
+
+                                                                                 Pin No.   Assignment    Pin No.    Assignment
+                       3.
+                           5
+
+
+
+
+                                                                           30
+
+
+
+
+                                                                                    1         AC/L          4      DC OUTPUT -V
+     26
+
+
+
+
+                                                              3.5
+                                                                    14.5
+
+
+
+
+                                                                                    2         AC/N          5      DC OUTPUT +V
+                            15
+
+
+
+
+                                                                                    3         FG
+                                                             2-
+
+
+
+
+               10                           74
+                                                             M3
+                                                                  L=
+                                                                    5
+
+
+
+
+Installation Manual
+Please refer to : http://www.meanwell.com/manual.html
+
+
+
+
+                                                                                                               File Name:LRS-50-SPEC 2025-04-07
+
+---------------------------------------------------------------------------------------------------------
+Transcription added to this text file (2026-12-06): the NOTE block and the terminal table of page 2 / 4 do
+not extract as text from the PDF; transcribed from the rendered pages of tests/datasheets/lrs-50.pdf
+("LRS-50-SPEC 2025-04-07").
+
+NOTE
+1. All parameters NOT specially mentioned are measured at 230VAC input, rated load and 25°C of ambient temperature.
+2. Ripple & noise are measured at 20MHz of bandwidth by using a 12" twisted pair-wire terminated with a 0.1uf & 47uf parallel capacitor.
+3. Tolerance : includes set up tolerance, line regulation and load regulation.
+4. Line regulation is measured from low line to high line at rated load.
+5. Load regulation is measured from 0% to 100% rated load.
+6. Length of set up time is measured at cold first start. Turning ON/OFF the power supply very quickly may lead to increase of the set up time.
+7. 3.3V,5V when the load factor 0~50%, the switching power less is reduced by burst operation, which will cause ripple and ripple noise to go beyond the specifications.
+8. The ambient temperature derating of 5°C/1000m is needed for operating altitude greater than 2000m(6500ft).
+9. The power supply is considered a component which will be installed into a final equipment. All the EMC tests are been executed by mounting the unit on a 360mm*360mm metal plate with 1mm of thickness. The final equipment must be re-confirmed that it still meets EMC directives.
+10. Some model may not have the BIS logo, please contact your MEAN WELL sales for more information.
+
+Terminal Pin No. Assignment (Mechanical Specification, case No. 239A)
+Pin 1 AC/L, Pin 2 AC/N, Pin 3 FG, Pin 4 DC OUTPUT -V, Pin 5 DC OUTPUT +V. Terminal pitch 9.5 mm; terminal screw size not given.
+
+Derating curve (230VAC): 100 % load from -25 to 50 °C, falling to 60 % at 70 °C (100VAC: 5V model derates from 40 °C).
