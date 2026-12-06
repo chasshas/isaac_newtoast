@@ -39,7 +39,7 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | Alias | — (assigned by the owner only) |
 | Code | — |
 | Function | Discrete text-mode VGA card, 40x30 cells of 8x8, RGB332 palette, font RAM, coarse scroll (DL-004, DL-006); the ESP32/Pico interim display uses the same ports |
-| Revision | Port contract fixed by DL-013 (2026-12-03). Netlist PROPOSED 2026-12-06 (DL-022): 68 ICs on 15 breadboards; needs one 74HC157 and two 74HC245 beyond the 12-01 order (buy list in DL-022). Registry format PROPOSED |
+| Revision | Port contract fixed by DL-013 (2026-12-03). Netlist PROPOSED 2026-12-06 (DL-022): 68 ICs on 15 breadboards; needs one 74HC157 and two 74HC245 beyond the 12-01 order (buy list in DL-022; in the 12-06 top-up plan, DL-024). Registry format PROPOSED |
 | Status | design: netlist in `hardware/video.py`, simulated from its 25 MHz input with a bench CPU writing through the port protocol, whole frames compared with a model of the contract (`hardware/check_video.py`); timing flash image `build/hw/video_timing_rom.bin`; not reviewed by the owner, not built |
 | Machines | first machine (alias TBD), exhibition 1 only; another machine or card version is its own configuration |
 | Interfaces (contracts) | I/O page offsets: **+0x0 VADDR_L, +0x1 VADDR_H, +0x2 VDATA (VADDR auto-increments after the write), +0x3 VCTRL (b0 display enable, b1 text/tile mode, b2 palette mode 0 = bank / 1 = per-scanline, others reserved)**. Transfer: single pending-write latch, VRAM write during blanking only, CPU polls STATUS b4 VBUSY before each write to +0x0..+0x3 (wait loop on b7 BUSY = TXBUSY OR VBUSY); about 31,000 writes/s, up to about 32 µs latency. Video address layout: 0x0000-0x07FF characters (row x 64 + col), 0x0800-0x0FFF attributes, 0x1000 ROWOFF, 0x1001 COLOFF, 0x1002 FONTPAGE, 0x1003 PALBANK, 0x2000-0x2FFF palette (RGB332), 0x8000-0xFFFF font (page x 2048 + char x 8 + line). +0xA JOY, +0xB SOUND, +0xC TONE, +0xD JOY2 remain PROPOSED |
@@ -118,7 +118,7 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | Dependencies | DL-002 (soldered distribution board), DL-003 (terminal cover), DL-006 (AC input parts), DL-018-DL-022 (the loads); datasheet Mean Well LRS-50 (`tests/datasheets/lrs-50.pdf`); TI and memory datasheets for the load bounds |
 | Used by | CPU board, clock module, I/O board, video card, ESP32-S3 board, Pico 2 W, LM386 module |
 | Compatibility | No change to any board's wiring, the connectors, the port map, the microcode or the ISA |
-| Notes | Contact resistances, lengths and module currents are ASSUMED (bench items in DL-023); one terminal block and green-yellow earth wire to buy; no short-circuit protection per branch (owner decision) |
+| Notes | Contact resistances, lengths and module currents are ASSUMED (bench items in DL-023); one terminal block and an earth wire to buy (12-06 top-up plan, DL-024: green 18 AWG, no green-yellow at DeviceMart); no short-circuit protection per branch (owner decision) |
 
 ---
 

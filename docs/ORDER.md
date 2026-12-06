@@ -42,12 +42,29 @@ so the used counts will change once the netlist is complete.
 | 25.175 MHz 5 V oscillator | 1-2 | Optional; 25 MHz is the fallback |
 | Fast (55 ns) DIP SRAM, e.g. AS6C62256-55PCN | - | Not needed for the phase-1 text card (70 ns is enough, DL-004). Only for the future 4 bpp tile card (DL-001) |
 
+## Top-up order 2026-12-06 (PLANNED, DL-024)
+
+`order-2026-12-06-topup.csv` (this folder): what the four board netlists and the power distribution need beyond the
+12-01 order, plus one spare of each logic type left at 0. DeviceMart only (the only shop on the owner's current
+list); product numbers and prices read from the product pages on 2026-12-06 (stock not shown). **Not placed yet**:
+the owner places it and records the outcome.
+
+| Item | Value |
+|---|---|
+| Lines | 25 (7 required, 18 spares) |
+| Required | 23,400 KRW excl. VAT (25,740 incl.): 74HC157 x2, 74HC245 x2 (drop if the 10 decided on 2026-12-03 were bought), 0.1 uF x60, MB-102 x3, BR-500C 2P x2, 0.6 mm solid wire 15 m, UL1007 18 AWG green 10 m (earth) |
+| Spares | 7,950 KRW excl. VAT (8,745 incl.): one each of 74HC574, 74, 125, 138, 139, 14, 11, 21, 273, 10, SN74HC08N, 00, 04, 32, 02, 86, 151, 153 |
+| Total incl. VAT | 34,485 KRW + 2,700 KRW delivery (below 66,000 KRW) = **37,185 KRW** |
+| Budget left after it | 144 KRW (order sheet total) or 246 KRW (school form total) |
+| Delivery | Cannot meet the 2026-12-06 deadline: paid before 15:00 on Monday 2026-12-07, shipped that day. Build the CPU board, clock module and I/O board first; the video card and the power distribution board when it arrives |
+
 ## Still to verify before or during the build
 
 - RV knob 15 mm fits the RV24 6 mm shaft.
 - LRS-50-5 terminal screw size versus the 4.3 mm fork terminals.
 - Fuse rating (2 A slow-blow): against the input current checked by DL-023 (LRS-50-5 0.56 A typ at 230 VAC and full load, `tests/datasheets/lrs-50.pdf`); against the 45 A typ cold-start inrush still a bench item (fuse I2t not saved).
 - CS18LV02565 write pulse against the roughly 80 ns WE pulse of the video card; 74HC161 maximum clock at 4.5 V.
-- After the netlist is complete: a top-up order (DL-008 suggests 74HC574 +2, 74HC245 +3, 74HC02 +2, 74HC00 +1; the
-  round-3 review expects more 74HC245 and 74HC138). A netlist-versus-order BOM comparison script is a Claude Code task.
+- ~~After the netlist is complete: a top-up order (DL-008 suggests 74HC574 +2, 74HC245 +3, 74HC02 +2, 74HC00 +1; the
+  round-3 review expects more 74HC245 and 74HC138). A netlist-versus-order BOM comparison script is a Claude Code task.~~
+  Done: `hardware/report.py` writes `build/hw/parts_summary.md`; the top-up is planned below (DL-024).
 - Outcome of the order itself (out-of-stock or short items) is not recorded yet; the owner reports it.

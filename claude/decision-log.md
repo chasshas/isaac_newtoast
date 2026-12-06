@@ -1189,6 +1189,47 @@ LRS-50-5, AC inlet, 2 A time-lag fuse, 5 fork terminals, 9 BR-500C 2P (8 ordered
 
 ---
 
+## DL-024 — 2026-12-06 — Top-up order 2026-12-06 (exhibition 1): parts short after the four netlists and power distribution, spares
+
+**Components:** CPU board, clock module, I/O board, video card, power distribution (parts only; no design change)
+
+### Context
+DL-022 and DL-023 each ended with a buy list: the four board netlists and the power distribution need more 74HC157, 74HC245, 0.1 uF capacitors, MB-102 breadboards, BR-500C 2P terminal blocks and 0.6 mm solid wire than the 12-01 order (`docs/order-2026-12-01.csv`), and an earth wire that is not on it. `build/hw/parts_summary.md` also showed that 18 logic types are used up exactly (no spare). The owner supplied the current order spreadsheet (2026-12-06): every line names DeviceMart as the shop, and purchases are limited to the shops named in it. Product numbers, names and prices were read from the DeviceMart product pages on 2026-12-06; stock quantity is not shown there.
+
+### Decided (PROPOSED: not placed; the owner places the order)
+
+| Item | Decision |
+|---|---|
+| Source of truth | `docs/order-2026-12-06-topup.csv` (25 lines, columns as the 12-01 list plus `kind` = required / spare). `hardware/report.py` reads it: `parts_summary.md` gains "top-up" and "with top-up" columns; `hardware/check_power.py` counts it in its parts notes. It is counted as PLANNED until the owner records the order as placed and delivered |
+| Shop | DeviceMart only (the only shop on the owner's current list) |
+| Required (7 lines) | 74HC157 x2 (1 short + 1 spare), 74HC245 x2, Mono cap 0.1 uF 50 V x60 (57 short, sold in tens), MB-102 breadboard x3, BR-500C 2P x2 (1 short + 1 spare), 0.6 mm solid wire x15 m, UL1007 18 AWG **green** 10 m (product 15961014) for the earth wire |
+| Spares (18 lines, 1 each) | 74HC574, 74, 125, 138, 139, 14, 11, 21, 273, 10, SN74HC08N, 00, 04, 32, 02, 86, 151, 153: the types left at 0 after the four netlists |
+| Cost | Required 23,400 KRW excl. VAT (25,740 incl.), spares 7,950 (8,745 incl.), together 34,485 KRW incl. VAT; below 66,000 KRW incl. VAT DeviceMart charges 2,700 KRW delivery (product page): **37,185 KRW**. Budget left after the 12-01 order: 37,329 KRW (order sheet total 462,671) or 37,431 KRW (school form, 462,569): 144 or 246 KRW left |
+| Earth wire colour | DeviceMart's UL1007 18 AWG series has blue, black, yellow, green, red and white, no green-yellow. Proposed: green with yellow heat-shrink bands along its length and at both ends (`power_wirelist.md`); not the standard green-yellow colour: owner decision. Blue (15961011) for the AC neutral is optional and not on the list |
+
+### Deviations from earlier documents
+- **ORDER.md "everything must arrive by 2026-12-06":** this order cannot. Ordered before 15:00 on Monday 2026-12-07 it ships the same day (DeviceMart: in-stock items paid before 15:00 on a business day); delivery the day after at the earliest. Build order that fits: CPU board, clock module and I/O board first (they need 169 of the 180 ordered 0.1 uF), video card and power distribution board when the top-up arrives.
+- **DL-022 buy list "74HC157 x1":** x2 (one spare). **DL-023 "18 AWG green-yellow, 1 m":** green, 10 m (sold per 10 m).
+- **74HC245 x2** is unnecessary if the 10 more decided on 2026-12-03 were bought (still not recorded).
+
+### Rationale
+- Every quantity is the shortfall in `build/hw/parts_summary.md` (generated from the netlists) plus a pack size or one spare; with the top-up every line of the summary is 0 or more (regenerated 2026-12-06). `python3 hardware/check_power.py`: 0 problems; all 22 `tools/loop.sh` stages pass (2026-12-06, Linux).
+- Spares: a beginner build where one damaged chip stops a board; 18 single chips cost 8,745 KRW incl. VAT. 74HCT245D (SO20) is also used up (3 of 3, with 3 adapter boards) and is not on the list: a spare needs an adapter board too (owner option).
+- Solid wire: the power jumpers need about 26 m (DL-023, assumed lengths) and the signal wiring was planned at 35 m of the 50 m ordered.
+- Product-page facts now used instead of assumptions: BR-500C 2P 5.0 mm pitch, 250 V 10 A (the trunk block T0 carries the whole load, 4.54 A bound); 0.6 mm solid wire has a 0.6 mm conductor, about 1.3 mm over the insulation (`hardware/power.py` A_SOLID; no datasheet, copper not stated).
+
+### Rejected alternatives
+- **Soldering the trunk to the bars to keep 8 terminal blocks (DL-023 option):** the block costs 440 KRW incl. VAT and keeps the distribution board as drawn.
+- **Other shops (11st, PartsParts, element14):** not on the owner's current list.
+
+### Consequences / follow-ups
+- **Owner decisions:** (1) place the order (or drop the spares, or 74HC245 if the 12-03 ten were bought); (2) earth wire colour; (3) build order given the delivery date.
+- Record the outcome (placed, delivered, out of stock) here or in `docs/ORDER.md`; then the "PLANNED" wording in `hardware/report.py` and `check_power.py` goes.
+- The order in the owner's spreadsheet layout (school form: number, name, quantity, unit price and amount incl. VAT, link, note) was produced as `MACROHARD_부품주문_1206.xlsx` (not in the repo, like the 12-01 form).
+- Updated: `docs/order-2026-12-06-topup.csv` (new), `docs/ORDER.md`, `hardware/report.py`, `hardware/check_power.py`, `hardware/power.py` (earth wire text, A_SOLID source), `build/hw/` (generated), registry, README, hand-over.
+
+---
+
 ## Open items (not yet decided)
 
 - Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).

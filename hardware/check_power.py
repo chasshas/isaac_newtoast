@@ -182,13 +182,18 @@ def parts_notes(res):
     q = {k: int(orders[v]["qty_ordered"]) for k, v in (("tb", "Terminal block BR-500C 2P"),
                                                        ("fork", "Insulated fork terminal JOPF 0514 (AWG16-22 4.3mm)"),
                                                        ("c100", "Electrolytic 16V 100uF 105C 5x12"))}
-    return [f"terminal blocks BR-500C 2P: {P.TERMINAL_BLOCKS} used, {q['tb']} ordered"
-            + (" (SHORT: buy list)" if P.TERMINAL_BLOCKS > q["tb"] else ""),
+    t = report.topup_lines()
+    tb_t = t.get("Terminal block BR-500C 2P", 0)
+    return [f"terminal blocks BR-500C 2P: {P.TERMINAL_BLOCKS} used, {q['tb']} ordered + {tb_t} in the 12-06 top-up "
+            "(DL-024, PLANNED)"
+            + (" (SHORT)" if P.TERMINAL_BLOCKS > q["tb"] + tb_t else ""),
             f"fork terminals: 5 used (LRS-50-5 terminals 1-5), {q['fork']} ordered",
             f"100 uF: 55 breadboards + {P.BULK_DIST} on the distribution board = {55 + P.BULK_DIST}, "
             f"{q['c100']} ordered",
             f"18 AWG red {red:.1f} m, black {black:.1f} m of 10 m each (lengths ASSUMED)",
-            f"0.6 mm solid wire for rail links, bridges and pigtails: about {P.solid_metres():.0f} m"]
+            f"0.6 mm solid wire for rail links, bridges and pigtails: about {P.solid_metres():.0f} m "
+            f"(+{t.get('Solid wire 0.6 mm 3-colour (1 m)', 0)} m in the 12-06 top-up)",
+            f"earth wire: {t.get('UL1007 18AWG green 10 m', 0)} x 10 m UL1007 18 AWG green in the 12-06 top-up"]
 
 
 def faults(per, built):
