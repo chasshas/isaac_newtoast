@@ -9,7 +9,7 @@ Status: PROPOSED (DL-023), checked by `python3 hardware/check_power.py`; not rev
 | AC cable ML-PWB020 (C13 end) | AC inlet JR-101-1FR (C14) | unmodified cable (DL-006) |
 | inlet output L (after switch and fuse) | LRS-50-5 terminal 1 AC/L | 18 AWG red (the order has no brown), insulated fork terminal at the LRS; heat-shrink over the inlet tab; an "AC" heat-shrink label at both ends |
 | inlet output N (after switch) | LRS-50-5 terminal 2 AC/N | 18 AWG black (the order has no blue), insulated fork terminal at the LRS; heat-shrink over the inlet tab; an "AC" heat-shrink label at both ends |
-| inlet earth tab | LRS-50-5 terminal 3 FG | 18 AWG green-yellow (to buy; or a wire marked green-yellow along its length), fork terminal at the LRS |
+| inlet earth tab | LRS-50-5 terminal 3 FG | 18 AWG green (12-06 top-up, DL-024: DeviceMart sells no green-yellow 18 AWG) with yellow heat-shrink bands along its length and at both ends, or green-yellow wire if found; fork terminal at the LRS |
 
 - Fuse: 2 A time-lag 5x20 in the inlet (DL-006). LRS-50-5 input 0.56 A typ at 230 VAC and rated load; inrush 45 A typ cold start: the fuse's I2t is not known (no fuse datasheet saved), so switch the machine on cold 20 times on the bench.
 - The inlet's terminal layout (which tab is L, N, earth; whether the switch breaks both poles) is not from a saved datasheet: identify the tabs with a continuity tester before wiring. Korean sockets are not polarized, so "L" may carry neutral: treat both AC wires as live.

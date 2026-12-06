@@ -99,7 +99,7 @@ Rail potentials at the breadboard; chip supply = worst chip on it (after the bre
 | LRS-50-5 | 10 A, +-2%, 80 mVp-p, adjust 4.5-5.5 V | Mean Well LRS-50 specification |
 | copper | 17.24 nohm m x 1.2 | IEC 60028 annealed copper; x1.2 ASSUMED for temperature and stranding |
 | 18 AWG | 0.823 mm2 | AWG definition |
-| 0.6 mm solid | 0.283 mm2 | conductor diameter = item name (UNVERIFIED) |
+| 0.6 mm solid | 0.283 mm2 | conductor 0.6 mm: DeviceMart product page 1153807, read 2026-12-06 (no datasheet) |
 | contact / rail: bb_contact | 50 mohm | ASSUMED |
 | contact / rail: screw | 10 mohm | ASSUMED |
 | contact / rail: fork | 10 mohm | ASSUMED |

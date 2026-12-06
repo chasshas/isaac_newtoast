@@ -127,8 +127,9 @@ def awg_area(n):
 
 
 A_18AWG = awg_area(18)          # 0.823 mm2 (UL1007 18 AWG red / black, order lines)
-A_SOLID = math.pi * 0.3e-3 ** 2  # 0.6 mm solid wire (order line "Solid wire 0.6 mm"): 0.283 mm2 (diameter of the
-                                 # conductor assumed = the 0.6 mm in the item name: UNVERIFIED)
+A_SOLID = math.pi * 0.3e-3 ** 2  # 0.6 mm solid wire (order line "Solid wire 0.6 mm"): 0.283 mm2. Conductor 0.6 mm
+                                 # (about 1.3 mm over the insulation) per the DeviceMart product page 1153807, read
+                                 # 2026-12-06; no datasheet, copper not stated
 
 
 def r_wire(length_m, area):
@@ -444,7 +445,8 @@ AC_WIRES = [
      "18 AWG black (the order has no blue), insulated fork terminal at the LRS; heat-shrink over the inlet tab; "
      "an \"AC\" heat-shrink label at both ends"),
     ("inlet earth tab", "LRS-50-5 terminal 3 FG",
-     "18 AWG green-yellow (to buy; or a wire marked green-yellow along its length), fork terminal at the LRS"),
+     "18 AWG green (12-06 top-up, DL-024: DeviceMart sells no green-yellow 18 AWG) with yellow heat-shrink bands "
+     "along its length and at both ends, or green-yellow wire if found; fork terminal at the LRS"),
 ]
 DC_WIRES = [
     ("LRS-50-5 terminal 5 +V", "distribution board T0 VCC", "18 AWG red, fork terminal at the LRS", L["trunk"]),
