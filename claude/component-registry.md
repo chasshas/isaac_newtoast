@@ -11,6 +11,7 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | Inter-board connectors (function names, no alias) | — | Clock link (CPU board <-> clock module), clock-to-I/O link (clock module -> I/O board), I/O bus (CPU board -> I/O board, video card; IRQ/NMI pins reserved) | pinout PROPOSED (DL-021) | design (checked against the three board netlists, not built) | first machine (alias TBD) |
 | Video board (function name, no alias) | — | Discrete text-mode VGA card (40x30 text, RGB332 palette, font RAM, coarse scroll), port contract for exhibition 1 | contract DL-013; netlist PROPOSED (DL-022) | design (netlist simulated alone, frames compared with the contract; not built) | first machine (alias TBD) |
 | Power distribution (function names, no alias) | — | LRS-50-5 supply, AC input, distribution board (nine terminal blocks), branches T1-T8, breadboard rail jumpers, bulk decoupling | PROPOSED (DL-023) | design (checked against the four board netlists, network-solved; not built) | first machine (alias TBD) |
+| ROM programmer (function name, no alias) | — | Burns and verifies the SST39SF010A chips (microcode ROMs, program ROM, video timing flash): Arduino Nano + two 74HC595, firmware and PC program | PROPOSED (DL-025) | design (firmware built for the Nano; tested against a circuit and flash model; not built) | first machine (alias TBD), exhibition 1 (tool, not part of the machine) |
 
 ---
 
@@ -137,3 +138,21 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | Used by | CPU board, clock module, I/O board, video card (taps added by DL-022) |
 | Compatibility | No change to any board's wiring, the port map, the microcode or the ISA |
 | Notes | Wiring capacitance and delay not included in `tests/timing_b2.py` (data bus rows have +1 to +12 ns at 150 pF): bench items in DL-021. Power is not on these connectors (power distribution board) |
+
+---
+
+## ROM programmer (function name; no alias assigned)
+
+| Field | Value |
+|---|---|
+| Alias | — (assigned by the owner only; DL-001 lists "Arduino ROM programmer" as prep work) |
+| Code | — |
+| Function | Burns and verifies SST39SF010A flash chips on a PLCC32-to-DIP32 adapter: Arduino Nano, two 74HC595 for A0-A15, direct A16, WE#, OE#, CE#, data bus; PC program with a burn plan (label -> image -> board, ref) |
+| Revision | PROPOSED 2026-12-06 (DL-025) |
+| Status | design: `tools/romprog/romprog.ino` (builds for `arduino:avr:nano`), `tools/romprog/romprog.py`, wiring in `tools/romprog/README.md`; checked by `tests/romprog/test_romprog.py` (loop stage `romprog`) against a model of the circuit and the flash; not built, not tried on a chip |
+| Machines | first machine (alias TBD), exhibition 1: a tool, not part of the machine |
+| Interfaces (contracts) | Serial line protocol (115200 baud, comment in `romprog.ino`, firmware ID "ROMPROG 1"); wiring table `WIRING` in `romprog.py`; image files `build/microcode_rom0-3.bin`, `build/hw/video_timing_rom.bin`, program ROM image (32 KB at 0x0000) |
+| Dependencies | DL-001 (prep work), DL-006 (order: Nano, 74HC595, PLCC socket), DL-022 (timing flash image); datasheets SST39SF010A (`tests/datasheets/sst39sf010a.pdf`), SN74HC595 (`tests/datasheets/sn74hc595.pdf`); Arduino AVR core 1.8.8 pin map |
+| Used by | Bring-up of the CPU board and the video card (every flash chip) |
+| Compatibility | No change to any board, the ISA, the microcode or the images |
+| Notes | Uses one breadboard and three 0.1 uF of the machine's count until all chips are burned; the PLCC adapter pinout is an assumption (continuity test first); no system ROM image exists yet (program ROM holds a diagnostic image) |

@@ -1230,6 +1230,43 @@ DL-022 and DL-023 each ended with a buy list: the four board netlists and the po
 
 ---
 
+## DL-025 — 2026-12-06 — ROM programmer (exhibition 1): Arduino Nano + two 74HC595, firmware and PC program
+
+**Components:** ROM programmer (function name, no alias; DL-001 prep work "Arduino ROM programmer"); the flash chips it burns: microcode ROMs 0-3 and the program ROM (CPU board), the timing flash (video card)
+
+### Context
+Every SST39SF010A of exhibition 1 must be burned before the machine can run: the four microcode ROMs (`build/microcode_rom0-3.bin`), the program ROM and the video card's timing flash (`build/hw/video_timing_rom.bin`). DL-001 planned an Arduino ROM programmer and the 12-01 order holds its parts (Arduino Nano CH340 x2, 74HC595 x3 "ROM writer", one PLCC32 socket "ROM writer 1"), but there was no wiring, firmware or PC program. The TI SN74HC595 data sheet (SCLS041J) was added to `tests/datasheets/` (its 16-pin VCC number read from the pin drawing; Table 5-1 lists it as "-").
+
+### Decided (PROPOSED)
+
+| Item | Decision |
+|---|---|
+| Circuit | One breadboard: Nano, U1 = flash on its PLCC32-to-DIP32 adapter, U2 / U3 = 74HC595 for A0-A7 / A8-A15 (cascaded QH' -> SER, SRCLR# high, OE# low). Nano D2-D9 = DQ0-DQ7, D10 SER, D11 SRCLK, D12 RCLK, A0 = A16, A1 WE#, A2 OE#, A3 CE# (10 kohm pull-ups on the three), D13 LED busy. 5 V from USB. Single source: `WIRING` in `tools/romprog/romprog.py`; table in `tools/romprog/README.md` |
+| Firmware | `tools/romprog/romprog.ino`: direct port access; command sequences of the data sheet (Table 4); end of program / erase by the toggle bit with two confirming reads; timeouts 1 ms per byte, 125 ms per sector, 500 ms per chip (5x the data sheet maxima TBP 20 us, TSE 25 ms, TSCE 100 ms); every pulse >= 1 us. Line protocol at 115200 baud with a 16-bit checksum on each 256-byte block; bytes FF are not programmed but verified |
+| PC program | `tools/romprog/romprog.py` (pyserial, added to `requirements.txt`): `plan` (label -> image, board, ref, breadboard, CRC-32), `burn <label>`, `write`, `verify`, `read`, `blank`, `id`, `wiring` |
+| Burn plan | microcode0-3 -> CPU board U22-U25; program -> CPU board U131 (a diagnostic image from `tests/diag/` until a system ROM exists); video_timing -> video card U14. Label and CRC-32 written on each chip |
+| Check | `tests/romprog/test_romprog.py`, loop stage `romprog`: the firmware compiled for the host against a model of the Nano ports, the two 595s (TI function table) and the SST39SF010A (Microchip data sheet: latching edges, Table 4 sequences, program clears bits only, 4 KB sectors, ID BF/B5, DQ6 / DQ7 status while busy, busy writes ignored, OE# low inhibits writes), wired from `WIRING`, driven through a pseudo-terminal by the real PC program |
+
+### Rationale
+- **Verified** (2026-12-06, Linux): the firmware builds for `arduino:avr:nano` with arduino-cli 1.6.0 and Arduino AVR core 1.8.8 (3,830 bytes of flash, 620 bytes of RAM, no warning in the sketch). `tests/romprog/test_romprog.py`: 22 checks pass: wiring complete (61 pins), README table current, chip ID, 128 KB image erased / programmed / verified / read back, sector erase limited to its sector, a write over an unerased sector reported, command-line `verify` and `write`, no model violation (bus contention, floating bus, inhibited write); injected faults caught: DQ3 stuck at 0, an erase that never ends, A0/A1 swapped in the wiring, DQ6/DQ7 swapped in the wiring. All 23 `tools/loop.sh` stages pass (new stage `romprog`).
+- Nano pin -> AVR port bits from the Arduino AVR core 1.8.8 (`variants/standard/pins_arduino.h`); flash pin numbers from the data sheet's 32-pin PDIP figure (the adapter's DIP side, same assumption as `hardware/parts.py`); 595 pins from TI SCLS041J.
+- Two 595s instead of 17 Nano pins for the address: the Nano has 18 free I/O pins besides the serial pair; 8 data + 4 control + 3 shift lines + the busy LED (D13) leave A4 and A5 spare.
+- Toggle bit instead of fixed delays: a fixed wait at the maxima would take 131072 x 20 us = 2.6 s per chip, but would not detect a chip that never finishes; the toggle bit detects both.
+- Verify by reading every byte back after programming (in the firmware, per block) and again over the whole image (PC program).
+
+### Rejected alternatives
+- **A commercial programmer (XGecu T48 and similar):** not sold by the allowed shops with domestic delivery (owner's spreadsheet, "private purchases": 11st shows only overseas shipping).
+- **Nano pins for all 17 address lines:** not enough pins with the data bus and controls.
+
+### Consequences / follow-ups
+- **Owner decisions:** review DL-025.
+- **Bench:** adapter pinout with a continuity tester; `id` without a chip (must not give BF B5) and with one; burn and re-verify after a USB replug; time a full chip. No PLCC extraction tool is on the order.
+- **Parts:** the programmer uses one breadboard and three 0.1 uF of the machine's count (with the 12-06 top-up 0 breadboards and 3 capacitors are spare): burn first, then reuse its breadboard. 74HC595 x2 of 3, 10 kohm x3 of the 6 left (`build/hw/parts_summary.md`).
+- **Missing image:** the system ROM (boot code that loads the font into font RAM, palette, monitor / loader) does not exist; until then the program ROM holds a diagnostic image.
+- Updated: `tools/romprog/` (new), `tests/romprog/` (new), `tests/datasheets/sn74hc595.pdf` / `.txt`, `tools/loop.sh` (stage `romprog`), `requirements.txt`, registry, README, hand-over.
+
+---
+
 ## Open items (not yet decided)
 
 - Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).
