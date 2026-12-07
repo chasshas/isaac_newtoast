@@ -54,3 +54,9 @@ Task: games/doom8/TASK_V3.md. v2 untouched in games/doom8. (Run 2 started 2026-1
   the ray-caster check skipped frames whose previous frame was another level (column buffers still held the old
   render); door / exit classification uses JOY2 as the game read it (readjoy reads JOY2 before JOY, so the model's
   panel 2 holds the previous frame's keys). Bot run: PROBLEMS 0, 1,442 frames, 44.7 fps.
+- 2026-12-08: `waitkey` waits for the release. It took fire / use while still held from the game (death screen 0.5 s
+  for a visitor who died holding fire, then a shot in the new game's first frame) and INP b5, which panel 2 left /
+  right also set. Now it reads b4 of JOY and JOY2 and needs up, press, release (0.5 s minimum and 8 s limit kept);
+  `loadlevel` sets INPP = 0xFF, so a panel-2 button held across a level start is not a new press. Runner: `--help`
+  prints the usage and exits; `--waitkey-check` (scripted death holding fire, also part of the full run); the bot
+  presses and releases fire on text screens. Bot run: PROBLEMS 0, 1,456 frames, 44.7 fps.

@@ -365,12 +365,16 @@ pct:    LD   [IO:TMP2]
         BNE  .l
         LD   [IO:TMP3]
         RET
-; waitkey: 0.5 s (30 VBLANKs), then fire / use (either panel), or 8 s (480 VBLANKs). Clobbers A, X, R0-R2.
-; The tone is switched off first, so a sound of the last game frame does not run on (DL-032).
+; waitkey: 0.5 s (30 VBLANKs), then fire on either panel (panel 1 fire, or panel 2 fire = use), pressed after both
+; were seen up and then released; or 8 s (480 VBLANKs) in all. A button still held from the game (a visitor who dies
+; holding fire) is not a press, and the screen stays until the press is released, so the next game does not start
+; with it held. Panel 2 left / right (strafe) and up / down (weapon switch) do not count. Polled every 2 VBLANKs.
+; The tone is switched off first, so a sound of the last game frame does not run on (DL-032). Clobbers A, X, R0-R2.
 waitkey:
         LDI  A,#0
         ST   [IO:SOUND]
         LDI  R2,#0
+        LDI  R0,#0               ; R0: 0 = until both fire buttons are up, 1 = until a press, 2 = until its release
 .w:     CALLR vbwait
         CALLR vbwait
         INCR R2                  ; R2 counts pairs of VBLANKs
@@ -378,8 +382,23 @@ waitkey:
         BCS  .d
         CMP  A,#15
         BCC  .w
-        CALLR readjoy
-        AND  A,#0x30
+        LD   [IO:JOY]            ; b4 fire of both panels, active low (DL-020): 0x10 = both up
+        AND  A,[IO:JOY2]
+        AND  A,#0x10
+        TAR  R1
+        TRA  R0
+        CMP  A,#1
+        BEQ  .pr
+        BCS  .rl
+        TRA  R1                  ; R0 = 0: wait until both are up
+        BEQ  .w
+        LDI  R0,#1
+        BRA  .w
+.pr:    TRA  R1                  ; R0 = 1: wait for a press
+        BNE  .w
+        LDI  R0,#2
+        BRA  .w
+.rl:    TRA  R1                  ; R0 = 2: wait for its release
         BEQ  .w
 .d:     RET
 

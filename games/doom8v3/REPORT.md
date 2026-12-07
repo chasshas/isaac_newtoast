@@ -29,6 +29,13 @@ ISA·마이크로코드·CPU 의미론은 변경하지 않았고, 어셈블러�
 6. **결정 문서**: 위에 적은 대로 추가했다.
 
 ## 측정 결과
+- **Update 2026-12-08 (English), `waitkey`:** the intermission and death screens go on only after fire (panel 1) or
+  use (panel 2 fire) is pressed after both were seen up and then released (0.5 s minimum, 8 s limit as before);
+  panel 2 left / right no longer counts, and a panel-2 button held across a level start is not a new press. A
+  visitor who dies holding fire keeps the death screen until a new press, and the new game does not fire in its
+  first frame (`run_doom8v3.py --waitkey-check`). Full bot run (`run_doom8v3.py`, 2026-12-08, Linux): PROBLEMS 0,
+  1,456 frames, 44.7 fps at 4 MHz (89,507 clock steps average, max 159,384), 0 contract violations, ray caster equal
+  in 2,820 columns, both new games equal to power-on, lockstep from RESET and three snapshots OK.
 - **Update 2026-12-07 (English), owner review of DL-029 items 3 and 5:** walking forward into a door or the exit
   switch uses it (a door opens, the exit switch ends the level; a locked door still needs the blue key and gives the
   locked sound once per contact), so panel 1 alone finishes a map; the panel-2 use button works as before. After the
