@@ -628,8 +628,7 @@ def test_brk_service_code_readable_by_handler():
         LDI XH,#0xFE
         LDI XL,#0xFF
         MOV SP,X
-        BRK #0x2A
-        HLT
+        BRK #0x2A           ; at 0x0006; returns to 0x0008, which is the handler's HLT below
         ORG 0x0008
         ; handler: return address = [SP+2] (PCL) / [SP+3] (PCH); code at return - 1
         HLT
@@ -1252,6 +1251,117 @@ def test_dl017_step1_decode():
     for _ in range(8): p.clock()
     k = cpu.CPU(); k.mem[0], k.mem[1] = 0x17, 0x40; k.run()
     assert p.halted and k.halted and p.pc == k.pc == 2
+
+
+# ---------------------------------------------------------------- assembler strictness (asm/strict-operands)
+def _asm_word(src, at=0):
+    mem, _, _ = cpu.assemble(src)
+    return mem[at] << 8 | mem[at + 1]
+
+
+def _asm_rejects(src, *needles):
+    try:
+        cpu.assemble(src)
+    except cpu.AsmError as e:
+        for n in needles:
+            assert n in str(e), (src, str(e))
+        return str(e)
+    raise AssertionError(f"accepted: {src!r}")
+
+
+def test_asm_a_only_where_the_syntax_has_it():
+    # A was dropped from any position: SUB R0,A assembled as SUB A,R0 and CMP R1,A as CMP A,R1
+    for src in ("SUB R0,A", "CMP R1,A", "ADD R0,A", "LD [X],A", "ST [X],A", "JMP A", "ADD A,R0,R1", "PUSH A,X",
+                "ADD A,A", "LDI R0,A"):
+        _asm_rejects(src + "\n")
+    assert _asm_word("SUB A,R0\n") == 0x2020 and _asm_word("CMP A,R1\n") == 0x2029
+    assert _asm_word("SUB R0,R1\n") == 0x3201 and _asm_word("CMP R1,R0\n") == 0x3708     # ALU_RR, A <- d op s
+    assert _asm_word("LDI A,#5\n") == 0x4305 and _asm_word("TST A,#3\n") == _asm_word("TST #3\n") == 0x2103
+    assert _asm_word("PUSH A\n") == 0x6200 and _asm_word("POP A\n") == 0x6300 and _asm_word("SHL A\n") == 0x3800
+    assert _asm_word("LD A,[X]\n") == _asm_word("LD [X]\n") == 0x5000
+    assert _asm_word("ST A,[IO:5]\n") == _asm_word("ST [IO:5]\n") == 0x5505
+    assert _asm_word("MOV A,R2\n") == 0x4002 and _asm_word("MOV R2,A\n") == 0x4102
+
+
+def test_asm_pointer_brackets_follow_the_isa_text():
+    # memory forms need [X] / [Y] / [X+] / [Y+]; LD A,X used to load, LD [X],A was a load too, ST A,X a store
+    for src in ("LD A,X", "LD X", "ST A,X", "ST X", "ST R0,Y", "LD R0,X", "ADD A,X", "CMP A,Y+", "ST A,X+"):
+        _asm_rejects(src + "\n", "[X]")
+    # register forms take the bare register: JMP X, CALL Y, MOV SP,X, INC X, PUSH X, POP Y
+    for src in ("JMP [Y]", "CALL [X]", "MOV SP,[X]", "INC [X]", "PUSH [X]", "POP [Y+]", "JMP [X+]"):
+        _asm_rejects(src + "\n", "without brackets")
+    assert [_asm_word(s + "\n") for s in ("JMP Y", "CALL X", "MOV SP,Y", "INC Y", "PUSH Y", "POP X")] == \
+        [0x1801, 0x1900, 0x1B01, 0x5601, 0x6601, 0x6700]
+    assert [_asm_word(s + "\n") for s in ("LD [Y]", "LD [X+]", "ST [Y]", "ST [Y+]", "ST R1,[Y+]", "LD R2,[X]",
+                                          "ADD A,[Y]", "XOR A,[X+]")] == \
+        [0x5001, 0x5100, 0x5201, 0x5301, 0x5909, 0x7A00, 0x2201, 0x23C0]
+
+
+def test_asm_local_label_rewrite_skips_strings():
+    mem, lab, _ = cpu.assemble('msg: DB "Hi .ok",0\n.end: DB \'.\', ".x"\n')
+    assert bytes(mem[a] for a in range(10)) == b"Hi .ok\x00..x" and lab["msg.end"] == 7
+
+
+def test_asm_address_range_and_overlap():
+    _asm_rejects("NOP\nORG 0\nHLT\n", "already written by line 1")
+    _asm_rejects("ORG 0x10\nDB 1,2\nORG 0x11\nDB 3\n", "0011")
+    _asm_rejects("ORG 0xFFFE\nNOP\nNOP\n", "outside 0x0000-0xFFFF")      # used to wrap into 0x0000
+    _asm_rejects("ORG 0xFFFF\nDW 0x1234\n", "outside 0x0000-0xFFFF")
+    _asm_rejects("ORG -4\nNOP\n", "ORG address")
+    _asm_rejects("ORG 0x10000\n", "ORG address")
+    _asm_rejects("ORG 0xFFF0\nDS 0x20\n", "DS runs past")
+    mem, lab, _ = cpu.assemble("ORG 0xFFFE\nHLT\nend:\n")       # last word of memory; a label after it is fine
+    assert mem[0xFFFE] == 0xFF and lab["end"] == 0x10000
+    mem, _, _ = cpu.assemble("ORG 0x10\nDS 4\nORG 0x10\nDB 7\n")  # DS without fill writes nothing
+    assert mem == {0x10: 7}
+
+
+def test_asm_duplicate_symbols_rejected():
+    _asm_rejects("FOO EQU 0x1234\nFOO: HLT\n", "already an EQU name")
+    _asm_rejects("FOO: HLT\nFOO EQU 0x1234\n", "already an EQU name")
+    _asm_rejects("K EQU 1\nK EQU 2\nHLT\n", "defined twice")
+    _asm_rejects("K EQU 1\nK EQU 1\nHLT\n", "defined twice")
+    _asm_rejects("L: NOP\nL: HLT\n", "defined twice")
+    _asm_rejects("g:\n.a: NOP\n.a: HLT\n", "defined twice")
+
+
+def test_disasm_names_dotted_local_labels():
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import disasm as D
+    mem, lab, _ = cpu.assemble("draw: NOP\n.loop: NOP\n BNE .loop\n HLT\n")
+    w = mem[4] << 8 | mem[5]
+    assert D.disasm_word(w, 4, lab) == "BNE draw.loop", D.disasm_word(w, 4, lab)
+    mem2, _, _ = cpu.assemble("draw.loop EQU 0x0040\nORG 0x0040\nBNE draw.loop\n")   # dotted EQU names
+    assert mem2[0x40] << 8 | mem2[0x41] == 0x1240
+
+
+def test_asm_dollar_in_instruction_operands():
+    assert _asm_word("ORG 0x0120\nBRA $\n", 0x120) == 0x1020
+    assert _asm_word("ORG 0x0134\nLDI A,#lo($)\n", 0x134) == 0x4334
+    assert _asm_word("ORG 0x0134\nLDI R1,#hi($+0x100)\n", 0x134) == 0x0902
+    mem, _, _ = cpu.assemble("ORG 0x0200\nNOP\nHERE EQU $\nLDI A,#lo(HERE)\n")
+    assert mem[0x202] << 8 | mem[0x203] == 0x4302
+    mem, _, _ = cpu.assemble("ORG 0x0300\nJMPF $\n")      # macro: $ = address of the source line
+    assert [mem[0x300 + i] for i in range(6)] == [0x0D, 0x03, 0x0C, 0x00, 0x18, 0x00]
+    assert _asm_word("ORG 0x0300\nST [IO:lo($)]\n", 0x300) == 0x5500
+
+
+def test_asm_immediate_range_like_db():
+    assert _asm_word("ADD A,#-1\n") == 0x28FF and _asm_word("LDI R0,#~0x0F\n") == 0x08F0
+    assert _asm_word("SUB A,#-128\n") == 0x2A80 and _asm_word("TST #255\n") == 0x21FF and _asm_word("BRK #-2\n") == 0xFEFE
+    _asm_rejects("ADD A,#-129\n", "does not fit")
+    _asm_rejects("LDI A,#256\n", "does not fit")
+    _asm_rejects("LDI A,#1<<-1\n", "cannot evaluate")         # was a Python ValueError
+    _asm_rejects("X1 EQU 1>>-3\nHLT\n", "cannot evaluate")
+    _asm_rejects("DB 1<<-1\n", "cannot evaluate")
+
+
+def test_asm_macro_page_cross_names_the_macro():
+    e = _asm_rejects("ORG 0x00FC\nBHI 0x0104\n", "BHI macro", "'BHI 0x0104'", "branch BHI crosses page (from 00FC to 0100)")
+    assert "__hs" not in e, e
+    e = _asm_rejects("ORG 0x01FC\nBEQF far\nORG 0x0300\nfar: HLT\n", "BEQF macro", "'BEQF far'")
+    assert "__lb" not in e and e.startswith("line 2: branch BEQF crosses page (from 01FC to 0204)"), e
+    _asm_rejects("ORG 0x00FC\nCMP A,#3\nBHI 0x0010\n", "branch 0x0010 crosses page")   # user target: named as written
 
 
 if __name__ == "__main__":

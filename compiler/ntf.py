@@ -3363,7 +3363,7 @@ def assemble_relaxed(lines, base_dir=None):
             if not m:
                 raise
             idx = phys[int(m.group(1)) - 1]
-            if m.group(2).startswith("__lb"):
+            if m.group(2) in LONG.values() and "internal skip branch" in str(ex):   # inside a BxxF long-branch macro
                 if idx in pad:
                     raise
                 pad.add(idx)

@@ -7,29 +7,50 @@ Usage: `python3 isaac_newtoast.py asm FILE.asm [OUT.bin] [--steps]` and `python3
 - `label: instruction ; comment`. Labels and mnemonics are case-insensitive for mnemonics, case-sensitive for labels.
 - Reserved names (any case, cannot be labels or EQU names): A F X Y SP PC R0-R3 XL XH YL YH.
 - Every instruction is 16 bits (2 bytes) at an even address.
+- Each symbol is defined once: a second label, a second `EQU`, or a label and an `EQU` with the same name are errors.
+- Every byte goes to an address in 0x0000-0xFFFF and is written once: code or data past 0xFFFF and two lines that
+  write the same address (`NOP` / `ORG 0` / `HLT`) are errors. A label may sit at 0x10000, just after the last byte.
+
+## Operands
+- `A` is written only where the ISA syntax has it: as the first operand (`ADD A,R0`, `LDI A,#1`, `LD A,[X]`,
+  `ST A,[IO:k]`, `TST A,#imm`, `MOV A,r` / `MOV r,A`) or as the only operand of `PUSH`, `POP` and the shifts
+  (`PUSH A`, `SHL A`). Anywhere else it is an error: `SUB R0,A` and `CMP R1,A` are not `SUB A,R0` / `CMP A,R1`.
+- Memory operands through a pointer need brackets: `[X]`, `[Y]`, `[X+]`, `[Y+]` (LD, ST, the ALU forms).
+  `LD A,X`, `ST R0,Y`, `ADD A,X` are errors.
+- Instructions that name the pointer register itself take it without brackets: `JMP X`, `CALL Y`, `MOV SP,X`,
+  `INC X`, `PUSH X`, `POP Y`. `JMP [Y]` and `INC [X]` are errors.
 
 ## Expressions
 Numbers `42`, `0x2A`, `0b101010`; characters `'*'`, `'\n'`; symbols; `$` = address of the current line; `hi(e)`, `lo(e)`; parentheses.
+`$` works in instruction operands (`BRA $`, `LDI A,#lo($)`), data, `ORG`/`DS` and `EQU` (`HERE EQU $` = address of the
+EQU line); in a built-in macro it is the address of the macro line, not of the instruction it expands to.
 Operators, low to high precedence: `|`, `^`, `&`, `<< >>`, `+ -`, `* / %`, unary `- ~ +`.
-Immediates take `#`: `LDI A,#W*2+1`.
+Immediates take `#`: `LDI A,#W*2+1`. Like `DB`, an 8-bit immediate is -128..255 and stored as 8 bits
+(`ADD A,#-1` = `ADD A,#0xFF`, `LDI R0,#~0x0F` = `#0xF0`). An expression that cannot be evaluated (`1<<-1`) is an
+assembler error.
 
 ## Directives
 | Directive | Meaning |
 |---|---|
-| `NAME EQU expr` | Constant. May use labels (resolved after pass 1) |
-| `ORG expr` | Set the address |
+| `NAME EQU expr` | Constant. May use labels (resolved after pass 1). NAME may contain dots like a local label (`draw.loop`) |
+| `ORG expr` | Set the address (0x0000-0xFFFF) |
 | `ALIGN n` | Next multiple of n (power of two) |
 | `DB e, "text", 'c'` | Bytes; strings give one byte per character (no terminator added) |
 | `DW e, ...` | 16-bit values, low byte first (matches PCL/PCH order) |
-| `DS n [,fill]` | Reserve n bytes; without fill nothing is written to the image |
+| `DS n [,fill]` | Reserve n bytes (not past 0xFFFF); without fill nothing is written to the image |
 | `INCLUDE "file"` | Insert a file (path relative to the including file) |
 | `MACRO NAME p1, p2` ... `ENDM` | User macro. Parameters are replaced as whole words; `\@` is a unique number per expansion |
 
 ## Local labels
 `.name` belongs to the last global label: `.loop` after `draw:` is the symbol `draw.loop`. Inside a macro use `.name\@` for a unique label per expansion.
+Text inside `"strings"` and `'c'` literals is never rewritten (`DB "Hi .ok"` stays as written).
 
 ## Built-in macros (expand to ordinary instructions)
 `INC A`, `DEC A`, `NOT A`; `JMPF t` (clobbers X); `BEQF BNEF BCSF BCCF BMIF BPLF BRAF BHSF BLOF t` (long branch, clobbers X); `BHS`/`BLO` (= BCS/BCC); `BHI`/`BLS` t (unsigned >, <= after CMP, in-page); `INCR r`, `DECR r` (clobber A); `ADDP X|Y` (p += A, clobbers A); `LDP p,#addr16`; `BRK` = `BRK #0`.
+When the internal skip branch of `BxxF`, `BHI` or `BLS` would cross a page, the error names the macro and its source
+line: `line N: branch BHI crosses page (from 00FC to 0100): internal skip branch of the BHI macro in 'BHI t'`
+(the `line N: branch X crosses page (from A to B)` start is what `rom/build.py`, `tests/diag/run_diag.py` and
+`compiler/ntf.py` read to insert page padding).
 
 ## Shifts on a register (DL-010)
 `SHR r`, `ROR r`, `SWAP r` (opcodes 0x3D-0x3F) put the shifted or swapped value of r into A; r is unchanged, A is overwritten, flags are those of the A form computed on r (SHR/ROR: C = old r0). 4 steps.
@@ -69,6 +90,6 @@ WAI (no wake source in exhibition 1); a conditional branch with no flag-setting 
 Verified by tests (text output positions, 25 multiplications incl. 255*255, full rand period) and by emulator vs microcode lockstep.
 
 ## Disassembler and debugger (tools/disasm.py)
-- `python3 tools/disasm.py FILE.bin [--org ADDR]` or `--asm SOURCE.asm` (uses its labels).
+- `python3 tools/disasm.py FILE.bin [--org ADDR]` or `--asm SOURCE.asm` (uses its labels, local ones as `global.local`).
 - Output always assembles back to the same bytes (checked for all 65,536 words in tests/disasm_check.py). Unused opcodes, undocumented ALU_R combinations and words with reserved bits set are printed as `DB` with the nearest instruction in a comment.
 - `python3 tools/disasm.py debug SOURCE.asm [-x SCRIPT]`, commands: `b ADDR|LABEL` breakpoint, `w ADDR` stop on write, `s [N]` step, `c` continue, `r` registers, `m ADDR [N]` memory, `d [ADDR] [N]` disassemble, `q` quit. Local labels are written `global.local`.

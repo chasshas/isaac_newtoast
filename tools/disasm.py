@@ -44,7 +44,7 @@ def disasm_word(word, pc=0, labels=None):
     try:
         mem, _, _ = d.assemble(f"ORG 0x{pc & 0xFFFE:04X}\n{txt}\n" if not labels else
                                "".join(f"{k} EQU 0x{v:04X}\n" for k, v in labels.items()
-                                       if not k.startswith("__") and re.fullmatch(r"[A-Za-z_]\w*", k))
+                                       if not k.startswith("__") and re.fullmatch(r"[A-Za-z_][\w.]*", k))
                                + f"ORG 0x{pc & 0xFFFE:04X}\n{txt}\n")
         same = (mem[pc & 0xFFFE] << 8 | mem[(pc & 0xFFFE) + 1]) == word
     except d.AsmError:
