@@ -12,7 +12,7 @@ jumpers the CPU runs image 3. Move a jumper only with the power off or RESET hel
 | 2 | 0x10000-0x17FFF | 1 | 0 | A15 | `apps` (tests/diag) |
 | 3 | 0x18000-0x1FFFF | 1 | 1 | none | `system` ROM (rom/system.asm, DL-026) |
 
-The exhibition layout (which games go into images 0-2) is the owner's decision; pass them with --image.
+Exhibition layout (owner, 2026-12-07): the same with image 2 = doom8v3 (`--image 2=doom8v3`) once bring-up is done.
 
     python3 rom/pack.py                                 # bring-up layout -> build/rom/program_rom.bin (+ .txt)
     python3 rom/pack.py --image 2=build/game.bin        # any 32 KB image of 0x0000-0x7FFF into image 2

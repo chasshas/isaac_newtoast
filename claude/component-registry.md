@@ -46,7 +46,7 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | Machines | first machine (alias TBD), exhibition 1 only; another machine or card version is its own configuration |
 | Interfaces (contracts) | I/O page offsets: **+0x0 VADDR_L, +0x1 VADDR_H, +0x2 VDATA (VADDR auto-increments after the write), +0x3 VCTRL (b0 display enable, b1 text/tile mode, b2 palette mode 0 = bank / 1 = per-scanline, others reserved)**. Transfer: single pending-write latch, VRAM write during blanking only, CPU polls STATUS b4 VBUSY before each write to +0x0..+0x3 (wait loop on b7 BUSY = TXBUSY OR VBUSY); about 31,000 writes/s, up to about 32 µs latency. Video address layout: 0x0000-0x07FF characters (row x 64 + col), 0x0800-0x0FFF attributes, 0x1000 ROWOFF, 0x1001 COLOFF, 0x1002 FONTPAGE, 0x1003 PALBANK, 0x2000-0x2FFF palette (RGB332), 0x8000-0xFFFF font (page x 2048 + char x 8 + line). +0xA JOY, +0xB SOUND, +0xC TONE, +0xD JOY2 remain PROPOSED |
 | Dependencies | DL-002, DL-004, DL-006 (origin of the items), DL-008 (STATUS b7 BUSY); STATUS register of the I/O coprocessor; DL-021 (I/O bus pins), DL-022 (netlist; pixel-rate timing accepted at 25 C, bench check); datasheets SN74HC11, SN74HC14, SN74HC165 |
-| Used by | `lib/stdlib.asm`, `games/doom8v3` (ported to the contract by DL-029; model `games/doom8v3/dev_v3.py`), `games/doom8` (differs: see Compatibility), `rom/system.asm`, `tests/game_sim.asm`, `tools/screenshot.py`, NTF `PORT` variables |
+| Used by | `lib/stdlib.asm`, `games/doom8v3` (ported to the contract by DL-029; model `games/doom8v3/dev_v3.py`), `games/doom8` (differs: see Compatibility; dropped for exhibition 1, owner 2026-12-07), `rom/system.asm`, `tests/game_sim.asm`, `tools/screenshot.py`, NTF `PORT` variables |
 | Compatibility | `games/doom8` differs from the contract: no auto-increment (DL-013), a 64 x 19 screen, JOY at port 5, active-high joystick bits (decision log, open items, 2026-12-06). `games/doom8v3` follows it since DL-029 (2026-12-06): 40 x 19 cells at ROWOFF 27, font page 0 with auto-increment, JOY / JOY2 active low, attributes and palette bank 0 set at boot |
 | Notes | Rejected write paths: FIFO per H-blank, VBLANK-only burst, interleaved CPU/display slots (DL-013). Netlist details (DL-022, accepted 2026-12-07): attribute b3-0 foreground / b7-4 background, font bit 7 = left pixel, VCTRL cleared by RESET, VCTRL b1 not built, registers alias over 0x1000-0x1FFF; I/O bus inputs `DB0-7`, `nPW0-3`, `RESET`, outputs `VBLANK` (lines 480-524), `VBUSY`. Bench items in DL-022 |
 
@@ -112,15 +112,15 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 |---|---|
 | Alias | — (assigned by the owner only; DL-002 / DL-006 list "power distribution board", "AC power input" and "power supply (LRS-50-5)" among the components without an alias) |
 | Code | — |
-| Function | Mains to every chip of exhibition 1: AC inlet (switch, 2 A time-lag fuse) -> Mean Well LRS-50-5 set to 5.25 V -> 0.3 m 18 AWG trunk -> distribution board (6x8 protoboard, BR-500C 2P blocks T0-T8, VCC / GND bars, 2 x 100 uF) -> branches T1-T7 (one 18 AWG pair each, eight breadboards, fed at the two middle ones) and T8 (ESP32-S3 board, Pico 2 W, LM386 module) -> rail bridges and links (0.6 mm solid wire) |
-| Revision | PROPOSED 2026-12-06 (DL-023) |
-| Status | design: `hardware/power.py`, checked by `hardware/check_power.py` (coverage, load bound 4.54 A, lowest chip supply 4.653 V, noise margins, connector GND currents, fuse); wire list and budget in `build/hw/power_wirelist.md`, `power_budget.md`; not reviewed by the owner, not built |
+| Function | Mains to every chip of exhibition 1: AC inlet (switch, 2 A time-lag fuse) -> Mean Well LRS-50-5 set to 5.25 V -> 0.3 m 18 AWG trunk -> distribution board (6x8 protoboard, BR-500C 2P blocks T0-T8, VCC / GND bars, 2 x 100 uF) -> branches T1-T7 (one 18 AWG pair each, eight breadboards, fed at the two middle ones) and T8 (ESP32-S3 board, LM386 module; the Pico 2 W runs from its own USB) -> rail bridges and links (0.6 mm solid wire) |
+| Revision | 2026-12-06 (DL-023; accepted by the owner 2026-12-07) |
+| Status | design: `hardware/power.py`, checked by `hardware/check_power.py` (coverage, load bound 4.30 A, lowest chip supply 4.669 V, noise margins, connector GND currents, fuse); wire list and budget in `build/hw/power_wirelist.md`, `power_budget.md`; accepted by the owner 2026-12-07; supply crowbar to be designed; not built |
 | Machines | first machine (alias TBD), exhibition 1 only |
 | Interfaces (contracts) | Set point 5.25 V at the LRS-50-5 terminals; every chip between 4.5 V and 5.5 V; breadboard numbering BB1-BB55 of the board wire lists; power never on the inter-board connectors (DL-021) |
 | Dependencies | DL-002 (soldered distribution board), DL-003 (terminal cover), DL-006 (AC input parts), DL-018-DL-022 (the loads); datasheet Mean Well LRS-50 (`tests/datasheets/lrs-50.pdf`); TI and memory datasheets for the load bounds |
-| Used by | CPU board, clock module, I/O board, video card, ESP32-S3 board, Pico 2 W, LM386 module |
+| Used by | CPU board, clock module, I/O board, video card, ESP32-S3 board, LM386 module (not the Pico 2 W: own USB, owner 2026-12-07) |
 | Compatibility | No change to any board's wiring, the connectors, the port map, the microcode or the ISA |
-| Notes | Contact resistances, lengths and module currents are ASSUMED (bench items in DL-023); one terminal block and an earth wire to buy (12-06 top-up plan, DL-024: green 18 AWG, no green-yellow at DeviceMart); no short-circuit protection per branch (owner decision) |
+| Notes | Contact resistances, lengths and module currents are ASSUMED (bench items in DL-023); terminal blocks and the earth wire on the combined order (DL-024, DL-031: green 18 AWG with yellow heat-shrink bands, accepted 2026-12-07); no fuse per branch: meter each branch for a VCC-GND short before connecting it; the ESP32-S3 board never has USB to a PC and the T8 pigtail at once (owner, 2026-12-07); OVP 5.9-7.3 V can exceed the chips' 7 V absolute maximum: crowbar to be designed |
 
 ---
 
@@ -149,8 +149,8 @@ Format: **PROPOSED** (registry format is still an open item). One summary table,
 | Alias | — (assigned by the owner only; DL-001 lists "Arduino ROM programmer" as prep work) |
 | Code | — |
 | Function | Burns and verifies SST39SF010A flash chips on a PLCC32-to-DIP32 adapter: Arduino Nano, two 74HC595 for A0-A15, direct A16, WE#, OE#, CE#, data bus; PC program with a burn plan (label -> image -> board, ref) |
-| Revision | PROPOSED 2026-12-06 (DL-025) |
-| Status | design: `tools/romprog/romprog.ino` (builds for `arduino:avr:nano`), `tools/romprog/romprog.py`, wiring in `tools/romprog/README.md`; checked by `tests/romprog/test_romprog.py` (loop stage `romprog`) against a model of the circuit and the flash; not built, not tried on a chip |
+| Revision | 2026-12-06 (DL-025; accepted by the owner 2026-12-07) |
+| Status | design: `tools/romprog/romprog.ino` (builds for `arduino:avr:nano`), `tools/romprog/romprog.py`, wiring in `tools/romprog/README.md`; checked by `tests/romprog/test_romprog.py` (loop stage `romprog`) against a model of the circuit and the flash; accepted by the owner 2026-12-07; not built, not tried on a chip |
 | Machines | first machine (alias TBD), exhibition 1: a tool, not part of the machine |
 | Interfaces (contracts) | Serial line protocol (115200 baud, comment in `romprog.ino`, firmware ID "ROMPROG 1"); wiring table `WIRING` in `romprog.py`; image files `build/microcode_rom0-3.bin`, `build/hw/video_timing_rom.bin`, program ROM `build/rom/program_rom.bin` (128 KB: four 32 KB images at 0x8000 x n, `rom/pack.py`, DL-028); `write` / `verify --image N` |
 | Dependencies | DL-001 (prep work), DL-006 (order: Nano, 74HC595, PLCC socket), DL-022 (timing flash image); datasheets SST39SF010A (`tests/datasheets/sst39sf010a.pdf`), SN74HC595 (`tests/datasheets/sn74hc595.pdf`); Arduino AVR core 1.8.8 pin map |

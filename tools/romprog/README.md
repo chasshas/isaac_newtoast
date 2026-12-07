@@ -1,4 +1,4 @@
-# ROM programmer (PROPOSED, DL-025)
+# ROM programmer (DL-025, accepted by the owner 2026-12-07)
 
 Burns and verifies the SST39SF010A flash chips of exhibition 1 (four microcode ROMs, the program ROM, the video
 card's timing flash) before they go into the machine. Arduino Nano + two 74HC595 on one breadboard, the flash on

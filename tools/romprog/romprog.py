@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PC side of the SST39SF010A ROM programmer (PROPOSED, DL-025). Firmware: tools/romprog/romprog.ino.
+"""PC side of the SST39SF010A ROM programmer (DL-025, accepted by the owner 2026-12-07). Firmware: tools/romprog/romprog.ino.
 
     python3 tools/romprog/romprog.py plan                       # which image goes on which chip
     python3 tools/romprog/romprog.py wiring                     # the breadboard wiring (as in README.md)
