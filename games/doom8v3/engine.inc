@@ -186,6 +186,7 @@ loadlevel:
         ST   [IO:DTIME]
         LDI  A,#0xFF
         ST   [IO:HUDK0]
+        ST   [IO:INPP]           ; every button counts as held: one held across the level start is not a new press
         LD   [IO:LEVEL]
         ST   [IO:FONTSET]
         ; copy the map to RAM

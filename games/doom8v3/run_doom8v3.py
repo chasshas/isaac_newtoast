@@ -8,14 +8,18 @@ with the panel-2 use button); the game restarts at E1M1 after the last map and a
 game state and character / attribute memory at its first frame as after power-on (the second game is played with HP
 set to 1 and without firing or dodging until the player dies: a test hook in this runner); a locked door (E1M2,
 player placed in front of it) stays shut when walked into without the key, with the locked sound once per contact,
-and opens when walked into with the key; no contract violation (dev_v3.Card: a port write while BUSY, VCTRL reserved bits,
+and opens when walked into with the key; `waitkey` (death screen, scripted: the player dies holding fire) stays
+until fire or use is pressed after both were seen up and then released (panel 2 left / right does not count), and the
+new game neither fires in its first frames nor takes a panel-2 button held across the level start as a new press;
+no contract violation (dev_v3.Card: a port write while BUSY, VCTRL reserved bits,
 ports with no device, anything shown that was never written: checked every frame); every sound event plays; the ray
 caster matches the Python reference (gen_v3.refcast) in all 20 columns every 10th gameplay frame; ROM never written;
 the first frames are the same with other RAM and card contents at power-on (no read of uninitialised memory);
 microcode lockstep from RESET and from snapshots taken during play.
 Outputs: build/doom8v3_screens.png, with --video build/doom8v3_play.mp4.
 Options: --video, --max-frames N, --start-level 2 (development only), --no-lockstep, --no-rerun, --esp32 (TXBUSY
-from an ESP32 that acks after 10-60 steps).
+from an ESP32 that acks after 10-60 steps), --waitkey-check (only the scripted waitkey checks, with fire and with
+use: about 2 minutes), --help (this text).
 """
 import hashlib
 import math
@@ -40,6 +44,9 @@ import build_v3  # noqa: E402
 from tools.fontpath import dejavu  # noqa: E402
 
 ARGV = sys.argv[1:]
+if "--help" in ARGV or "-h" in ARGV:
+    print(__doc__.strip())
+    sys.exit(0)
 opt = lambda n, default=None: (ARGV[ARGV.index(n) + 1] if n in ARGV and ARGV.index(n) + 1 < len(ARGV) else default)
 MAX_FRAMES = int(opt("--max-frames", 4000))
 START_LEVEL = int(opt("--start-level", 1))
@@ -76,6 +83,91 @@ def power_on(seed):
     return c
 
 
+# ---- waitkey (death screen and intermission): scripted, no bot. The player dies holding fire (test hook: HP 0,
+# STATE 2 in the third gameplay frame) and keeps holding it. Per JOY read on the death screen (one per 2 VBLANKs after
+# the first 0.5 s): fire 30, nothing 10, panel 2 left 10 (strafe: not fire / use), nothing 5, `last` (fire, or use =
+# panel 2 fire) 10, then panel 2 up (weapon switch: waitkey does not look at it). The screen must stay through all of
+# it and end at the first read after `last` is released (read 65). In the new game the buttons of that last read and
+# panel 2 up are still held (shotgun given by the test in its first frame), then released in frames 7-9 and panel 2
+# up pressed again in frames 10-12: no shot and no weapon switch in frames 1-6, a switch after the second press.
+WK_SCRIPT = [JOY_FIRE] * 30 + [0] * 10 + [JOY_USE | JOY_L] * 10 + [0] * 5
+WK_END = len(WK_SCRIPT) + 10                    # read index at which the screen should end
+
+
+def waitkey_check(last):
+    c = power_on(7)
+    io_ = lambda n: c.mem[0xFF00 + S[n]]
+    script = WK_SCRIPT + [last] * 10
+    g_script = [JOY_SW] * 6 + [0] * 3 + [JOY_SW] * 3 + [0] * 8
+    st = dict(phase="play", n=0, ends=None, g={}, last=0)
+
+    def cb(frame):
+        ph = st["phase"]
+        if ph == "play":
+            if io_("FONTSET") in (1, 2) and io_("STATE") == 0:
+                st["n"] += 1
+                if st["n"] == 3:
+                    c.mem[0xFF00 + S["HP"]] = 0           # test hook: the player dies
+                    c.mem[0xFF00 + S["STATE"]] = 2
+            if io_("FONTSET") == 3:
+                st["phase"], st["n"] = "death", 0
+            else:
+                return JOY_FIRE
+        if st["phase"] == "death":
+            k = st["n"]
+            st["n"] += 1
+            st["last"] = script[k] if k < len(script) else JOY_SW
+            return st["last"]
+        if ph == "new":
+            if io_("FONTSET") not in (1, 2) or io_("STATE") != 0:
+                return st["last"]
+            k = st["n"]
+            st["n"] += 1
+            if k == 0:
+                c.mem[0xFF00 + S["HAVESG"]], c.mem[0xFF00 + S["SHELLS"]] = 1, 20
+            st["g"][k] = (io_("AMMO"), io_("WEAP"), io_("WEAPT"))  # after the logic of new-game frame k
+            if k < 6:
+                return st["last"] | JOY_SW            # whatever ended the death screen is still held
+            return g_script[k] if k < len(g_script) else 0
+        return 0
+
+    card2 = dev_v3.Card(joy_cb=cb, clock=lambda: c.cycles, seed=8)
+    c.port_read, c.port_write = card2.rd, card2.wr
+    while not c.halted and card2.frame < 400 and not (st["phase"] == "new" and st["n"] > 14):
+        c.step()
+        if c.pc == RESET_PC and st["phase"] == "death":
+            st["ends"] = st["n"] - 1                       # the last death-screen read before the restart
+            st["phase"], st["n"] = "new", 0
+    g = st["g"]
+    early = [g.get(k) for k in range(1, 7)]
+    shot = any(v is None or v[0] != 50 or v[2] != 0 for v in early)
+    switched_held = any(v is not None and v[1] != 0 for v in early)
+    switched_press = g.get(14, (0, 0, 0))[1] == 1
+    return dict(ends=st["ends"], shot=shot, switched_held=switched_held, switched_press=switched_press,
+                early=early, violations=card2.violations)
+
+
+def waitkey_report(problems):
+    for name, last in (("fire", JOY_FIRE), ("use", JOY_USE)):
+        t0_ = time.time()
+        w = waitkey_check(last)
+        print(f"waitkey ({name} pressed to go on): death screen ended after read {w['ends']} (want {WK_END}: not while "
+              f"fire was held, not on panel 2 left, not while {name} was held); new game frames 1-6 (ammo, weapon, "
+              f"weapon timer) {w['early']}: {'a shot' if w['shot'] else 'no shot'}, "
+              f"{'switched on the held button' if w['switched_held'] else 'no switch on the held button'}; "
+              f"{'switches' if w['switched_press'] else 'does NOT switch'} on a new press; {time.time() - t0_:.0f}s")
+        if w["ends"] != WK_END or w["shot"] or w["switched_held"] or not w["switched_press"] or w["violations"]:
+            problems.append(f"waitkey ({name}): {w}")
+
+
+if "--waitkey-check" in ARGV:
+    waitkey_report(problems)
+    print("PROBLEMS:", len(problems))
+    for p_ in problems:
+        print("  -", p_)
+    sys.exit(len(problems))
+
+
 # ======================================================================= bot
 def a_to(dx, dy):
     return int(round(math.atan2(dy, dx) / (2 * math.pi) * 64)) & 63
@@ -95,6 +187,7 @@ class Bot:
         self.jig = 0
         self.use_toggle = 0
         self.sw_toggle = 0
+        self.text_n = 0               # JOY reads on text screens: fire up 3, down 3 (waitkey wants up, press, release)
 
     def io(self, n):
         return self.cpu.mem[0xFF00 + S[n]]
@@ -140,7 +233,8 @@ class Bot:
         io, cpu = self.io, self.cpu
         st = io("STATE")
         if io("FONTSET") == 3 or st != 0:
-            return JOY_FIRE if (self.use_toggle ^ 1) else 0
+            self.text_n += 1
+            return JOY_FIRE if (self.text_n // 3) % 2 else 0
         mp = bytes(cpu.mem[MAPR:MAPR + 256])
         keys = io("KEYS")
         th = self.things()
@@ -552,6 +646,8 @@ print(f"locked door (E1M2 cell {lc}), panel 1 only: without the key {'shut' if s
 if lc is None or shut != 5 or deny != 2 or opened not in (6, 7, 0) or viol:
     problems.append(f"locked door: cell {lc}, without key {shut}, locked sound {deny} (want 2), with key {opened}, "
                     f"violations {viol[:2]}")
+
+waitkey_report(problems)
 
 # ======================================================================= pictures (what the card shows)
 F = dejavu("DejaVuSansMono.ttf")
