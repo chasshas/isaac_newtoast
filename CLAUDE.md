@@ -30,5 +30,5 @@ and the component registry. Hardware-first project; machines are shown at exhibi
 pip install -r requirements.txt
 python3 tests/test_cpu.py        # unit tests
 python3 tests/doccheck.py        # doc numbers vs tools
-tools/loop.sh                    # all stages (doom8v3 takes about 4 minutes); exit code = failing stages
+tools/loop.sh                    # all stages (doom8v3 about 4 min on Linux, 8 on Windows, 12 on macOS); exit code = failing stages
 ```
