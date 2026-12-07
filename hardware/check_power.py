@@ -162,7 +162,7 @@ def ac_checks(res):
                  f"{P.FUSE_A:g} A time-lag fuse survives it depends on its I2t (no fuse datasheet saved): UNVERIFIED, "
                  "bench item (20 cold starts)")
     notes.append(f"OVP {P.LRS['ovp'][0]}-{P.LRS['ovp'][1]} V: a supply fault can reach {P.LRS['ovp'][1]} V before "
-                 f"the shutdown, above the chips' {P.V_ABS_MAX} V absolute maximum (residual risk, no crowbar)")
+                 f"the shutdown, above the chips' {P.V_ABS_MAX} V absolute maximum (no crowbar yet: the owner asked for one to be designed, 2026-12-07)")
     lo, hi = P.LRS["olp"]
     i_sc = hi * P.LRS["rated_a"]
     half = i_sc / 2                     # links and bridges are pairs of jumpers
@@ -171,7 +171,7 @@ def ac_checks(res):
                  f"{half ** 2 * P.r_wire(P.L['bridge'], P.A_SOLID):.1f} W in a {P.L['bridge'] * 100:.0f} cm "
                  f"0.6 mm bridge and {half ** 2 * P.R['bb_contact']:.1f} W in a "
                  f"{P.R['bb_contact'] * 1e3:.0f} mohm breadboard contact (ASSUMED) until the short is removed "
-                 "(owner decision: a fuse per branch)")
+                 "(owner, 2026-12-07: no fuse per branch; meter each branch for a VCC-GND short before connecting it)")
     return out, notes
 
 

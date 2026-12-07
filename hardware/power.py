@@ -1,4 +1,4 @@
-"""Power distribution for the first machine, exhibition 1 (DL-023, PROPOSED).
+"""Power distribution for the first machine, exhibition 1 (DL-023, accepted by the owner 2026-12-07).
 
 Source of truth for the AC wiring, the 5 V tree (trunk, distribution board, branches, breadboard rail links) and
 the load model used by `hardware/check_power.py` and `hardware/report.py` (`build/hw/power_wirelist.md`,
@@ -9,7 +9,8 @@ the load model used by `hardware/check_power.py` and `hardware/report.py` (`buil
         terminal block T0; VCC and GND bars; two 100 uF bulk capacitors
     T1..T7 -> one 18 AWG red / black pair per branch (a run of up to eight breadboards) -> splice -> four
         0.6 mm pigtails per conductor: upper and lower rail pair of the two middle breadboards of the run
-    T8 -> splice -> one pigtail pair per off-board module (ESP32-S3 board, Pico 2 W, LM386 module)
+    T8 -> splice -> one pigtail pair per off-board module (ESP32-S3 board, LM386 module); the Pico 2 W runs from
+        its own USB, never from the machine (owner, 2026-12-07)
     on every breadboard a bridge joins the upper and lower rail pair; a link joins the lower pair of one breadboard
         to the upper pair of the next (each: two 0.6 mm jumpers per rail, one at each end)
 
@@ -47,7 +48,7 @@ LRS = dict(
     derate=((50, 1.00), (70, 0.60)),   # derating curve, 230 VAC: 100 % to 50 C, 60 % at 70 C
     terminals={1: "AC/L", 2: "AC/N", 3: "FG (earth)", 4: "DC OUTPUT -V", 5: "DC OUTPUT +V"},
 )
-V_SET = 5.25          # PROPOSED set point at the LRS-50-5 +V / -V terminals, machine running (trimmer ADJ)
+V_SET = 5.25          # set point (accepted 2026-12-07, DL-023) at the LRS-50-5 +V / -V terminals, machine running (trimmer ADJ)
 MAINS_V = 220         # Korean mains (nominal)
 FUSE_A = 2.0          # 5x20 time-lag fuse in the inlet (DL-006, order line "ORISEL 55T"); no fuse datasheet saved
 
@@ -108,7 +109,6 @@ MODULES = [
     ("clock", "OSC", "4 MHz oscillator can (OSC 4M HALF)", 0.05, "ASSUMED allowance", "rail"),
     ("clock", "CK555", "NE555 variable clock", 0.02, "ASSUMED allowance", "rail"),
     ("io", "TXD0", "ESP32-S3 board (5 V pin)", 0.50, "ASSUMED allowance (Wi-Fi transmit peaks)", "T8"),
-    ("io", "TXD0", "Pico 2 W HDMI renderer, if powered from the machine (VSYS)", 0.25, "ASSUMED allowance", "T8"),
     ("io", "AUDIO", "LM386 module with speaker", 0.50, "ASSUMED allowance", "T8"),
     ("io", "SPK", "piezo beeper NPN stage", 0.05, "ASSUMED allowance", "rail"),
     ("video", "OSC25", "25 MHz oscillator can (OSC 25M HALF)", 0.05, "ASSUMED allowance", "rail"),
@@ -161,7 +161,7 @@ BRANCHES = [
     ("T7", "video card BB49-BB55", list(range(49, 56)), (51, 52), L["branch"]),
 ]
 # Modules branch: (terminal block, title, length m); each module has its own pigtail pair from the splice
-MODULE_BRANCH = ("T8", "off-board modules: ESP32-S3 board, Pico 2 W, LM386 module", L["branch"])
+MODULE_BRANCH = ("T8", "off-board modules: ESP32-S3 board, LM386 module", L["branch"])
 TERMINAL_BLOCKS = 2 + len(BRANCHES)     # T0 (trunk in) + one per branch + T8
 BULK_DIST = 2                           # 100 uF on the distribution board (order: 60 ordered, 55 on breadboards)
 

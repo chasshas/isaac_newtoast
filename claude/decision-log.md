@@ -1207,6 +1207,8 @@ No wiring change; `hardware/report.py` now labels the video wire list as accepte
 
 ## DL-023 — 2026-12-06 — Power distribution (exhibition 1): LRS-50-5 set point, distribution board, branches, rail jumpers
 
+**Status: accepted by the owner 2026-12-07** (as recorded here, with the Pico 2 W off the machine's supply and a supply crowbar still to be designed; see "Owner review 2026-12-07" at the end of this entry).
+
 **Components:** power supply (LRS-50-5, alias TBD), AC power input (alias TBD), power distribution board (alias TBD); every board of exhibition 1 as a load (CPU board, clock module, I/O board, video card) and the off-board modules (ESP32-S3 board, Pico 2 W, LM386 module)
 
 ### Context
@@ -1260,6 +1262,21 @@ LRS-50-5, AC inlet, 2 A time-lag fuse, 5 fork terminals, 9 BR-500C 2P (8 ordered
 - After the build, put the measured lengths and resistances into `hardware/power.py` and run `python3 hardware/check_power.py`.
 - Updated: `hardware/power.py`, `hardware/check_power.py` (new), `hardware/report.py`, `build/hw/` (generated), `tools/loop.sh` (stage `hw_power`), `tests/datasheets/lrs-50.pdf` / `.txt`, `hardware/README.md`, `docs/ORDER.md`, registry, README, hand-over.
 
+### Owner review 2026-12-07
+Owner decisions (1)-(7) above:
+
+| # | Item | Owner decision |
+|---|---|---|
+| 1 | DL-023 | Accepted |
+| 2 | Set point 5.25 V | Accepted |
+| 3 | Buy list | Closed: BR-500C 2P x2, 0.6 mm solid wire 15 m and the earth wire are in the DL-024 top-up, on the combined order (DL-031) |
+| 4 | Short-circuit protection | **No fuse per branch.** Build rule: before a branch pair is connected to its terminal block (and after any rail wiring change), measure VCC to GND of that branch with a meter; no short, then connect. The LRS-50-5 hiccup (OLP) is the only limit on a short |
+| 5 | Pico 2 W supply | **Its own USB, never from the machine.** Its 0.25 A allowance is removed from T8 (`hardware/power.py`) |
+| 6 | ESP32-S3 board with USB to a PC | **Never both:** unplug the T8 pigtail before the board's USB goes to a PC, and plug it back only after the USB is out. No board schematic is needed for this rule |
+| 7 | OVP above the chips' absolute maximum | **Not accepted as a residual risk:** a crowbar (or equivalent overvoltage clamp) on the distribution board is to be designed: a DL-023 change with parts, datasheets and a top-up line. Not designed here |
+
+Model change from (5): `python3 hardware/check_power.py` (2026-12-07, macOS): 0 problems; load bound 4.546 -> **4.30 A** (43 % of 10 A); lowest chip supply 4.653 -> **4.669 V** (BB8); modules 4.648 V; the assumed resistances may grow **x1.51** (was x1.44); noise margins high 0.597 V, low 0.916 V. `build/hw/power_*.md` regenerated and labelled accepted. Bench items unchanged.
+
 ---
 
 ## DL-024 — 2026-12-06 — Top-up order 2026-12-06 (exhibition 1): parts short after the four netlists and power distribution, spares
@@ -1301,9 +1318,14 @@ DL-022 and DL-023 each ended with a buy list: the four board netlists and the po
 - The order in the owner's spreadsheet layout (school form: number, name, quantity, unit price and amount incl. VAT, link, note) was produced as `MACROHARD_부품주문_1206.xlsx` (not in the repo, like the 12-01 form).
 - Updated: `docs/order-2026-12-06-topup.csv` (new), `docs/ORDER.md`, `hardware/report.py`, `hardware/check_power.py`, `hardware/power.py` (earth wire text, A_SOLID source), `build/hw/` (generated), registry, README, hand-over.
 
+### Owner review 2026-12-07
+(1) Order: closed by DL-031 (all 25 lines on the combined order, not placed yet, DL-030). (2) **Earth wire colour: green with yellow heat-shrink bands along it and at both ends, accepted.** (3) Build order: void, everything arrives together (DL-027, DL-031).
+
 ---
 
 ## DL-025 — 2026-12-06 — ROM programmer (exhibition 1): Arduino Nano + two 74HC595, firmware and PC program
+
+**Status: accepted by the owner 2026-12-07** (as recorded here, with the DL-028 burn plan change; not built, not tried on a chip).
 
 **Components:** ROM programmer (function name, no alias; DL-001 prep work "Arduino ROM programmer"); the flash chips it burns: microcode ROMs 0-3 and the program ROM (CPU board), the timing flash (video card)
 
@@ -1426,7 +1448,7 @@ DL-006 moved the order up to 2026-12-01 (`docs/order-2026-12-01.csv`, 76 lines, 
 
 ## DL-028 — 2026-12-06 — Program ROM image select: jumpers on U131 A15 / A16 (four 32 KB images)
 
-**Status:** jumpers chosen by the owner (2026-12-06, over swapping chips); pull-up direction, default image, bring-up layout and tool changes **PROPOSED**.
+**Status:** jumpers chosen by the owner (2026-12-06, over swapping chips); **exhibition layout decided by the owner 2026-12-07** (0 `cpu_selftest`, 1 `memtest`, 2 `doom8v3`, 3 system ROM; "Owner decision 2026-12-07" at the end of this entry); pull-up direction, default image, bring-up layout and tool changes **PROPOSED** (owner review continues).
 
 **Components:** CPU board (alias TBD): program ROM U131 and two new resistors R7 / R8; program ROM image (DL-026); ROM programmer burn plan (DL-025); diagnostic programs (`tests/diag/`)
 
@@ -1461,11 +1483,14 @@ The program ROM (CPU board U131, SST39SF010A, 128 KiB) had A15 and A16 tied to G
 - **Burn order** (replaces DL-026's `program` then `system`): `burn program` once; bring-up by moving jumpers (`tests/diag/README.md`).
 - Updated: `hardware/cpu.py`, `hardware/check_cpu.py`, `hardware/check_clock.py` and `hardware/check_io.py` (their test programs now load into image 3, the image with the jumpers open), `build/hw/` (regenerated), `rom/pack.py` (new), `tools/romprog/romprog.py`, `tests/rom/test_pack.py` (new), `tests/romprog/test_romprog.py`, `tools/loop.sh` (stage `rom_pack`), `rom/README.md`, `tools/romprog/README.md`, `tests/diag/README.md`, registry, README, hand-over, open items.
 
+### Owner decision 2026-12-07
+**Exhibition layout:** image 0 `cpu_selftest` (both jumpers), 1 `memtest` (A16), **2 `doom8v3` (A15)**, 3 system ROM (no jumpers). `doom8v3` replaces `apps` once bring-up is done: `python3 rom/pack.py --image 2=doom8v3`. The bring-up layout (the `rom/pack.py` default) is unchanged. The rest of this entry stays PROPOSED while the owner reviews it; the jumpers stay jumpers (no panel switches decided).
+
 ---
 
 ## DL-029 — 2026-12-06 — DOOM8 v3 ported to the exhibition-1 hardware contract
 
-**Status:** port asked for by the owner (2026-12-06: "Port doom8v3 to the hardware contract", option (a) of the games open item, for this game). Screen layout, colours, panel-2 buttons, sound pitches and the TIME rate **PROPOSED**. `games/doom8` (v2) is not ported.
+**Status: accepted by the owner 2026-12-07**, with two game changes still to implement (doors also open when walked into; restart at E1M1 instead of HLT); see "Owner review 2026-12-07" at the end of this entry. `games/doom8` (v2) is not ported and is dropped for exhibition 1.
 
 **Components:** `games/doom8v3` (game, device model, runner, new ROM image builder); program ROM image (DL-028: `rom/pack.py` source name `doom8v3`); video board, I/O board (no change: the game now uses their contract); joystick panels (the game uses the second panel); `tools/profile_mix.py` (uses the new model)
 
@@ -1505,6 +1530,19 @@ The open item of 2026-12-06 found that doom8v3 was written against its own ASSUM
 - `games/doom8` still differs from the contract (open items).
 - `build/doom8v3_play.mp4` still shows the 64-column version (no ffmpeg on the machine that made this change; regenerate with `run_doom8v3.py --video`). `build/profile_mix.txt` was not regenerated; `tools/profile_mix.py` now counts the waits for the video card too.
 - Updated: `games/doom8v3/` (`doom8v3.asm`, `engine.inc`, `engine2.inc`, `engine4.inc`, `engine5.inc`, `gen_v3.py`, `tables.inc` regenerated, `dev_v3.py`, `run_doom8v3.py`, `build_v3.py` new, `t1.py` removed: a scratch script for the old model whose column check is now in the runner, `REPORT.md`, `WORKLOG.md`), `rom/pack.py`, `rom/README.md`, `tests/rom/test_pack.py`, `tools/profile_mix.py`, `isaac_newtoast_isa_rev3_decisions.md`, registry, hand-over, open items.
+
+### Owner review 2026-12-07
+
+| # | Item | Owner decision |
+|---|---|---|
+| 1 | DL-029: screen (20 rays x 2 cells, ROWOFF 27), colours, panel-2 buttons, sound pitches, TIME rate | Accepted |
+| 2 | TONE silence | Closed by DL-032 (SOUND b1 = tone on) |
+| 3 | Doors need panel 2 | **Doors also open when the player walks into them**, so panel 1 alone can finish a map; panel-2 use stays. To implement in `games/doom8v3` (locked doors still need their key) |
+| 4 | Which program ROM image | **Image 2** of the exhibition layout (DL-028 owner decision) |
+| 5 | HLT after the death screen and after the last map | **Restart at E1M1** (new game state: health, ammo, weapons, keys, map) instead of HLT, so no RESET is needed between visitors. To implement |
+| 6 | `games/doom8` (v2) | **Dropped for exhibition 1:** not ported, not shown; the source stays in the repo unchanged as history |
+
+Items 3 and 5 change the game, not the contract: after them `games/doom8v3/run_doom8v3.py` must still report PROBLEMS 0 and the bot run, REPORT and WORKLOG are updated.
 
 ---
 
@@ -1630,15 +1668,17 @@ The tone generator (DL-006, DL-020) has no off value: f = 15625 / (2 (256 - N)) 
   | TONE 0 = silence (doom8v3) | Every TONE value sounds; only MUTE silences it (DL-020). **Since DL-032: SOUND b1 = tone on** | A constant tone between sounds (doom8v3 fixed by DL-032) |
 
   Options: (a) port both games (or only the one to be shown) to the contract: port numbers, button polarity, a 40-column layout, five buttons, font addressing; no hardware change, but software cannot silence TONE (every N gives 30.5 Hz to 7.8 kHz), so sound effects either stay on the beeper (SOUND b0) or leave the tone running; (b) change the contract or the hardware (a wider visible screen is a video card redesign; more joystick buttons or a TONE off value are DL-010-style interface changes listed against every affected board, tool and program). Also open: which games are shown at Exhibition 1 (DL-005).
+
+  **Owner decisions 2026-12-07 (DL-029 owner review):** `games/doom8` is **dropped for exhibition 1** (not ported, not shown; the table above stays as its record). `games/doom8v3` is shown, from program ROM image 2 (DL-028). The other DL-005 games (Snake, falling-block puzzle, Breakout / invaders) are not written; whether any of them is added for Exhibition 1 is still open.
 - ~~**Program ROM holds one 32 KB image (found 2026-12-06, owner decision needed).** The program ROM (CPU board U131, SST39SF010A, 128 KiB) has A15 and A16 tied to GND (`hardware/cpu.py`), so it holds either the system ROM (DL-026) or one game image; doom8v3 needs code and tables below 0x8000 and cannot be loaded into RAM by the monitor. Options: swap chips between programs (no PLCC extraction tool on the order, DL-025), or bring A15 / A16 out to two switches or jumpers with pull-ups to select one of four 32 KB images at reset (a CPU board change: DL entry, netlist, parts count). Not proposed as a design here.~~ **Resolved by DL-028 (jumpers on A15 / A16, four images).**
-- Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).
+- ~~Logic family policy (draft: 74HC baseline, HCT at TTL-level interfaces, AC only at the 25 MHz divider).~~ **Closed by the owner 2026-12-07 as settled by the accepted netlists (DL-018 to DL-022):** 74HC throughout; 74HCT245 only where an input must accept a lower high level (two on the I/O board, always enabled, for the ESP32-S3's 3.3 V outputs; one on the video card as its data bus buffer); no 74AC part: the 25 MHz divider is a 74HC74 (DL-022). Checked against `build/hw/parts_summary.md`. A faster family on the two 25 C video paths would be a new decision (DL-022 owner review, item 2).
 - Palette entry format for the full card (phase-1 card: RGB332, DL-006).
 - ~~**Port write strobe vs address change (found 2026-12-03, owner decision needed).** Stores that switch the address source in the write step: pointer stores `ST [p]` / `[p+]`, `ST r,[p]` / `[p+]` (0x52, 0x53, 0x58, 0x59) and SP pushes (0x19 CALL p, 0x1A CALLP, 0x60 PUSH r, 0x62 PUSH A, 0x64 PUSHF, 0x66 PUSH p, 0xFE BRK, interrupt entry). The second-half write strobe (R3-S3) needs the port write select settled by 125 ns; with the address valid at 103 ns, the modelled I/O-hole decode (3 gate levels, 69 ns) and the port 138 (39 ns) it settles at 211 ns (`tests/timing_b2.py`, report-only row, −86 ns). Two consequences: a pointer store into 0xFF00–0xFF1F gets a late, short strobe; and during the address change of *any* such store the hole decode can glitch (several address bits change at once, e.g. code at 0x7Fxx storing to 0xFF20), and a phase-qualified strobe passes the glitch, so a port (e.g. VDATA with auto-increment) could see a spurious write. `[IO:k]` stores have a setup step and pass (90/125 ns). Measured: no pointer store into the port range in doom8, doom8v3 or the snake loop. Options: (w1) address-setup step for the four pointer stores (4 -> 5 steps; +1.42 % clock steps in doom8, +1.21 % in doom8v3), which leaves the push glitch risk; (w2) hardware requirement: qualify port write strobes also with the pre-decoded `ADDR=IO` enable (valid 45 ns after the edge, stable for the step), so only `[IO:k]` stores can write a port; no step cost, removes the glitch risk for pushes too, but pointer stores into 0xFF00–0xFF1F no longer reach a port (spec change: freeze note 11, emulator, `ST [X]` behaviour); (w3) both. Not caused by DL-014.~~ **Resolved by DL-015 (option w2).**
 - ~~ISA: Isaac Newtoast rev 4 is a freeze candidate (alignment, opcode map, addressing modes, instruction-start bit all specified; register shifts added by DL-010, memory ALU forms, TFA/TAF, ST r,[p], LD r,[IO:k] added by DL-011; ALU A,[IO:k], ST F / LD F added by DL-012; LD r,[p] / [p+], TSTV [IO:k] by DL-014; port writes only from [IO:k] by DL-015; ports only through [IO:k] with the port select from IRL and the pointer and [IO:k] setup steps removed by DL-016); owner sign-off and DL-007 pending (DL-009). Changes after the freeze follow DL-010.~~ **Resolved by DL-007 (rev 4 frozen 2026-12-04).**
 - ~~Memory map, including vector locations and IO_BASE (proposed in Isaac Newtoast rev 4; logged with DL-007).~~ **Resolved by DL-007.**
 - Interrupt sources and IRQ acknowledge format for phase 2 (DL-008; bus pins 48 nIRQ and 49 nNMI reserved by DL-021).
 - Program delivery: monitor, loader and RAM program format (needed by NTF and the games; DL-002 storage commands).
-- ALU implementation (adder + logic recommended over ROM ALU; 74181 is obsolete).
+- ~~ALU implementation (adder + logic recommended over ROM ALU; 74181 is obsolete).~~ **Closed by the owner 2026-12-07 as settled by DL-018:** adder + logic: two 74HC283 (add / subtract, B inverted through 74HC86), AND / OR / XOR per bit (74HC08, 74HC32, 74HC86), result selected by 74HC153 halves (`hardware/cpu.py`, module `alu`).
 - Storage command set and block size (DL-002).
 - ESP32 → Pico 2 W link protocol (DL-003).
 - ~~VBUSY bit and the DL-006 video address layout as interface contract (DL-004, DL-006).~~ **Resolved by DL-013.**

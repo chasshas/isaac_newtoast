@@ -37,8 +37,10 @@ RESET held, then release RESET.
 | 3 | 0x18000-0x1FFFF | none | system ROM (this folder) |
 
 Other images: `python3 rom/pack.py --image 2=FILE` (any 32 KB image of 0x0000-0x7FFF), `--image 2=NAME` (built
-from source: `cpu_selftest`, `memtest`, `apps`, `system`, `doom8v3`, DL-029) or `--image 1=empty`. The exhibition
-layout (games in images 0-2) is the owner's decision.
+from source: `cpu_selftest`, `memtest`, `apps`, `system`, `doom8v3`, DL-029) or `--image 1=empty`.
+
+**Exhibition layout** (owner decision 2026-12-07, DL-028): 0 `cpu_selftest`, 1 `memtest`, **2 `doom8v3`** (jumper on
+A15), 3 system ROM (no jumpers): `python3 rom/pack.py --image 2=doom8v3` once bring-up is done.
 
 ## Boot (RESET)
 

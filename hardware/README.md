@@ -2,8 +2,8 @@
 
 Status: CPU board revision 2 (DL-018), the clock module and control panel with the CPU board reset change (DL-019)
 the I/O board with the SOUND b1 tone on/off bit (DL-020, DL-032), the inter-board connectors (DL-021) and the video
-card (DL-022) **accepted by the owner 2026-12-07**; everything else **PROPOSED** (the CPU board's DL-028 jumper
-details, the reserved nIRQ / nNMI pin names, power distribution DL-023), not reviewed by the owner. None built. Netlisted:
+card (DL-022) and the power distribution (DL-023) **accepted by the owner 2026-12-07**; everything else **PROPOSED**
+(the CPU board's DL-028 jumper details, the reserved nIRQ / nNMI pin names), not reviewed by the owner. None built. Netlisted:
 the CPU board, the clock module, the I/O board, the video card, the connectors between them and the power
 distribution.
 
@@ -232,7 +232,7 @@ one twisted 18 AWG pair per branch:
 | T1-T4 | CPU board BB1-8, BB9-16, BB17-24, BB25-32 | the two middle breadboards of each run |
 | T5 | clock module BB33-35 and I/O board BB36-40 | BB36, BB37 |
 | T6, T7 | video card BB41-48, BB49-55 | BB44, BB45; BB51, BB52 |
-| T8 | ESP32-S3 board, Pico 2 W, LM386 module (own pigtails, never through a breadboard rail) | — |
+| T8 | ESP32-S3 board, LM386 module (own pigtails, never through a breadboard rail); the Pico 2 W runs from its own USB | — |
 
 Each branch conductor ends in four 0.6 mm pigtails (upper and lower rail pair of both feed breadboards). The
 breadboards of a branch are snapped together in a column; on each a bridge joins its upper and lower rail pair at
@@ -245,5 +245,9 @@ its lowest, and checks: every breadboard in one branch, the load bound against t
 every chip between 4.5 V and 5.5 V, noise margins for every net that crosses breadboards (rail offsets of both
 ends), the current in each connector GND jumper, the fuse against the input current. It reports how far the
 ASSUMED resistances (breadboard contacts, terminals, rails: no datasheets) may grow before a chip falls below
-4.5 V (x1.44). Four injected faults are caught. Not covered: transients and ripple (the LRS-50-5 runs in burst mode
+4.5 V (x1.51). Four injected faults are caught. Not covered: transients and ripple (the LRS-50-5 runs in burst mode
 below half load), inrush against the fuse, the real contact resistances and module currents (bench items, DL-023).
+
+Owner rules (2026-12-07): no fuse per branch, so measure each branch VCC to GND for a short before connecting it to
+its block; the ESP32-S3 board never has USB to a PC and the T8 pigtail at the same time. The LRS-50-5 OVP (5.9-7.3 V)
+can exceed the chips' 7 V absolute maximum: a crowbar is to be designed.
