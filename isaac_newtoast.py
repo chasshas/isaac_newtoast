@@ -194,7 +194,10 @@ class _Expr:
 
 
 def _eval_expr(s, here=None):
-    return _Expr(s, here).parse()
+    try:
+        return _Expr(s, here).parse()
+    except (ValueError, OverflowError, MemoryError) as e:   # e.g. 1<<-1: an assembler error, not a crash
+        raise AsmError(f"cannot evaluate expression {s.strip()!r}: {e}") from None
 
 
 def _reg_index(names, raw):
@@ -279,21 +282,48 @@ def _preprocess(source, base_dir=None, depth=0):
         out.append((ln, raw, None))
     if depth:
         return out
-    # local labels: .name -> <global>.name
+    # local labels: .name -> <global>.name (not inside "strings" or 'c' character literals)
     res, glob = [], None
     for ln, raw, origin in out:
         line = _strip(raw)
         g = re.match(r"^([A-Za-z_]\w*):", line)
         if g:
             glob = g.group(1)
-        if re.search(r"(?<![\w.'\"])\.[A-Za-z_]", line):
+        segs = _quote_segments(line)
+        if any(not q and _LOCAL_REF.search(s) for s, q in segs):
             if glob is None:
                 raise AsmError(f"line {ln}: local label before any global label")
-            line = re.sub(r"(?<![\w.'\"])\.([A-Za-z_]\w*)", lambda mm: f"{glob}.{mm.group(1)}", line)
+            line = "".join(s if q else _LOCAL_REF.sub(lambda mm: f"{glob}.{mm.group(1)}", s) for s, q in segs)
             res.append((ln, line, origin, raw))
         else:
             res.append((ln, raw, origin, raw))
     return res
+
+
+_LOCAL_REF = re.compile(r"(?<![\w.'\"])\.([A-Za-z_]\w*)")
+
+
+def _quote_segments(line):
+    """Split a line into [(text, quoted)]: "..." strings and '...' character literals
+    (backslash escapes inside '...') are quoted segments, kept verbatim."""
+    out, cur, i = [], "", 0
+    while i < len(line):
+        ch = line[i]
+        if ch in "'\"":
+            j = i + 1
+            while j < len(line) and line[j] != ch:
+                j += 2 if ch == "'" and line[j] == "\\" else 1
+            if cur:
+                out.append((cur, False))
+                cur = ""
+            out.append((line[i:j + 1], True))
+            i = j + 1
+            continue
+        cur += ch
+        i += 1
+    if cur:
+        out.append((cur, False))
+    return out
 
 
 def load_isa(path=ISA_PATH):
@@ -421,12 +451,16 @@ def _operand_kind(tok):
     if m:
         return ("ptrinc" if m.group(2) else "ptr", m.group(1))
     if u in ("X", "Y"):
-        return ("ptr", u)
+        return ("pbare", u)      # bare pointer register: JMP X, CALL Y, MOV SP,X, INC X, PUSH X, POP Y
     if u in REG_SETS.get("rsel", []):
         return ("rsel", u)
     if t.startswith("#"):
         return ("imm", t)
     return ("addr", t)
+
+
+_EQU_RE = re.compile(r"^([A-Za-z_][\w.]*)\s+EQU\s+(.+)$", re.I)   # dotted names as labels (draw.loop)
+_EQU_SKIP = re.compile(r"^[A-Za-z_][\w.]*\s+EQU\b", re.I)
 
 
 def assemble(source, origin=0, call_page=None, base_dir=None):
@@ -439,22 +473,28 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
     SYMS.clear()
     WARNINGS.clear()
     lines = _preprocess(source, base_dir)
-    # pass 0: EQU constants in order; ones that use labels are resolved after pass 1
+    # pass 0: EQU constants in order; ones that use labels or $ are resolved after pass 1
     late_equ = []
-    for ln, text, _o, _r in lines:
-        m = re.match(r"^([A-Za-z_]\w*)\s+EQU\s+(.+)$", _strip(text), re.I)
+    equ_line = {}      # name -> line of its EQU (a name is defined once: EQU or label)
+    equ_here = {}      # index in lines -> address of that EQU line ($)
+    for idx, (ln, text, _o, _r) in enumerate(lines):
+        m = _EQU_RE.match(_strip(text))
         if m:
             if m.group(1).upper() in RESERVED_NAMES:
                 raise AsmError(f"line {ln}: EQU name {m.group(1)} is a register name")
+            if m.group(1) in equ_line:
+                raise AsmError(f"line {ln}: {m.group(1)} defined twice (EQU at line {equ_line[m.group(1)]})")
+            equ_line[m.group(1)] = ln
             try:
                 SYMS[m.group(1)] = _eval_expr(m.group(2))
             except AsmError:
-                late_equ.append((ln, m.group(1), m.group(2)))
-    for ln, text, origin_, raw in lines:
+                late_equ.append((idx, ln, m.group(1), m.group(2)))
+    for idx, (ln, text, origin_, raw) in enumerate(lines):
         line = _strip(text)
         if not line:
             continue
-        if re.match(r"^[A-Za-z_]\w*\s+EQU\b", line, re.I):
+        if _EQU_SKIP.match(line):
+            equ_here[idx] = addr
             continue
         m = re.match(r"^([A-Za-z_][\w.]*):\s*(.*)$", line)
         if m and m.group(1).upper() in RESERVED_NAMES:
@@ -463,6 +503,8 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
         if m:
             if m.group(1) in labels:
                 raise AsmError(f"line {ln}: label {m.group(1)} defined twice")
+            if m.group(1) in equ_line:
+                raise AsmError(f"line {ln}: label {m.group(1)} is already an EQU name (line {equ_line[m.group(1)]})")
             labels[m.group(1)] = addr
             SYMS[m.group(1)] = addr          # visible to later ORG/DS/ALIGN in pass 1
             line = m.group(2).strip()
@@ -470,12 +512,16 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
                 continue
         parts = line.split(None, 1)
         head = parts[0].upper()
+        written = head          # mnemonic as written, named in errors from a macro expansion
+        line_addr = addr        # $ in the operands of every instruction this line expands to
         rest = parts[1] if len(parts) > 1 else ""
         if head == "ORG":
             try:
                 addr = parse_number(rest, addr)
             except AsmError as e:
                 raise AsmError(f"line {ln}: ORG {e} (ORG may only use constants and labels defined above)") from None
+            if not 0 <= addr <= 0xFFFF:
+                raise AsmError(f"line {ln}: ORG address {addr} outside 0x0000-0xFFFF")
             continue
         if head == "DS":
             # DS n [,fill]: reserve n bytes; with fill they are also written
@@ -486,6 +532,8 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
             if len(a2) > 1:
                 items.append(("db", addr, [a2[1]] * n, ln, raw))
             addr += n
+            if addr > 0x10000:
+                raise AsmError(f"line {ln}: DS runs past 0xFFFF (to {addr - 1:#06x})")
             continue
         if head == "DW":
             vals = _split_ops(rest)
@@ -541,14 +589,16 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
             if addr % 2:
                 raise AsmError(f"line {ln}: instruction at odd address {addr:04X}")
             for sub in subs:
-                items.append(("ins", addr, sub.split()[0].upper(), sub.split(None, 1)[1] if " " in sub else "", ln, raw))
+                items.append(("ins", addr, sub.split()[0].upper(), sub.split(None, 1)[1] if " " in sub else "", ln, raw,
+                              line_addr, written))
                 addr += 2
             continue
         if head == "JMPF":
             # macro: LDI XH,#hi(t) / LDI XL,#lo(t) / JMP X  (6 bytes)
             tgt = rest.strip()
             for sub in (f"LDI XH,#hi({tgt})", f"LDI XL,#lo({tgt})", "JMP X"):
-                items.append(("ins", addr, sub.split()[0].upper(), sub.split(None, 1)[1] if " " in sub else "", ln, raw))
+                items.append(("ins", addr, sub.split()[0].upper(), sub.split(None, 1)[1] if " " in sub else "", ln, raw,
+                              line_addr, written))
                 addr += 2
             continue
         if head == "DB":
@@ -563,17 +613,27 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
             continue
         if addr % 2:
             raise AsmError(f"line {ln}: instruction at odd address {addr:04X}")
-        items.append(("ins", addr, head, rest, ln, raw))
+        items.append(("ins", addr, head, rest, ln, raw, line_addr, None))
         addr += 2
 
     SYMS.update(labels)
-    for ln, name, expr in late_equ:
+    for idx, ln, name, expr in late_equ:
         try:
-            SYMS[name] = _eval_expr(expr)
+            SYMS[name] = _eval_expr(expr, equ_here.get(idx))
         except AsmError as e:
             raise AsmError(f"line {ln}: {e}") from None
     mem = {}
+    owner = {}      # address -> line that emitted it (each byte once, all inside 0x0000-0xFFFF)
     listing = []
+
+    def put(a, v, ln):
+        if not 0 <= a <= 0xFFFF:
+            raise AsmError(f"line {ln}: byte at address {a:#x} is outside 0x0000-0xFFFF")
+        if a in owner:
+            raise AsmError(f"line {ln}: address {a:04X} already written by line {owner[a]} (overlapping code or data)")
+        owner[a] = ln
+        mem[a] = v
+
     for it in items:
         if it[0] in ("db", "dw"):
             kind, a, exprs, ln, raw = it
@@ -592,17 +652,18 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
                         raise AsmError(f"line {ln}: DW value {v} out of range")
                     vals += [v & 0xFF, (v >> 8) & 0xFF]    # little-endian: low byte first
             for k, v in enumerate(vals):
-                mem[a + k] = v
+                put(a + k, v, ln)
             listing.append(f"{a:04X}  {' '.join(f'{v:02X}' for v in vals[:8]):<8}  {raw.strip()}")
             continue
-        _, a, mnem, rest, ln, raw = it
+        _, a, mnem, rest, ln, raw, here, macro = it
         ops = _split_ops(rest) if rest.strip() else []
         try:
-            word, extra = _assemble_one(mnem, ops, a, labels)
+            word, extra = _assemble_one(mnem, ops, a, labels, here=here,
+                                        macro=(macro, raw.strip()) if macro else None)
         except AsmError as e:
             raise AsmError(f"line {ln}: {e}") from None
-        mem[a] = word >> 8
-        mem[a + 1] = word & 0xFF
+        put(a, word >> 8, ln)
+        put(a + 1, word & 0xFF, ln)
         listing.append(f"{a:04X}  {word:04X}  {raw.strip()}")
     _flag_lint(items, labels)
     return mem, labels, listing
@@ -619,7 +680,7 @@ def _flag_lint(items, labels):
     entry = set(labels.values())
     known = False
     for it in sorted((i for i in items if i[0] == "ins"), key=lambda i: i[1]):
-        _, a, head, rest, ln, raw = it
+        _, a, head, rest, ln, raw = it[:6]
         if a in entry:
             known = False
         r = rest.replace(" ", "").upper()
@@ -634,51 +695,79 @@ def _flag_lint(items, labels):
             known = False
 
 
-def _resolve_addr(tok, labels):
+def _resolve_addr(tok, labels, here=None):
     if tok in labels:
         return labels[tok]
-    return parse_number(tok)
+    return parse_number(tok, here)
 
 
-def _assemble_one(mnem, ops, addr, labels):
+# ISA lines whose pointer operand is the bare register (JMP X, CALL Y, MOV SP,X, INC X, PUSH X, POP Y);
+# every other pointer operand is a memory operand and needs brackets ([X], [Y+]).
+BARE_PTR_NAMES = {"JMP", "CALL", "MOV", "INC", "PUSH", "POP"}
+# Where A may be written: as the only operand (PUSH A, POP A, SHL A ...) or as the first of two (ADD A,r,
+# LDI A,#imm, LD A,[X], ST A,[IO:k], TST A,#imm). MOV A,r / MOV r,A are TRA r / TAR r.
+A_SOLE = {"PUSH", "POP", "SHL", "SHR", "ROL", "ROR", "SWAP"}
+A_FIRST = {"LDI", "LD", "ST", "ADD", "ADC", "SUB", "SBC", "CMP", "AND", "TST", "BIC", "OR", "XOR"}
+
+
+def _syntax_sig(ins):
+    """Operand kinds as written for an ISA line: 'ptr' is 'pbare' for the bare-register forms."""
+    if ins.name in BARE_PTR_NAMES:
+        return tuple("pbare" if k == "ptr" else k for k in ins.sig)
+    return ins.sig
+
+
+def _assemble_one(mnem, ops, addr, labels, here=None, macro=None):
+    """here: value of $ (address of the source line, default addr); macro: (name, source text)
+    when the instruction comes from a built-in macro expansion."""
+    if here is None:
+        here = addr
     # DL-010: SHL r / ROL r are ADD r,r / ADC r,r (A <- r shifted, C = old r7)
     if mnem in ("SHL", "ROL") and len(ops) == 1 and ops[0].strip().upper() in REG_SETS.get("rsel", ()):
         mnem, ops = ("ADD" if mnem == "SHL" else "ADC"), [ops[0], ops[0]]
     # DL-012: ST F,[IO:k] / LD F,[IO:k] are the ISA lines STF / LDF (0x46 / 0x47)
     if mnem in ("ST", "LD") and len(ops) == 2 and ops[0].strip().upper() == "F":
         mnem, ops = mnem + "F", [ops[1]]
-    if mnem == "MOV" and len(ops) == 2:
-        if ops[0].upper() == "SP":
-            kinds = [("ptr", ops[1].upper())]
-            cands_name = "MOV"
-        elif ops[0].upper() == "A":
-            cands_name = "TRA"
-            kinds = [("rsel", ops[1].upper())]
-        elif ops[1].upper() == "A":
-            cands_name = "TAR"
-            kinds = [("rsel", ops[0].upper())]
-        else:
-            cands_name = "MOV"
-            kinds = [("rsel", ops[0].upper()), ("rsel", ops[1].upper())]
+    up = [o.strip().upper() for o in ops]
+    if mnem == "MOV" and len(ops) == 2 and up[0] == "SP":
+        cands_name = "MOV"
+        kinds = [_operand_kind(ops[1])]
+    elif mnem == "MOV" and len(ops) == 2 and up[0] == "A":
+        cands_name = "TRA"                        # MOV A,r = TRA r
+        kinds = [("rsel", up[1])]
+    elif mnem == "MOV" and len(ops) == 2 and up[1] == "A":
+        cands_name = "TAR"                        # MOV r,A = TAR r
+        kinds = [("rsel", up[0])]
+    elif mnem == "MOV" and len(ops) == 2:
+        cands_name = "MOV"
+        kinds = [("rsel", up[0]), ("rsel", up[1])]
     else:
         cands_name = mnem
-        ops2 = [o for o in ops if o.upper() != "A"]
-        kinds = [_operand_kind(o) for o in ops2]
-        kinds = [(k, v) for k, v in kinds]
+        if up == ["A"] and mnem in A_SOLE:
+            ops = []
+        elif len(ops) == 2 and up[0] == "A" and mnem in A_FIRST:
+            ops = ops[1:]
+        if any(o.strip().upper() == "A" for o in ops):
+            raise AsmError(f"{mnem} {','.join(up)}: A is not allowed in this operand position (A is only "
+                           "the first operand, or the only operand of PUSH, POP and the shifts)")
+        kinds = [_operand_kind(o) for o in ops]
 
-    # DL-011: the ALU memory forms need brackets (ADD A,[X]); a bare pointer is not a register
-    if cands_name in NAMED_ALU and any(o.strip().upper() in ("X", "Y") for o in ops):
-        raise AsmError(f"{cands_name}: pointer operand must be written [X], [Y], [X+] or [Y+]")
-    # DL-014: LD r,[p] / [p+] need brackets; loading a byte of p while p counts is undefined
+    # DL-011 / DL-014: memory operands of LD, ST and the ALU need brackets ([X], [Y], [X+], [Y+])
+    if cands_name in NAMED_ALU or cands_name in ("LD", "ST"):
+        if any(k == "pbare" or v.replace(" ", "").upper() in ("X+", "Y+") for k, v in kinds):
+            raise AsmError(f"{cands_name}: pointer operand must be written [X], [Y], [X+] or [Y+]")
+    # DL-014: loading a byte of p while p counts is undefined
     if cands_name == "LD" and len(ops) == 2:
         dst, src = ops[0].strip().upper(), ops[1].replace(" ", "").upper()
-        if dst in REG_SETS.get("rsel", ()) and src in ("X", "Y", "X+", "Y+"):
-            raise AsmError("LD r,p: pointer operand must be written [X], [Y], [X+] or [Y+]")
         if src in ("[X+]", "[Y+]") and dst in (src[1] + "L", src[1] + "H"):
             raise AsmError(f"LD {dst},{src}: loading a byte of the pointer that counts in the same step is undefined")
+    # JMP, CALL, MOV SP, INC, PUSH, POP name the pointer register itself: no brackets
+    if cands_name in BARE_PTR_NAMES and any(k in ("ptr", "ptrinc") for k, _ in kinds):
+        raise AsmError(f"{cands_name}: the pointer register is written without brackets "
+                       f"({cands_name} {'SP,' if cands_name == 'MOV' else ''}X or Y)")
     # 'addr' operands are resolved after the instruction is chosen
     sig = tuple(k for k, _ in kinds)
-    cands = [i for i in INSTRS if i.name == cands_name and i.sig == sig]
+    cands = [i for i in INSTRS if i.name == cands_name and _syntax_sig(i) == sig]
     if not cands:
         raise AsmError(f"no instruction {cands_name} with operands {ops}")
     if len(cands) > 1:
@@ -692,16 +781,19 @@ def _assemble_one(mnem, ops, addr, labels):
             v = _reg_index(names, raw)
         elif kind == "rsel":
             v = _reg_index(REG_SETS["rsel"], raw)
-        elif kind in ("ptr", "ptrinc"):
+        elif kind in ("ptr", "ptrinc", "pbare"):
             v = _reg_index(REG_SETS["ptr"], raw)
         elif kind == "imm":
-            v = parse_number(raw)
+            v = parse_number(raw, here)
+            # as DB / DW: -2^(n-1) .. 2^n - 1, stored as n bits (#-1 = #0xFF, #~0x0F = #0xF0)
+            if -(1 << (width - 1)) <= v < 0:
+                v &= (1 << width) - 1
         elif kind == "port":
-            v = parse_number(raw)
+            v = parse_number(raw, here)
             if not 0 <= v <= 0xFF:
                 raise AsmError(f"[IO:{raw}] offset must be 0..255")
         elif kind == "addr":
-            v = _resolve_addr(raw, labels)
+            v = _resolve_addr(raw, labels, here)
             if cands_name in BRANCHES or cands_name == "CALLP":
                 if v & 1:
                     raise AsmError(f"{cands_name} target {raw} ({v:04X}) is odd; targets must be even")
@@ -713,6 +805,10 @@ def _assemble_one(mnem, ops, addr, labels):
             if cands_name in BRANCHES:
                 nxt = addr + 2
                 if (v & 0xFF00) != (nxt & 0xFF00):
+                    if macro and raw.startswith("__"):
+                        # internal skip label of a built-in macro: name the macro and its source line
+                        raise AsmError(f"branch {macro[0]} crosses page (from {addr:04X} to {v:04X}): internal "
+                                       f"skip branch of the {macro[0]} macro in '{macro[1]}'")
                     raise AsmError(f"branch {raw} crosses page (from {addr:04X} to {v:04X})")
                 v &= 0xFF
         else:
