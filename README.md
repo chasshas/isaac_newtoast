@@ -14,7 +14,7 @@ keyboard, two joysticks and TUI games.
 
 1. Read [`claude/handover-2026-11-30.md`](claude/handover-2026-11-30.md): current state, constraints, what is
    open. Despite the file name it is kept up to date (last update: 2026-12-07).
-2. Read [`claude/decision-log.md`](claude/decision-log.md) (DL-001 to DL-032). **The decision log wins** when it
+2. Read [`claude/decision-log.md`](claude/decision-log.md) (DL-001 to DL-033). **The decision log wins** when it
    disagrees with any other document. DL-007 is reserved for the ISA freeze sign-off; its draft is
    [`decision-log-with-dl007.md`](decision-log-with-dl007.md).
 3. Read [`claude/component-registry.md`](claude/component-registry.md): names, revisions, status.
@@ -24,16 +24,16 @@ keyboard, two joysticks and TUI games.
    planned top-up [`docs/order-2026-12-06-topup.csv`](docs/order-2026-12-06-topup.csv) (DL-024).
 6. Run the checks below, then pick work from the backlog in the hand-over (section 6).
 
-## Status (2026-12-07)
+## Status (2026-12-08)
 
 Details and history of every item are in the decision log; this table shows only the current state.
 
 | Item | State |
 |---|---|
 | Isaac Newtoast rev 4 | **Frozen 2026-12-04** (owner sign-off, DL-007). May still change after the freeze (DL-010: review, DL entry, new revision number). Last ISA / microcode change: DL-017 (step-1 decode, 2026-12-04) |
-| Latest decision | **DL-032 (2026-12-07):** SOUND b1 = tone on (cleared by RESET): an off switch for the tone generator on the spare half of the SOUND 74HC74, port contract change; doom8v3 has no idle tone. With it the owner accepted DL-018, DL-019 and DL-020 (CPU board, clock module, I/O board) on 2026-12-07 |
-| Previous decisions | **DL-031 (2026-12-07):** one combined order: all 25 top-up lines and the 3 spare SST39SF010A are on the owner's order sheet with the 12-01 list; 74HC245 x10 of 2026-12-03 already in the 12-01 list. **DL-030 (2026-12-07):** no schedule: the parts order waits for the budget from the school, date not known. **DL-029 (2026-12-06):** `games/doom8v3` ported to the exhibition-1 hardware contract (accepted 2026-12-07; walk-in doors and restart at E1M1 to implement; `games/doom8` dropped for exhibition 1). **DL-028 (2026-12-06):** program ROM image select jumpers on U131 A15 / A16, four 32 KB images (exhibition layout 0 selftest / 1 memtest / 2 doom8v3 / 3 system decided 2026-12-07; other details PROPOSED). **DL-027 (2026-12-06):** the 12-01 order was never placed; one combined order (12-01 list + top-up) PROPOSED |
-| Software checks | All 24 `tools/loop.sh` stages pass (74 unit tests, 114 instruction lines, 115/256 opcodes), run 2026-12-06 on Linux. With DL-028 there are 25 stages (`rom_pack`); on Windows 24 of 25 pass (`romprog` needs g++), not yet re-run on Linux |
+| Latest decision | **DL-033 (2026-12-07, PROPOSED):** supply crowbar on the distribution board at T0 (KIA431A + 2N3906 + TYN610, change to DL-023), asked for by the owner in the DL-023 review because the LRS-50-5 OVP can trip above the chips' 7 V absolute maximum; checked in `hardware/check_power.py`, not built, its 3 parts not on the order sheet |
+| Previous decisions | **Owner review 2026-12-07:** DL-023 (power distribution, set point 5.25 V, no fuse per branch, Pico 2 W on its own USB), DL-025 (ROM programmer) and DL-029 (doom8v3) accepted; DL-024 (top-up) review items closed (earth wire colour accepted); DL-028 exhibition image layout decided. **DL-032 (2026-12-07):** SOUND b1 = tone on (cleared by RESET): an off switch for the tone generator, port contract change; with it the owner accepted DL-018 to DL-022 (CPU board, clock module, I/O board, connectors, video card). **DL-031 (2026-12-07):** one combined order: all 25 top-up lines and the 3 spare SST39SF010A are on the owner's order sheet with the 12-01 list. **DL-030 (2026-12-07):** no schedule: the parts order waits for the budget from the school, date not known. **DL-029 (2026-12-06):** `games/doom8v3` ported to the exhibition-1 hardware contract (accepted 2026-12-07; walk-in doors and restart at E1M1 implemented 2026-12-07; `games/doom8` dropped for exhibition 1). **DL-028 (2026-12-06):** program ROM image select jumpers on U131 A15 / A16, four 32 KB images (exhibition layout 0 selftest / 1 memtest / 2 doom8v3 / 3 system decided 2026-12-07; other details PROPOSED). **DL-027 (2026-12-06):** the 12-01 order was never placed |
+| Software checks | All 25 `tools/loop.sh` stages pass (74 unit tests, 114 instruction lines, 115/256 opcodes), run 2026-12-08 on Linux after the DL-033 and doom8v3 merges; on Windows 24 of 25 pass (`romprog` needs g++) |
 | Video card contract | DL-013: VADDR_L/H, VDATA (auto-increment), VCTRL b0-b2, VBUSY polling, DL-006 address layout; details in DL-022, accepted 2026-12-07 (attribute nibbles, font bit order, VCTRL cleared by RESET). Ports +0xA JOY, +0xB SOUND, +0xC TONE, +0xD JOY2 confirmed by DL-007 |
 | Hardware (checked by the `hardware/check_*.py` tools, none built; PROPOSED unless noted) | CPU board 131 ICs (DL-018 revision 2 **accepted 2026-12-07**, `hardware/cpu.py`); clock module and control panel 15 ICs (DL-019 **accepted 2026-12-07**, `hardware/clock.py`); I/O board 23 ICs (DL-020 **accepted 2026-12-07**, with the DL-032 tone on/off bit, `hardware/ioboard.py`); video card 68 ICs (DL-022 **accepted 2026-12-07**, `hardware/video.py`; pixel-rate timing passes at 25 C only: bench check); inter-board connectors (DL-021 **accepted 2026-12-07**, `hardware/connectors.py`); power distribution (DL-023 **accepted 2026-12-07**, `hardware/power.py`; supply crowbar PROPOSED, DL-033). Wire lists and parts counts in `build/hw/` |
 | Bring-up tools | ROM programmer (DL-025 **accepted 2026-12-07**, `tools/romprog/`: Arduino Nano + two 74HC595); diagnostic ROM programs (`tests/diag/`); system ROM (DL-026, `rom/`); program ROM with four jumper-selected images (DL-028, `rom/pack.py`). Burn plan: `python3 tools/romprog/romprog.py plan` |
