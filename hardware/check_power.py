@@ -13,10 +13,13 @@
 5. Noise margins: for every net with a driver on one breadboard and an HC input on another (connector nets
    across boards included), the driver's output against the receiver's VIH / VIL with both boards' rail offsets.
 6. Connector GND pins: the return current each GND jumper carries.
-7. AC side: fuse against the input current; notes for what the datasheets cannot settle (inrush I2t, OVP,
+7. AC side: fuse against the input current; notes for what the datasheets cannot settle (inrush I2t,
    short-circuit current into a branch).
-8. Fault injection: a breadboard left out of every branch, a set point too high, a feed outside its branch;
-   each must be caught.
+8. Supply crowbar (power.py, CROWBAR_DL): trip window above the highest normal supply and the top of the LRS-50-5
+   adjustment range, below the chips' 7 V absolute maximum; peak at T0 in a supply fault (transient model); gate
+   drive at the lowest trip; Q1 and U1 limits; SCR surge (I2t) and the AC fuse during the OLP hiccup.
+9. Fault injection: a breadboard left out of every branch, a set point too high, a feed outside its branch,
+   crowbar divider errors; each must be caught.
 
     python3 hardware/check_power.py
 """
@@ -161,8 +164,6 @@ def ac_checks(res):
     notes.append(f"inrush {P.LRS['inrush_typ'][0]} A typ (cold start, {P.LRS['inrush_typ'][1]} VAC): whether the "
                  f"{P.FUSE_A:g} A time-lag fuse survives it depends on its I2t (no fuse datasheet saved): UNVERIFIED, "
                  "bench item (20 cold starts)")
-    notes.append(f"OVP {P.LRS['ovp'][0]}-{P.LRS['ovp'][1]} V: a supply fault can reach {P.LRS['ovp'][1]} V before "
-                 f"the shutdown, above the chips' {P.V_ABS_MAX} V absolute maximum (no crowbar yet: the owner asked for one to be designed, 2026-12-07)")
     lo, hi = P.LRS["olp"]
     i_sc = hi * P.LRS["rated_a"]
     half = i_sc / 2                     # links and bridges are pairs of jumpers
@@ -173,6 +174,84 @@ def ac_checks(res):
                  f"{P.R['bb_contact'] * 1e3:.0f} mohm breadboard contact (ASSUMED) until the short is removed "
                  "(owner, 2026-12-07: no fuse per branch; meter each branch for a VCC-GND short before connecting it)")
     return out, notes
+
+
+def crowbar_checks(cb=None):
+    """Supply crowbar (see power.py). Returns (rows, notes)."""
+    cb = cb or P.CROWBAR
+    saved = dict(P.CROWBAR)
+    P.CROWBAR.update(cb)
+    try:
+        out, notes = [], []
+        lo, nom, hi = P.crowbar_trip()
+        vh, va = P.v_high_at_chip(), P.v_adj_high()
+        out.append((f"crowbar trip {lo:.3f}-{hi:.3f} V (nominal {nom:.3f} V) above the highest normal supply "
+                    f"{vh:.3f} V (set point + 2 % + ripple / 2)", lo > vh, ""))
+        out.append((f"crowbar lowest trip {lo:.3f} V above the top of the LRS-50-5 adjustment range {va:.3f} V "
+                    f"({P.LRS['adj'][1]} V + 2 % + ripple / 2): the ADJ trimmer cannot fire it", lo > va, ""))
+        out.append((f"crowbar highest trip {hi:.3f} V below the chips' {P.V_ABS_MAX} V absolute maximum",
+                    hi < P.V_ABS_MAX, ""))
+        t, pk0, pkb = P.crowbar_transient()
+        out.append((f"supply fault (LRS-50-5 pushing {P.LRS['olp'][1] * P.LRS['rated_a']:.0f} A, no load, all "
+                    f"branches): fires {t * 1e6:.0f} us after the start; peak at T0 {pk0:.3f} V (bounds every "
+                    f"chip; breadboard capacitors {pkb:.3f} V) < {P.V_ABS_MAX} V with {P.T_RESP * 1e6:.0f} us trip "
+                    "to SCR on (ASSUMED)", t is not None and pk0 < P.V_ABS_MAX, ""))
+        need = P.SCR["igt"] * P.SCR["igt_10c"]
+        ig, ib, ik, vka = P.crowbar_gate(lo)
+        out.append((f"gate drive at the lowest trip {lo:.3f} V: {ig * 1e3:.1f} mA >= IGT {P.SCR['igt'] * 1e3:.0f} mA "
+                    f"x {P.SCR['igt_10c']} ({P.T_AMB_MIN} C, Fig. 5) = {need * 1e3:.1f} mA (Q1 VCE <= 1 V, VGT "
+                    f"{P.SCR['vgt']} V, resistors at their tolerance)", ig >= need, ""))
+        out.append((f"U1 at the lowest trip: cathode current {ik * 1e3:.2f} mA (Q1 base {ib * 1e3:.2f} mA + R3) "
+                    f"within {P.REF431['imin'] * 1e3:.0f}-{P.REF431['ik_max'] * 1e3:.0f} mA, cathode {vka:.2f} V "
+                    "above Vref (regulating range)",
+                    vka >= P.REF431["vref"][1] and P.REF431["imin"] <= ik <= P.REF431["ik_max"], ""))
+        q1 = P.crowbar_q1_max(P.V_ABS_MAX)
+        out.append((f"Q1 collector current {q1 * 1e3:.0f} mA at {P.V_ABS_MAX} V (VCE, VGT 0) <= "
+                    f"{P.PNP['ic_max'] * 1e3:.0f} mA", q1 <= P.PNP["ic_max"], ""))
+        off = P.REF431["ioff"] * cb["r3"] * (1 + cb["r_tol"])
+        gate_off = P.PNP["icex"] * cb["r_gk"] * (1 + cb["r_tol"])
+        out.append((f"below the trip: U1 off-state {P.REF431['ioff'] * 1e6:.0f} uA x R3 = {off * 1e3:.1f} mV on Q1's "
+                    f"base-emitter (< {P.PNP['vbe_sat'][0]} V); Q1 leakage x R7 = {gate_off * 1e6:.0f} uV at the gate "
+                    f"< VGD {P.SCR['vgd']} V", off < P.PNP["vbe_sat"][0] / 10 and gate_off < P.SCR["vgd"], ""))
+        i2t, rows, q = P.crowbar_surge(pk0)
+        out.append((f"SCR I2t when it fires at {pk0:.2f} V: {i2t:.1f} A2s (capacitor discharge {q * 1e3:.0f} mC + "
+                    f"OLP for 10 ms, paths added as norms) <= {P.SCR['i2t']:g} A2s (10 ms rating)",
+                    i2t <= P.SCR["i2t"], ""))
+        i_olp, p_on, p_ok, duty = P.crowbar_hiccup()
+        out.append((f"SCR peak current in the OLP hiccup {i_olp:.0f} A <= ITSM {P.SCR['itsm_10ms']:g} A",
+                    i_olp <= P.SCR["itsm_10ms"], ""))
+        p_rated = P.LRS["rated_a"] * 5.0
+        out.append((f"AC side while the SCR holds the output: at most {i_olp:.0f} A x {p_on / i_olp:.2f} V = "
+                    f"{p_on:.0f} W out, below the {p_rated:.0f} W rating, so the input current stays below its "
+                    f"rated-load value and the {P.FUSE_A:g} A fuse does not open (the crowbar relies on the "
+                    "LRS-50-5 OLP, not on the fuse)", p_on < p_rated, ""))
+        notes.append(f"LRS-50-5 OVP {P.LRS['ovp'][0]}-{P.LRS['ovp'][1]} V and crowbar {lo:.2f}-{hi:.2f} V overlap: "
+                     "whichever acts first stops the rise (OVP: shut down until re-powered; crowbar: OLP hiccup)")
+        notes.append(f"crowbar: the SCR's {i2t:.1f} A2s are compared with the 10 ms rating; the capacitor discharge "
+                     "lasts microseconds and the TYN610 datasheet gives no rating below 1 ms (Fig. 7), nor for "
+                     f"turn-on dI/dt above {P.SCR['didt']:g} A/us with a weaker gate drive than its 100 mA test: "
+                     "UNVERIFIED, bench item (fire it 10 times, then check it still blocks)")
+        notes.append(f"crowbar hiccup: {p_on:.1f} W in the SCR at {i_olp:.0f} A (Vto {P.SCR['vto']} V + Rt "
+                     f"{P.SCR['rt']} ohm, maximum values); without a heatsink it may average {p_ok:.2f} W at "
+                     f"{P.T_AMB_MAX} C (Rth(j-a) {P.SCR['rth_ja']:g} C/W): an OLP hiccup duty up to {duty:.1%}. "
+                     "The LRS-50-5 datasheet gives no hiccup duty: bench item (fire the crowbar with R2 = 3.3k, "
+                     "SCR case temperature after 5 minutes); rule: machine dark and the supply ticking -> switch "
+                     "off at the inlet")
+        rip = 2 * (lo - P.V_SET * (1 + P.LRS["tol"]))
+        notes.append(f"crowbar nuisance trip: the ripple at T0 must stay below {rip:.2f} Vp-p (2 x (lowest trip - "
+                     "set point - 2 %)); the LRS-50-5 is in burst mode below 50 % load (datasheet note 7): "
+                     "bench item, with the ripple measurement")
+        t1, p1, b1 = P.crowbar_transient(branches=[P.BRANCHES[1][:2] + ([P.BRANCHES[1][2][0]],) +
+                                                  ((P.BRANCHES[1][2][0],), P.BRANCHES[1][4])])
+        notes.append(f"crowbar during bring-up with a single breadboard on the supply: a supply fault would take T0 "
+                     f"to {p1:.2f} V and that breadboard's capacitor to {b1:.2f} V in the same model (less "
+                     "capacitance to slow the rise); the full machine stays below 7 V (check above)")
+        notes.append(f"crowbar idle current {P.crowbar_idle_a() * 1e3:.1f} mA (R1 + R2 at {P.v_adj_high():.2f} V); "
+                     "U1 and Q1 off")
+        return out, notes
+    finally:
+        P.CROWBAR.clear()
+        P.CROWBAR.update(saved)
 
 
 def parts_notes(res):
@@ -221,6 +300,12 @@ def faults(per, built):
         out.append(("fault: set point 4.9 V -> caught (chip supply below 4.5 V)", caught, ""))
     finally:
         P.V_SET = v
+    for what, cb, why in (("R2 3.3k (the bench firing test value) left in", dict(r2=3300.0), "fires in normal use"),
+                          ("R1 and R2 swapped", dict(r1=1000.0, r2=1500.0), "fires in normal use"),
+                          ("R1 3.3k instead of 1.5k", dict(r1=3300.0), "trips above 7 V"),
+                          ("R5 || R6 replaced by one 1k", dict(r_g=1000.0), "gate drive too weak")):
+        caught = not all(ok for _, ok, _ in crowbar_checks({**P.CROWBAR, **cb})[0])
+        out.append((f"fault: crowbar {what} -> caught ({why})", caught, ""))
     return out
 
 
@@ -229,6 +314,8 @@ def main():
     res = P.solve(per, built)
     mf = P.margin_factor(per, built)
     ac, notes = ac_checks(res)
+    crow, crow_notes = crowbar_checks()
+    notes += crow_notes
     sections = [
         ("coverage", coverage(built, P.BRANCHES)),
         ("loads", load_checks(res)),
@@ -238,6 +325,7 @@ def main():
         ("noise margins", noise_checks(res, built)),
         ("connector GND pins", gnd_wire_checks(res)),
         ("AC side", ac),
+        ("supply crowbar", crow),
         ("fault injection", faults(per, built)),
     ]
     fails = 0

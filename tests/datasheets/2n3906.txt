@@ -1,0 +1,341 @@
+===== page 1 =====
+                                      2N3906                                                              MMBT3906
+
+
+
+
+                                                                                                                 C
+
+
+
+                                                                                                                                             E
+                            C B E                       TO-92                                                                     B
+                                                                                                           SOT-23
+                                                                                                           Mark: 2A
+
+                                    PZT3906
+
+
+
+                                    C
+
+
+
+                                                                     E
+                                                              C
+                                                       B
+                                 SOT-223
+
+
+        PNP General Purpose Amplifier
+
+        This device is designed for general purpose amplifier and switching
+        applications at collector currents of 10 μA  to 100 mA. Sourced
+        from Process 66.
+
+        Absolute Maximum Ratings*      TA = 25°C unless otherwise noted
+
+     Symbol                                   Parameter                                        Value                Units
+     VCEO                Collector-Emitter Voltage                                                                                  40                              V
+     VCBO                Collector-Base Voltage                                                                                      40                              V
+     VEBO                Emitter-Base Voltage                                                                                        5.0                             V
+     IC                     Collector Current - Continuous                                                                         200                            mA
+     TJ, Tstg            Operating and Storage Junction Temperature Range                                -55 to +150                        °C
+        *These ratings are limiting values above which the serviceability of any semiconductor device may be impaired.
+
+        NOTES:
+        1) These ratings are based on a maximum junction temperature of 150 degrees C.
+        2) These are steady state limits. The factory should be consulted on applications involving pulsed or low duty cycle operations.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 1997 Fairchild Semiconductor Corporation
+===== page 2 =====
+                                                                                                    PNP General Purpose Amplifier
+                                                                                                                                                            (continued)
+
+   Electrical Characteristics      TA = 25°C unless otherwise noted
+ Symbol                  Parameter                        Test Conditions           Min       Max      Units
+
+
+OFF CHARACTERISTICS
+V(BR)CEO           Collector-Emitter Breakdown Voltage*     IC = 1.0 mA, IB = 0                                40                                 V
+V(BR)CBO           Collector-Base Breakdown Voltage          IC = 10 μA, IE = 0                                   40                                  V
+V(BR)EBO           Emitter-Base Breakdown Voltage            IE = 10 μA, IC  = 0                                 5.0                                 V
+IBL                   Base Cutoff Current                                 VCE = 30 V, VBE  = 3.0 V                                          50              nA
+ICEX                  Collector Cutoff Current                           VCE = 30 V, VBE = 3.0 V                                          50              nA
+
+
+ON CHARACTERISTICS
+hFE                  DC Current Gain *                                    IC = 0.1 mA, VCE = 1.0 V                                 60
+                                                                             IC = 1.0 mA, VCE = 1.0 V                              80
+                                                                             IC = 10 mA, VCE = 1.0 V                              100             300
+                                                                             IC = 50 mA, VCE = 1.0 V                               60
+                                                                             IC = 100 mA, VCE = 1.0 V                              30
+VCE(sat)            Collector-Emitter Saturation Voltage        IC = 10 mA, IB = 1.0 mA                                                          0.25              V
+                                                                             IC = 50 mA, IB = 5.0 mA                                              0.4              V
+VBE(sat)            Base-Emitter Saturation Voltage              IC = 10 mA, IB = 1.0 mA                                         0.65           0.85               V
+                                                                             IC = 50 mA, IB = 5.0 mA                                             0.95              V
+
+SMALL SIGNAL CHARACTERISTICS
+fT                     Current Gain - Bandwidth Product           IC = 10 mA, VCE = 20 V,                                         250                              MHz
+                                                                             f = 100 MHz
+Cobo                Output Capacitance                                 VCB = 5.0 V, IE = 0,                                                       4.5              pF
+                                                                             f = 100 kHz
+Cibo                 Input Capacitance                                    VEB = 0.5 V, IC = 0,                                                   10.0             pF
+                                                                             f = 100 kHz
+NF                  Noise Figure  (except MMPQ3906)             IC = 100 μA, VCE = 5.0 V,                                                         4.0              dB
+                                                                             RS =1.0kΩ, f=10 Hz to 15.7 kHz
+
+
+SWITCHING CHARACTERISTICS (except MMPQ3906)
+td                     Delay Time                                               VCC = 3.0 V, VBE = 0.5 V,                                        35              ns
+tr                     Rise Time                                                 IC = 10 mA, IB1 = 1.0 mA                                         35              ns
+ts                     Storage Time                                            VCC = 3.0 V, IC = 10mA                                          225             ns
+tf                      Fall Time                                                  IB1 = IB2 = 1.0 mA                                                    75              ns
+   *Pulse Test: Pulse Width ≤ 300 μs, Duty Cycle ≤ 2.0%
+
+
+   Spice Model
+   PNP (Is=1.41f  Xti=3  Eg=1.11  Vaf=18.7  Bf=180.7  Ne=1.5  Ise=0  Ikf=80m  Xtb=1.5  Br=4.977  Nc=2  Isc=0  Ikr=0
+   Rc=2.5  Cjc=9.728p  Mjc=.5776  Vjc=.75  Fc=.5  Cje=8.063p  Mje=.3677  Vje=.75  Tr=33.42n  Tf=179.3p  Itf=.4
+   Vtf=4  Xtf=6  Rb=10)
+===== page 3 =====
+                                                                                                PNP General Purpose Amplifier
+                                                                                                                                                       (continued)
+
+   Thermal Characteristics      TA = 25°C unless otherwise noted
+Symbol                         Characteristic                                         Max                          Units
+                                                                                                    2N3906              *PZT3906
+PD                   Total Device Dissipation                                                          625                   1,000                     mW
+                          Derate above 25°C                                                            5.0                     8.0                   mW/°C
+RθJC                Thermal Resistance, Junction to Case                                     83.3                                                      °C/W
+RθJA                 Thermal Resistance, Junction to Ambient                                 200                      125                        °C/W
+
+
+
+Symbol                          Characteristic                                          Max                          Units
+                                                                                                **MMBT3906        MMPQ3906
+PD                   Total Device Dissipation                                                         350                    1,000                     mW
+                         Derate above 25°C                                                             2.8                     8.0                  mW/°C
+RθJA                 Thermal Resistance, Junction to Ambient                                          357                                             °C/W
+                                                      Effective 4 Die                                                         125                     °C/W
+                                                      Each Die                                                                240                     °C/W
+   *Device mounted on FR-4 PCB 36 mm X 18 mm X 1.5 mm; mounting pad for the collector lead min. 6 cm2.
+   **Device mounted on FR-4 PCB 1.6" X 1.6" X 0.06."
+
+
+   Typical Characteristics
+
+
+                Typical Pulsed Current Gain                                                          Collector-Emitter Saturation
+                       vs Collector Current                                                          Voltage vs Collector Current
+        250                                                                                  0.3
+                                                              Vce = 1V                                β  = 10
+                                                                                            0.25
+        200      125 °C
+                                                                                             0.2
+
+        150                                                                                 0.15                                   25 °C
+                  25 °C
+        100                                                                                  0.1
+                  - 40 °C                                                                                         125 ºC
+                                                                                            0.05
+                                                                                                                                    - 40 ºC
+          500.1   0.2      0.5     1       2         5      10     20       50   100           0
+
+       FE                                                                                  SAT   1                                  10                                100     200
+                       I   - COLLECTOR CURRENT  (mA)C                                      CE               I   - COLLECTOR CURRENT  (mA)
+                                                                                                             C
+
+
+                    Base-Emitter Saturation                                                           Base Emitter ON Voltage vs
+                Voltage vs Collector Current                                                                   Collector Current
+         1      β  = 10                                                                       1
+                                  - 40 ºC
+       0.8                                     25 °C                                        0.8             - 40 ºC
+
+                                                                                                                              25 °C
+       0.6                                                 125 ºC                           0.6
+                                                                                                                                            125 ºC
+       0.4                                                                                  0.4
+
+       0.2                                                                                  0.2                                              V     = 1VCE
+
+       T
+
+       BESA0                                                                                  0
+           1                                  10                                100     200BEON0.1                                 1                                  10           25
+                       I   - COLLECTOR CURRENT  (mA)C                                                       I   - COLLECTOR CURRENT  (mA)C
+                                       P66                                                                                  P66
+===== page 4 =====
+                                                                                    PNP General Purpose Amplifier
+                                                                                                                                     (continued)
+
+Typical Characteristics  (continued)
+
+
+              Collector-Cutoff Current                                                 Common-Base Open Circuit
+             vs. Ambient Temperature                                                  Input and Output Capacitance
+   100                                                                                     vs Reverse Bias Voltage
+           V    = 25V                                                           10
+            CB                                                                                   Cobo
+     10                                                                          8
+
+      1                                                                          6
+
+                                                                                 4                                                     C  ibo
+
+    0.1                                                                          2
+
+
+  O
+  CB0.01                                                                         0
+       25                50                75               100              125  0.1                                    1                                    10
+                 T  - AMBIENT TEMPERATURE (  C)A    º                                           REVERSE BIAS VOLTAGE (V)
+
+
+
+            Noise Figure vs Frequency                                             Noise Figure vs Source Resistance
+   6                                                                            12
+                                                V     = 5.0VCE                                                             V     = 5.0VCE
+   5                                                                            10                                         f = 1.0 kHz
+
+   4                                                                             8           I    = 1.0 mAC
+
+   3                                  I     = 100 μA, R     = 200ΩCS             6
+                                                                                                              I    = 100 μAC
+   2                                                                             4
+                                      I     = 1.0 mA, R     = 200ΩCS
+   1                                                                             2
+                                      I     = 100 μA, R     = 2.0 kΩCS
+   00.1                          1                           10                         10000.1                         1                         10                       100
+
+                      f  - FREQUENCY (kHz)                                                   R     - SOURCE RESISTANCE (      )SkΩ
+
+
+
+                    Switching Times                                                     Turn On and Turn Off Times
+                 vs Collector Current                                                         vs Collector Current
+   500                                                                          500
+
+
+   100                                             t     s                      100                                            t     off
+
+
+                                                    tf                                t     I     = Ic
+                                                                                        on  B1   10                            t     on
+
+    10                                               t                           10    V           = 0.5VBE(OFF)
+                                                      r
+              I    = I    = Ic                                                        t     I    = I    = Ic
+              B1    B2   10                                                            off B1    B2   10
+                                                    td
+     11                                      10                                    1001110100
+
+                 I      - COLLECTOR CURRENT (mA)C                                             I      - COLLECTOR CURRENT (mA)C
+===== page 5 =====
+                                                                              PNP General Purpose Amplifier
+                                                                                                                            (continued)
+
+Typical Characteristics  (continued)
+
+
+
+                                                   Power Dissipation vs
+                                                   Ambient Temperature
+                                        1
+
+                                                               SOT-223
+                                     0.75    TO-92
+
+
+
+                                      0.5
+                                           SOT-23
+
+                                     0.25
+
+                                    D
+
+                                        00            25           50           75          100         125         150
+                                                          TEMPERATURE  (  C)o
+===== page 6 =====
+TRADEMARKS
+The following are registered and unregistered trademarks Fairchild Semiconductor owns or is authorized to use and is
+not intended to be an exhaustive list of all such trademarks.
+         ACEx™                                                        ISOPLANAR™
+         CoolFET™                                                     MICROWIRE™
+         CROSSVOLT™                                                   POP™
+         E2CMOSTM                                                     PowerTrench™
+         FACT™                                                        QS™
+         FACT Quiet Series™                                           Quiet Series™
+         FAST®                                                        SuperSOT™-3
+         FASTr™                                                       SuperSOT™-6
+         GTO™                                                         SuperSOT™-8
+         HiSeC™                                                       TinyLogic™
+
+DISCLAIMER
+
+FAIRCHILD SEMICONDUCTOR RESERVES THE RIGHT TO MAKE CHANGES WITHOUT FURTHER
+NOTICE TO ANY PRODUCTS HEREIN TO IMPROVE RELIABILIT          Y, FUNCTION OR DESIGN. FAIRCHILD
+DOES NOT ASSUME ANY LIABILITY ARISING OUT OF THE APPLICATION OR USE OF ANY PRODUCT
+OR CIRCUIT DESCRIBED HEREIN; NEITHER DOES IT CONVEY ANY LICENSE UNDER ITS PATENT
+RIGHTS, NOR THE RIGHTS OF OTHERS.
+
+LIFE SUPPORT POLICY
+
+FAIRCHILD’S PRODUCTS ARE NOT AUTHORIZED FOR USE AS CRITICAL COMPONENTS IN LIFE SUPPORT
+DEVICES OR SYSTEMS WITHOUT THE EXPRESS WRITTEN APPROVAL OF FAIRCHILD SEMICONDUCTOR CORPORATION.
+As used herein:
+1. Life support devices or systems are devices or                 2. A critical component is any component of a life
+systems which, (a) are intended for surgical implant into         support device or system whose failure to perform can
+the body, or (b) support or sustain life, or (c) whose            be reasonably expected to cause the failure of the life
+failure to perform when properly used in accordance               support device or system, or to affect its safety or
+with instructions for use provided in the labeling, can be        effectiveness.
+reasonably expected to result in significant injury to the
+user.
+
+PRODUCT STATUS DEFINITIONS
+
+Definition of Terms
+
+  Datasheet Identification Product Status Definition
+
+  Advance Information                   Formative or               This datasheet contains the design specifications for
+                                        In Design                  product development. Specifications may change in
+                                                                   any manner without notice.
+
+  Preliminary                           First Production           This datasheet contains preliminary data, and
+                                                                   supplementary data will be published at a later date.
+                                                                   Fairchild Semiconductor reserves the right to make
+                                                                   changes at any time without notice in order to improve
+                                                                   design.
+
+  No Identification Needed              Full Production            This datasheet contains final specifications. Fairchild
+                                                                   Semiconductor reserves the right to make changes at
+                                                                   any time without notice in order to improve design.
+
+
+  Obsolete                              Not In Production          This datasheet contains specifications on a product
+                                                                   that has been discontinued by Fairchild semiconductor.
+                                                                   The datasheet is printed for reference information only.
+---------------------------------------------------------------------------------------------------------
+Source note (2026-12-07): this PDF is the datasheet linked from the DeviceMart product page of the 2N3906
+(product 1610, file "2N3906.pdf"): Fairchild Semiconductor 2N3906 / MMBT3906 / PZT3906, 1997. The part DeviceMart
+sells is made by JCET ("JCET (China)", "BENT LEAD"); JCET's own datasheet is not saved. The figures used from this
+file are JEDEC-registered 2N3906 limits (VCEO 40 V, IC 200 mA, hFE, VCE(sat), VBE(sat)); the pin order of the JCET
+part is UNVERIFIED: identify E, B, C with a meter (diode test) before soldering. Extracted with pypdf (layout mode);
+rotated text on the graph pages is incomplete.

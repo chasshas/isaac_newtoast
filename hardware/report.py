@@ -365,7 +365,7 @@ def power_report():
          "Status: accepted by the owner 2026-12-07 (DL-023), checked by `python3 hardware/check_power.py`; not "
          "built. Before a branch is connected to its terminal block, check its VCC-GND with a meter for a short "
          "(no per-branch fuse). The Pico 2 W runs from its own USB; the ESP32-S3 board never has USB to a PC and "
-         "the T8 pigtail at once. Supply crowbar: to be designed (owner, 2026-12-07). Supply figures: Mean Well LRS-50 specification (`tests/datasheets/lrs-50.pdf`, LRS-50-5 column). "
+         f"the T8 pigtail at once. Supply crowbar: PROPOSED ({P.CROWBAR_DL}, section below; not reviewed by the owner). Supply figures: Mean Well LRS-50 specification (`tests/datasheets/lrs-50.pdf`, LRS-50-5 column). "
          "Lengths and contact resistances are ASSUMED (layout not fixed): `power_budget.md` lists them.", "",
          "## AC side (mains: an experienced adult wires and checks it; LRS-50-5 terminal cover on, DL-003)", "",
          "| from | to | wire |", "|---|---|---|"]
@@ -395,6 +395,24 @@ def power_report():
           "soldered to every pole pin.",
           f"- {P.BULK_DIST} x 100 uF 16 V electrolytic across the bars at T0 (minus to GND).",
           "- Label each block with its branch.", "",
+          f"## Supply crowbar at T0 ({P.CROWBAR_DL}, PROPOSED)", "",
+          "On the distribution board next to T0, across the VCC and GND bars (short leads, the SCR's anode and "
+          "cathode soldered straight to the bars). If the LRS-50-5 regulation fails, the crowbar shorts the bars "
+          "before the chips reach their 7 V absolute maximum; the LRS-50-5 then hiccups (OLP) until the mains "
+          "switch is turned off. **Machine dark and the supply ticking: switch off at the inlet.**", "",
+          "| ref | part | connection | DeviceMart | source |", "|---|---|---|---|---|"]
+    W += [f"| {r} | {pt} | {c} | {no} | {src} |" for r, pt, c, no, src in P.CROWBAR_PARTS]
+    lo, nom, hi = P.crowbar_trip()
+    W += ["", f"- Trip {lo:.2f}-{hi:.2f} V at T0 (nominal {nom:.2f} V; `check_power.py`): above the highest normal "
+          f"supply {P.v_high_at_chip():.3f} V and the top of the ADJ range {P.v_adj_high():.2f} V, below 7 V.",
+          f"- Pins (from the saved datasheets): TYN610 {P.SCR['pins']}; KIA431A {P.REF431['pins']}. The 2N3906 "
+          "is a JCET part whose own datasheet is not saved: find E, B, C with a meter (diode test) before "
+          "soldering. Keep the SCR's metal tab clear of every other conductor.",
+          "- No capacitor on U1's REF or on the SCR gate (it would delay the trip).",
+          "- Test before the first power-on of the machine (distribution board alone on the LRS-50-5): fit R2 = "
+          "3.3k instead of 1k (trip about 3.6 V): at power-on the SCR fires and the LRS-50-5 ticks (hiccup); note "
+          "the SCR case temperature after 5 minutes, switch off, fit R2 = 1k again, power on: the bars must show "
+          "the set point (the SCR blocks). Repeat the firing 10 times before the final R2 goes in.", "",
           "## Branches (one red / black 18 AWG pair each, twisted together)", "",
           "| block | feeds | breadboards | feed breadboards | length (ASSUMED) | current bound |",
           "|---|---|---|---|---|---|"]
@@ -482,6 +500,18 @@ def power_report():
           f"| 18 AWG | {P.A_18AWG * 1e6:.3f} mm2 | AWG definition |",
           f"| 0.6 mm solid | {P.A_SOLID * 1e6:.3f} mm2 | conductor 0.6 mm: DeviceMart product page 1153807, read 2026-12-06 "
           "(no datasheet) |"]
+    B += [f"| crowbar SCR TYN610 | IGT {P.SCR['igt'] * 1e3:.0f} mA, VGT {P.SCR['vgt']} V, ITSM "
+          f"{P.SCR['itsm_10ms']:g} A, I2t {P.SCR['i2t']:g} A2s, Vto {P.SCR['vto']} V + Rt {P.SCR['rt']} ohm, "
+          f"Rth(j-a) {P.SCR['rth_ja']:g} C/W | ST TYN210-TYN1010 datasheet (`tests/datasheets/tyn610.pdf`) |",
+          f"| crowbar reference KIA431A | Vref {P.REF431['vref'][0]}-{P.REF431['vref'][1]} V, +-"
+          f"{P.REF431['dvref_temp'] * 1e3:.0f} mV over temperature, Iref <= {P.REF431['iref_max'] * 1e6:g} uA | KEC "
+          "KIA431/F/A/AF datasheet (`tests/datasheets/kia431a.pdf`, transcribed in `kia431a.txt`) |",
+          f"| crowbar driver 2N3906 | IC <= {P.PNP['ic_max'] * 1e3:.0f} mA, hFE >= {P.PNP['hfe_min_50ma']} at 50 mA | "
+          "Fairchild 2N3906 datasheet linked by DeviceMart (`tests/datasheets/2n3906.pdf`; JCET part, own "
+          "datasheet not saved) |",
+          f"| crowbar timing | {P.T_RESP * 1e6:.0f} us from trip to SCR on | ASSUMED (typical figures only) |",
+          f"| crowbar divider current | {P.crowbar_idle_a() * 1e3:.1f} mA | R1 + R2 at {P.v_adj_high():.2f} V; not in "
+          "the totals above |"]
     for k, v in P.R.items():
         B.append(f"| contact / rail: {k} | {v * 1e3:.0f} mohm | ASSUMED |")
     for k, v in P.L.items():
@@ -508,7 +538,13 @@ def power_report():
             (f"18 AWG black (m, ASSUMED lengths)", round(black, 1), "UL1007 18AWG black 10 m"),
             ("18 AWG earth wire, green (m)", 0.3, "UL1007 18AWG green 10 m"),
             ("0.6 mm solid wire for power jumpers (m, ASSUMED lengths)", round(P.solid_metres()),
-             "Solid wire 0.6 mm 3-colour (1 m)")]
+             "Solid wire 0.6 mm 3-colour (1 m)"),
+            (f"crowbar SCR1 TYN610 ({P.CROWBAR_DL})", 1, "TYN610 (TO-220AB)"),
+            (f"crowbar U1 KIA431A ({P.CROWBAR_DL})", 1, "KIA431A (TO-92)"),
+            (f"crowbar Q1 2N3906 ({P.CROWBAR_DL})", 1, "2N3906 (TO-92)"),
+            ("crowbar R2, R3, R4, R7: 1 kohm", 4, None),
+            ("crowbar R1: 1.5 kohm", 1, None),
+            ("crowbar R5, R6: 270 ohm", 2, None)]
 
 
 def main():
@@ -547,10 +583,13 @@ def power_parts(rows):
                 q = f"{q} (**SHORT** {used - int(q)})"
         elif item and item in topup:
             q = "not on the 12-01 order"
-            t = f"{topup[item]} x 10 m"
+            t = f"{topup[item]} x 10 m" if item.startswith("UL1007") else f"{topup[item]} (PROPOSED, {power.CROWBAR_DL})"
         else:
             q = {"protoboard 6x8 cm (distribution board)": "13 (12 planned: \"power 1\" among them)",
-                 "100 uF on the distribution board": "60 (55 on the breadboards above): 3 left"}.get(part, "")
+                 "100 uF on the distribution board": "60 (55 on the breadboards above): 3 left",
+                 "crowbar R2, R3, R4, R7: 1 kohm": "12-01 line 1k: 10 left after the netlists",
+                 "crowbar R1: 1.5 kohm": "12-01 line 1.5k: 15 left after the netlists",
+                 "crowbar R5, R6: 270 ohm": "12-01 line 270R: 30, none used by the netlists"}.get(part, "")
         S.append(f"| {part} | {used} | {q} | {t} |")
     with open(OUT / "parts_summary.md", "a", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(S) + "\n")

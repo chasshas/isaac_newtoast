@@ -1273,7 +1273,7 @@ Owner decisions (1)-(7) above:
 | 4 | Short-circuit protection | **No fuse per branch.** Build rule: before a branch pair is connected to its terminal block (and after any rail wiring change), measure VCC to GND of that branch with a meter; no short, then connect. The LRS-50-5 hiccup (OLP) is the only limit on a short |
 | 5 | Pico 2 W supply | **Its own USB, never from the machine.** Its 0.25 A allowance is removed from T8 (`hardware/power.py`) |
 | 6 | ESP32-S3 board with USB to a PC | **Never both:** unplug the T8 pigtail before the board's USB goes to a PC, and plug it back only after the USB is out. No board schematic is needed for this rule |
-| 7 | OVP above the chips' absolute maximum | **Not accepted as a residual risk:** a crowbar (or equivalent overvoltage clamp) on the distribution board is to be designed: a DL-023 change with parts, datasheets and a top-up line. Not designed here |
+| 7 | OVP above the chips' absolute maximum | **Not accepted as a residual risk:** a crowbar (or equivalent overvoltage clamp) on the distribution board is to be designed: a DL-023 change with parts, datasheets and a top-up line. Not designed here. **Designed (PROPOSED) in DL-033.** |
 
 Model change from (5): `python3 hardware/check_power.py` (2026-12-07, macOS): 0 problems; load bound 4.546 -> **4.30 A** (43 % of 10 A); lowest chip supply 4.653 -> **4.669 V** (BB8); modules 4.648 V; the assumed resistances may grow **x1.51** (was x1.44); noise margins high 0.597 V, low 0.916 V. `build/hw/power_*.md` regenerated and labelled accepted. Bench items unchanged.
 
@@ -1655,6 +1655,69 @@ The tone generator (DL-006, DL-020) has no off value: f = 15625 / (2 (256 - N)) 
 - `build/doom8v3_play.mp4` and `build/profile_mix.txt` are still stale (DL-029).
 - **Outside the repo** (owner): the Korean working copy of the hand-over.
 - Updated: `hardware/ioboard.py`, `hardware/check_io.py`, `hardware/report.py` (I/O wire list status), `build/hw/` (regenerated: I/O wire list, netlist and parts, clock wire list text, power budget), `tests/timing_b2.py` (note), `games/doom8v3/` (`doom8v3.asm`, `engine.inc`, `engine5.inc`, `dev_v3.py`, `run_doom8v3.py`, `REPORT.md`, `WORKLOG.md`), `hardware/clock.py` (offer taken up), DL-007 annotation, open items, registry, README, `hardware/README.md`, `isaac_newtoast_isa_rev3_decisions.md` (doom8v3 note), hand-over.
+
+---
+
+## DL-033 — 2026-12-07 — Supply crowbar on the distribution board (exhibition 1): KIA431A + 2N3906 + TYN610 at T0 (change to DL-023)
+
+**Status: PROPOSED** (owner review needed). Designed and checked in the power model (`hardware/check_power.py`); not built, not bench-tested; parts not on the owner's order sheet.
+
+**Components:** power distribution board (alias TBD; DL-023): a crowbar across the VCC and GND bars at T0; power supply (LRS-50-5, alias TBD) as the source it protects against; every board of exhibition 1 as the protected load. **Not affected:** board netlists, connectors, set point, branches, AC side.
+
+### Context
+DL-023 owner review 2026-12-07, item 7: the LRS-50-5 OVP shuts down at 5.9-7.3 V (`tests/datasheets/lrs-50.pdf`, LRS-50-5 column), so a regulation fault can take the supply past the chips' 7 V absolute maximum (SN74HC574, CS18LV02565; `hardware/power.py` `V_ABS_MAX`) before the OVP acts. The owner did not accept that as a residual risk and asked for a crowbar or an equivalent overvoltage clamp, as a DL-023 change with parts, datasheets and a top-up line. Limits from DL-023: set point 5.25 V, +-2 % and 80 mVp-p ripple, so **5.395 V** is the highest normal chip supply; chips operate to **5.5 V** (CS18LV02565, SST39SF010A); the ADJ trimmer reaches 5.5 V (**5.65 V** with +-2 % and ripple / 2). Load bound 4.30 A. Parts from DeviceMart only (`docs/ORDER.md`).
+
+### Options
+
+| | Circuit | Trip window (worst case) | Verdict |
+|---|---|---|---|
+| **A** | **Shunt reference KIA431A senses the bars through a 1.5k / 1k divider; when it conducts it turns on a 2N3906, which drives a TYN610 SCR gate; the SCR shorts the bars** | **5.73-6.79 V** (datasheet Vref, temperature and VKA terms, 5 % resistors, Iref) | **Recommended** |
+| B | As A with a TI TL431ACD (SOIC-8, DeviceMart 1057919, 700 KRW, sold singly) instead of the KIA431A | to be recomputed from its datasheet (not saved) | Cheaper; SMD on a 2.54 mm protoboard (dead-bug wiring) |
+| C | Zener diode from the bars into the SCR gate (no reference IC) | not bounded: a zener datasheet specifies VZ only at its test current, the SCR only a maximum VGT | Rejected |
+| D | TVS or power zener across the bars, no SCR | clamp voltage at the OLP current needs a datasheet; must dissipate up to 15 A x its clamp voltage (about 100 W) for as long as the fault lasts | Rejected |
+| E | Fuse in the trunk, blown by the crowbar | as A | Rejected: the LRS-50-5 OLP already limits the current (the owner accepted it as the only short limit, DL-023 item 4); a fuse adds trunk resistance (lowest chip 4.669 V) and its I2t is unknown (no fuse datasheet) |
+
+The trip cannot sit between 5.395 V and 5.5 V: that 105 mV window is smaller than the reference tolerance alone (+-1 % of the 2.495 V reference, x2.5 = +-62 mV) plus resistor and temperature terms. A trip above 5.65 V also keeps the ADJ trimmer from firing it. Between 5.5 V and the trip the chips run outside their operating range but below their absolute maximum.
+
+### Proposed (option A)
+
+| Item | Decision |
+|---|---|
+| Place | Distribution board, next to T0, across the VCC and GND bars; SCR anode and cathode soldered straight to the bars (short loop to the two 100 uF at T0). Senses T0, so every chip (downstream of T0) is at or below the sensed voltage |
+| Circuit | R1 1.5k VCC bar -> U1 REF; R2 1k REF -> GND bar. U1 KIA431A: anode GND bar, cathode -> R4 1k -> Q1 base. Q1 2N3906: emitter VCC bar, R3 1k base-emitter, collector -> R5 270 + R6 270 in parallel -> SCR gate. SCR1 TYN610: anode VCC bar, cathode GND bar, R7 1k gate-cathode. No capacitor on REF or the gate (a 10 nF REF filter adds 6 us of delay and raises the fault peak; see Rationale) |
+| Trip | **5.73-6.79 V** at T0, nominal 6.24 V. Lowest: Vref 2.470 V - 30 mV (temperature) - 2.7 mV/V x 3.1 V (VKA), R1 -5 %, R2 +5 %; highest: 2.520 V + 30 mV, R1 +5 %, R2 -5 %, + 6.5 uA x R1 (KIA431A datasheet, `tests/datasheets/kia431a.txt`) |
+| At trip | The SCR shorts the bars to about 1-1.5 V (Vto 0.9 V + 0.035 ohm x I, TYN610 Fig. 8); the machine browns out; the LRS-50-5 sees a short and **hiccups** (OLP, recovers automatically). In each hiccup pause the SCR current falls below IH (30 mA max) and the SCR turns off; if the fault persists it fires again at the next restart; if the fault has cleared, the supply comes back as after a power-on. **Rule: machine dark and the supply ticking -> switch off at the inlet** |
+| Parts | SCR1 TYN610 (STMicroelectronics, TO-220AB, DeviceMart 14103, 600 KRW); U1 KIA431A (KEC, TO-92, 1057930, 300 KRW, sold in tens); Q1 2N3906 (JCET, TO-92, 1610, 40 KRW, sold in tens); R1 1.5k, R2/R3/R4/R7 1k, R5/R6 270 ohm from the 12-01 order (1k: 10 left after the netlists, 1.5k: 15 left, 270R: 30, none used) |
+| Datasheets | Saved: `tests/datasheets/tyn610.pdf` / `.txt` (ST TYN210-TYN1010, Ed 1A, the file DeviceMart links), `kia431a.pdf` / `.txt` (KEC KIA431/F/A/AF rev 4, a scan: figures transcribed in the `.txt`; DeviceMart links it from the KIA431AF page, the KIA431A page links none), `2n3906.pdf` / `.txt` (Fairchild 2N3906, the file DeviceMart links; the JCET part's own datasheet is not saved: its pin order is UNVERIFIED, find E/B/C with a meter) |
+| Top-up | 3 lines added to `docs/order-2026-12-06-topup.csv` as kind `proposed`: TYN610 x1, KIA431A x10, 2N3906 x10: **4,000 KRW excl. VAT, 4,400 KRW incl.** Not on the owner's order sheet until this entry is accepted |
+| Source of truth | `hardware/power.py` (`CROWBAR`, `SCR`, `REF431`, `PNP`, trip / gate / transient / surge / hiccup functions); `hardware/check_power.py` section "supply crowbar" replaces the "no crowbar" note; `build/hw/power_wirelist.md` section "Supply crowbar at T0" (wiring, pins, bench test) |
+
+### Rationale
+- **Verified** (`python3 hardware/check_power.py`, 2026-12-07, macOS): 0 problems, 11 crowbar checks and 4 injected crowbar faults (R2 3.3k left in, R1 / R2 swapped, R1 3.3k, one 1k instead of the 270 pair) all caught. Trip 5.732-6.788 V: above 5.395 V and 5.650 V, below 7.0 V.
+- **Fault transient** (model in `power.py`): the LRS-50-5 regulation fails and it pushes its OLP limit (150 % of 10 A = 15 A, taken as a current source) into T0 from 5.395 V with no load; 2 x 100 uF at T0 and 100 uF per breadboard (all 20 % low), lumped behind each branch's loop resistance (0.099 ohm), ESR and the LRS's own output capacitors taken as 0; the SCR conducts 10 us (ASSUMED bound; typical: KIA431 about 1 us, 2N3906 70 ns max, TYN610 tgt 2 us) after T0 reaches the highest trip. Result: fires after 363 us; **peak at T0 6.821 V** (bounds every chip), at the breadboard capacitors 6.639 V. With a 10 nF REF filter the T0 peak was 6.84 V with the full machine but 7.79 V (bring-up, one breadboard): no filter.
+- **Bring-up** with a single breadboard on the supply: the same fault gives 7.42 V at T0 and 6.93 V at that breadboard's capacitor (less capacitance to slow the rise): a note, not a pass. The full machine passes.
+- **Gate drive** at the lowest trip, worst case (Q1 VCE <= 1 V from its hFE >= 60 at 50 mA / VCE 1 V, VGT 1.5 V max, resistors at tolerance): 21.2 mA into the gate >= IGT 15 mA x 1.2 (10 C, Fig. 5) = 18.0 mA. U1 then sinks 1.38 mA (>= Imin 1.0 mA) with 3.33 V on its cathode (above Vref). Q1 collector at most 55 mA at 7 V (rating 200 mA).
+- **Below the trip:** U1 off-state current <= 1 uA x R3 = 1.1 mV on Q1's base; Q1 leakage <= 50 nA x R7 = 52 uV at the gate (VGD 0.2 V min). Divider current 2.4 mA at 5.65 V (not added to the 4.30 A bound).
+- **Surge:** at firing the T0 capacitors and every branch's capacitors (39 mC in all) discharge through the SCR, and the LRS-50-5 adds 15 A: I2t <= 16.5 A2s (paths added as norms) against 50 A2s (10 ms rating); hiccup peak 15 A <= ITSM 100 A. The discharge lasts microseconds; the datasheet rates nothing below 1 ms, nor turn-on dI/dt (50 A/us) at our weaker gate drive (21-55 mA vs its 100 mA test): **UNVERIFIED**, bench item.
+- **Hiccup heat:** 15 A x (0.9 V + 0.035 ohm x 15 A) = 21.4 W while the LRS-50-5 delivers; without a heatsink the TYN610 may average 1.42 W at 40 C (Rth(j-a) 60 C/W, Tj 125 C): a hiccup duty up to 6.6 %. The LRS-50-5 datasheet gives no hiccup duty: bench item; add a TO-220 heatsink if the case runs hot.
+- **AC fuse:** while the SCR holds, the LRS-50-5 delivers at most 21 W (below its 50 W rating), so its input current stays below the rated-load value and the 2 A fuse does not open. The crowbar relies on the OLP, not on the fuse. A fault on the mains side of the LRS-50-5 is outside its reach (the fuse's job).
+- **Nuisance trips:** the ripple at T0 must stay below 0.75 Vp-p (2 x (5.732 - 5.355)); the LRS-50-5 runs in burst mode below 50 % load (datasheet note 7): measured with the DL-023 ripple bench item.
+- **Why the 2N3906:** with U1's anode on the SCR gate instead (the two-part circuit), the trip adds the SCR's gate voltage, which the datasheet bounds only from above (1.5 V max): the window could not be guaranteed.
+- **Why 5 % resistors:** the stock 1.5k and 1k give a window that meets both bounds; 1 % resistors would narrow it but are a new order line.
+
+### Rejected alternatives
+- Options B-E above. B stays open as a budget choice: with the TL431ACD the three lines cost 1,700 KRW excl. VAT (1,870 incl.) instead of 4,400; its datasheet would have to be saved and the trip recomputed.
+- **KIA431B** (TO-92, DeviceMart 32093, 400 KRW, sold singly): the file DeviceMart links is only a marking specification; no electrical figures.
+- **10 nF filter on REF:** slower trip (above).
+
+### Cost and budget
+The combined order (DL-027, DL-031) is 497,156 KRW incl. VAT at the recorded prices, 2,844 KRW under the 500,000 KRW budget before the 3 spare flash chips. Option A adds 4,400 KRW incl. VAT: **501,556 KRW, 1,556 KRW over budget** (before the spare flash, which already takes the order over); option B adds 1,870 KRW: 499,026 KRW, 974 KRW under (before the spare flash). The owner pays any excess (DL-008). Prices read on DeviceMart 2026-12-07; stock not shown.
+
+### Consequences / follow-ups
+- **Owner decisions:** (1) review this entry; (2) option A or B (B: SMD reference, cheaper); (3) the 3 top-up lines on the order sheet.
+- **Bench items** (before the machine is first powered, distribution board alone on the LRS-50-5): fit R2 = 3.3k (trip about 3.6 V): the SCR fires at power-on and the LRS-50-5 ticks; SCR case temperature after 5 minutes (hiccup heat); refit R2 = 1k: the bars show the set point (the SCR still blocks). Repeat the firing 10 times. Identify Q1's pins with a meter before soldering. Ripple at T0 with the ripple measurement of DL-023.
+- Answers DL-023 owner review item 7.
+- Updated: `hardware/power.py`, `hardware/check_power.py`, `hardware/report.py`, `build/hw/` (regenerated: power wire list, power budget, parts summary), `docs/order-2026-12-06-topup.csv` (3 PROPOSED lines), `docs/ORDER.md`, `tests/datasheets/` (tyn610, kia431a, 2n3906), `hardware/README.md`, DL-023 (pointer), registry, README, hand-over.
 
 ---
 

@@ -6,7 +6,8 @@ the load model used by `hardware/check_power.py` and `hardware/report.py` (`buil
 
     mains -> AC inlet JR-101-1FR (switch, 5x20 fuse) -> LRS-50-5 (terminals 1 AC/L, 2 AC/N, 3 FG)
     LRS-50-5 terminals 5 +V / 4 -V -> 18 AWG trunk (red / black) -> distribution board (6x8 protoboard),
-        terminal block T0; VCC and GND bars; two 100 uF bulk capacitors
+        terminal block T0; VCC and GND bars; two 100 uF bulk capacitors; supply crowbar across the bars at T0
+        (DL-033, PROPOSED: KIA431A + 2N3906 + TYN610)
     T1..T7 -> one 18 AWG red / black pair per branch (a run of up to eight breadboards) -> splice -> four
         0.6 mm pigtails per conductor: upper and lower rail pair of the two middle breadboards of the run
     T8 -> splice -> one pigtail pair per off-board module (ESP32-S3 board, LM386 module); the Pico 2 W runs from
@@ -433,6 +434,165 @@ def margin_factor(per, built):
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if ok(mid) else (lo, mid)
     return lo
+
+
+# ------------------------------------------------------------------ supply crowbar (CROWBAR_DL, PROPOSED)
+# On the distribution board at T0, across the VCC and GND bars. The LRS-50-5 OVP (5.9-7.3 V) can let the supply
+# reach the chips' 7 V absolute maximum before it shuts down; the crowbar shorts the bars first and the LRS-50-5
+# then sits in its OLP hiccup until the mains switch is turned off.
+#
+#   VCC bar -+- R1 1.5k -+- R2 1k - GND bar          U1 KIA431A: REF = R1/R2 junction, anode GND bar
+#            |           +-- U1 REF                  Q1 2N3906: emitter VCC bar, base - R3 1k - VCC bar,
+#            +- Q1 E                                            base - R4 1k - U1 cathode
+#               Q1 C - R5 270 || R6 270 - SCR gate   SCR TYN610: anode VCC bar, cathode GND bar,
+#                                                               gate - R7 1k - GND bar (cathode)
+# Below the trip U1 is off (Ioff), Q1 off (R3), the gate held at the cathode by R7. Above it U1 sinks current
+# through R4, Q1 turns on and drives the gate through R5 || R6. No filter capacitor (it would delay the trip).
+CROWBAR_DL = "DL-033"
+SCR = dict(                      # STMicroelectronics TYN210-TYN1010 (tests/datasheets/tyn610.pdf, Ed 1A), TYN610
+    part="TYN610", vdrm=600, it_rms=10.0, itsm_10ms=100.0, i2t=50.0, didt=50.0,
+    igt=15e-3, vgt=1.5, vgd=0.2, ih=30e-3, il_typ=50e-3, tgt_typ=2e-6,
+    vto=0.9, rt=0.035,           # Fig. 8, maximum values at Tj max
+    tj_max=125, rth_ja=60.0, pins="1 K, 2 A, 3 G (TO-220AB)",
+    igt_10c=1.2,                 # Fig. 5: IGT at 10 C relative to 25 C (read from the graph)
+)
+REF431 = dict(                   # KEC KIA431/F/A/AF (tests/datasheets/kia431a.pdf, rev 4), KIA431A (TO-92)
+    part="KIA431A", vref=(2.470, 2.520), dvref_temp=0.030, dvref_dvka=-2.7e-3, iref_max=6.5e-6,
+    imin=1.0e-3, ioff=1.0e-6, ik_max=0.100, vka_max=37, t_resp_typ=1e-6, pins="1 REF, 2 anode, 3 cathode (TO-92)",
+)
+PNP = dict(                      # 2N3906 (tests/datasheets/2n3906.pdf, Fairchild; the JCET part's own datasheet
+    part="2N3906",               # is not saved): JEDEC limits
+    ic_max=0.200, hfe_min_50ma=60, vce_at_hfe=1.0, vbe_sat=(0.65, 0.95), icex=50e-9, t_on=70e-9,
+)
+CROWBAR = dict(r1=1500.0, r2=1000.0, r3=1000.0, r4=1000.0, r_g=270.0 / 2, r_gk=1000.0,
+               r_tol=0.05)       # 5 % resistors from the 12-01 order (1.5k, 1k, 270R)
+T_AMB_MIN = 10                   # C, lowest room temperature at the exhibition (ASSUMED) for the SCR's IGT
+T_AMB_MAX = 40                   # C, highest air temperature next to the distribution board (ASSUMED)
+T_RESP = 10e-6                   # s, trip to SCR on: ASSUMED bound (typical: KIA431 ~1 us + 2N3906 <= 70 ns +
+                                 # TYN610 tgt 2 us; no maximum is published)
+C_BULK_TOL = 0.20                # 100 uF electrolytics taken 20 % low (ASSUMED: no capacitor datasheet saved)
+
+
+def v_adj_high():
+    """Highest supply the LRS-50-5 can be set to: ADJ range top x (1 + tol) + ripple / 2."""
+    return LRS["adj"][1] * (1 + LRS["tol"]) + LRS["ripple_pp"] / 2
+
+
+def crowbar_trip(cb=None):
+    """(lowest, nominal, highest) supply at T0 at which U1 reaches its specified Vref (IK = 10 mA). Lowest: Vref
+    min - full temperature deviation - dVref/dVKA x (VKA at the trip - Vref), R1 low, R2 high; highest: Vref max +
+    temperature deviation, R1 high, R2 low, + Iref max x R1."""
+    cb = cb or CROWBAR
+    t = cb["r_tol"]
+    r1lo, r1hi, r2lo, r2hi = cb["r1"] * (1 - t), cb["r1"] * (1 + t), cb["r2"] * (1 - t), cb["r2"] * (1 + t)
+    nom = 2.495 * (1 + cb["r1"] / cb["r2"])
+    vka = nom - PNP["vbe_sat"][0]          # U1 cathode at the trip: one VEB below the supply, at most
+    lo = (REF431["vref"][0] - REF431["dvref_temp"] + REF431["dvref_dvka"] * (vka - 2.495)) * (1 + r1lo / r2hi)
+    hi = (REF431["vref"][1] + REF431["dvref_temp"]) * (1 + r1hi / r2lo) + REF431["iref_max"] * r1hi
+    return lo, nom, hi
+
+
+def crowbar_gate(v, cb=None):
+    """Worst-case gate current (A) into the SCR with the supply at v and U1 on: Q1 at VCE <= 1 V (hFE >= 60 at
+    50 mA, VCE 1 V), VGT at its maximum, R5 || R6 high, R7 low. Returns (gate current, Q1 base current needed,
+    U1 cathode current, U1 cathode voltage)."""
+    cb = cb or CROWBAR
+    t = cb["r_tol"]
+    ic = (v - PNP["vce_at_hfe"] - SCR["vgt"]) / (cb["r_g"] * (1 + t))
+    ig = ic - SCR["vgt"] / (cb["r_gk"] * (1 - t))
+    ib = ic / PNP["hfe_min_50ma"]
+    ik = ib + PNP["vbe_sat"][1] / (cb["r3"] * (1 - t))
+    vka = v - PNP["vbe_sat"][1] - ik * cb["r4"] * (1 + t)
+    return ig, ib, ik, vka
+
+
+def crowbar_q1_max(v, cb=None):
+    """Highest Q1 collector current: supply v, VCE and VGT taken as 0, R5 || R6 low."""
+    cb = cb or CROWBAR
+    return v / (cb["r_g"] * (1 - cb["r_tol"]))
+
+
+def r_branch_loop(length):
+    """Both conductors of one branch from the T0 bars to its feed breadboards (the four pigtails in parallel)."""
+    return 2 * (r_branch(length) + r_pigtail() / 4)
+
+
+def crowbar_transient(branches=None, i_src=None, t_resp=T_RESP, dt=20e-9):
+    """Supply fault: the LRS-50-5 regulation fails and it pushes its OLP limit (150 % of rated current, ASSUMED to
+    act as a current source) into the T0 bars from the highest normal supply, no load drawn (worst). T0 bulk
+    capacitors at the bars; each branch's 100 uF per breadboard lumped behind its loop resistance (ESR 0, LRS
+    output capacitors 0: both ASSUMED, pessimistic). The crowbar fires T_RESP after T0 reaches the highest trip.
+    Returns (time to the trip, peak at T0, peak at the breadboard capacitors). The rails of every breadboard stay
+    between its capacitor and T0, so the T0 peak bounds every chip."""
+    branches = BRANCHES if branches is None else branches
+    i_src = LRS["olp"][1] * LRS["rated_a"] if i_src is None else i_src
+    c_t0 = BULK_DIST * 100e-6 * (1 - C_BULK_TOL)
+    paths = [(r_branch_loop(b[4]), len(b[2]) * 100e-6 * (1 - C_BULK_TOL)) for b in branches]
+    trip = crowbar_trip()[2]
+    v0 = v_high_at_chip()
+    vt, vb = v0, [v0] * len(paths)
+    t, fired, peak_t0, peak_bb = 0.0, None, v0, v0
+    while t < 0.1:
+        i_out = sum((vt - vb[k]) / r for k, (r, c) in enumerate(paths))
+        vt += (i_src - i_out) / c_t0 * dt
+        for k, (r, c) in enumerate(paths):
+            vb[k] += (vt - vb[k]) / (r * c) * dt
+        t += dt
+        peak_t0 = max(peak_t0, vt)
+        peak_bb = max([peak_bb] + vb)
+        if fired is None and vt >= trip:
+            fired = t
+        if fired is not None and t >= fired + t_resp:
+            return fired, peak_t0, peak_bb
+    return None, peak_t0, peak_bb
+
+
+def crowbar_surge(v_fire):
+    """SCR current when it fires at v_fire: the T0 capacitors (wiring and ESR 0) and every branch's capacitors
+    discharge through the SCR (Vto + Rt, Fig. 8), plus the LRS-50-5 at its OLP limit for the 10 ms of the I2t
+    rating. Per path I2t = C (V - Vto)^2 / (2 (R + Rt)); the paths add as norms (Minkowski), so the sum of their
+    square roots squared bounds the total. Returns (total I2t, [(path, I2t)], charge in coulombs)."""
+    vto, rt = SCR["vto"], SCR["rt"]
+    paths = [("T0 bulk", BULK_DIST * 100e-6, 0.0)]
+    paths += [(f"branch {b[0]}", len(b[2]) * 100e-6, r_branch_loop(b[4])) for b in BRANCHES]
+    rows = [(name, c * (v_fire - vto) ** 2 / (2 * (r + rt))) for name, c, r in paths]
+    i_olp = LRS["olp"][1] * LRS["rated_a"]
+    rows.append(("LRS-50-5 at OLP for 10 ms", i_olp ** 2 * 0.010))
+    total = sum(math.sqrt(x) for _, x in rows) ** 2
+    q = sum(c for _, c, _ in paths) * v_fire
+    return total, rows, q
+
+
+def crowbar_hiccup():
+    """SCR on the LRS-50-5 OLP: on-state power at the OLP limit (Vto + Rt I, maximum values), the average power the
+    SCR may take without a heatsink at T_AMB_MAX, and the largest hiccup duty that keeps Tj <= Tj max."""
+    i = LRS["olp"][1] * LRS["rated_a"]
+    p = i * (SCR["vto"] + SCR["rt"] * i)
+    p_ok = (SCR["tj_max"] - T_AMB_MAX) / SCR["rth_ja"]
+    return i, p, p_ok, p_ok / p
+
+
+def crowbar_idle_a():
+    """Current the crowbar draws below its trip: the R1 + R2 divider at the highest supply (R low)."""
+    cb = CROWBAR
+    return v_adj_high() / ((cb["r1"] + cb["r2"]) * (1 - cb["r_tol"]))
+
+
+CROWBAR_PARTS = [                # (ref, part, value / role, DeviceMart product, source in the order)
+    ("SCR1", "TYN610 (STMicroelectronics, TO-220AB)", "crowbar thyristor, anode VCC bar, cathode GND bar", 14103,
+     "new line"),
+    ("U1", "KIA431A (KEC, TO-92)", "shunt reference: REF from R1 / R2, anode GND bar, cathode to R4", 1057930,
+     "new line (sold in tens)"),
+    ("Q1", "2N3906 (JCET, TO-92, bent leads)", "gate driver: emitter VCC bar, base R3 / R4, collector R5 and R6 (in parallel)",
+     1610, "new line (sold in tens)"),
+    ("R1", "1.5 kohm 1/4 W 5 %", "VCC bar -> U1 REF", 874, "12-01 order (1.5k: 15 left)"),
+    ("R2", "1 kohm 1/4 W 5 %", "U1 REF -> GND bar", 876, "12-01 order (1k: 10 left)"),
+    ("R3", "1 kohm 1/4 W 5 %", "Q1 base -> VCC bar (Q1 off below the trip)", 876, "12-01 order"),
+    ("R4", "1 kohm 1/4 W 5 %", "Q1 base -> U1 cathode", 876, "12-01 order"),
+    ("R5, R6", "270 ohm 1/4 W 5 % (two in parallel)", "Q1 collector -> SCR gate", 888, "12-01 order (270R: 30, "
+     "none used by the netlists)"),
+    ("R7", "1 kohm 1/4 W 5 %", "SCR gate -> GND bar (cathode)", 876, "12-01 order"),
+]
 
 
 # ------------------------------------------------------------------ AC side (PROPOSED wiring, DL-006 parts)
