@@ -16,11 +16,11 @@ distribution.
 | `connectors.py` | Inter-board connector pinout (DL-021): clock link, clock-to-I/O link, I/O bus |
 | `power.py` | Power distribution (DL-023): AC wiring, trunk, distribution board, branches, rail jumpers, load bounds, resistor-network solve |
 | `parts.py` | Part library: DIP pinouts (each checked against the datasheet in `tests/datasheets/`) and the logic models |
-| `netlist.py` | Netlist builder: nets, chips, gate packing, unused-input tie-off, LEDs and pull resistors, static checks |
+| `netlist.py` | Netlist builder: nets, chips, gate packing, unused-input tie-off (a control pin of a used unit left unconnected is reported as a "default tie" problem), LEDs and pull resistors, static checks |
 | `sim.py` | Delta-cycle logic simulator (zero delay per part, bus contention and undefined-value checks) |
 | `check_cpu.py` | Runs the netlist from the real microcode ROM images in lockstep with `microcode.PipeCPU` |
 | `check_clock.py` | Clock module driving the CPU board netlist: panel scenarios with bouncing buttons, glitch check, lockstep |
-| `check_io.py` | I/O board: connector names against the CPU board and clock module, the board alone (tone, flags), and a program on the CPU board netlist using every I/O port |
+| `check_io.py` | I/O board: connector names against the CPU board and clock module, the board alone (tone, flags), ESP32 line levels, a program on the CPU board netlist using every I/O port, the nTXACK width against the fastest poll-and-write loop (DL-035), ten injected wiring faults |
 | `check_video.py` | Video card alone: timing image, CPU writes through the port protocol, whole frames compared pixel by pixel with a model of the contract, fault injection |
 | `check_connectors.py` | The four boards in one netlist: every shared net is on a connector, drivers match the pinout, every input driven |
 | `check_power.py` | Power distribution against the four netlists: every breadboard fed, load bound vs the LRS-50-5, supply at every chip, noise margins across breadboards, connector GND currents, fuse, supply crowbar (DL-033) |
@@ -169,12 +169,16 @@ listed at the end of `build/hw/io_wirelist.md`.
 
 Every write lands on its latch at the rising strobe; the CPU's hold step keeps `DB` and `AB` valid a full step
 after it. ESP32 levels: 1k / 1.5k dividers out (3.0 V), 74HCT245 in; 3.3k resistors define every ESP32 line
-when the ESP32 is not plugged in (TXBUSY then never sets). `check_io.py` runs a program on the CPU board netlist
+when the ESP32 is not plugged in (TXBUSY then never sets; `nRXSET` by a 3.3k / 3.3k divider, DL-035 PROPOSED).
+`check_io.py` runs a program on the CPU board netlist
 that scans the keyboard (three keys, two in one column), reads both joysticks, writes SOUND, TONE, DCMD, DARG,
 VDATA and DDATA and reads two DDATA bytes against an ESP32 stand-in, then checks RAM, the ESP32's log and bus
 contention; the board alone checks the tone frequency for several N, the flags, RESET and the ESP32-absent case.
-Nine injected wiring faults were caught (two by the static check only). Not covered: the ESP32 firmware, analog
-levels (dividers, audio mix), metastability of the asynchronous flags.
+Ten injected wiring faults (in the script since DL-035) are caught, three by the static check; the nTXACK width
+(DL-035, PROPOSED: 25-500 ns) is run against the fastest poll-and-write loop at every phase (a 3.5 us ack loses
+bytes); the ESP32 lines into the 74HCT245s are checked for a defined level with the ESP32 absent (5 % resistors,
+VCC 4.5-5.5 V). Not covered: the ESP32 firmware, the output dividers' levels at the ESP32 and the audio mix
+(ESP32-S3 pin figures UNVERIFIED), metastability of the asynchronous flags.
 
 ## Video card (DL-022)
 
@@ -219,7 +223,8 @@ boards' GND rails, bundled with its signals; a pin with no load on the far board
 CLK reaches the I/O board straight from the clock module. `check_connectors.py` builds the four boards into one
 netlist (gates packed per board, `Design.board`) and checks that every net on two boards is on a connector joining
 them, that each pin's driver is the only board driving it (DB0-7 three-state), that every input is driven, and that
-a driven pin without a load is a spare port strobe or select. Not covered: wiring capacitance and delay (bench items in DL-021).
+a driven pin without a load is one of the DL-021 spare strobes / selects (explicit list; SOUND moved to nPW12 is
+an injected fault the check catches). Not covered: wiring capacitance and delay (bench items in DL-021).
 
 ## Power distribution (DL-023)
 
@@ -246,13 +251,14 @@ every chip between 4.5 V and 5.5 V, noise margins for every net that crosses bre
 ends), the current in each connector GND jumper, the fuse against the input current, and the supply crowbar
 (DL-033): trip window, peak at T0 in a supply fault (transient model), gate drive, SCR surge. It reports how far the
 ASSUMED resistances (breadboard contacts, terminals, rails: no datasheets) may grow before a chip falls below
-4.5 V (x1.51). Eight injected faults are caught (four of them crowbar divider and gate errors). Not covered: transients and ripple (the LRS-50-5 runs in burst mode
+4.5 V (x1.51). Nine injected faults are caught (five of them crowbar divider and gate errors). Not covered: transients and ripple (the LRS-50-5 runs in burst mode
 below half load), inrush against the fuse, the real contact resistances and module currents (bench items, DL-023).
 
 Owner rules (2026-12-07): no fuse per branch, so measure each branch VCC to GND for a short before connecting it to
 its block; the ESP32-S3 board never has USB to a PC and the T8 pigtail at the same time. The LRS-50-5 OVP (5.9-7.3 V)
 can exceed the chips' 7 V absolute maximum (risk not accepted): **supply crowbar PROPOSED (DL-033)** at T0 across the
-bars: KIA431A shunt reference on a 1.5k / 1k divider, 2N3906 gate driver, TYN610 SCR; trip 5.73-6.79 V (above the
+bars: KIA431A shunt reference on a 1.5k / 1k divider, 2N3906 gate driver (R3, R4 two 1k in parallel each,
+revision 2026-12-08), TYN610 SCR; trip 5.73-6.79 V (above the
 highest normal 5.395 V and the ADJ range top 5.65 V, below 7 V); peak at T0 6.82 V in the modelled fault. When it
 fires the LRS-50-5 hiccups until it is switched off at the inlet. Wiring, pins and the bench firing test (R2 = 3.3k)
 in `build/hw/power_wirelist.md`.

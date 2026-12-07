@@ -8,10 +8,10 @@ Status: accepted by the owner 2026-12-07 (DL-023). Every current is an upper bou
 |---|---|
 | CPU board (BB1-BB32) | 2.090 A |
 | Clock module and control panel (BB33-BB35) | 0.155 A |
-| I/O board (BB36-BB40) | 0.411 A |
+| I/O board (BB36-BB40) | 0.412 A |
 | Video card (BB41-BB55) | 0.640 A |
 | off-board modules on T8 | 1.000 A |
-| **total** | **4.296 A** of 10 A rated (43%) |
+| **total** | **4.297 A** of 10 A rated (43%) |
 
 Distribution board: VCC 4.965 V, GND 0.140 V above the LRS -V terminal (supply 4.825 V). Every assumed resistance may grow x1.51 before a chip falls below 4.5 V.
 
@@ -25,7 +25,7 @@ Rail potentials at the breadboard; chip supply = worst chip on it (after the bre
 | BB2 | T1 | 22 mA | 4.920 V | 0.172 V | 4.746 V |
 | BB3 | T1 | 21 mA | 4.924 V | 0.170 V | 4.752 V |
 | BB4 | T1 | 242 mA | 4.930 V | 0.171 V | 4.739 V |
-| BB5 | T1 | 163 mA | 4.933 V | 0.176 V | 4.742 V |
+| BB5 | T1 | 163 mA | 4.933 V | 0.177 V | 4.742 V |
 | BB6 | T1 | 75 mA | 4.922 V | 0.197 V | 4.715 V |
 | BB7 | T1 | 32 mA | 4.909 V | 0.210 V | 4.695 V |
 | BB8 | T1 | 93 mA | 4.899 V | 0.220 V | 4.669 V |
@@ -33,9 +33,9 @@ Rail potentials at the breadboard; chip supply = worst chip on it (after the bre
 | BB10 | T2 | 31 mA | 4.922 V | 0.174 V | 4.744 V |
 | BB11 | T2 | 32 mA | 4.927 V | 0.169 V | 4.754 V |
 | BB12 | T2 | 203 mA | 4.935 V | 0.167 V | 4.752 V |
-| BB13 | T2 | 132 mA | 4.940 V | 0.169 V | 4.759 V |
+| BB13 | T2 | 132 mA | 4.940 V | 0.169 V | 4.758 V |
 | BB14 | T2 | 12 mA | 4.934 V | 0.181 V | 4.752 V |
-| BB15 | T2 | 24 mA | 4.923 V | 0.191 V | 4.728 V |
+| BB15 | T2 | 24 mA | 4.923 V | 0.192 V | 4.728 V |
 | BB16 | T2 | 80 mA | 4.915 V | 0.200 V | 4.705 V |
 | BB17 | T3 | 19 mA | 4.935 V | 0.166 V | 4.767 V |
 | BB18 | T3 | 22 mA | 4.937 V | 0.164 V | 4.771 V |
@@ -44,27 +44,27 @@ Rail potentials at the breadboard; chip supply = worst chip on it (after the bre
 | BB21 | T3 | 131 mA | 4.946 V | 0.163 V | 4.774 V |
 | BB22 | T3 | 94 mA | 4.938 V | 0.178 V | 4.752 V |
 | BB23 | T3 | 32 mA | 4.933 V | 0.183 V | 4.746 V |
-| BB24 | T3 | 16 mA | 4.931 V | 0.184 V | 4.744 V |
-| BB25 | T4 | 41 mA | 4.903 V | 0.186 V | 4.714 V |
+| BB24 | T3 | 16 mA | 4.931 V | 0.185 V | 4.744 V |
+| BB25 | T4 | 41 mA | 4.903 V | 0.186 V | 4.713 V |
 | BB26 | T4 | 94 mA | 4.907 V | 0.182 V | 4.718 V |
 | BB27 | T4 | 16 mA | 4.921 V | 0.168 V | 4.751 V |
-| BB28 | T4 | 117 mA | 4.937 V | 0.158 V | 4.770 V |
+| BB28 | T4 | 117 mA | 4.937 V | 0.159 V | 4.770 V |
 | BB29 | T4 | 13 mA | 4.942 V | 0.157 V | 4.782 V |
 | BB30 | T4 | 71 mA | 4.926 V | 0.166 V | 4.754 V |
 | BB31 | T4 | 137 mA | 4.909 V | 0.183 V | 4.711 V |
-| BB32 | T4 | 26 mA | 4.906 V | 0.186 V | 4.714 V |
+| BB32 | T4 | 26 mA | 4.906 V | 0.186 V | 4.713 V |
 | BB33 | T5 | 73 mA | 4.896 V | 0.176 V | 4.705 V |
 | BB34 | T5 | 69 mA | 4.903 V | 0.177 V | 4.718 V |
 | BB35 | T5 | 12 mA | 4.918 V | 0.171 V | 4.746 V |
 | BB36 | T5 | 139 mA | 4.934 V | 0.167 V | 4.757 V |
-| BB37 | T5 | 99 mA | 4.939 V | 0.173 V | 4.753 V |
+| BB37 | T5 | 101 mA | 4.938 V | 0.173 V | 4.753 V |
 | BB38 | T5 | 54 mA | 4.928 V | 0.191 V | 4.729 V |
-| BB39 | T5 | 39 mA | 4.916 V | 0.203 V | 4.706 V |
+| BB39 | T5 | 39 mA | 4.916 V | 0.204 V | 4.705 V |
 | BB40 | T5 | 80 mA | 4.908 V | 0.212 V | 4.681 V |
-| BB41 | T6 | 83 mA | 4.900 V | 0.202 V | 4.682 V |
+| BB41 | T6 | 83 mA | 4.900 V | 0.202 V | 4.681 V |
 | BB42 | T6 | 78 mA | 4.909 V | 0.193 V | 4.701 V |
-| BB43 | T6 | 40 mA | 4.926 V | 0.176 V | 4.742 V |
-| BB44 | T6 | 14 mA | 4.946 V | 0.164 V | 4.780 V |
+| BB43 | T6 | 40 mA | 4.925 V | 0.176 V | 4.741 V |
+| BB44 | T6 | 14 mA | 4.946 V | 0.165 V | 4.780 V |
 | BB45 | T6 | 11 mA | 4.951 V | 0.162 V | 4.788 V |
 | BB46 | T6 | 34 mA | 4.945 V | 0.171 V | 4.770 V |
 | BB47 | T6 | 18 mA | 4.939 V | 0.178 V | 4.758 V |
@@ -623,7 +623,7 @@ Rail potentials at the breadboard; chip supply = worst chip on it (after the bre
 - R26 R1K5: 3.67 mA (1 x 5.5 V / 1500 ohm (bound))
 - U3 74HC21: 1.69 mA (ICC 0.04 + Cpd 25 pF x 2 x 5.5 V x 2 MHz = 0.6 + 2 outputs x 50 pF = 1.1 mA)
 
-### BB37 (I/O board (io_esp + io_status)): 99 mA
+### BB37 (I/O board (io_esp + io_status)): 101 mA
 
 - U8 74HCT245: 31.28 mA (ICC 0.16 + Cpd 40 pF x 8 x 5.5 V x 2 MHz = 3.5 + 8 outputs x 50 pF = 4.4 + dICC 23.2 mA)
 - U6 74HC574: 22.16 mA (ICC 0.16 + Cpd 100 pF x 8 x 5.5 V x 4 MHz = 17.6 + 8 outputs x 50 pF = 4.4 mA)
@@ -642,6 +642,7 @@ Rail potentials at the breadboard; chip supply = worst chip on it (after the bre
 - R35 R3K3: 1.67 mA (1 x 5.5 V / 3300 ohm (bound))
 - R36 R3K3: 1.67 mA (1 x 5.5 V / 3300 ohm (bound))
 - R37 R3K3: 1.67 mA (1 x 5.5 V / 3300 ohm (bound))
+- R38 R3K3: 1.67 mA (1 x 5.5 V / 3300 ohm (bound))
 - U10 74HC32: 1.47 mA (ICC 0.04 + Cpd 20 pF x 4 x 5.5 V x 2 MHz = 0.9 + 1 outputs x 50 pF = 0.6 mA)
 
 ### BB38 (I/O board (io_status + io_keys)): 54 mA
@@ -651,7 +652,6 @@ Rail potentials at the breadboard; chip supply = worst chip on it (after the bre
 - U15 74HC245: 8.08 mA (ICC 0.16 + Cpd 40 pF x 8 x 5.5 V x 2 MHz = 3.5 + 8 outputs x 50 pF = 4.4 mA)
 - U12 74HC125: 4.34 mA (ICC 0.16 + Cpd 45 pF x 4 x 5.5 V x 2 MHz = 2.0 + 4 outputs x 50 pF = 2.2 mA)
 - U13 74HC125: 4.34 mA (ICC 0.16 + Cpd 45 pF x 4 x 5.5 V x 2 MHz = 2.0 + 4 outputs x 50 pF = 2.2 mA)
-- R38 R10K: 0.55 mA (1 x 5.5 V / 10000 ohm (bound))
 - R39 R10K: 0.55 mA (1 x 5.5 V / 10000 ohm (bound))
 - R40 R10K: 0.55 mA (1 x 5.5 V / 10000 ohm (bound))
 - R41 R10K: 0.55 mA (1 x 5.5 V / 10000 ohm (bound))
@@ -664,6 +664,7 @@ Rail potentials at the breadboard; chip supply = worst chip on it (after the bre
 - R48 R10K: 0.55 mA (1 x 5.5 V / 10000 ohm (bound))
 - R49 R10K: 0.55 mA (1 x 5.5 V / 10000 ohm (bound))
 - R50 R10K: 0.55 mA (1 x 5.5 V / 10000 ohm (bound))
+- R51 R10K: 0.55 mA (1 x 5.5 V / 10000 ohm (bound))
 
 ### BB39 (I/O board (io_keys + io_sound)): 39 mA
 
@@ -672,11 +673,11 @@ Rail potentials at the breadboard; chip supply = worst chip on it (after the bre
 - U19 74HC161: 2.03 mA (ICC 0.16 + Cpd 60 pF x 1 x 5.5 V x 4 MHz = 1.3 + 1 outputs x 50 pF = 0.6 mA)
 - U20 74HC161: 2.03 mA (ICC 0.16 + Cpd 60 pF x 1 x 5.5 V x 4 MHz = 1.3 + 1 outputs x 50 pF = 0.6 mA)
 - U18 74HC00: 1.47 mA (ICC 0.04 + Cpd 20 pF x 4 x 5.5 V x 2 MHz = 0.9 + 1 outputs x 50 pF = 0.6 mA)
-- R51 R10K: 0.55 mA (1 x 5.5 V / 10000 ohm (bound))
 - R52 R10K: 0.55 mA (1 x 5.5 V / 10000 ohm (bound))
 - R53 R10K: 0.55 mA (1 x 5.5 V / 10000 ohm (bound))
 - R54 R10K: 0.55 mA (1 x 5.5 V / 10000 ohm (bound))
 - R55 R10K: 0.55 mA (1 x 5.5 V / 10000 ohm (bound))
+- R56 R10K: 0.55 mA (1 x 5.5 V / 10000 ohm (bound))
 
 ### BB40 (I/O board (io_sound)): 80 mA
 
@@ -684,8 +685,8 @@ Rail potentials at the breadboard; chip supply = worst chip on it (after the bre
 - U22 74HC574: 22.16 mA (ICC 0.16 + Cpd 100 pF x 8 x 5.5 V x 4 MHz = 17.6 + 8 outputs x 50 pF = 4.4 mA)
 - U23 74HC74: 2.68 mA (ICC 0.04 + Cpd 35 pF x 2 x 5.5 V x 4 MHz = 1.5 + 2 outputs x 50 pF = 1.1 mA)
 - U21 74HC161: 2.03 mA (ICC 0.16 + Cpd 60 pF x 1 x 5.5 V x 4 MHz = 1.3 + 1 outputs x 50 pF = 0.6 mA)
-- R56 R3K3: 1.67 mA (1 x 5.5 V / 3300 ohm (bound))
 - R57 R3K3: 1.67 mA (1 x 5.5 V / 3300 ohm (bound))
+- R58 R3K3: 1.67 mA (1 x 5.5 V / 3300 ohm (bound))
 
 ### BB41 (Video card (vid_clock)): 83 mA
 

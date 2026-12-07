@@ -164,14 +164,14 @@ Columns: pin, pin name, net, other pins on the net (ref.pin). Unused inputs are 
 | pin | name | net | also on the net |
 |---|---|---|---|
 | 1 | DIR | **VCC** | |
-| 2 | A0 | RXD0 | R30.1, J1.RXD0 |
-| 3 | A1 | RXD1 | R31.1, J1.RXD1 |
-| 4 | A2 | RXD2 | R32.1, J1.RXD2 |
-| 5 | A3 | RXD3 | R33.1, J1.RXD3 |
-| 6 | A4 | RXD4 | R34.1, J1.RXD4 |
-| 7 | A5 | RXD5 | R35.1, J1.RXD5 |
-| 8 | A6 | RXD6 | R36.1, J1.RXD6 |
-| 9 | A7 | RXD7 | R37.1, J1.RXD7 |
+| 2 | A0 | RXD0 | R31.1, J1.RXD0 |
+| 3 | A1 | RXD1 | R32.1, J1.RXD1 |
+| 4 | A2 | RXD2 | R33.1, J1.RXD2 |
+| 5 | A3 | RXD3 | R34.1, J1.RXD3 |
+| 6 | A4 | RXD4 | R35.1, J1.RXD4 |
+| 7 | A5 | RXD5 | R36.1, J1.RXD5 |
+| 8 | A6 | RXD6 | R37.1, J1.RXD6 |
+| 9 | A7 | RXD7 | R38.1, J1.RXD7 |
 | 10 | GND | **GND** | |
 | 11 | B7 | RXB7 | U6.9 |
 | 12 | B6 | RXB6 | U6.8 |
@@ -190,8 +190,8 @@ Columns: pin, pin name, net, other pins on the net (ref.pin). Unused inputs are 
 |---|---|---|---|
 | 1 | DIR | **VCC** | |
 | 2 | A0 | nTXACK_3V | R27.1, J1.nTXACK_3V |
-| 3 | A1 | nRXSET_3V | R28.1, J1.nRXSET_3V |
-| 4 | A2 | ERR_3V | R29.1, J1.ERR_3V |
+| 3 | A1 | nRXSET_3V | R28.1, R29.1, J1.nRXSET_3V |
+| 4 | A2 | ERR_3V | R30.1, J1.ERR_3V |
 | 5 | A3 | **GND** | |
 | 6 | A4 | **GND** | |
 | 7 | A5 | **GND** | |
@@ -298,14 +298,14 @@ Columns: pin, pin name, net, other pins on the net (ref.pin). Unused inputs are 
 | pin | name | net | also on the net |
 |---|---|---|---|
 | 1 | DIR | **VCC** | |
-| 2 | A0 | KCOL0 (pull-up) | R38.1 |
-| 3 | A1 | KCOL1 (pull-up) | R39.1 |
-| 4 | A2 | KCOL2 (pull-up) | R40.1 |
-| 5 | A3 | KCOL3 (pull-up) | R41.1 |
-| 6 | A4 | KCOL4 (pull-up) | R42.1 |
-| 7 | A5 | KCOL5 (pull-up) | R43.1 |
-| 8 | A6 | KCOL6 (pull-up) | R44.1 |
-| 9 | A7 | KCOL7 (pull-up) | R45.1 |
+| 2 | A0 | KCOL0 (pull-up) | R39.1 |
+| 3 | A1 | KCOL1 (pull-up) | R40.1 |
+| 4 | A2 | KCOL2 (pull-up) | R41.1 |
+| 5 | A3 | KCOL3 (pull-up) | R42.1 |
+| 6 | A4 | KCOL4 (pull-up) | R43.1 |
+| 7 | A5 | KCOL5 (pull-up) | R44.1 |
+| 8 | A6 | KCOL6 (pull-up) | R45.1 |
+| 9 | A7 | KCOL7 (pull-up) | R46.1 |
 | 10 | GND | **GND** | |
 | 11 | B7 | DB7 | U4.18 (BB36), U6.12 (BB37), U11.12, U17.9 (BB39), U15.11, U16.11 (BB39), U22.9 (BB40) |
 | 12 | B6 | DB6 | U4.17 (BB36), U6.13 (BB37), U11.13, U17.8 (BB39), U15.12, U16.12 (BB39), U22.8 (BB40) |
@@ -323,11 +323,11 @@ Columns: pin, pin name, net, other pins on the net (ref.pin). Unused inputs are 
 | pin | name | net | also on the net |
 |---|---|---|---|
 | 1 | DIR | **VCC** | |
-| 2 | A0 | JOY_UP (pull-up) | R46.1 |
-| 3 | A1 | JOY_DOWN (pull-up) | R47.1 |
-| 4 | A2 | JOY_LEFT (pull-up) | R48.1 |
-| 5 | A3 | JOY_RIGHT (pull-up) | R49.1 |
-| 6 | A4 | JOY_FIRE (pull-up) | R50.1 |
+| 2 | A0 | JOY_UP (pull-up) | R47.1 |
+| 3 | A1 | JOY_DOWN (pull-up) | R48.1 |
+| 4 | A2 | JOY_LEFT (pull-up) | R49.1 |
+| 5 | A3 | JOY_RIGHT (pull-up) | R50.1 |
+| 6 | A4 | JOY_FIRE (pull-up) | R51.1 |
 | 7 | A5 | **VCC** | |
 | 8 | A6 | **VCC** | |
 | 9 | A7 | **VCC** | |
@@ -350,11 +350,11 @@ Columns: pin, pin name, net, other pins on the net (ref.pin). Unused inputs are 
 | pin | name | net | also on the net |
 |---|---|---|---|
 | 1 | DIR | **VCC** | |
-| 2 | A0 | JOY2_UP (pull-up) | R51.1 |
-| 3 | A1 | JOY2_DOWN (pull-up) | R52.1 |
-| 4 | A2 | JOY2_LEFT (pull-up) | R53.1 |
-| 5 | A3 | JOY2_RIGHT (pull-up) | R54.1 |
-| 6 | A4 | JOY2_FIRE (pull-up) | R55.1 |
+| 2 | A0 | JOY2_UP (pull-up) | R52.1 |
+| 3 | A1 | JOY2_DOWN (pull-up) | R53.1 |
+| 4 | A2 | JOY2_LEFT (pull-up) | R54.1 |
+| 5 | A3 | JOY2_RIGHT (pull-up) | R55.1 |
+| 6 | A4 | JOY2_FIRE (pull-up) | R56.1 |
 | 7 | A5 | **VCC** | |
 | 8 | A6 | **VCC** | |
 | 9 | A7 | **VCC** | |
@@ -475,7 +475,7 @@ Columns: pin, pin name, net, other pins on the net (ref.pin). Unused inputs are 
 | 11 | Q3 | (open) | |
 | 12 | Q2 | (open) | |
 | 13 | Q1 | (open) | |
-| 14 | Q0 | TONE | R57.1 |
+| 14 | Q0 | TONE | R58.1 |
 | 15 | RCO | (open) | |
 | 16 | VCC | **VCC** | |
 
@@ -512,7 +512,7 @@ Columns: pin, pin name, net, other pins on the net (ref.pin). Unused inputs are 
 | 2 | u0.D | DB0 | U4.3 (BB36), U6.19 (BB37), U11.19 (BB38), U17.2 (BB39), U14.18 (BB38), U15.18 (BB38), U16.18 (BB39), U22.2 |
 | 3 | u0.CLK | nPW11 | U23.11 |
 | 4 | u0.PRE | **VCC** | |
-| 5 | u0.Q | SPK | R56.1, J3.IN |
+| 5 | u0.Q | SPK | R57.1, J3.IN |
 | 6 | u0.nQ | (open) | |
 | 7 | GND | **GND** | |
 | 8 | u1.nQ | (open) | |
@@ -532,7 +532,7 @@ Nets that leave this board (connectors, panel, parts not in this netlist). Pins:
 | AB0 | I/O connector, from the CPU board | U5.3 |
 | AB1 | I/O connector, from the CPU board | U5.4 |
 | AB2 | I/O connector, from the CPU board | U5.7 |
-| AUDIO | LM386 module input (analog mix of SPK and TONE) | R56.2, R57.2, SW1.1, J2.IN |
+| AUDIO | LM386 module input (analog mix of SPK and TONE) | R57.2, R58.2, SW1.1, J2.IN |
 | CLK | from the clock module (DL-019) | U7.11, U11.11 |
 | DB0 | I/O connector, from the CPU board | U4.3, U6.19, U11.19, U17.2, U14.18, U15.18, U16.18, U23.2, U22.2 |
 | DB1 | I/O connector, from the CPU board | U4.4, U6.18, U11.18, U17.3, U14.17, U15.17, U16.17, U23.12, U22.3 |
@@ -543,25 +543,25 @@ Nets that leave this board (connectors, panel, parts not in this netlist). Pins:
 | DB6 | I/O connector, from the CPU board | U4.17, U6.13, U11.13, U17.8, U14.12, U15.12, U16.12, U22.8 |
 | DB7 | I/O connector, from the CPU board | U4.18, U6.12, U11.12, U17.9, U14.11, U15.11, U16.11, U22.9 |
 | DIV_RCO1 | from the clock module (DL-019) | U19.7, U20.7, U18.2, U21.7 |
-| ERR_3V | from an ESP32 GPIO output (3.3 V) | U9.4, R29.1, J1.ERR_3V |
-| JOY2_DOWN | JOY2 panel button (to GND when pressed) | U16.3, R52.1 |
-| JOY2_FIRE | JOY2 panel button (to GND when pressed) | U16.6, R55.1 |
-| JOY2_LEFT | JOY2 panel button (to GND when pressed) | U16.4, R53.1 |
-| JOY2_RIGHT | JOY2 panel button (to GND when pressed) | U16.5, R54.1 |
-| JOY2_UP | JOY2 panel button (to GND when pressed) | U16.2, R51.1 |
-| JOY_DOWN | JOY panel button (to GND when pressed) | U15.3, R47.1 |
-| JOY_FIRE | JOY panel button (to GND when pressed) | U15.6, R50.1 |
-| JOY_LEFT | JOY panel button (to GND when pressed) | U15.4, R48.1 |
-| JOY_RIGHT | JOY panel button (to GND when pressed) | U15.5, R49.1 |
-| JOY_UP | JOY panel button (to GND when pressed) | U15.2, R46.1 |
-| KCOL0 | keyboard matrix column (keypad pin; a pressed key joins it to a row) | U14.2, R38.1 |
-| KCOL1 | keyboard matrix column (keypad pin; a pressed key joins it to a row) | U14.3, R39.1 |
-| KCOL2 | keyboard matrix column (keypad pin; a pressed key joins it to a row) | U14.4, R40.1 |
-| KCOL3 | keyboard matrix column (keypad pin; a pressed key joins it to a row) | U14.5, R41.1 |
-| KCOL4 | keyboard matrix column (keypad pin; a pressed key joins it to a row) | U14.6, R42.1 |
-| KCOL5 | keyboard matrix column (keypad pin; a pressed key joins it to a row) | U14.7, R43.1 |
-| KCOL6 | keyboard matrix column (keypad pin; a pressed key joins it to a row) | U14.8, R44.1 |
-| KCOL7 | keyboard matrix column (keypad pin; a pressed key joins it to a row) | U14.9, R45.1 |
+| ERR_3V | from an ESP32 GPIO output (3.3 V) | U9.4, R30.1, J1.ERR_3V |
+| JOY2_DOWN | JOY2 panel button (to GND when pressed) | U16.3, R53.1 |
+| JOY2_FIRE | JOY2 panel button (to GND when pressed) | U16.6, R56.1 |
+| JOY2_LEFT | JOY2 panel button (to GND when pressed) | U16.4, R54.1 |
+| JOY2_RIGHT | JOY2 panel button (to GND when pressed) | U16.5, R55.1 |
+| JOY2_UP | JOY2 panel button (to GND when pressed) | U16.2, R52.1 |
+| JOY_DOWN | JOY panel button (to GND when pressed) | U15.3, R48.1 |
+| JOY_FIRE | JOY panel button (to GND when pressed) | U15.6, R51.1 |
+| JOY_LEFT | JOY panel button (to GND when pressed) | U15.4, R49.1 |
+| JOY_RIGHT | JOY panel button (to GND when pressed) | U15.5, R50.1 |
+| JOY_UP | JOY panel button (to GND when pressed) | U15.2, R47.1 |
+| KCOL0 | keyboard matrix column (keypad pin; a pressed key joins it to a row) | U14.2, R39.1 |
+| KCOL1 | keyboard matrix column (keypad pin; a pressed key joins it to a row) | U14.3, R40.1 |
+| KCOL2 | keyboard matrix column (keypad pin; a pressed key joins it to a row) | U14.4, R41.1 |
+| KCOL3 | keyboard matrix column (keypad pin; a pressed key joins it to a row) | U14.5, R42.1 |
+| KCOL4 | keyboard matrix column (keypad pin; a pressed key joins it to a row) | U14.6, R43.1 |
+| KCOL5 | keyboard matrix column (keypad pin; a pressed key joins it to a row) | U14.7, R44.1 |
+| KCOL6 | keyboard matrix column (keypad pin; a pressed key joins it to a row) | U14.8, R45.1 |
+| KCOL7 | keyboard matrix column (keypad pin; a pressed key joins it to a row) | U14.9, R46.1 |
 | KROW0 | keyboard matrix row (keypad pin) | U12.3 |
 | KROW1 | keyboard matrix row (keypad pin) | U12.6 |
 | KROW2 | keyboard matrix row (keypad pin) | U12.8 |
@@ -572,16 +572,16 @@ Nets that leave this board (connectors, panel, parts not in this netlist). Pins:
 | KROW7 | keyboard matrix row (keypad pin) | U13.11 |
 | OSC | from the clock module (DL-019) | U19.2, U20.2, U21.2 |
 | RESET | I/O connector, from the CPU board | U1.1 |
-| RXD0 | from an ESP32 GPIO output (3.3 V) | U8.2, R30.1, J1.RXD0 |
-| RXD1 | from an ESP32 GPIO output (3.3 V) | U8.3, R31.1, J1.RXD1 |
-| RXD2 | from an ESP32 GPIO output (3.3 V) | U8.4, R32.1, J1.RXD2 |
-| RXD3 | from an ESP32 GPIO output (3.3 V) | U8.5, R33.1, J1.RXD3 |
-| RXD4 | from an ESP32 GPIO output (3.3 V) | U8.6, R34.1, J1.RXD4 |
-| RXD5 | from an ESP32 GPIO output (3.3 V) | U8.7, R35.1, J1.RXD5 |
-| RXD6 | from an ESP32 GPIO output (3.3 V) | U8.8, R36.1, J1.RXD6 |
-| RXD7 | from an ESP32 GPIO output (3.3 V) | U8.9, R37.1, J1.RXD7 |
+| RXD0 | from an ESP32 GPIO output (3.3 V) | U8.2, R31.1, J1.RXD0 |
+| RXD1 | from an ESP32 GPIO output (3.3 V) | U8.3, R32.1, J1.RXD1 |
+| RXD2 | from an ESP32 GPIO output (3.3 V) | U8.4, R33.1, J1.RXD2 |
+| RXD3 | from an ESP32 GPIO output (3.3 V) | U8.5, R34.1, J1.RXD3 |
+| RXD4 | from an ESP32 GPIO output (3.3 V) | U8.6, R35.1, J1.RXD4 |
+| RXD5 | from an ESP32 GPIO output (3.3 V) | U8.7, R36.1, J1.RXD5 |
+| RXD6 | from an ESP32 GPIO output (3.3 V) | U8.8, R37.1, J1.RXD6 |
+| RXD7 | from an ESP32 GPIO output (3.3 V) | U8.9, R38.1, J1.RXD7 |
 | RXRDY_ESP | to an ESP32 GPIO input: RXRDY through the 1k / 1.5k divider (3.0 V high) | R13.2, R26.1, J1.RXRDY_ESP |
-| SPK | piezo beeper NPN stage (DL-005) | U23.5, R56.1, J3.IN |
+| SPK | piezo beeper NPN stage (DL-005) | U23.5, R57.1, J3.IN |
 | TXBUSY_ESP | to an ESP32 GPIO input: TXBUSY through the 1k / 1.5k divider (3.0 V high) | R12.2, R25.1, J1.TXBUSY_ESP |
 | TXD0_ESP | to an ESP32 GPIO input: TXD0 through the 1k / 1.5k divider (3.0 V high) | R1.2, R14.1, J1.TXD0_ESP |
 | TXD1_ESP | to an ESP32 GPIO input: TXD1 through the 1k / 1.5k divider (3.0 V high) | R2.2, R15.1, J1.TXD1_ESP |
@@ -611,7 +611,7 @@ Nets that leave this board (connectors, panel, parts not in this netlist). Pins:
 | nPW5 | I/O connector, from the CPU board | U3.10 |
 | nPW6 | I/O connector, from the CPU board | U3.12 |
 | nPW8 | I/O connector, from the CPU board | U17.11 |
-| nRXSET_3V | from an ESP32 GPIO output (3.3 V) | U9.3, R28.1, J1.nRXSET_3V |
+| nRXSET_3V | from an ESP32 GPIO output (3.3 V) | U9.3, R28.1, R29.1, J1.nRXSET_3V |
 | nTXACK_3V | from an ESP32 GPIO output (3.3 V) | U9.2, R27.1, J1.nTXACK_3V |
 
 ## Passives (LEDs, SIP resistor networks, pull resistors)
@@ -647,35 +647,36 @@ Nets that leave this board (connectors, panel, parts not in this netlist). Pins:
 | R26 | R1K5 | divider bottom: RXRDY -> ESP32 | BB36 | 1: RXRDY_ESP, 2: GND |
 | R27 | R3K3 | nTXACK pull-down (ESP32 absent: TXBUSY held clear) | BB37 | 1: nTXACK_3V, 2: GND |
 | R28 | R3K3 | nRXSET pull-up (ESP32 absent: inactive) | BB37 | 1: nRXSET_3V, 2: VCC |
-| R29 | R3K3 | ERR pull-down (ESP32 absent: no error) | BB37 | 1: ERR_3V, 2: GND |
-| R30 | R3K3 | RXD0 pull-down (ESP32 absent: no floating HCT input) | BB37 | 1: RXD0, 2: GND |
-| R31 | R3K3 | RXD1 pull-down (ESP32 absent: no floating HCT input) | BB37 | 1: RXD1, 2: GND |
-| R32 | R3K3 | RXD2 pull-down (ESP32 absent: no floating HCT input) | BB37 | 1: RXD2, 2: GND |
-| R33 | R3K3 | RXD3 pull-down (ESP32 absent: no floating HCT input) | BB37 | 1: RXD3, 2: GND |
-| R34 | R3K3 | RXD4 pull-down (ESP32 absent: no floating HCT input) | BB37 | 1: RXD4, 2: GND |
-| R35 | R3K3 | RXD5 pull-down (ESP32 absent: no floating HCT input) | BB37 | 1: RXD5, 2: GND |
-| R36 | R3K3 | RXD6 pull-down (ESP32 absent: no floating HCT input) | BB37 | 1: RXD6, 2: GND |
-| R37 | R3K3 | RXD7 pull-down (ESP32 absent: no floating HCT input) | BB37 | 1: RXD7, 2: GND |
-| R38 | R10K | pull-up KCOL0 | BB38 | 1: KCOL0, 2: VCC |
-| R39 | R10K | pull-up KCOL1 | BB38 | 1: KCOL1, 2: VCC |
-| R40 | R10K | pull-up KCOL2 | BB38 | 1: KCOL2, 2: VCC |
-| R41 | R10K | pull-up KCOL3 | BB38 | 1: KCOL3, 2: VCC |
-| R42 | R10K | pull-up KCOL4 | BB38 | 1: KCOL4, 2: VCC |
-| R43 | R10K | pull-up KCOL5 | BB38 | 1: KCOL5, 2: VCC |
-| R44 | R10K | pull-up KCOL6 | BB38 | 1: KCOL6, 2: VCC |
-| R45 | R10K | pull-up KCOL7 | BB38 | 1: KCOL7, 2: VCC |
-| R46 | R10K | pull-up JOY_UP | BB38 | 1: JOY_UP, 2: VCC |
-| R47 | R10K | pull-up JOY_DOWN | BB38 | 1: JOY_DOWN, 2: VCC |
-| R48 | R10K | pull-up JOY_LEFT | BB38 | 1: JOY_LEFT, 2: VCC |
-| R49 | R10K | pull-up JOY_RIGHT | BB38 | 1: JOY_RIGHT, 2: VCC |
-| R50 | R10K | pull-up JOY_FIRE | BB38 | 1: JOY_FIRE, 2: VCC |
-| R51 | R10K | pull-up JOY2_UP | BB39 | 1: JOY2_UP, 2: VCC |
-| R52 | R10K | pull-up JOY2_DOWN | BB39 | 1: JOY2_DOWN, 2: VCC |
-| R53 | R10K | pull-up JOY2_LEFT | BB39 | 1: JOY2_LEFT, 2: VCC |
-| R54 | R10K | pull-up JOY2_RIGHT | BB39 | 1: JOY2_RIGHT, 2: VCC |
-| R55 | R10K | pull-up JOY2_FIRE | BB39 | 1: JOY2_FIRE, 2: VCC |
+| R29 | R3K3 | nRXSET pull-down (divider with the pull-up: idle VCC / 2; DL-035, PROPOSED) | BB37 | 1: nRXSET_3V, 2: GND |
+| R30 | R3K3 | ERR pull-down (ESP32 absent: no error) | BB37 | 1: ERR_3V, 2: GND |
+| R31 | R3K3 | RXD0 pull-down (ESP32 absent: no floating HCT input) | BB37 | 1: RXD0, 2: GND |
+| R32 | R3K3 | RXD1 pull-down (ESP32 absent: no floating HCT input) | BB37 | 1: RXD1, 2: GND |
+| R33 | R3K3 | RXD2 pull-down (ESP32 absent: no floating HCT input) | BB37 | 1: RXD2, 2: GND |
+| R34 | R3K3 | RXD3 pull-down (ESP32 absent: no floating HCT input) | BB37 | 1: RXD3, 2: GND |
+| R35 | R3K3 | RXD4 pull-down (ESP32 absent: no floating HCT input) | BB37 | 1: RXD4, 2: GND |
+| R36 | R3K3 | RXD5 pull-down (ESP32 absent: no floating HCT input) | BB37 | 1: RXD5, 2: GND |
+| R37 | R3K3 | RXD6 pull-down (ESP32 absent: no floating HCT input) | BB37 | 1: RXD6, 2: GND |
+| R38 | R3K3 | RXD7 pull-down (ESP32 absent: no floating HCT input) | BB37 | 1: RXD7, 2: GND |
+| R39 | R10K | pull-up KCOL0 | BB38 | 1: KCOL0, 2: VCC |
+| R40 | R10K | pull-up KCOL1 | BB38 | 1: KCOL1, 2: VCC |
+| R41 | R10K | pull-up KCOL2 | BB38 | 1: KCOL2, 2: VCC |
+| R42 | R10K | pull-up KCOL3 | BB38 | 1: KCOL3, 2: VCC |
+| R43 | R10K | pull-up KCOL4 | BB38 | 1: KCOL4, 2: VCC |
+| R44 | R10K | pull-up KCOL5 | BB38 | 1: KCOL5, 2: VCC |
+| R45 | R10K | pull-up KCOL6 | BB38 | 1: KCOL6, 2: VCC |
+| R46 | R10K | pull-up KCOL7 | BB38 | 1: KCOL7, 2: VCC |
+| R47 | R10K | pull-up JOY_UP | BB38 | 1: JOY_UP, 2: VCC |
+| R48 | R10K | pull-up JOY_DOWN | BB38 | 1: JOY_DOWN, 2: VCC |
+| R49 | R10K | pull-up JOY_LEFT | BB38 | 1: JOY_LEFT, 2: VCC |
+| R50 | R10K | pull-up JOY_RIGHT | BB38 | 1: JOY_RIGHT, 2: VCC |
+| R51 | R10K | pull-up JOY_FIRE | BB38 | 1: JOY_FIRE, 2: VCC |
+| R52 | R10K | pull-up JOY2_UP | BB39 | 1: JOY2_UP, 2: VCC |
+| R53 | R10K | pull-up JOY2_DOWN | BB39 | 1: JOY2_DOWN, 2: VCC |
+| R54 | R10K | pull-up JOY2_LEFT | BB39 | 1: JOY2_LEFT, 2: VCC |
+| R55 | R10K | pull-up JOY2_RIGHT | BB39 | 1: JOY2_RIGHT, 2: VCC |
+| R56 | R10K | pull-up JOY2_FIRE | BB39 | 1: JOY2_FIRE, 2: VCC |
 | J2 | HDR | LM386 amplifier module input (on the 12-01 order) |  | GND: GND, IN: AUDIO |
 | J3 | HDR | piezo beeper NPN stage (on hand, DL-005) | BB40 | GND: GND, IN: SPK |
-| R56 | R3K3 | mix resistor: beeper (level into the LM386 module UNVERIFIED) | BB40 | 1: SPK, 2: AUDIO |
-| R57 | R3K3 | mix resistor: tone (level into the LM386 module UNVERIFIED) | BB40 | 1: TONE, 2: AUDIO |
+| R57 | R3K3 | mix resistor: beeper (level into the LM386 module UNVERIFIED) | BB40 | 1: SPK, 2: AUDIO |
+| R58 | R3K3 | mix resistor: tone (level into the LM386 module UNVERIFIED) | BB40 | 1: TONE, 2: AUDIO |
 | SW1 | TOGGLE | MUTE toggle, control panel (closed = mute) | BB40 | 1: AUDIO, 2: GND |

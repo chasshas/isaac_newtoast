@@ -10,6 +10,8 @@
    three-state), and reserved pins have no net anywhere.
 3. Closure: the static check of the four-board netlist finds nothing: every input on every board is driven from
    some board (VBLANK and VBUSY by the video card since DL-022).
+4. Fault injection: a device moved to the wrong port strobe (SOUND on nPW12) must fail the load rule, which
+   exempts only the explicit DL-021 spare strobes (`connectors.SPARE_STROBES`).
 
     python3 hardware/check_connectors.py
 """
@@ -109,10 +111,37 @@ def board_checks(d, board):
                 out.append((f"{name} pin {n} {net}: from the {drv} (not netlisted), no netlisted board drives it",
                             ok, ""))
             loads = sorted(b for b in boards_of.get(net, set()) if b in conn["boards"] and b != drv)
+            spare = conn.get("spare", lambda _: False)(net)
             if drv in NETLISTED and not loads and not any(b not in NETLISTED for b in conn["boards"]):
-                spare = conn.get("spare", lambda _: False)(net)
-                out.append((f"{name} pin {n} {net}: " + ("no load: spare port pin, kept for a later port device"
-                                                         if spare else "has a load on the far board"), spare, ""))
+                out.append((f"{name} pin {n} {net}: " + ("no load: spare port pin (DL-021 list), kept for a later "
+                                                         "port device" if spare else "has a load on the far board"),
+                            spare, ""))
+            elif spare and loads:
+                out.append((f"{name} pin {n} {net}: listed as spare (DL-021) but has a load on {loads}: update the "
+                            "spare list", False, ""))
+    return out
+
+
+def rewire(d, old, new, boards, board):
+    """Fault injection: move every pin of net `old` on the given boards to net `new` (a miswired strobe)."""
+    keep = []
+    for c, p in d.nets[old]:
+        if board[id(c)] in boards:
+            c.conn[p] = new
+            d.nets[new].append((c, p))
+        else:
+            keep.append((c, p))
+    d.nets[old] = keep
+
+
+def faults():
+    """Each injected wiring fault must make a board check fail (the row named)."""
+    out = []
+    d, _, board = combined()
+    rewire(d, "nPW11", "nPW12", {"io"}, board)       # SOUND clocked from the TONE strobe instead of its own
+    bad = [name for name, ok, _ in board_checks(d, board) if not ok]
+    out.append(("fault: SOUND (74HC74) clocked from nPW12 instead of nPW11 -> caught (nPW11 has no load and is not "
+                "a DL-021 spare)", any("nPW11" in b for b in bad), "; ".join(bad[:2])))
     return out
 
 
@@ -125,7 +154,7 @@ def main():
     fails = 0
     d, problems, board = combined()
     for title, rows in (("pinout", pinout_checks()), ("boards", board_checks(d, board)),
-                        ("closure", closure(problems))):
+                        ("closure", closure(problems)), ("fault injection", faults())):
         print(f"== {title}")
         for name, ok, info in rows:
             print(("ok    " if ok else "FAIL  ") + name + (f"  [{info}]" if info and not ok else ""))

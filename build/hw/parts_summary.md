@@ -38,7 +38,7 @@ Boards netlisted: CPU board (`cpu_parts.md`), Clock module and control panel (`c
 | R1K | 0 | 7 | 13 | 0 | 20 | 30 | 10 |  | 10 | 555 R1; school stock may substitute |
 | R1K3 | 0 | 0 | 0 | 1 | 1 | 30 | 29 |  | 29 | DAC B low bit |
 | R1K5 | 0 | 0 | 13 | 2 | 15 | 30 | 15 |  | 15 | DAC R/G middle bit (no 1.6k, so 1.5k; max about 0.705 V) |
-| R3K3 | 0 | 0 | 13 | 2 | 15 | 30 | 15 |  | 15 | DAC R/G LSB |
+| R3K3 | 0 | 0 | 14 | 2 | 16 | 30 | 14 |  | 14 | DAC R/G LSB |
 | R680 | 0 | 0 | 0 | 1 | 1 | 30 | 29 |  | 29 | DAC B high bit |
 | R820 | 0 | 0 | 0 | 2 | 2 | 30 | 28 |  | 28 | VGA DAC R/G MSB |
 | SIP9_10K | 5 | 0 | 0 | 0 | 5 | 5 | 0 |  | 0 | Bus / keyboard pull-ups |
@@ -66,6 +66,6 @@ Boards netlisted: CPU board (`cpu_parts.md`), Clock module and control panel (`c
 | crowbar SCR1 TYN610 (DL-033) | 1 | not on the 12-01 order | 1 (PROPOSED, DL-033) |
 | crowbar U1 KIA431A (DL-033) | 1 | not on the 12-01 order | 10 (PROPOSED, DL-033) |
 | crowbar Q1 2N3906 (DL-033) | 1 | not on the 12-01 order | 10 (PROPOSED, DL-033) |
-| crowbar R2, R3, R4, R7: 1 kohm | 4 | 12-01 line 1k: 10 left after the netlists |  |
+| crowbar R2, R3a/b, R4a/b, R7: 1 kohm | 6 | 12-01 line 1k: 10 left after the netlists |  |
 | crowbar R1: 1.5 kohm | 1 | 12-01 line 1.5k: 15 left after the netlists |  |
 | crowbar R5, R6: 270 ohm | 2 | 12-01 line 270R: 30, none used by the netlists |  |

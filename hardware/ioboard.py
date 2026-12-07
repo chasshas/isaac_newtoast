@@ -36,7 +36,13 @@ ESP32 link (DL-002 bus-timing rule: the ESP32 is never in a bus cycle):
   (TTL input levels: VIH 2.0 V at VCC 4.5 V, SN74HCT245 datasheet). The ESP32-S3 input and output levels are not
   from a saved datasheet: UNVERIFIED.
 - ESP32 not plugged in: 3.3k resistors hold nTXACK low (TXBUSY never sets, so BUSY follows VBUSY and the machine
-  runs without the ESP32), nRXSET high, ERR low and RXD0-7 low (no floating HCT inputs).
+  runs without the ESP32), nRXSET high, ERR low and RXD0-7 low (no floating HCT inputs). nRXSET is held high by a
+  3.3k / 3.3k divider (idle VCC / 2, above the HCT VIH), not a pull-up to 5 V alone, so no ESP32 pin is pulled
+  above 3.3 V (DL-035, PROPOSED change to DL-020).
+- ESP32 firmware, nTXACK (DL-035, PROPOSED change to DL-020): the low pulse is 25 ns to 500 ns at the ESP32 pin,
+  sent with interrupts masked. TXBUSY is cleared by the level, so a CPU write while nTXACK is still low is lost; the
+  fastest poll-and-write loop writes 1250 ns after the STATUS sample that saw BUSY clear (bound 1191 ns with the
+  HCT245 / HC08 release delay and the 74HC74 /CLR setup; `hardware/check_io.py` section 4).
 
 Not in this netlist: the ESP32-S3 board, the keypads and the joystick buttons, the LM386 module, the piezo and its
 NPN stage; their nets are off-board (externals). Status: PROPOSED (not reviewed by the owner, not built).
@@ -102,6 +108,10 @@ def build(d=None):
          label="RXRDY (set by the ESP32, cleared at the end of a DDATA read step)")
     res(d, "R3K3", "nTXACK_3V", G, "nTXACK pull-down (ESP32 absent: TXBUSY held clear)")
     res(d, "R3K3", "nRXSET_3V", V, "nRXSET pull-up (ESP32 absent: inactive)")
+    # DL-035 (PROPOSED change to DL-020): a 3.3k pull-down with the pull-up makes a divider, so the ESP32 pin is
+    # never pulled above its 3.3 V supply; idle VCC / 2 (>= 2.14 V at VCC 4.5 V, 5 % resistors) is above the
+    # 74HCT245 VIH of 2.0 V (SN74HCT245 datasheet), so nRXSET stays inactive with the ESP32 absent
+    res(d, "R3K3", "nRXSET_3V", G, "nRXSET pull-down (divider with the pull-up: idle VCC / 2; DL-035, PROPOSED)")
     res(d, "R3K3", "ERR_3V", G, "ERR pull-down (ESP32 absent: no error)")
     for i in range(8):
         res(d, "R3K3", f"RXD{i}", G, f"RXD{i} pull-down (ESP32 absent: no floating HCT input)")

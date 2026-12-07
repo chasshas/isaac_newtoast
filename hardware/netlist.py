@@ -3,13 +3,20 @@
 A design is written at the function level (`d.nand("x", "y")`, `d.chip("74HC574", ...)`); gates, flip-flop
 halves, 139 halves, 153 halves and 157 channels are packed into packages per module (a 153 half or 157 channel
 only joins a package whose shared select / enable pins carry the same nets). `finalize()` ties every unused
-input to GND (or the inactive level), numbers the chips and runs the static checks.
+input to GND (or the inactive level), numbers the chips and runs the static checks; a control pin (/OE, /CE, /WE,
+DIR, /CLR, /PRE, /LOAD, G, clock and enable pins) of a used unit that needed the default tie is reported as a
+problem ("default tie"), so it must be connected explicitly.
 """
 from collections import defaultdict
 
 from parts import PARTS, pin_names, unit_roles, is_output, is_3state, NO_CONNECT
 
 POWER = ("VCC", "GND")
+# Pin roles that select, enable, clear, load or clock: finalize() still ties them when left unconnected (GND, or
+# the inactive level from its table), but reports it as a problem, because a forgotten control pin tied by
+# default silently changes behaviour. Unused units of a package (an empty 74HC74 half, 139 half) are exempt.
+CONTROL_PINS = {"OE", "CE", "WE", "DIR", "CLR", "PRE", "LOAD", "G", "G1", "G2A", "G2B", "S", "SHLD", "CLKINH",
+                "ENP", "ENT", "UP", "DOWN", "CLK"}
 
 
 class Chip:
@@ -37,6 +44,7 @@ class Design:
         self.notes = defaultdict(list)    # net -> notes
         self.externals = {}               # net -> description (driven from outside the board)
         self.keepers = {}                 # net -> note: holds its last value while no driver is enabled (DL-022)
+        self.default_ties = []            # control pins finalize() had to tie by default (reported as problems)
         self._n = 0
         self.module = "misc"
         self.board = None                 # set when several boards share one design: packing stays per board
@@ -238,8 +246,13 @@ class Design:
                 if is_output(c.ptype, nm):
                     continue            # unused output: no connection
                 role = nm.split(".", 1)[1] if "." in nm else nm
-                self.connect(c, nm, tie.get(c.ptype, {}).get(role, "GND"))
+                net = tie.get(c.ptype, {}).get(role, "GND")
+                self.connect(c, nm, net)
                 c.tied = getattr(c, "tied", []) + [nm]
+                unused_unit = "." in nm and c.units and c.units[int(nm[1:nm.index(".")])] is None
+                if role in CONTROL_PINS and not unused_unit:
+                    self.default_ties.append(f"{c.label}.{nm} ({c.ptype}): control pin left unconnected, "
+                                             f"tied to {net} by default; connect it explicitly")
         mods = order or sorted({c.module for c in self.chips})
         key = {m: i for i, m in enumerate(mods)}
         self.chips.sort(key=lambda c: (key.get(c.module, 99), PARTS[c.ptype].get("passive", False), c.ptype))
@@ -250,7 +263,7 @@ class Design:
                    else "J" if c.ptype == "HDR" else "U")
             n[pre] += 1
             c.ref = f"{pre}{n[pre]}"
-        return self.check()
+        return [f"default tie: {w}" for w in self.default_ties] + self.check()
 
     def check(self):
         problems = []

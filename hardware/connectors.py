@@ -22,7 +22,8 @@ Rules (checked by `hardware/check_connectors.py`):
   (except DB0-7, a three-state bus);
 - at most 8 signals between two GND pins; the 4 MHz clock lines (CLK, OSC) have a GND pin on both sides;
 - reserved pins have no net on any netlisted board;
-- a driven pin has a load on a far board, except the I/O bus port strobes and selects no device uses yet (spare).
+- a driven pin has a load on a far board, except the I/O bus port strobes and selects no device uses yet (spare:
+  the explicit DL-021 list `SPARE_STROBES`); a spare pin that gets a load must be taken off that list.
 """
 
 # board keys: "cpu" hardware/cpu.py, "clock" hardware/clock.py, "io" hardware/ioboard.py, "video" hardware/video.py
@@ -30,6 +31,9 @@ NETLISTED = ("cpu", "clock", "io", "video")
 BOARD_TITLE = {"cpu": "CPU board", "clock": "clock module", "io": "I/O board", "video": "video card"}
 
 G = ("GND", None, "ground return, bundled with the signals next to it")
+
+# DL-021 "Unused strobes": no load on any netlisted board in exhibition 1 (pins kept for later port devices)
+SPARE_STROBES = frozenset([f"nPW{k}" for k in (7, 9, 10, 13, 14, 15)] + [f"nPR{k}" for k in (0, 3, 4)])
 
 
 def _pin(net, driver, note):
@@ -65,7 +69,9 @@ CONNECTORS = [
          desc="CPU board -> port devices: the I/O board (DL-020) and the video card (DL-013, DL-022). "
               "Strobes and selects for every port 0x00-0x0F are on the bus, used or not, so a later port device "
               "needs no new pins.",
-         spare=lambda net: net.startswith(("nPW", "nPR")),    # port strobes / selects no device uses yet
+         # port strobes / selects no device uses yet: the explicit list of DL-021 ("Unused strobes"), not every
+         # nPW* / nPR*, so a used strobe left without its load (a device on the wrong strobe) is caught
+         spare=lambda net: net in SPARE_STROBES,
 
          pins=[G]
          + [_pin(f"DB{i}", "cpu", "data bus (three-state: CPU board and port devices)") for i in range(8)]

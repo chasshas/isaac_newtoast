@@ -411,7 +411,10 @@ def power_report():
           "- Test before the first power-on of the machine (distribution board alone on the LRS-50-5): fit R2 = "
           "3.3k instead of 1k (trip about 3.6 V): at power-on the SCR fires and the LRS-50-5 ticks (hiccup); note "
           "the SCR case temperature after 5 minutes, switch off, fit R2 = 1k again, power on: the bars must show "
-          "the set point (the SCR blocks). Repeat the firing 10 times before the final R2 goes in.", "",
+          "the set point (the SCR blocks). Repeat the firing 10 times before the final R2 goes in. During the "
+          "R2 = 3.3k firing, measure the SCR current (peak and hiccup duty): the 15 A short-circuit current of the model is ASSUMED (the LRS-50-5 datasheet "
+          "gives the overload as 110-150 % of rated output power; up to about 35 A if it holds that power into the "
+          "SCR).", "",
           "## Branches (one red / black 18 AWG pair each, twisted together)", "",
           "| block | feeds | breadboards | feed breadboards | length (ASSUMED) | current bound |",
           "|---|---|---|---|---|---|"]
@@ -541,7 +544,7 @@ def power_report():
             (f"crowbar SCR1 TYN610 ({P.CROWBAR_DL})", 1, "TYN610 (TO-220AB)"),
             (f"crowbar U1 KIA431A ({P.CROWBAR_DL})", 1, "KIA431A (TO-92)"),
             (f"crowbar Q1 2N3906 ({P.CROWBAR_DL})", 1, "2N3906 (TO-92)"),
-            ("crowbar R2, R3, R4, R7: 1 kohm", 4, None),
+            ("crowbar R2, R3a/b, R4a/b, R7: 1 kohm", 6, None),
             ("crowbar R1: 1.5 kohm", 1, None),
             ("crowbar R5, R6: 270 ohm", 2, None)]
 
@@ -586,7 +589,7 @@ def power_parts(rows):
         else:
             q = {"protoboard 6x8 cm (distribution board)": "13 (12 planned: \"power 1\" among them)",
                  "100 uF on the distribution board": "60 (55 on the breadboards above): 3 left",
-                 "crowbar R2, R3, R4, R7: 1 kohm": "12-01 line 1k: 10 left after the netlists",
+                 "crowbar R2, R3a/b, R4a/b, R7: 1 kohm": "12-01 line 1k: 10 left after the netlists",
                  "crowbar R1: 1.5 kohm": "12-01 line 1.5k: 15 left after the netlists",
                  "crowbar R5, R6: 270 ohm": "12-01 line 270R: 30, none used by the netlists"}.get(part, "")
         S.append(f"| {part} | {used} | {q} | {t} |")
