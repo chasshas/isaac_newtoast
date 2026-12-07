@@ -65,16 +65,19 @@ case. The screen is 40 x 30; at the bottom the monitor scrolls with ROWOFF and c
 | Command | Does |
 |---|---|
 | `D aaaa` | Dump 64 bytes: 8 lines of address, 8 bytes, 8 characters (`.` outside 0x20-0x7E) |
-| `M aaaa bb bb ...` | Store bytes from aaaa (aaaa >= 0x8000, else `?`) |
+| `M aaaa bb bb ...` | Store bytes from aaaa (aaaa >= 0x8000, else `?`). Every byte's address is checked first: if one would land in the monitor's own memory (below) or past 0xFFFF, `ERR` and nothing is stored |
 | `G aaaa` | `CALL aaaa`; a `RET` comes back to the prompt |
 | `C` | Clear the screen, ROWOFF = 0 |
-| `:llaaaatt...cc` | Intel HEX record. Type 00: checked first (digits, checksum, nothing after it), then stored (address >= 0x8000); type 01 (end of file): prints `OK`. Bad record or other type: `ERR`, nothing stored |
+| `:llaaaatt...cc` | Intel HEX record. Type 00: checked first (digits, checksum, nothing after it, every address >= 0x8000 and outside the monitor's own memory), then stored; type 01 (end of file): prints `OK`. Bad record or other type: `ERR`, nothing stored |
 
 Unknown command or bad number: `?`. A record of 16 data bytes is 43 characters (input lines hold 79); the echo wraps
 at column 40.
 
 **Traps:** `BRK #k` (and IRQ, vector 0x0008) prints `BRK pppp A=aa`, NMI (0x0010) prints `NMI pppp A=aa`; pppp is the
 return address (the instruction after the BRK), A the accumulator at the trap. Then the prompt, SP reset.
+
+**Sound:** every entry to the monitor (boot, after `G` returns, after a trap, `warm`) writes SOUND = 0: beeper (b0)
+and tone (b1, DL-032) off, so a program that ends with either on does not keep sounding (added 2026-12-08).
 
 ## Entry table for programs (PROPOSED interface)
 
@@ -88,7 +91,9 @@ Call with `LDP X,#entry` / `CALL X`. All keep Y and clobber A, X, R0-R3 and the 
 | 0x0038 | warm | back to the monitor prompt (SP reset); does not return |
 
 Memory used by the ROM: fast page 0xFFDC-0xFFEF (`[IO:0xDC-0xEF]`), line buffer 0xFC00-0xFC4F, stack from 0xFEFF
-down. `lib/stdlib.asm` (fast page 0xF0-0xFF, call page 0x8000-0x80FF) is not touched, so programs can use both.
+down. `M` and Intel HEX refuse (`ERR`) to write these three areas, taking the whole stack page 0xFE00-0xFEFF
+(added 2026-12-08: before, only the start address was checked, and `M FEF0 ..` overwrote the monitor's return
+address). `lib/stdlib.asm` (fast page 0xF0-0xFF, call page 0x8000-0x80FF) is not touched, so programs can use both.
 A program loaded with `G` may use any other RAM; its own stack use goes below the monitor's return address.
 
 ## Keyboard (DL-020 matrix)
