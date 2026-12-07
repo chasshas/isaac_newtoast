@@ -389,6 +389,58 @@ def bench():
     return ok
 
 
+# ---------------------------------------------------------------- bus pin capacitance (DL-035, report only)
+# Datasheet pin capacitance (max unless noted) by part and pin class. HC / HCT inputs: Ci 10 pF max (every saved TI
+# SN74HC / SN74HCT / CD74HC datasheet, 2 V to 6 V). 245 A / B ports: the datasheets give Ci for DIR / OE only
+# ("does not apply to transceiver I/O ports", SN74HCT245): no figure. 3-state and other outputs on the bus (574 Q,
+# 273 Q, 125 Y): no output capacitance in the datasheets: no figure. Memories at 25 C (no max column given):
+# SST39SF010A CI/O 12 pF, CIN 6 pF (Table 9); CS18LV02565 CDQ 8 pF, CIN 6 pF.
+PIN_C_MEM = {"SST39SF010A": (12, 6, "sst39sf010a"), "CS18LV02565": (8, 6, "cs18lv02565")}
+HC_CI = 10
+
+
+def bus_capacitance():
+    """Summed datasheet pin capacitance on each heavy bus of the four-board netlist (CPU board, clock module, I/O
+    board, video card; hardware/check_connectors.py). Report only: the verdicts above keep their 150 pF rows."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "hardware"))
+    try:
+        import check_connectors
+        from parts import PARTS, is_output
+    except Exception as e:                                  # report only: never fails the timing check
+        print(f"  (bus capacitance not computed: {e})")
+        return
+    d, _, _ = check_connectors.combined()
+    print("\n-- heavy bus pin capacitance (REPORT ONLY, DL-035; verdicts above unchanged) --")
+    print(f"  HC / HCT inputs Ci {HC_CI} pF max (tests/datasheets/sn74hc*.txt, sn74hct245.txt, cd74hc283.txt); memories")
+    print("  at 25 C: SST39SF010A CI/O 12 / CIN 6 pF (sst39sf010a.txt), CS18LV02565 CDQ 8 / CIN 6 pF (cs18lv02565.txt);")
+    print("  245 A/B ports and 3-state / register outputs: no datasheet figure (UNVERIFIED, counted, not summed).")
+    print("  Wiring and breadboard capacitance not included (UNVERIFIED).")
+    groups = (("data bus", [f"DB{i}" for i in range(8)]), ("address bus", [f"AB{i}" for i in range(16)]))
+    for title, nets in groups:
+        worst = None
+        for net in nets:
+            if net not in d.nets:
+                continue
+            known, n_in, n_mem, unk = 0, 0, 0, []
+            ics = [(c, p) for c, p in d.nets[net] if not PARTS[c.ptype].get("passive")]
+            for c, p in ics:
+                if c.ptype in PIN_C_MEM:
+                    io, cin, _ = PIN_C_MEM[c.ptype]
+                    known += io if p.startswith("DQ") else cin
+                    n_mem += 1
+                elif c.ptype in ("74HC245", "74HCT245") and p[0] in "AB" or is_output(c.ptype, p):
+                    unk.append(c.ptype)
+                else:
+                    known += HC_CI
+                    n_in += 1
+            row = (known, net, len(ics), n_in, n_mem, len(unk))
+            worst = max(worst, row) if worst else row
+        known, net, n, n_in, n_mem, n_unk = worst
+        print(f"  {title}, worst net {net}: {n} IC pins = {n_in} HC/HCT inputs x {HC_CI} pF + {n_mem} memory pin(s) "
+              f"-> {known} pF from datasheet figures, plus {n_unk} transceiver / output pins with no figure "
+              f"(UNVERIFIED); the heavy rows assume 150 pF " + ("(EXCEEDED: bench item)" if known > 150 else ""))
+
+
 def main():
     res = {}
     b = bench()
@@ -575,6 +627,7 @@ def main():
     res["port_to_B_150pF"] = show("port -> 86 -> B latch @150 pF (DL-016)", PORT_TO_B_150, BUDGET)
     res["port_574_to_B_150pF"] = show("574 port (STATUS / DDATA) -> 86 -> B latch @150 pF (DL-020)",
                                       PORT_574_TO_B_150, BUDGET)
+    bus_capacitance()
     print("\nAll rows from saved datasheets (tests/datasheets/). SRAM figures are 0..70 C (commercial part).")
     print("Breadboard wiring capacitance is not included. The bench clock sweep decides.")
     bad = [k for k, v in res.items() if not v]

@@ -1764,6 +1764,55 @@ A review of the DL-025 firmware found that it never resynchronises after a bad l
 
 ---
 
+## DL-035 — 2026-12-08 — I/O board: nRXSET pull-down and a maximum nTXACK width (change to DL-020, PROPOSED)
+
+**Status: PROPOSED** (owner review needed). A change to the accepted DL-020 netlist (one resistor) and to its ESP32 firmware rules (contract); checked in the netlist tools, not built.
+
+**Components:** I/O board (function name; DL-020 netlist: one 3.3k added on `nRXSET_3V`), I/O coprocessor (alias TBD: the ESP32 firmware rule for `nTXACK`; no firmware exists in the repo yet). **Not affected:** CPU board, clock module, video card, connectors (DL-021: `nRXSET` and `nTXACK` stay on the I/O board's ESP32 header), ISA, microcode, system ROM and programs (they already poll STATUS b7 BUSY before each write to ports 0-6, DL-013), timing rows.
+
+### Context
+A review of the I/O board found two problems in the accepted DL-020 netlist; both were re-checked here before this entry.
+- **A. `nTXACK` clears TXBUSY by level.** `nTXACK` (through the flag 74HCT245 and the 74HC08 with `nRST_IO`) drives the TXBUSY 74HC74 /CLR (`hardware/ioboard.py`). While it is low, a CPU write to ports 0-6 cannot set TXBUSY: the byte is in the TX latch but the ESP32 never sees TXBUSY and the next write overwrites it. DL-020 gives only a minimum width (>= 25 ns). Reproduced with `check_io.py`'s program (it has an `LDI` between the poll and the store) and the ESP32 stand-in holding `nTXACK` low: 1-12 steps keep all four bytes, 13 steps or more lose DARG and DDATA (log `[(4, 0x42), (2, 0x99)]`).
+- **B. `nRXSET_3V` pull-up to 5 V.** The ESP32's `nRXSET` output has a 3.3k pull-up to VCC: whenever the ESP32 pin is not driving (reset, boot, input mode) it is pulled towards VCC (up to 5.5 V) through 3.3k, above the ESP32's 3.3 V supply. Every other 5 V -> ESP32 path uses a divider (1k / 1.5k). The ESP32-S3 pin ratings are not in the repo (UNVERIFIED).
+
+### Options
+
+| | Change | Verdict |
+|---|---|---|
+| A1 | **Contract only: a maximum `nTXACK` low width, pulsed with interrupts masked** | **Proposed**: no hardware change |
+| A2 | Edge-triggered clear (a second flip-flop or a pulse former on /CLR) | Rejected: a change to an accepted netlist and one more package; the I/O board has no spare 74HC74 half (both SOUND halves used since DL-032) |
+| A3 | ESP32 re-checks for a missed write | Rejected: a write lost while /CLR is low leaves no trace (TXBUSY stays 0) |
+| B1 | **3.3k from `nRXSET_3V` to GND as well (divider, idle VCC / 2)** | **Proposed**: one 3.3k from stock |
+| B2 | Pull-up to a 3.3 V rail | Rejected: there is no 3.3 V rail on the I/O board (only the ESP32 board's regulator) |
+| B3 | Pull-down only (idle low = active) | Rejected: with the ESP32 absent `nRXSET` would hold RXRDY set and DDATA would read stale bytes |
+
+### Proposed
+
+| Item | Decision |
+|---|---|
+| A: firmware rule (contract) | ESP32 `nTXACK`: low pulse **25 ns to 500 ns** at the ESP32 pin, sent with interrupts masked (no interrupt or task switch may stretch it). Replaces DL-020's ">= 25 ns" for exhibition 1 (CLK <= 4 MHz); the other DL-020 rules are unchanged |
+| A: derivation | Fastest legal sequence after BUSY is seen clear: `TSTV [IO:7]` (3 steps) - `BMI` not taken (2) - `ST [IO:k]` (4). Simulation (`check_io.py` section 4, every phase of the 5-step loop): the write strobe rises **5 steps = 1250 ns after the STATUS sampling edge** that first sees TXBUSY = 0. The `nTXACK` fall can be just before that edge (the clear path HCT245 -> HC08 -> 74HC74 /CLR -> Q -> 574 setup has no specified minimum delay, so take 0). The /CLR release lags the `nTXACK` rise by at most 28 ns (SN74HCT245 tpd A->B, 4.5 V, -40..85 C) + 25 ns (SN74HC08 tpd) = 53 ns, and the 74HC74 needs /CLR inactive 6 ns before CLK (SN74HC74 tsu "PRE or CLR inactive", 4.5 V, -40..85 C). **Bound: width <= 1250 - 53 - 6 = 1191 ns.** The 500 ns maximum leaves 691 ns (x2.4). The minimum stays 25 ns (SN74HC74 tw PRE / CLR low, 4.5 V, -40..85 C). The bound scales with the step (5 steps - 59 ns): recompute for any faster machine or version |
+| B: circuit | `nRXSET_3V`: 3.3k to VCC (as before) **and 3.3k to GND** (`hardware/ioboard.py`, marked PROPOSED in the netlist comment) |
+| B: levels | ESP32 absent, 5 % resistors: idle **2.14 V** (VCC 4.5 V) to **2.89 V** (VCC 5.5 V) >= VIH 2.0 V (SN74HCT245, VCC 4.5-5.5 V, `tests/datasheets/sn74hct245.txt`) and <= 3.3 V; margin 0.14 V at 4.5 V (0.22 V at the lowest chip supply of the power model, 4.669 V). ESP32 driving low sinks <= 5.5 V / 3.135k = **1.75 mA** (as before); driving 3.3 V high it sources <= 3.3 / 3.135k - 2.2 / 3.465k = **0.42 mA** and no current flows into the pin (before: up to 2.2 V / 3.135k = 0.70 mA into it). ESP32-S3 pin ratings, VOL at 1.75 mA and the clamp current of an unpowered ESP32 (<= 2.89 V through 1.57k, 1.8 mA) are UNVERIFIED |
+| B: side effects | Idle `nRXSET` sits between the TTL levels while the ESP32 is absent: up to 2.9 mA extra HCT245 supply current (SN74HCT245 dICC, 5.5 V); divider 0.8 mA. Power model: I/O board 0.411 -> 0.412 A, total bound 4.296 -> 4.297 A (still 4.30 A), lowest chip supply 4.669 V unchanged |
+| Parts | +1 x 3.3k (I/O board 13 -> 14; after every netlist 15 -> 14 left of 30 ordered, `build/hw/parts_summary.md`). No top-up change |
+
+### Rejected alternatives
+A2, A3, B2, B3 above.
+
+### Verified (2026-12-08, Linux)
+- `python3 hardware/check_io.py` (full run): PROBLEMS 0. New sections: (4) `nTXACK` width against the fastest loop at all 10 phases: 500 ns and 1125 ns (the largest half-step width under the 1191 ns bound) lose nothing; 3500 ns loses bytes in 10 of 10 phases (finding A shown); (5) ESP32 lines into the HCT245s: `nRXSET_3V` idle 2.14-2.89 V passes; with the pull-down removed the same check fails (4.50-5.50 V > 3.3 V); (6) ten injected wiring faults (TXBUSY clock, TXBUSY clear without RESET, TX data bits swapped, TX port bit, RXRDY /PRE, DDATA clock, STATUS /OE, SOUND strobe, TONE strobe, DL-032 tone /CLR tied high), all caught, three by the static check. The swapped-bits fault was first missed: the board-alone TX byte 0x3C has b0 = b1; it is now 0x5A. These faults replace the unrecorded "nine wiring faults" of DL-020 and DL-032's "/CLR tied high is caught", which were run by hand.
+- Same session, checker gaps from the review: `hardware/connectors.py` exempts only the DL-021 spare strobes (nPW7, 9, 10, 13, 14, 15; nPR0, 3, 4) from the "has a load" rule; `check_connectors.py` now injects SOUND on `nPW12` and catches it (the old `nPW*` / `nPR*` exemption passed it). `hardware/netlist.py` `finalize()` reports a control pin (/OE, /CE, /WE, DIR, /CLR, /PRE, /LOAD, G, clocks, enables) of a used unit left to the default tie as a problem; the four board netlists and the combined designs of the checkers produce none.
+- All six `hardware/check_*.py` (PROBLEMS / FAILURES 0), `hardware/report.py`, `tests/timing_b2.py` (PASS) and `tests/doccheck.py` (PASS) re-run on this change.
+
+### Consequences / follow-ups
+- **Owner decisions:** (1) the `nTXACK` maximum (500 ns) and the masked-interrupt rule as part of the DL-020 contract; (2) the 3.3k pull-down on `nRXSET_3V`.
+- **Bench items:** `nTXACK` pulse width at the ESP32 pin with the logic analyzer (firmware); `nRXSET` idle level with the ESP32 unplugged (expect about VCC / 2); ESP32-S3 pin ratings from its datasheet (not saved).
+- **Bench / open item (data bus load, from the same review):** the heavy data-bus rows of `tests/timing_b2.py` assume 150 pF. Summed from the four-board netlist (new report-only block in `timing_b2.py`, verdicts unchanged): DB0-7 carry **49 IC pins each: 23 HC / HCT inputs x 10 pF (Ci max, SN74HC / SN74HCT datasheets) + 2 memory I/O pins (SST39SF010A CI/O 12 pF, CS18LV02565 CDQ 8 pF, 25 C) = 250 pF**, plus 24 transceiver / 3-state output pins with no datasheet figure (UNVERIFIED) and the wiring. The 150 pF rows (margins +1 to +12 ns) therefore do not bound the real bus: the 4 MHz clock sweep with all boards attached (DL-021 bench item) decides; a 245 or 574 table at a higher load is not in the saved datasheets.
+- Updated: `hardware/ioboard.py`, `hardware/check_io.py`, `hardware/netlist.py`, `hardware/connectors.py`, `hardware/check_connectors.py`, `tests/timing_b2.py` (report only), `build/hw/` (regenerated: io netlist, wire list, parts, parts summary, power budget), `hardware/README.md`, registry (I/O board row).
+
+---
+
 ## Open items (not yet decided)
 
 - **Games vs the exhibition-1 hardware (found 2026-12-06, owner decision needed).** `games/doom8` and `games/doom8v3` were written against their own ASSUMED device models (`run_doom8.py`, `dev_v3.py`), not against the DL-007 / DL-013 / DL-020 / DL-022 contract and netlists. DL-013 lists the first two rows below; the others were not recorded before. Nothing was changed. **`games/doom8v3` is ported by DL-029 (2026-12-06);** the rows below still apply to `games/doom8` (its rows with "(doom8v3)" do not), and the TONE row to every program: still open for doom8, together with which games are shown.

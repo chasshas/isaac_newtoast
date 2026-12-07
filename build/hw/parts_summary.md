@@ -38,7 +38,7 @@ Boards netlisted: CPU board (`cpu_parts.md`), Clock module and control panel (`c
 | R1K | 0 | 7 | 13 | 0 | 20 | 30 | 10 |  | 10 | 555 R1; school stock may substitute |
 | R1K3 | 0 | 0 | 0 | 1 | 1 | 30 | 29 |  | 29 | DAC B low bit |
 | R1K5 | 0 | 0 | 13 | 2 | 15 | 30 | 15 |  | 15 | DAC R/G middle bit (no 1.6k, so 1.5k; max about 0.705 V) |
-| R3K3 | 0 | 0 | 13 | 2 | 15 | 30 | 15 |  | 15 | DAC R/G LSB |
+| R3K3 | 0 | 0 | 14 | 2 | 16 | 30 | 14 |  | 14 | DAC R/G LSB |
 | R680 | 0 | 0 | 0 | 1 | 1 | 30 | 29 |  | 29 | DAC B high bit |
 | R820 | 0 | 0 | 0 | 2 | 2 | 30 | 28 |  | 28 | VGA DAC R/G MSB |
 | SIP9_10K | 5 | 0 | 0 | 0 | 5 | 5 | 0 |  | 0 | Bus / keyboard pull-ups |

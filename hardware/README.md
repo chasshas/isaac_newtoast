@@ -20,7 +20,7 @@ distribution.
 | `sim.py` | Delta-cycle logic simulator (zero delay per part, bus contention and undefined-value checks) |
 | `check_cpu.py` | Runs the netlist from the real microcode ROM images in lockstep with `microcode.PipeCPU` |
 | `check_clock.py` | Clock module driving the CPU board netlist: panel scenarios with bouncing buttons, glitch check, lockstep |
-| `check_io.py` | I/O board: connector names against the CPU board and clock module, the board alone (tone, flags), and a program on the CPU board netlist using every I/O port |
+| `check_io.py` | I/O board: connector names against the CPU board and clock module, the board alone (tone, flags), ESP32 line levels, a program on the CPU board netlist using every I/O port, the nTXACK width against the fastest poll-and-write loop (DL-035), ten injected wiring faults |
 | `check_video.py` | Video card alone: timing image, CPU writes through the port protocol, whole frames compared pixel by pixel with a model of the contract, fault injection |
 | `check_connectors.py` | The four boards in one netlist: every shared net is on a connector, drivers match the pinout, every input driven |
 | `check_power.py` | Power distribution against the four netlists: every breadboard fed, load bound vs the LRS-50-5, supply at every chip, noise margins across breadboards, connector GND currents, fuse, supply crowbar (DL-033) |
@@ -169,12 +169,16 @@ listed at the end of `build/hw/io_wirelist.md`.
 
 Every write lands on its latch at the rising strobe; the CPU's hold step keeps `DB` and `AB` valid a full step
 after it. ESP32 levels: 1k / 1.5k dividers out (3.0 V), 74HCT245 in; 3.3k resistors define every ESP32 line
-when the ESP32 is not plugged in (TXBUSY then never sets). `check_io.py` runs a program on the CPU board netlist
+when the ESP32 is not plugged in (TXBUSY then never sets; `nRXSET` by a 3.3k / 3.3k divider, DL-035 PROPOSED).
+`check_io.py` runs a program on the CPU board netlist
 that scans the keyboard (three keys, two in one column), reads both joysticks, writes SOUND, TONE, DCMD, DARG,
 VDATA and DDATA and reads two DDATA bytes against an ESP32 stand-in, then checks RAM, the ESP32's log and bus
 contention; the board alone checks the tone frequency for several N, the flags, RESET and the ESP32-absent case.
-Nine injected wiring faults were caught (two by the static check only). Not covered: the ESP32 firmware, analog
-levels (dividers, audio mix), metastability of the asynchronous flags.
+Ten injected wiring faults (in the script since DL-035) are caught, three by the static check; the nTXACK width
+(DL-035, PROPOSED: 25-500 ns) is run against the fastest poll-and-write loop at every phase (a 3.5 us ack loses
+bytes); the ESP32 lines into the 74HCT245s are checked for a defined level with the ESP32 absent (5 % resistors,
+VCC 4.5-5.5 V). Not covered: the ESP32 firmware, the output dividers' levels at the ESP32 and the audio mix
+(ESP32-S3 pin figures UNVERIFIED), metastability of the asynchronous flags.
 
 ## Video card (DL-022)
 
