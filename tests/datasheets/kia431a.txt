@@ -1,0 +1,61 @@
+KEC KIA431/F/A/AF  PROGRAMMABLE PRECISION REFERENCES  (BIPOLAR LINEAR INTEGRATED CIRCUIT)
+KEC "SEMICONDUCTOR TECHNICAL DATA", 1997.12.11, Revision No: 4, 6 pages.
+
+Source and transcription notes (2026-12-07): tests/datasheets/kia431a.pdf is the datasheet linked from the
+DeviceMart product page of the KIA431AF (product 4817, file "KIA431AF.pdf"); it covers KIA431, KIA431F, KIA431A and
+KIA431AF. The DeviceMart page of the KIA431A (product 1057930, TO-92) links no datasheet. The PDF is a scan (no text
+layer); the figures below were transcribed from the rendered pages 1-4.
+
+Page 1
+Description: three-terminal programmable shunt regulator diodes; "operate as a low temperature coefficient zener
+which is programmable from Vref to 36 volts with two external resistors"; operating current range 1.0 to 100 mA;
+typical dynamic impedance 0.22 ohm.
+Features: programmable output voltage to 36 V; voltage reference tolerance +-1.0 % (KIA431A/AF); low dynamic output
+impedance 0.22 ohm (typ.); sink current capability of 1.0 to 100 mA; equivalent full-range temperature coefficient
+50 ppm/C (typ.).
+Packages: KIA431 / KIA431A: TO-92, pins 1 REFERENCE, 2 ANODE, 3 CATHODE. KIA431F / KIA431AF: SOT-89, pins
+1 REFERENCE, 2 ANODE, 3 CATHODE. Marking: KIA431F "3A", KIA431AF "3B".
+
+MAXIMUM RATINGS (full operating ambient temperature range unless otherwise noted)
+  Cathode to anode voltage           VKA     37 V
+  Cathode current range, continuous  IK      -100 ~ 150 mA
+  Reference input current range      Iref    -0.05 ~ 10 mA
+  Operating junction temperature     Tj      150 C
+  Operating temperature              Topr    -40 ~ 85 C
+  Storage temperature                Tstg    -65 ~ 150 C
+  Total power dissipation            PD      KIA431/A 700 mW; KIA431F/AF 800 mW
+
+Page 2
+Block diagram: Reference (R) to the + input of an amplifier, 2.5 V reference to the - input, output transistor
+from Cathode (K) to Anode (A).
+
+ELECTRICAL CHARACTERISTICS (Ta = 25 C)
+  Reference input voltage            Vref    Figure 1, VKA = Vref, IK = 10 mA
+                                             KIA431/F   min 2.440  typ 2.495  max 2.550 V
+                                             KIA431A/AF min 2.470  typ 2.495  max 2.520 V
+  Reference input voltage deviation  dVref   Figure 1 (Note 1), VKA = Vref, IK = 10 mA   typ 7.0  max 30 mV
+    over temperature range
+  Ratio of change in reference input dVref/dVKA  Figure 2, IK = 10 mA
+    voltage to change in cathode to              dVKA = 10 V ~ Vref    typ -1.4  max -2.7 mV/V
+    anode voltage                                dVKA = 36 V ~ 10 V    typ -1.0  max -2.0 mV/V
+  Reference input current            Iref    Figure 2, IK = 10 mA, R1 = 10 kohm, R2 = inf
+                                             Ta = 25 C  typ 1.8  max 4.0 uA;  Ta = Topr  max 6.5 uA
+  Reference input current deviation  dIref   Figure 2, same conditions   typ 0.8  max 2.5 uA
+    over temperature range
+  Minimum cathode current for        Imin    Figure 1, VKA = Vref   typ 0.5  max 1.0 mA
+    regulation
+  Off-state cathode current          Ioff    Figure 3, VKA = 36 V, Vref = 0 V   typ 2.6  max 1000 nA
+  Dynamic impedance                  Zka     Figure 1 (Note 2), VKA = Vref, IK = 1.0 ~ 100 mA, f <= 1.0 kHz
+                                             typ 0.22 ohm
+
+Page 3
+Figure 2 (VKA > Vref): VKA = Vref (1 + R1/R2) + Iref x R1, R1 from cathode to REF, R2 from REF to anode.
+Note 1: dVref is the difference between the maximum and minimum values over the full operating ambient
+temperature range. Note 2: Zka = dVKA / dIK; with R1 and R2, |Zka'| = |Zka| (1 + R1/R2).
+
+Page 4 (typical curves, Ta = 25 C)
+IK - VKA (VKA = Vref): cathode current about 0 from about -0.3 V to 2.5 V, rising steeply at about 2.5 V
+  (fine scale: below 1 uA up to about 1 V).
+dVref - Ta: about -24 mV at 35 C relative to the start of the curve (typical).
+|Zka| - f: about 0.2 ohm to 20 kHz, about 10 ohm above 1 MHz.
+Pulse response: the output follows a 5 V input step within about 1 us (typical, no maximum given).

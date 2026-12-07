@@ -76,6 +76,7 @@ on the owner's order sheet with the 12-01 list as one order (DL-031), waiting fo
 | Spares | 7,950 KRW excl. VAT (8,745 incl.): one each of 74HC574, 74, 125, 138, 139, 14, 11, 21, 273, 10, SN74HC08N, 00, 04, 32, 02, 86, 151, 153 |
 | Total incl. VAT | 34,485 KRW + 2,700 KRW delivery (below 66,000 KRW) = **37,185 KRW** |
 | Budget left after it | 144 KRW (order sheet total) or 246 KRW (school form total) |
+| PROPOSED crowbar lines (DL-033) | 3 more lines with kind `proposed`: TYN610 x1, KIA431A x10, 2N3906 x10, 4,000 KRW excl. VAT (**4,400 incl.**). Not on the owner's order sheet until DL-033 is accepted; they would take the combined order to 501,556 KRW incl. VAT, 1,556 KRW over budget before the spare flash (option B of DL-033: 1,870 KRW, 974 KRW under) |
 | Delivery | ~~Cannot meet the 2026-12-06 deadline: paid before 15:00 on Monday 2026-12-07, shipped that day. Build the CPU board, clock module and I/O board first; the video card and the power distribution board when it arrives~~ No deadline since DL-027; goes out with the 12-01 list as one order (DL-031) |
 
 ## Still to verify before or during the build

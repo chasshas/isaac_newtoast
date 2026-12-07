@@ -99,6 +99,11 @@ Rail potentials at the breadboard; chip supply = worst chip on it (after the bre
 | copper | 17.24 nohm m x 1.2 | IEC 60028 annealed copper; x1.2 ASSUMED for temperature and stranding |
 | 18 AWG | 0.823 mm2 | AWG definition |
 | 0.6 mm solid | 0.283 mm2 | conductor 0.6 mm: DeviceMart product page 1153807, read 2026-12-06 (no datasheet) |
+| crowbar SCR TYN610 | IGT 15 mA, VGT 1.5 V, ITSM 100 A, I2t 50 A2s, Vto 0.9 V + Rt 0.035 ohm, Rth(j-a) 60 C/W | ST TYN210-TYN1010 datasheet (`tests/datasheets/tyn610.pdf`) |
+| crowbar reference KIA431A | Vref 2.47-2.52 V, +-30 mV over temperature, Iref <= 6.5 uA | KEC KIA431/F/A/AF datasheet (`tests/datasheets/kia431a.pdf`, transcribed in `kia431a.txt`) |
+| crowbar driver 2N3906 | IC <= 200 mA, hFE >= 60 at 50 mA | Fairchild 2N3906 datasheet linked by DeviceMart (`tests/datasheets/2n3906.pdf`; JCET part, own datasheet not saved) |
+| crowbar timing | 10 us from trip to SCR on | ASSUMED (typical figures only) |
+| crowbar divider current | 2.4 mA | R1 + R2 at 5.65 V; not in the totals above |
 | contact / rail: bb_contact | 50 mohm | ASSUMED |
 | contact / rail: screw | 10 mohm | ASSUMED |
 | contact / rail: fork | 10 mohm | ASSUMED |
