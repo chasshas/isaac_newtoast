@@ -13,12 +13,14 @@
 ;
 ; Monitor: prompt '*', one line per command (keyboard or ESP32 DDATA), hex numbers, case ignored.
 ;   D aaaa            dump 64 bytes from aaaa (8 lines: address, 8 bytes, 8 characters)
-;   M aaaa bb bb ..   store bytes from aaaa (aaaa >= 8000)
+;   M aaaa bb bb ..   store bytes from aaaa (aaaa >= 8000; ERR, nothing stored, if a byte would land in
+;                     the monitor's own memory or past FFFF: see protect)
 ;   G aaaa            CALL aaaa; a RET comes back to the monitor
 ;   C                 video set-up again: palette, font, registers, empty screen
-;   :llaaaatt..cc     Intel HEX record: type 00 data (into RAM >= 8000, checksum checked first),
+;   :llaaaatt..cc     Intel HEX record: type 00 data (into RAM >= 8000 outside the monitor's own memory,
+;                     checksum and every address checked first),
 ;                     type 01 end of file (prints OK). Other types: ERR
-;   errors print '?' (unknown command or bad number) or ERR (Intel HEX).
+;   errors print '?' (unknown command or bad number) or ERR (Intel HEX, M into protected memory).
 ; Input: the keyboard (8x8 matrix, DL-020: KROW one row low, KCOL active low) through KEYMAP below, or
 ; bytes from the ESP32 (STATUS b1 RXRDY, port 6 DDATA). CR or LF ends a line; empty lines are ignored.
 ; BRK (vector 0x0008) and NMI (0x0010) print "BRK pppp A=aa" / "NMI pppp A=aa" (pppp = return address)
@@ -30,8 +32,11 @@
 ;   0x0028 getc   -> A = character (keyboard or ESP32), waits             clobbers A, X, R0-R3
 ;   0x0030 puthex A = byte, two hex digits                              clobbers A, X, R0-R3
 ;   0x0038 warm   re-enter the monitor (SP reset), does not return
-;   Y is kept by all of them. The ROM uses fast page 0xFFDC-0xFFEF ([IO:0xDC-0xEF]) and RAM 0xFC00-0xFC4F;
+;   Y is kept by all of them. The ROM uses fast page 0xFFDC-0xFFEF ([IO:0xDC-0xEF]), RAM 0xFC00-0xFC4F
+;   and the stack page 0xFE00-0xFEFF; M and Intel HEX refuse to write them (protect).
 ;   stdlib.asm (0xF0-0xFF, call page 0x8000) is not touched.
+; SOUND (DL-032: b0 beeper, b1 tone on) is written 0 at every entry to the monitor (resync), so a program
+; that returns or stops with the beeper or the tone on does not keep sounding.
 ; Screen: 40 x 30 visible cells; the monitor scrolls with ROWOFF (DL-013), so screen row r is at
 ; character address ((ROWOFF + r) mod 32) * 64 + column.
 ; =====================================================================================================
@@ -45,6 +50,7 @@ P_DDATA   EQU 0x06
 P_STATUS  EQU 0x07
 P_KROW    EQU 0x08
 P_KCOL    EQU 0x09
+P_SOUND   EQU 0x0B          ; b0 beeper, b1 tone on (DL-032), b2-b7 reserved (write 0)
 ST_RXRDY  EQU 0x02
 
 ; ---- video addresses (DL-013)
@@ -204,9 +210,11 @@ vinit:  LDI  A,#0
 
 ; ---- resync: make the monitor's state sane again after a program ran (programs may use the whole fast
 ;      page, NTF does): keyboard scanner reset, cursor clamped to the screen, ROWOFF from its variable,
-;      COLOFF = FONTPAGE = PALBANK = 0, display on, then a new line if the cursor is not at column 0.
+;      COLOFF = FONTPAGE = PALBANK = 0, display on, beeper and tone off (SOUND = 0, DL-032), then a new
+;      line if the cursor is not at column 0.
 ;      Font, palette and screen contents are not reloaded (command C does that). Clobbers A, R0-R3, X.
 resync: LDI  A,#0
+        ST   [IO:P_SOUND]          ; a program may have left the beeper or the tone on
         ST   [IO:V_KST]
         ST   [IO:V_KCNT]
         LDI  A,#0xFF
@@ -637,7 +645,9 @@ dump:   CALLR gethex
         BNE  .line
         RET
 
-; ---- M aaaa bb bb ...
+; ---- M aaaa bb bb ...  pass 1 checks every number and every address (protect), pass 2 stores; nothing
+;      is stored if a byte would land in the monitor's own memory or past 0xFFFF (ERR) or a number is bad (?).
+;      V_N / V_N2 hold the start address during pass 1.
 modify: CALLR gethex
         TRA  R2
         BEQ  .bad
@@ -646,13 +656,31 @@ modify: CALLR gethex
         BLO  .bad                   ; ROM
         TRA  R0
         ST   [IO:V_ADL]
+        ST   [IO:V_N]
         TRA  R1
         ST   [IO:V_ADH]
-.next:  CALLR gethex
+        ST   [IO:V_N2]
+        PUSH Y
+.chk:   CALLR gethex                ; pass 1
+        TRA  R2
+        BEQ  .cend
+        CMP  A,#3
+        BHS  .badp
+        CALLR protect
+        TST  A,#0xFF
+        BNE  .errp
+        CALLR nextad
+        BRA  .chk
+.cend:  LD   [Y]                    ; stopped on something that is not a digit
+        BNE  .badp
+        POP  Y
+        LD   [IO:V_N]
+        ST   [IO:V_ADL]
+        LD   [IO:V_N2]
+        ST   [IO:V_ADH]
+.next:  CALLR gethex                ; pass 2
         TRA  R2
         BEQ  .end
-        CMP  A,#3
-        BHS  .bad
         LD   XL,[IO:V_ADL]
         LD   XH,[IO:V_ADH]
         ST   R0,[X+]
@@ -661,10 +689,48 @@ modify: CALLR gethex
         TRA  XH
         ST   [IO:V_ADH]
         BRA  .next
-.end:   LD   [Y]                    ; stopped on something that is not a digit
-        BNE  .bad
-        RET
+.end:   RET
+.badp:  POP  Y
 .bad:   JMPF what
+.errp:  POP  Y
+        LDP  Y,#MSG_ERR
+        JMPF puts_y
+
+; ---- protect: A = 1 if a store from M or Intel HEX may not write address V_ADH:V_ADL, else 0: the ROM
+;      (< 0x8000, also after a wrap past 0xFFFF), the line buffer 0xFC00-0xFC4F, the stack page
+;      0xFE00-0xFEFF (the monitor's return addresses) and its variables 0xFFDC-0xFFEF. Clobbers A.
+protect:
+        LD   [IO:V_ADH]
+        CMP  A,#0x80
+        BLO  .yes
+        CMP  A,#hi(LINEBUF)
+        BEQ  .lbuf
+        CMP  A,#hi(STACK)
+        BEQ  .yes
+        CMP  A,#0xFF
+        BNE  .no
+        LD   [IO:V_ADL]
+        CMP  A,#0xDC
+        BLO  .no
+        CMP  A,#0xF0
+        BLO  .yes
+.no:    LDI  A,#0
+        RET
+.lbuf:  LD   [IO:V_ADL]
+        CMP  A,#lo(LINEBUF) + LINEMAX + 1
+        BHS  .no
+.yes:   LDI  A,#1
+        RET
+
+; ---- nextad: V_ADH:V_ADL + 1 (wraps past 0xFFFF to 0x0000). Clobbers X.
+nextad: LD   XL,[IO:V_ADL]
+        LD   XH,[IO:V_ADH]
+        INC  X
+        TRA  XL
+        ST   [IO:V_ADL]
+        TRA  XH
+        ST   [IO:V_ADH]
+        RET
 
 ; ---- G aaaa
 go:     CALLR gethex
@@ -745,9 +811,21 @@ hexrec: LDI  A,#0
         BNE  .err
         LD   [IO:V_N]
         BEQ  .done
-        LD   [IO:V_ADH]
-        CMP  A,#0x80
-        BLO  .err                   ; ROM
+        LD   R2,[IO:V_ADL]          ; every address of the record (protect), the start kept in R2 / R3
+        LD   R3,[IO:V_ADH]
+        LD   R1,[IO:V_N]
+.pa:    PUSH R1
+        CALLR protect
+        POP  R1
+        TST  A,#0xFF
+        BNE  .err
+        CALLR nextad
+        DECR R1
+        BNE  .pa
+        TRA  R2
+        ST   [IO:V_ADL]
+        TRA  R3
+        ST   [IO:V_ADH]
 .p2:    CALLR getbyte               ; pass 2: store
         LD   XL,[IO:V_ADL]
         LD   XH,[IO:V_ADH]

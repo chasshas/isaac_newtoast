@@ -63,6 +63,8 @@ class Machine:
         self.rx_ready_at = None
         self.rx_byte = None
         self.vwrites = 0
+        self.sound = 0                # SOUND (DL-032): b0 beeper, b1 tone on; cleared by RESET
+        self.sound_writes = []
         cpu.port_read = self.port_read
         cpu.port_write = self.port_write
 
@@ -101,6 +103,9 @@ class Machine:
             self.vctrl = v
         elif k == 8:
             self.krow = v
+        elif k == 0x0B:
+            self.sound = v
+            self.sound_writes.append(v)
 
     def port_read(self, k):
         t = self.t
@@ -470,6 +475,75 @@ def main(argv):
     term.put("*")
     screen_ok(r, term, "C clears the screen; prompt at the top")
     check(not r.m.violations, f"whole session: no write to ports 0-3 while BUSY ({len(r.m.violations)})")
+
+    # ---- SOUND off after a program returns or stops with BRK; the monitor's own memory (line buffer
+    #      0xFC00-0xFC4F, stack page 0xFE00-0xFEFF, variables 0xFFDC-0xFFEF): M and Intel HEX check every
+    #      byte's address and store nothing on ERR (follow-up 2026-12-08)
+    r5 = Run(img, labels, seed=29)
+    r5.run_to("getc", 3_000_000)
+    snd = d.assemble("""
+        ORG 0x8300
+        LDI  A,#0x80
+        ST   [IO:0x0C]
+        LDI  A,#0x03
+        ST   [IO:0x0B]
+        RET
+        ORG 0x8310
+        LDI  A,#0x03
+        ST   [IO:0x0B]
+        BRK  #2
+    """)[0]
+    for a0 in (0x8300, 0x8310):
+        r5.send(ihex(a0, bytes(snd[a] for a in sorted(snd) if a0 <= a < a0 + 16)) + "\n")
+    r5.send("G 8300\n")
+    check(r5.idle_in_getline() and 3 in r5.m.sound_writes and r5.m.sound == 0,
+          f"SOUND: a program that returns with the beeper and the tone on (SOUND 0x03) is silenced (SOUND = "
+          f"{r5.m.sound:#04x})")
+    r5.m.sound_writes.clear()
+    r5.send("G 8310\n")
+    check(r5.idle_in_getline() and 3 in r5.m.sound_writes and r5.m.sound == 0,
+          f"SOUND: a program that stops with BRK and the sound on is silenced (SOUND = {r5.m.sound:#04x})")
+    check(all(v == 0 for v in r5.m.sound_writes if v != 3), "SOUND: the monitor writes only 0 (b2-b7 reserved)")
+    check(not r5.m.violations, f"SOUND session: no write to ports 0-3 while BUSY ({len(r5.m.violations)})")
+    r4 = Run(img, labels, seed=28)
+    r4.run_to("getc", 3_000_000)
+    term = Term()
+    term.put("ISAAC NEWTOAST REV 4  SYSTEM ROM\rD aaaa  M aaaa bb..  G aaaa  C  :hex\r*")
+    mem = r4.cpu.mem
+    refused = [("M FEF0 " + " ".join(["A5"] * 16), 0xFEF0, 16), ("M FBFE 5A 5A 5A", 0xFBFE, 3),
+               ("M FFDA 5A 5A 5A", 0xFFDA, 3), ("M FFFF 5A 5A", 0xFFFF, 1)]
+    for line, a, n in refused:
+        before = bytes(mem[a:a + n])
+        r4.type_text(line + "\n")
+        term.put(line + "\rERR\r*")
+        after = bytes(mem[a:a + n])
+        v = int(line.split()[2], 16)          # the stack page changes anyway (calls): count the written value there
+        same = after.count(v) <= before.count(v) if a >> 8 == 0xFE else after == before
+        check(r4.idle_in_getline() and same,
+              f"M into the monitor's memory or past 0xFFFF refused, nothing stored: {line[:16]}..")
+    recs = [ihex(0xFEF8, bytes([0xA5] * 8)), ihex(0xFBF8, bytes([0x5A] * 16)), ihex(0xFFD0, bytes([0x5A] * 16)),
+            ihex(0xFC40, bytes([0x5A] * 4))]
+    befores = [bytes(mem[0xFBF8:0xFC08]), bytes(mem[0xFFD0:0xFFE0])]
+    for rec in recs:
+        r4.send(rec + "\n")
+        term.put(rec + "\rERR\r*")
+    check(r4.idle_in_getline() and bytes(mem[0xFBF8:0xFC00]) == befores[0][:8] and
+          bytes(mem[0xFFD0:0xFFDC]) == befores[1][:12],
+          "Intel HEX records over the stack page, the line buffer or the variables: ERR, nothing stored")
+    r4.type_text("M FC50 11 22\n")
+    term.put("M FC50 11 22\r*")
+    edge = ihex(0xFDF8, bytes(range(1, 9))) + "\n" + ihex(0xFFF0, bytes(range(0x10, 0x20)))
+    r4.send(edge + "\n")
+    term.put(edge.replace("\n", "\r*") + "\r*")
+    check(r4.idle_in_getline() and bytes(mem[0xFC50:0xFC52]) == b"\x11\x22" and
+          bytes(mem[0xFDF8:0xFE00]) == bytes(range(1, 9)) and bytes(mem[0xFFF0:0x10000]) == bytes(range(0x10, 0x20)),
+          "next to the protected areas M and Intel HEX still store (0xFC50, 0xFDF8-0xFDFF, 0xFFF0-0xFFFF)")
+    r4.send("D FC50\n")
+    term.put("D FC50\r" + dump_lines(mem, 0xFC50) + "*")
+    check(r4.idle_in_getline(), "monitor idle after D FC50")
+    screen_ok(r4, term, "after the refused writes the monitor works on: ERR lines, then D shows the stored bytes")
+    check(not r4.m.violations, f"protected memory session: no write to ports 0-3 while BUSY "
+          f"({len(r4.m.violations)})")
 
     # ---- ESP32 present: TXBUSY after every write to ports 0-6 is part of BUSY
     r2 = Run(img, labels, seed=27, esp32=True)
