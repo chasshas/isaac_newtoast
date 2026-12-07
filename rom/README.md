@@ -53,8 +53,8 @@ A15), 3 system ROM (no jumpers): `python3 rom/pack.py --image 2=doom8v3` once br
 5. VCTRL = 1 (display on). DL-013: font and palette are loaded before the display is enabled.
 6. Banner, then the monitor.
 
-Every write to ports 0-3 waits for STATUS b7 (BUSY) = 0 (DL-013). The boot makes 6,234 video writes and takes about
-120 ms at 4 MHz in the test model (BUSY 5-130 steps after each write).
+Every write to ports 0-3 waits for STATUS b7 (BUSY) = 0 (DL-013). The boot makes 6,358 video writes and takes about
+122 ms at 4 MHz in the test model (BUSY 5-130 steps after each write).
 
 ## Monitor
 

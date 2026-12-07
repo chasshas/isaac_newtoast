@@ -1,3 +1,8 @@
+> **HISTORY (note added 2026-12-08):** design record of rev 3 / rev 4, kept for its rationale. DL-007 froze the ISA
+> on 2026-12-04 (owner sign-off) and DL-009 ended the separate ISA team, so "ISA team signs off" below is history.
+> Q4's call page 0x01 was superseded: the CALLP page is 0x80 (memory-map table below, DL-007).
+> [`claude/decision-log.md`](claude/decision-log.md) wins over this file.
+
 # Unit 1 ISA — rev 3 decisions (designer proposal)
 
 Status: proposal (file = rev 4: rev 3 decisions + rev 4 additions below). ISA team signs off. Current (after DL-014): 114 instruction lines, 51 mnemonics, 115/256 opcodes, 28,912/65536 encodings, 0 overlaps.

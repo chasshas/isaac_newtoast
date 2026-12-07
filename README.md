@@ -13,10 +13,10 @@ keyboard, two joysticks and TUI games.
 ## Start here (new team member)
 
 1. Read [`claude/handover-2026-11-30.md`](claude/handover-2026-11-30.md): current state, constraints, what is
-   open. Despite the file name it is kept up to date (last update: 2026-12-07).
+   open. Despite the file name it is kept up to date (last update: 2026-12-08).
 2. Read [`claude/decision-log.md`](claude/decision-log.md) (DL-001 to DL-033). **The decision log wins** when it
-   disagrees with any other document. DL-007 is reserved for the ISA freeze sign-off; its draft is
-   [`decision-log-with-dl007.md`](decision-log-with-dl007.md).
+   disagrees with any other document. DL-007 (ISA freeze sign-off) was written on 2026-12-04;
+   [`decision-log-with-dl007.md`](decision-log-with-dl007.md) is its superseded draft, kept as history.
 3. Read [`claude/component-registry.md`](claude/component-registry.md): names, revisions, status.
 4. Skim the ISA header in [`isaac_newtoast.isa`](isaac_newtoast.isa) (freeze notes 1-12, opcode map), then
    [`ASSEMBLER.md`](ASSEMBLER.md) and [`SEQUENCER.md`](SEQUENCER.md).
@@ -67,7 +67,7 @@ python3 isaac_newtoast.py run build/snake.asm
 python3 compiler/ntf.py examples/snake.f90 -o build/snake.asm --run
 python3 tests/test_cpu.py             # unit tests
 python3 tests/doccheck.py             # numbers quoted in docs vs. the tools
-tools/loop.sh                         # every stage; the doom8v3 stage takes about 4 minutes
+tools/loop.sh                         # every stage; doom8v3 takes about 4 min on Linux, 8 on Windows, 12 on macOS
 python3 tests/diag/run_diag.py        # diagnostic ROM programs, both CPU models, fault injection (tests/diag/README.md)
 python3 hardware/check_cpu.py         # CPU board netlist vs the microcode model (about 2.5 min; --quick about 40 s)
 python3 hardware/check_clock.py       # clock module driving the CPU board netlist (about 1.5 min; --quick about 20 s)

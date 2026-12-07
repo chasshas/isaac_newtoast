@@ -27,7 +27,7 @@ SN74HC08N (DIP),1032074,5,8,800,6400,ALU AND / glue (plain 74HC08 DIP not found)
 74HCT245D (SO20),1057020,1,3,500,1500,ESP32 to CPU read path
 SOP20/SSOP20 adapter board,13003187,1,3,600,1800,For the 74HCT245D
 "NE555P (DIP, TI)",1058745,1,2,300,600,Variable clock
-SST39SF010A-55-4C-NHE (PLCC32),14122160,5,7,1650,11550,Microcode x4 + system ROM x1; 2 spare; all 7 domestic stock
+SST39SF010A-55-4C-NHE (PLCC32),14122160,5,7,1650,11550,Microcode x4 + system ROM x1; video timing flash x1 (DL-022); 1 spare; all 7 domestic stock
 PLCC32-to-DIP socket (CONNFLY),311,6,8,610,4880,ROM x5 + programmer x1
 CS18LV02565PCR70 (DIP28 32Kx8 70ns),1057081,5,7,3000,21000,"Main RAM, char, attr, font RAM, palette RAM; 2 spare"
 OSC 4M (HALF),97,1,2,1250,2500,CPU clock / tone generator reference

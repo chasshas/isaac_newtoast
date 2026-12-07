@@ -2,9 +2,10 @@
 
 > **Status (DL-027, owner 2026-12-06): the 12-01 order was never placed; no parts are on hand.** The 12/6 arrival
 > deadline is void; new order, build and exhibition dates are not set. "Ordered" below means "on the 12-01 list".
-> PROPOSED: place the 12-01 list and the 12-06 top-up as one DeviceMart order: 451,960 KRW excl. VAT, **497,156 KRW
-> incl. VAT** at the recorded prices (2,844 KRW under budget), no delivery fee above 66,000 KRW. Read prices and stock
-> again before ordering (the 12-01 prices date from 2026-12-01).
+> One order (DL-027's proposal, **accepted by DL-031**, owner 2026-12-07): the 12-01 list and the 12-06 top-up as
+> one DeviceMart order: 451,960 KRW excl. VAT, **497,156 KRW incl. VAT** at the recorded prices (2,844 KRW under
+> budget), no delivery fee above 66,000 KRW. Read prices and stock again before ordering (the 12-01 prices date from
+> 2026-12-01).
 >
 > **DL-030 (owner 2026-12-07):** the order cannot be placed before the school gives the budget, and when that
 > happens is not known. No order, build or exhibition date exists until then.
@@ -34,7 +35,10 @@ so the used counts will change once the netlist is complete.
 ## Rules for buying
 
 - Allowed shops: DeviceMart, 11st (11번가), PartsParts (파츠파츠); Korean delivery only. What they do not stock, the
-  owner buys privately. Everything, including private purchases, must arrive by **2026-12-06**.
+  owner buys privately. ~~Everything, including private purchases, must arrive by **2026-12-06**.~~ Void: no order,
+  build or exhibition date exists (DL-027, DL-030).
+- **Owner to confirm: shop rule.** DL-024 records the owner's current list as DeviceMart only (11st and PartsParts not
+  on it), and the top-up and DL-033 lines are DeviceMart only; the three-shop rule above predates that. Not decided here.
 - DeviceMart search tips: open `goods/search?keyword=X&search_text=X`, wait 2-3 s, read the `.pr_list_v` entries
   and `[data-seq]` (product number). Stock quantity is not shown; check it at checkout.
 
@@ -74,8 +78,8 @@ on the owner's order sheet with the 12-01 list as one order (DL-031), waiting fo
 | Lines | 25 (7 required, 18 spares) |
 | Required | 23,400 KRW excl. VAT (25,740 incl.): 74HC157 x2, 74HC245 x2 (needed: the 10 decided on 2026-12-03 are in the 12-01 list's 35, DL-031), 0.1 uF x60, MB-102 x3, BR-500C 2P x2, 0.6 mm solid wire 15 m, UL1007 18 AWG green 10 m (earth) |
 | Spares | 7,950 KRW excl. VAT (8,745 incl.): one each of 74HC574, 74, 125, 138, 139, 14, 11, 21, 273, 10, SN74HC08N, 00, 04, 32, 02, 86, 151, 153 |
-| Total incl. VAT | 34,485 KRW + 2,700 KRW delivery (below 66,000 KRW) = **37,185 KRW** |
-| Budget left after it | 144 KRW (order sheet total) or 246 KRW (school form total) |
+| Total incl. VAT | **34,485 KRW** (required + spares). ~~+ 2,700 KRW delivery (below 66,000 KRW) = 37,185 KRW~~: superseded, no own delivery fee in the combined order (DL-027, DL-031) |
+| Budget left after it | ~~144 KRW (order sheet total) or 246 KRW (school form total)~~: superseded (two-order figures); combined order 497,156 KRW incl. VAT, 2,844 KRW under budget before the spare flash (DL-031) |
 | PROPOSED crowbar lines (DL-033) | 3 more lines with kind `proposed`: TYN610 x1, KIA431A x10, 2N3906 x10, 4,000 KRW excl. VAT (**4,400 incl.**). Not on the owner's order sheet until DL-033 is accepted; they would take the combined order to 501,556 KRW incl. VAT, 1,556 KRW over budget before the spare flash (option B of DL-033: 1,870 KRW, 974 KRW under) |
 | Delivery | ~~Cannot meet the 2026-12-06 deadline: paid before 15:00 on Monday 2026-12-07, shipped that day. Build the CPU board, clock module and I/O board first; the video card and the power distribution board when it arrives~~ No deadline since DL-027; goes out with the 12-01 list as one order (DL-031) |
 
