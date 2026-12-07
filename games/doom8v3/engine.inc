@@ -319,8 +319,11 @@ trymove:
         TAR  XL
         LDI  XH,#MAPHI
         LD   [X]
-        BNE  .xb
-        TRA  R1
+        BEQ  .xm
+        TRA  XL                  ; blocked: remember the cell (bump, walk-into use)
+        ST   [IO:BUMPC]
+        BRA  .xb
+.xm:    TRA  R1
         ST   [IO:PXL]
         TRA  R2
         ST   [IO:PXH]
@@ -355,8 +358,11 @@ trymove:
         TAR  XL
         LDI  XH,#MAPHI
         LD   [X]
-        BNE  .yb
-        TRA  R1
+        BEQ  .ym
+        TRA  XL                  ; blocked: remember the cell (bump, walk-into use)
+        ST   [IO:BUMPC]
+        BRA  .yb
+.ym:    TRA  R1
         ST   [IO:PYL]
         TRA  R2
         ST   [IO:PYH]

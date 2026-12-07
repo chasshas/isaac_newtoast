@@ -3,7 +3,12 @@ ROM image from build_v3.py, RAM with random contents at power-on, the port model
 blanking-only write timing, STATUS, both joystick panels, TONE), a bot that plays both maps through the two panels,
 pictures of what the card shows, checks. Exit code = number of problems.
 
-Checks: the bot finishes both maps; no contract violation (dev_v3.Card: a port write while BUSY, VCTRL reserved bits,
+Checks: the bot finishes both maps (E1M1 with panel 1 only: its doors and the exit switch by walking into them; E1M2
+with the panel-2 use button); the game restarts at E1M1 after the last map and after the death screen, with the same
+game state and character / attribute memory at its first frame as after power-on (the second game is played with HP
+set to 1 and without firing or dodging until the player dies: a test hook in this runner); a locked door (E1M2,
+player placed in front of it) stays shut when walked into without the key, with the locked sound once per contact,
+and opens when walked into with the key; no contract violation (dev_v3.Card: a port write while BUSY, VCTRL reserved bits,
 ports with no device, anything shown that was never written: checked every frame); every sound event plays; the ray
 caster matches the Python reference (gen_v3.refcast) in all 20 columns every 10th gameplay frame; ROM never written;
 the first frames are the same with other RAM and card contents at power-on (no read of uninitialised memory);
@@ -57,6 +62,7 @@ VIEWW = S["VIEWW"]
 CENTRE = VIEWW / 2 - 0.5                       # between columns 19 and 20
 SX0 = VIEWW // 2 + 32                          # thing screen x + 32 at the centre
 K = dev_v3
+RESET_PC = lab["reset"]                        # the game jumps here after the death screen and after the last map
 JOY_FWD, JOY_BACK, JOY_L, JOY_R, JOY_FIRE, JOY_USE, JOY_SW = (K.KEY_FWD, K.KEY_BACK, K.KEY_L, K.KEY_R, K.KEY_FIRE,
                                                               K.KEY_USE, K.KEY_SW)
 
@@ -83,6 +89,7 @@ class Bot:
     """Plays from the game's RAM state; returns the game's input bits (dev_v3.panels() makes the button presses)."""
     def __init__(self, cpu):
         self.cpu = cpu
+        self.passive = False          # second game: no firing, no dodging, no items (the player is to die)
         self.stuck_ref = (0.0, 0.0)
         self.stuck_n = 0
         self.jig = 0
@@ -152,7 +159,7 @@ class Bot:
             if self.sw_toggle:
                 key |= JOY_SW
         # ---- fireball dodge: strafe away from an incoming ball
-        for t in th:
+        for t in th if not self.passive else ():
             if t["k"] == 3 and t["sx"] != 0xFF and t["dep"] <= 56 and abs(t["sx"] - SX0) <= 6:
                 key |= JOY_USE | (JOY_L if t["sx"] >= SX0 else JOY_R)
                 break
@@ -169,7 +176,7 @@ class Bot:
             cs = cols[tid]
             c0 = min(cs, key=lambda c: abs(c - CENTRE))
             if CENTRE - 0.5 <= c0 <= CENTRE + 0.5:
-                if wt == 0:
+                if wt == 0 and not self.passive:
                     key |= JOY_FIRE
             elif not dodge:
                 key |= JOY_L if c0 < CENTRE else JOY_R
@@ -180,7 +187,7 @@ class Bot:
             return key
         # ---- objectives: items, imps, exit
         goals = {}
-        for t in th:
+        for t in th if not self.passive else ():
             if t["k"] == 2:
                 s = t["st"]
                 if s in (0, 1) and hp >= 100:
@@ -212,15 +219,20 @@ class Bot:
         want = a_to(tx - x, ty - y)
         err = angerr(want, ang)
         nxt = path[1] if len(path) > 1 else path[0]
+        if mp[tgt] in (3, 4, 5) and tgt != cell:     # the waypoint skipped ahead to a door or the exit switch
+            nxt = tgt
         door_next = mp[nxt] in (4, 5) and nxt != cell
         exit_next = mp[nxt] == 3
         dist = math.hypot(tx - x, ty - y)
+        use_here = (door_next or exit_next) and dist < 1.15 and io("LEVEL") != 1
         if abs(err) >= 2:
             key |= JOY_L if err < 0 else JOY_R
-            if abs(err) <= 4 and dist > 0.7:
+            if abs(err) <= 4 and dist > 0.7 and not use_here:     # E1M2: turn in place, then use (no walk-in)
                 key |= JOY_FWD
         else:
-            if (door_next or exit_next) and dist < 1.15:
+            # E1M1: doors and the exit switch by walking into them (panel 1 only, DL-029 owner review item 3);
+            # E1M2: the panel-2 use button, as before
+            if use_here:
                 self.use_toggle ^= 1
                 if self.use_toggle:
                     key |= JOY_USE
@@ -258,6 +270,10 @@ class Play:
         self.dda_checked = self.dda_bad = 0
         self.dda_msgs = []
         self.shown_msgs = []
+        self.restarts = []            # the game jumped to `reset` (no HLT): state at the jump
+        self.new_game = []            # index of the first gameplay snapshot of each game
+        self.hp_poked = False
+        self.stop_at = None
 
     def io(self, n):
         return self.cpu.mem[0xFF00 + S[n]]
@@ -272,6 +288,16 @@ class Play:
             self.snapshot()
         if len(self.snaps) >= self.max_frames or frame > self.max_frames:
             return 0
+        if self.record and self.io("FONTSET") in (1, 2) and self.io("STATE") == 0 and \
+                len(self.new_game) <= len(self.restarts):
+            self.new_game.append(len(self.snaps) - 1)
+            if len(self.restarts) == 1 and not self.hp_poked:
+                self.cpu.mem[0xFF00 + S["HP"]] = 1        # test hook: the second game ends in the death screen
+                self.hp_poked = True
+                self.bot.passive = True
+            elif len(self.restarts) == 2:
+                self.stop_at = len(self.snaps) + 30
+                self.bot.passive = False
         k = self.bot.decide()
         if self.record:
             self.snaps[-1]["input_out"] = k
@@ -289,11 +315,16 @@ class Play:
                  pos=(io("PXH"), io("PXL"), io("PYH"), io("PYL")), ang=io("ANG"), hp=io("HP"), ammo=io("AMMO"),
                  shells=io("SHELLS"), weap=io("WEAP"), wt=io("WEAPT"), state=io("STATE"), level=io("LEVEL"),
                  kills=io("KILLS"), picked=io("PICKED"), keys=io("KEYS"), things=bytes(cpu.mem[THG:THG + 384]),
+                 fast=bytes(cpu.mem[0xFF20:0xFF100]), doors=bytes(cpu.mem[0x82E0:0x82E8]),
                  map=bytes(cpu.mem[MAPR:MAPR + 256]), cycles=cpu.cycles, writes=card.writes,
-                 vdata=card.vdata_writes, vregs=card.vreg_writes, tone=len(card.tone), input_out=0)
+                 vdata=card.vdata_writes, vregs=card.vreg_writes, tone=len(card.tone), input_out=0,
+                 j2read=dev_v3.panels(card.keys)[1])   # JOY2 as the game read it this frame (readjoy reads JOY2
+                                                       # before JOY, so it still holds the previous frame's keys)
         self.snaps.append(s)
         n = len(self.snaps)
-        if s["state"] == 0 and s["fontset"] in (1, 2) and n > 2 and n % 10 == 0:
+        p = self.snaps[-2] if n > 1 else None    # the column buffers hold the previous frame's render: same level
+        if s["state"] == 0 and s["fontset"] in (1, 2) and n > 2 and n % 10 == 0 and p["state"] == 0 and \
+                p["fontset"] == s["fontset"] and p["level"] == s["level"]:
             self.dda_check(s)
 
     def dda_check(self, s):
@@ -322,6 +353,11 @@ class Play:
             cpu.step()
             if not self.record:
                 continue
+            if cpu.pc == RESET_PC:
+                self.restarts.append(dict(frame=len(self.snaps), level=self.io("LEVEL"), state=self.io("STATE"),
+                                          fontset=self.io("FONTSET")))
+            if self.stop_at is not None and len(self.snaps) >= self.stop_at:
+                break
             n_ = len(self.snaps)
             if n_ == 40 and "early play" not in self.saved:
                 self.save_state("early play")
@@ -341,9 +377,52 @@ P.snapshot()
 io = P.io
 state, level, hp = io("STATE"), io("LEVEL"), io("HP")
 print(f"run: halted={cpu.halted} state={state} level={level} HP={hp} frames={len(snap) - 1} wall {wall:.0f}s")
-if not (cpu.halted and state == 3 and level == 2):
-    problems.append(f"bot did not finish both maps (state {state}, level {level}, halted {cpu.halted}, pc {cpu.pc:04X}, "
-                    f"frames {len(snap)})")
+print(f"restarts (jumps to reset at {RESET_PC:#06x}): {P.restarts}; first gameplay frame of each game: {P.new_game}")
+if cpu.halted:
+    problems.append(f"the game halted (pc {cpu.pc:04X}, frame {len(snap)}): it should restart instead (no HLT)")
+r = P.restarts
+if not (len(r) >= 1 and r[0]["level"] == 2 and r[0]["state"] == 1 and r[0]["fontset"] == 3):
+    problems.append(f"bot did not finish both maps / no restart after the last map's intermission ({r[:1]}, state "
+                    f"{state}, level {level}, frames {len(snap)})")
+if not (len(r) >= 2 and r[1]["state"] == 2 and r[1]["level"] == 1 and r[1]["fontset"] == 3):
+    problems.append(f"no restart after the death screen ({r[1:2]})")
+if len(P.new_game) < 3:
+    problems.append(f"expected 3 games (power-on, after the last map, after death), found {len(P.new_game)}")
+else:
+    g0 = snap[P.new_game[0]]
+    for gi in P.new_game[1:]:
+        g = snap[gi]
+        diff = [k for k in ("fast", "map", "things", "doors", "low") if g[k] != g0[k]]
+        what = "after the last map" if gi == P.new_game[1] else "after death"
+        print(f"new game {what} (frame {gi}): level {g['level']} HP {g['hp']} ammo {g['ammo']} shells {g['shells']} "
+              f"weapon {g['weap']} keys {g['keys']}; game state, map, things, doors, characters and attributes "
+              f"{'equal to' if not diff else 'DIFFER from'} the first frame after power-on {diff or ''}")
+        if diff or (g["level"], g["hp"], g["ammo"], g["shells"], g["weap"], g["keys"]) != (START_LEVEL, 100, 50, 0, 0, 0):
+            problems.append(f"new game {what} (frame {gi}) is not a fresh game: {diff}")
+G1 = r[0]["frame"] if r else len(snap)          # the first game (both maps): per-level results and frame costs
+
+# ---- doors: opened by walking into them (no panel-2 button in that frame) and with the use button
+walk_open, use_open, walk_exit = [], [], []
+for i in range(1, len(snap)):
+    a, b = snap[i - 1], snap[i]
+    if a["fontset"] == 3 or a["state"] != 0:
+        continue
+    j2 = a["j2read"]                           # JOY2 as read in frame a (b4-0 all 1: panel 2 untouched)
+    if b["state"] == 1 and (j2 & 0x1F) == 0x1F:  # exit switch used in frame a (b may already be the intermission)
+        walk_exit.append((i - 1, a["level"]))
+    if a["level"] != b["level"] or b["fontset"] == 3:
+        continue
+    opened = [c for c in range(256) if a["map"][c] in (4, 5) and b["map"][c] in (6, 7)]
+    if opened:
+        (use_open if (j2 & 0x1F) != 0x1F else walk_open).append((i - 1, a["level"], opened))
+print(f"doors opened by walking into them (panel 2 untouched): {walk_open}; with the use button: {use_open}; "
+      f"exit switch by walking into it: {walk_exit}")
+if not walk_open:
+    problems.append("no door was opened by walking into it")
+if not use_open:
+    problems.append("no door was opened with the panel-2 use button")
+if not any(lv == 1 for _, lv in walk_exit):
+    problems.append("E1M1 was not finished by walking into the exit switch (panel 1 only)")
 for nm in ("illegal", "odd_fetch"):
     if getattr(cpu, nm):
         problems.append(f"{nm}: {getattr(cpu, nm)}")
@@ -360,7 +439,7 @@ if not P.dda_checked or P.dda_bad:
 
 # ---- per-level results (take the frame before each intermission)
 res = {}
-for i, s in enumerate(snap):
+for i, s in enumerate(snap[:G1]):
     if s["fontset"] == 3 and i > 0 and snap[i - 1]["fontset"] != 3 and snap[i - 1]["level"] not in res:
         p = snap[i - 1]
         res[p["level"]] = dict(frame=i, kills=p["kills"], picked=p["picked"], hp=p["hp"])
@@ -371,7 +450,7 @@ for lv in (1, 2):
 
 # ---- frame cost (gameplay frames; the first frames after a level load re-blit everything and are reported apart)
 cyc, boot = [], []
-for i in range(1, len(snap)):
+for i in range(1, G1):
     a, b = snap[i - 1], snap[i]
     c, w, vd, vr = b["cycles"] - a["cycles"], b["writes"] - a["writes"], b["vdata"] - a["vdata"], b["vregs"] - a["vregs"]
     first_after_load = i <= 2 or (a["fontset"] != b["fontset"]) or (b["level"] != a["level"]) or b["state"] != 0 or \
@@ -415,6 +494,64 @@ if "--no-rerun" not in ARGV:
     if not same or k < RERUN_FRAMES:
         i = next((j for j in range(k) if Q.frame_hashes[j] != P.frame_hashes[j]), k)
         problems.append(f"port writes depend on the RAM contents at power-on (first difference in frame {i})")
+
+# ---- locked door (E1M2, panel 1 only): walking into it without the key leaves it shut and sounds once per contact;
+# with the key, walking into it opens it. Test set-up in RAM: the player in front of the door, no things (a sound
+# event later in the same frame, such as an imp's fireball, takes the frame's one tone).
+def locked_door_check():
+    img = bytearray(rom)
+    img[lab["start_level_ldi"] + 1] = 2
+    c = d.CPU()
+    c.mem[:0x8000] = img
+    c.mem[0x8000:] = bytes(random.Random(5).randrange(256) for _ in range(0x8000))
+    io_ = lambda n: c.mem[0xFF00 + S[n]]
+    st = dict(n=-1, cell=None)
+    # frames after placing the player: forward 8, nothing 4, forward 8 (no key), then key and forward 8
+    script = [JOY_FWD] * 8 + [0] * 4 + [JOY_FWD] * 8 + [JOY_FWD] * 8
+
+    def cb(frame):
+        if st["cell"] is None:
+            if io_("FONTSET") != 2 or io_("STATE") != 0:
+                return 0
+            mp = c.mem[MAPR:MAPR + 256]
+            for cell in range(256):
+                if mp[cell] != 5:
+                    continue
+                for dc, ang in ((-1, 0), (1, 32), (-16, 16), (16, 48)):   # floor cell west / east / north / south
+                    f = cell + dc
+                    if 0 <= f < 256 and mp[f] == 0:
+                        c.mem[0xFF00 + S["PXH"]], c.mem[0xFF00 + S["PXL"]] = f & 15, 128
+                        c.mem[0xFF00 + S["PYH"]], c.mem[0xFF00 + S["PYL"]] = f >> 4, 128
+                        c.mem[0xFF00 + S["ANG"]] = ang
+                        c.mem[0xFF00 + S["KEYS"]] = 0
+                        c.mem[THG:THG + 384] = bytes(384)     # no imps: their sounds would replace the locked sound
+                        st["cell"] = cell
+                        break
+                if st["cell"] is not None:
+                    break
+            if st["cell"] is None:
+                return 0
+        st["n"] += 1
+        if st["n"] == 20:
+            st["shut"] = c.mem[MAPR + st["cell"]]
+            st["deny"] = sum(1 for _, v in card2.heard if v == S["SOUND_DENY"])
+            c.mem[0xFF00 + S["KEYS"]] = 1
+        return script[st["n"]] if st["n"] < len(script) else 0
+
+    card2 = dev_v3.Card(joy_cb=cb, clock=lambda: c.cycles, seed=6)
+    c.port_read, c.port_write = card2.rd, card2.wr
+    while not c.halted and st["n"] < len(script) + 2 and card2.frame < 400:
+        c.step()
+    opened = c.mem[MAPR + st["cell"]] if st["cell"] is not None else None
+    return st.get("cell"), st.get("shut"), st.get("deny"), opened, card2.violations
+
+
+lc, shut, deny, opened, viol = locked_door_check()
+print(f"locked door (E1M2 cell {lc}), panel 1 only: without the key {'shut' if shut == 5 else f'NOT shut ({shut})'}, "
+      f"locked sound {deny} times for 2 contacts; with the key {'opens' if opened in (6, 7, 0) else f'does NOT open ({opened})'}")
+if lc is None or shut != 5 or deny != 2 or opened not in (6, 7, 0) or viol:
+    problems.append(f"locked door: cell {lc}, without key {shut}, locked sound {deny} (want 2), with key {opened}, "
+                    f"violations {viol[:2]}")
 
 # ======================================================================= pictures (what the card shows)
 F = dejavu("DejaVuSansMono.ttf")
@@ -551,6 +688,11 @@ def pick_frames():
         while p + 1 < n and snap[p + 1]["fontset"] == 3:     # the last frame of the text screen (it ends on fire)
             p += 1
         picks.append((p, "intermission"))
+    p = first(lambda s, i: s["fontset"] == 3 and s["state"] == 2 and chars(s)[8].any())
+    if p:
+        picks.append((p, "death screen"))
+    if len(P.new_game) >= 3:
+        picks.append((min(P.new_game[2] + 2, n - 1), "restart at E1M1 after death"))
     return picks
 
 
@@ -564,7 +706,8 @@ for k, im in enumerate(imgs):
 (ROOT / "build").mkdir(exist_ok=True)
 sheet.save(ROOT / "build" / "doom8v3_screens.png")
 print("contact sheet:", ROOT / "build" / "doom8v3_screens.png", [(i, t) for i, t in picks])
-for w in ["start", "textured", "imp close-up", "shotgun flash", "fireball", "item picked", "door opening", "intermission"]:
+for w in ["start", "textured", "imp close-up", "shotgun flash", "fireball", "item picked", "door opening", "intermission",
+          "death screen", "restart at E1M1"]:
     if not any(w in t for i, t in picks):
         problems.append(f"contact sheet is missing: {w}")
 

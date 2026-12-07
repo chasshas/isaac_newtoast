@@ -1490,7 +1490,7 @@ The program ROM (CPU board U131, SST39SF010A, 128 KiB) had A15 and A16 tied to G
 
 ## DL-029 — 2026-12-06 — DOOM8 v3 ported to the exhibition-1 hardware contract
 
-**Status: accepted by the owner 2026-12-07**, with two game changes still to implement (doors also open when walked into; restart at E1M1 instead of HLT); see "Owner review 2026-12-07" at the end of this entry. `games/doom8` (v2) is not ported and is dropped for exhibition 1.
+**Status: accepted by the owner 2026-12-07**, with two game changes (doors also open when walked into; restart at E1M1 instead of HLT), both implemented 2026-12-07; see "Owner review 2026-12-07" at the end of this entry. `games/doom8` (v2) is not ported and is dropped for exhibition 1.
 
 **Components:** `games/doom8v3` (game, device model, runner, new ROM image builder); program ROM image (DL-028: `rom/pack.py` source name `doom8v3`); video board, I/O board (no change: the game now uses their contract); joystick panels (the game uses the second panel); `tools/profile_mix.py` (uses the new model)
 
@@ -1537,12 +1537,17 @@ The open item of 2026-12-06 found that doom8v3 was written against its own ASSUM
 |---|---|---|
 | 1 | DL-029: screen (20 rays x 2 cells, ROWOFF 27), colours, panel-2 buttons, sound pitches, TIME rate | Accepted |
 | 2 | TONE silence | Closed by DL-032 (SOUND b1 = tone on) |
-| 3 | Doors need panel 2 | **Doors also open when the player walks into them**, so panel 1 alone can finish a map; panel-2 use stays. To implement in `games/doom8v3` (locked doors still need their key) |
+| 3 | Doors need panel 2 | **Doors also open when the player walks into them**, so panel 1 alone can finish a map; panel-2 use stays. To implement in `games/doom8v3` (locked doors still need their key). **Implemented 2026-12-07** (see below) |
 | 4 | Which program ROM image | **Image 2** of the exhibition layout (DL-028 owner decision) |
-| 5 | HLT after the death screen and after the last map | **Restart at E1M1** (new game state: health, ammo, weapons, keys, map) instead of HLT, so no RESET is needed between visitors. To implement |
+| 5 | HLT after the death screen and after the last map | **Restart at E1M1** (new game state: health, ammo, weapons, keys, map) instead of HLT, so no RESET is needed between visitors. To implement. **Implemented 2026-12-07** (see below) |
 | 6 | `games/doom8` (v2) | **Dropped for exhibition 1:** not ported, not shown; the source stays in the repo unchanged as history |
 
 Items 3 and 5 change the game, not the contract: after them `games/doom8v3/run_doom8v3.py` must still report PROBLEMS 0 and the bot run, REPORT and WORKLOG are updated.
+
+**Implemented 2026-12-07 (items 3 and 5; game only, no ISA, contract or hardware change):**
+- **Item 3:** `trymove` keeps the map cell that blocked a move; when the **forward** move of a frame is blocked, `bump` uses that cell exactly as the use button does (`useact`, shared with `douse`): a door opens, a blue door opens only with the key, otherwise it gives the locked sound once per contact (not every frame while the stick is held). **The exit switch is included:** it is a wall cell that also needed the use button, so without it panel 1 alone could not finish a map, which is the stated aim of the decision. Backing or strafing into a cell does nothing. If the owner wants doors only, the exit switch is one compare in `bump`.
+- **Item 5:** after the death screen and after the last map's intermission the game jumps to its RESET code (`JMPF reset`) instead of HLT: stack, call page copy, game variables cleared, `sl_init`, `vinit` (display off, registers, palette, characters, attributes), fonts, E1M1. The display is off for the `vinit` writes, as after power-on.
+- **Verified** (2026-12-07, macOS, emulator + contract model `dev_v3.py`, `games/doom8v3/run_doom8v3.py` PROBLEMS 0, 1,442 frames): the bot plays E1M1 with panel 1 only (4 doors and the exit switch opened by walking into them, JOY2 untouched as read by the game; 5/5 kills, 4/5 items) and E1M2 with the panel-2 use button (4 doors and the exit switch; 5/5 kills, 3/5 items), HP 100; the game restarts after the last map (no HLT); a second game, with HP set to 1 by the runner, ends in the death screen and restarts; at the first frame of both new games the game variables (fast page), map, things, doors, characters and attributes equal those of the first frame after power-on (HP 100, ammo 50, no shotgun, no key, E1M1). Scripted locked-door test (player placed in front of the E1M2 blue door, no things): without the key the door stays shut and sounds twice for two contacts; with the key walking into it opens it. 0 contract violations, nothing shown that was never written, ray caster equal to `gen_v3.refcast` in 2,820 columns, every sound plays, lockstep from RESET and three snapshots OK; gameplay 89,507 clock steps average (max 159,379), 44.7 fps at 4 MHz (the bot's route changed, the engine cost did not); code + tables still end at 0x7C00. `tests/rom/test_pack.py`: FAILURES 0. Runner fixes found on the way: the ray-caster check now skips a frame whose column buffers still hold another level's render, and door classification uses JOY2 as the game read it (`readjoy` reads JOY2 before JOY, so in the model panel 2 lags the bot by one frame). Not verified: the real panels and card (not built).
 
 ---
 

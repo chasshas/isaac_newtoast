@@ -16,6 +16,11 @@
 ;   per cell (digits red, face skin, key blue). The view is monochrome, as before.
 ;   Input: panel 1 = move / turn / fire; panel 2 = strafe left / right, fire = use (doors; also the strafe
 ;   modifier for panel 1 left / right), up / down = weapon switch (`readjoy` maps both panels onto the INP bits).
+;   Walking forward into a door or the exit switch uses it too (`bump`), so panel 1 alone finishes a map
+;   (DL-029 owner review 2026-12-07, item 3).
+; No HLT: after the death screen and after the last map's intermission the game restarts at RESET (`reset`: stack,
+;   call page, variables, video set-up, E1M1 with a new game state), so no RESET is needed between visitors
+;   (DL-029 owner review 2026-12-07, item 5).
 ; Screen: 40 x 16 view cells (20 ray columns, 2 cells each, 90 degree field of view) + 3 status-bar rows.
 ;   Glyph 0 = blank, 255 unused.
 ; Player: position 8.8 fixed point per axis (high byte = map cell), 64 facing angles (0 = east, +1 = turn right).
@@ -143,6 +148,8 @@ ROWC    EQU 0x75
 COLC    EQU 0x76
 PASS    EQU 0x77
 INPP    EQU 0x78            ; previous input (edge detection)
+BUMPC   EQU 0x79            ; map cell that blocked this frame's forward move (0 = none)
+BUMPP   EQU 0x7A            ; the same for the previous frame (locked-door sound once per contact)
 HUDF    EQU 0x88            ; face index
 MSG     EQU 0x89
 DOORN   EQU 0x8A
@@ -280,16 +287,14 @@ start_level_ldi:
         ST   [IO:LEVEL]
         CALLR loadlevel
         JMPF .frame
-.won:   LDI  A,#3
-        ST   [IO:STATE]
-        HLT
+.won:   JMPF reset               ; last map done: a new game at E1M1 (no HLT, owner review 2026-12-07)
 .dead:  LD   [IO:DTIME]          ; keep rendering the dead face for a moment, then the death screen
         ADD  A,#1
         ST   [IO:DTIME]
         CMP  A,#14
         BCCF .frame
         CALLR deathscreen
-        HLT
+        JMPF reset               ; a new game at E1M1, as after RESET (no HLT, owner review 2026-12-07)
 
         INCLUDE "engine.inc"
         INCLUDE "engine2.inc"
