@@ -66,6 +66,6 @@ Boards netlisted: CPU board (`cpu_parts.md`), Clock module and control panel (`c
 | crowbar SCR1 TYN610 (DL-033) | 1 | not on the 12-01 order | 1 (PROPOSED, DL-033) |
 | crowbar U1 KIA431A (DL-033) | 1 | not on the 12-01 order | 10 (PROPOSED, DL-033) |
 | crowbar Q1 2N3906 (DL-033) | 1 | not on the 12-01 order | 10 (PROPOSED, DL-033) |
-| crowbar R2, R3, R4, R7: 1 kohm | 4 | 12-01 line 1k: 10 left after the netlists |  |
+| crowbar R2, R3a/b, R4a/b, R7: 1 kohm | 6 | 12-01 line 1k: 10 left after the netlists |  |
 | crowbar R1: 1.5 kohm | 1 | 12-01 line 1.5k: 15 left after the netlists |  |
 | crowbar R5, R6: 270 ohm | 2 | 12-01 line 270R: 30, none used by the netlists |  |

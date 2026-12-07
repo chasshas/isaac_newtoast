@@ -45,15 +45,15 @@ On the distribution board next to T0, across the VCC and GND bars (short leads, 
 | Q1 | 2N3906 (JCET, TO-92, bent leads) | gate driver: emitter VCC bar, base R3 / R4, collector R5 and R6 (in parallel) | 1610 | new line (sold in tens) |
 | R1 | 1.5 kohm 1/4 W 5 % | VCC bar -> U1 REF | 874 | 12-01 order (1.5k: 15 left) |
 | R2 | 1 kohm 1/4 W 5 % | U1 REF -> GND bar | 876 | 12-01 order (1k: 10 left) |
-| R3 | 1 kohm 1/4 W 5 % | Q1 base -> VCC bar (Q1 off below the trip) | 876 | 12-01 order |
-| R4 | 1 kohm 1/4 W 5 % | Q1 base -> U1 cathode | 876 | 12-01 order |
+| R3a, R3b | 1 kohm 1/4 W 5 % (two in parallel, 500 ohm) | Q1 base -> VCC bar (Q1 off below the trip; turn-on only above U1's Imin) | 876 | 12-01 order |
+| R4a, R4b | 1 kohm 1/4 W 5 % (two in parallel, 500 ohm) | Q1 base -> U1 cathode | 876 | 12-01 order |
 | R5, R6 | 270 ohm 1/4 W 5 % (two in parallel) | Q1 collector -> SCR gate | 888 | 12-01 order (270R: 30, none used by the netlists) |
 | R7 | 1 kohm 1/4 W 5 % | SCR gate -> GND bar (cathode) | 876 | 12-01 order |
 
 - Trip 5.73-6.79 V at T0 (nominal 6.24 V; `check_power.py`): above the highest normal supply 5.395 V and the top of the ADJ range 5.65 V, below 7 V.
 - Pins (from the saved datasheets): TYN610 1 K, 2 A, 3 G (TO-220AB); KIA431A 1 REF, 2 anode, 3 cathode (TO-92). The 2N3906 is a JCET part whose own datasheet is not saved: find E, B, C with a meter (diode test) before soldering. Keep the SCR's metal tab clear of every other conductor.
 - No capacitor on U1's REF or on the SCR gate (it would delay the trip).
-- Test before the first power-on of the machine (distribution board alone on the LRS-50-5): fit R2 = 3.3k instead of 1k (trip about 3.6 V): at power-on the SCR fires and the LRS-50-5 ticks (hiccup); note the SCR case temperature after 5 minutes, switch off, fit R2 = 1k again, power on: the bars must show the set point (the SCR blocks). Repeat the firing 10 times before the final R2 goes in.
+- Test before the first power-on of the machine (distribution board alone on the LRS-50-5): fit R2 = 3.3k instead of 1k (trip about 3.6 V): at power-on the SCR fires and the LRS-50-5 ticks (hiccup); note the SCR case temperature after 5 minutes, switch off, fit R2 = 1k again, power on: the bars must show the set point (the SCR blocks). Repeat the firing 10 times before the final R2 goes in. During the R2 = 3.3k firing, measure the SCR current (peak and hiccup duty): the 15 A short-circuit current of the model is ASSUMED (the LRS-50-5 datasheet gives the overload as 110-150 % of rated output power; up to about 35 A if it holds that power into the SCR).
 
 ## Branches (one red / black 18 AWG pair each, twisted together)
 

@@ -442,12 +442,14 @@ def margin_factor(per, built):
 # then sits in its OLP hiccup until the mains switch is turned off.
 #
 #   VCC bar -+- R1 1.5k -+- R2 1k - GND bar          U1 KIA431A: REF = R1/R2 junction, anode GND bar
-#            |           +-- U1 REF                  Q1 2N3906: emitter VCC bar, base - R3 1k - VCC bar,
-#            +- Q1 E                                            base - R4 1k - U1 cathode
+#            |           +-- U1 REF                  Q1 2N3906: emitter VCC bar, base - R3 500 - VCC bar,
+#            +- Q1 E                                            base - R4 500 - U1 cathode
 #               Q1 C - R5 270 || R6 270 - SCR gate   SCR TYN610: anode VCC bar, cathode GND bar,
 #                                                               gate - R7 1k - GND bar (cathode)
 # Below the trip U1 is off (Ioff), Q1 off (R3), the gate held at the cathode by R7. Above it U1 sinks current
 # through R4, Q1 turns on and drives the gate through R5 || R6. No filter capacitor (it would delay the trip).
+# R3 and R4 are each two 1k in parallel (500 ohm; DL-033 revision 2026-12-08): Q1 starts to conduct only when U1
+# already sinks VBE / R3 >= 1.24 mA, above the KIA431A's Imin (1.0 mA max), where its Vref is specified.
 CROWBAR_DL = "DL-033"
 SCR = dict(                      # STMicroelectronics TYN210-TYN1010 (tests/datasheets/tyn610.pdf, Ed 1A), TYN610
     part="TYN610", vdrm=600, it_rms=10.0, itsm_10ms=100.0, i2t=50.0, didt=50.0,
@@ -464,8 +466,13 @@ PNP = dict(                      # 2N3906 (tests/datasheets/2n3906.pdf, Fairchil
     part="2N3906",               # is not saved): JEDEC limits
     ic_max=0.200, hfe_min_50ma=60, vce_at_hfe=1.0, vbe_sat=(0.65, 0.95), icex=50e-9, t_on=70e-9,
 )
-CROWBAR = dict(r1=1500.0, r2=1000.0, r3=1000.0, r4=1000.0, r_g=270.0 / 2, r_gk=1000.0,
-               r_tol=0.05)       # 5 % resistors from the 12-01 order (1.5k, 1k, 270R)
+CROWBAR = dict(r1=1500.0, r2=1000.0, r3=1000.0 / 2, r4=1000.0 / 2, r_g=270.0 / 2, r_gk=1000.0,
+               r_tol=0.05)       # 5 % resistors from the 12-01 order (1.5k, 1k, 270R); R3, R4: two 1k in parallel
+# LRS-50-5 current into a short or a fired SCR. The datasheet gives OVER LOAD as 110-150 % of rated output POWER,
+# hiccup mode (tests/datasheets/lrs-50.txt), not a current. I_OLP_ASSUMED reads it as 150 % of the rated current
+# (ASSUMED); I_OLP_POWER is the sensitivity case where the supply holds 150 % of 50 W into the SCR's on-state
+# voltage (Vto + Rt I, maximum values): about 35 A. The bench item measures the real current.
+I_OLP_ASSUMED = LRS["olp"][1] * LRS["rated_a"]
 T_AMB_MIN = 10                   # C, lowest room temperature at the exhibition (ASSUMED) for the SCR's IGT
 T_AMB_MAX = 40                   # C, highest air temperature next to the distribution board (ASSUMED)
 T_RESP = 10e-6                   # s, trip to SCR on: ASSUMED bound (typical: KIA431 ~1 us + 2N3906 <= 70 ns +
@@ -506,6 +513,23 @@ def crowbar_gate(v, cb=None):
     return ig, ib, ik, vka
 
 
+def crowbar_turn_on_ik(cb=None):
+    """Lowest U1 cathode current at which Q1 can start to conduct: VBE(sat) min (0.65 V at 10 mA, the lowest VBE the
+    2N3906 datasheet bounds) across R3 at its highest value. Must be >= the KIA431A Imin (1.0 mA max), so the trip
+    happens with U1 in its specified (regulating) range. A VBE below 0.65 V at small collector currents is not
+    bounded by the datasheet (typical curve only)."""
+    cb = cb or CROWBAR
+    return PNP["vbe_sat"][0] / (cb["r3"] * (1 + cb["r_tol"]))
+
+
+def i_olp_power():
+    """SCR current if the LRS-50-5 holds its OLP power limit (150 % of 50 W) into the SCR's on-state voltage
+    Vto + Rt I: solves Rt I^2 + Vto I = P (sensitivity case for the ASSUMED 15 A)."""
+    p = LRS["olp"][1] * LRS["rated_a"] * 5.0
+    vto, rt = SCR["vto"], SCR["rt"]
+    return (-vto + math.sqrt(vto * vto + 4 * rt * p)) / (2 * rt)
+
+
 def crowbar_q1_max(v, cb=None):
     """Highest Q1 collector current: supply v, VCE and VGT taken as 0, R5 || R6 low."""
     cb = cb or CROWBAR
@@ -525,7 +549,7 @@ def crowbar_transient(branches=None, i_src=None, t_resp=T_RESP, dt=20e-9):
     Returns (time to the trip, peak at T0, peak at the breadboard capacitors). The rails of every breadboard stay
     between its capacitor and T0, so the T0 peak bounds every chip."""
     branches = BRANCHES if branches is None else branches
-    i_src = LRS["olp"][1] * LRS["rated_a"] if i_src is None else i_src
+    i_src = I_OLP_ASSUMED if i_src is None else i_src
     c_t0 = BULK_DIST * 100e-6 * (1 - C_BULK_TOL)
     paths = [(r_branch_loop(b[4]), len(b[2]) * 100e-6 * (1 - C_BULK_TOL)) for b in branches]
     trip = crowbar_trip()[2]
@@ -547,7 +571,7 @@ def crowbar_transient(branches=None, i_src=None, t_resp=T_RESP, dt=20e-9):
     return None, peak_t0, peak_bb
 
 
-def crowbar_surge(v_fire):
+def crowbar_surge(v_fire, i_olp=None):
     """SCR current when it fires at v_fire: the T0 capacitors (wiring and ESR 0) and every branch's capacitors
     discharge through the SCR (Vto + Rt, Fig. 8), plus the LRS-50-5 at its OLP limit for the 10 ms of the I2t
     rating. Per path I2t = C (V - Vto)^2 / (2 (R + Rt)); the paths add as norms (Minkowski), so the sum of their
@@ -556,17 +580,18 @@ def crowbar_surge(v_fire):
     paths = [("T0 bulk", BULK_DIST * 100e-6, 0.0)]
     paths += [(f"branch {b[0]}", len(b[2]) * 100e-6, r_branch_loop(b[4])) for b in BRANCHES]
     rows = [(name, c * (v_fire - vto) ** 2 / (2 * (r + rt))) for name, c, r in paths]
-    i_olp = LRS["olp"][1] * LRS["rated_a"]
+    i_olp = I_OLP_ASSUMED if i_olp is None else i_olp
     rows.append(("LRS-50-5 at OLP for 10 ms", i_olp ** 2 * 0.010))
     total = sum(math.sqrt(x) for _, x in rows) ** 2
     q = sum(c for _, c, _ in paths) * v_fire
     return total, rows, q
 
 
-def crowbar_hiccup():
-    """SCR on the LRS-50-5 OLP: on-state power at the OLP limit (Vto + Rt I, maximum values), the average power the
-    SCR may take without a heatsink at T_AMB_MAX, and the largest hiccup duty that keeps Tj <= Tj max."""
-    i = LRS["olp"][1] * LRS["rated_a"]
+def crowbar_hiccup(i=None):
+    """SCR on the LRS-50-5 OLP: on-state power at the OLP current i (default the ASSUMED 15 A; Vto + Rt I, maximum
+    values), the average power the SCR may take without a heatsink at T_AMB_MAX, and the largest hiccup duty that
+    keeps Tj <= Tj max."""
+    i = I_OLP_ASSUMED if i is None else i
     p = i * (SCR["vto"] + SCR["rt"] * i)
     p_ok = (SCR["tj_max"] - T_AMB_MAX) / SCR["rth_ja"]
     return i, p, p_ok, p_ok / p
@@ -587,8 +612,9 @@ CROWBAR_PARTS = [                # (ref, part, value / role, DeviceMart product,
      1610, "new line (sold in tens)"),
     ("R1", "1.5 kohm 1/4 W 5 %", "VCC bar -> U1 REF", 874, "12-01 order (1.5k: 15 left)"),
     ("R2", "1 kohm 1/4 W 5 %", "U1 REF -> GND bar", 876, "12-01 order (1k: 10 left)"),
-    ("R3", "1 kohm 1/4 W 5 %", "Q1 base -> VCC bar (Q1 off below the trip)", 876, "12-01 order"),
-    ("R4", "1 kohm 1/4 W 5 %", "Q1 base -> U1 cathode", 876, "12-01 order"),
+    ("R3a, R3b", "1 kohm 1/4 W 5 % (two in parallel, 500 ohm)", "Q1 base -> VCC bar (Q1 off below the trip; turn-on "
+     "only above U1's Imin)", 876, "12-01 order"),
+    ("R4a, R4b", "1 kohm 1/4 W 5 % (two in parallel, 500 ohm)", "Q1 base -> U1 cathode", 876, "12-01 order"),
     ("R5, R6", "270 ohm 1/4 W 5 % (two in parallel)", "Q1 collector -> SCR gate", 888, "12-01 order (270R: 30, "
      "none used by the netlists)"),
     ("R7", "1 kohm 1/4 W 5 %", "SCR gate -> GND bar (cathode)", 876, "12-01 order"),

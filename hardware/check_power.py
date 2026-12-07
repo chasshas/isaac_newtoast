@@ -168,7 +168,8 @@ def ac_checks(res):
     i_sc = hi * P.LRS["rated_a"]
     half = i_sc / 2                     # links and bridges are pairs of jumpers
     notes.append(f"short circuit across a breadboard's rails: the LRS-50-5 delivers up to {i_sc:.0f} A "
-                 f"({hi:.0%} OLP) before it hiccups; the rail jumpers are pairs, so about {half:.1f} A each: "
+                 f"({hi:.0%} OLP, read as a current: ASSUMED, DL-033) before it hiccups; the rail jumpers are "
+                 f"pairs, so about {half:.1f} A each: "
                  f"{half ** 2 * P.r_wire(P.L['bridge'], P.A_SOLID):.1f} W in a {P.L['bridge'] * 100:.0f} cm "
                  f"0.6 mm bridge and {half ** 2 * P.R['bb_contact']:.1f} W in a "
                  f"{P.R['bb_contact'] * 1e3:.0f} mohm breadboard contact (ASSUMED) until the short is removed "
@@ -205,6 +206,21 @@ def crowbar_checks(cb=None):
                     f"within {P.REF431['imin'] * 1e3:.0f}-{P.REF431['ik_max'] * 1e3:.0f} mA, cathode {vka:.2f} V "
                     "above Vref (regulating range)",
                     vka >= P.REF431["vref"][1] and P.REF431["imin"] <= ik <= P.REF431["ik_max"], ""))
+        ion = P.crowbar_turn_on_ik()
+        out.append((f"U1 cathode current when Q1 can start to conduct: VBE(sat) min {P.PNP['vbe_sat'][0]} V / R3 "
+                    f"{cb['r3'] * (1 + cb['r_tol']):.0f} ohm (high) = {ion * 1e3:.2f} mA >= Imin "
+                    f"{P.REF431['imin'] * 1e3:.1f} mA (KIA431A max): the trip happens with U1 in its specified "
+                    "range", ion >= P.REF431["imin"], ""))
+        v = P.V_ABS_MAX
+        r4lo, rglo = cb["r4"] * (1 - cb["r_tol"]), cb["r_g"] * (1 - cb["r_tol"])
+        p_u1, p_r4, p_q1 = v * v / (4 * r4lo), v * v / r4lo, v * v / (4 * rglo)
+        p_r56 = v * v / rglo / 2 if cb["r_g"] < 200 else v * v / rglo
+        out.append((f"dissipation bounds at {v} V (Q1 and U1 fully on; lasts until the SCR shorts the bars): U1 <= "
+                    f"{p_u1 * 1e3:.0f} mW (KIA431A PD 700 mW), U1 current <= {v / r4lo * 1e3:.1f} mA (100 mA), R4 "
+                    f"pair <= {p_r4 * 1e3:.0f} mW in all, Q1 <= {p_q1 * 1e3:.0f} mW (2N3906 PD 625 mW at 25 C, "
+                    f"5.0 mW/C above), R5 / R6 <= {p_r56 * 1e3:.0f} mW each (1/4 W order line)",
+                    p_u1 <= 0.7 and v / r4lo <= P.REF431["ik_max"] and p_q1 <= 0.625 - 0.005 * (P.T_AMB_MAX - 25)
+                    and p_r4 / (2 if cb["r4"] < 800 else 1) <= 0.25 and p_r56 <= 0.25, ""))
         q1 = P.crowbar_q1_max(P.V_ABS_MAX)
         out.append((f"Q1 collector current {q1 * 1e3:.0f} mA at {P.V_ABS_MAX} V (VCE, VGT 0) <= "
                     f"{P.PNP['ic_max'] * 1e3:.0f} mA", q1 <= P.PNP["ic_max"], ""))
@@ -218,8 +234,14 @@ def crowbar_checks(cb=None):
                     f"OLP for 10 ms, paths added as norms) <= {P.SCR['i2t']:g} A2s (10 ms rating)",
                     i2t <= P.SCR["i2t"], ""))
         i_olp, p_on, p_ok, duty = P.crowbar_hiccup()
-        out.append((f"SCR peak current in the OLP hiccup {i_olp:.0f} A <= ITSM {P.SCR['itsm_10ms']:g} A",
-                    i_olp <= P.SCR["itsm_10ms"], ""))
+        out.append((f"SCR peak current in the OLP hiccup {i_olp:.0f} A (ASSUMED: 150 % of the rated current) <= ITSM "
+                    f"{P.SCR['itsm_10ms']:g} A", i_olp <= P.SCR["itsm_10ms"], ""))
+        i_pw = P.i_olp_power()
+        i2t_pw, _, _ = P.crowbar_surge(pk0, i_pw)
+        _, p_pw, _, duty_pw = P.crowbar_hiccup(i_pw)
+        out.append((f"sensitivity: LRS-50-5 holding its OLP power ({P.LRS['olp'][1]:.0%} of 50 W, the datasheet "
+                    f"figure) into the SCR: {i_pw:.1f} A; I2t {i2t_pw:.1f} A2s <= {P.SCR['i2t']:g} A2s, peak <= ITSM "
+                    f"{P.SCR['itsm_10ms']:g} A", i2t_pw <= P.SCR["i2t"] and i_pw <= P.SCR["itsm_10ms"], ""))
         p_rated = P.LRS["rated_a"] * 5.0
         out.append((f"AC side while the SCR holds the output: at most {i_olp:.0f} A x {p_on / i_olp:.2f} V = "
                     f"{p_on:.0f} W out, below the {p_rated:.0f} W rating, so the input current stays below its "
@@ -231,12 +253,18 @@ def crowbar_checks(cb=None):
                      "lasts microseconds and the TYN610 datasheet gives no rating below 1 ms (Fig. 7), nor for "
                      f"turn-on dI/dt above {P.SCR['didt']:g} A/us with a weaker gate drive than its 100 mA test: "
                      "UNVERIFIED, bench item (fire it 10 times, then check it still blocks)")
-        notes.append(f"crowbar hiccup: {p_on:.1f} W in the SCR at {i_olp:.0f} A (Vto {P.SCR['vto']} V + Rt "
-                     f"{P.SCR['rt']} ohm, maximum values); without a heatsink it may average {p_ok:.2f} W at "
-                     f"{P.T_AMB_MAX} C (Rth(j-a) {P.SCR['rth_ja']:g} C/W): an OLP hiccup duty up to {duty:.1%}. "
-                     "The LRS-50-5 datasheet gives no hiccup duty: bench item (fire the crowbar with R2 = 3.3k, "
-                     "SCR case temperature after 5 minutes); rule: machine dark and the supply ticking -> switch "
-                     "off at the inlet")
+        notes.append(f"crowbar hiccup: {p_on:.1f} W in the SCR at {i_olp:.0f} A (ASSUMED current; Vto {P.SCR['vto']} V "
+                     f"+ Rt {P.SCR['rt']} ohm, maximum values); without a heatsink it may average {p_ok:.2f} W at "
+                     f"{P.T_AMB_MAX} C (Rth(j-a) {P.SCR['rth_ja']:g} C/W): an OLP hiccup duty up to {duty:.1%} "
+                     f"({duty_pw:.1%} in the {i_pw:.0f} A / {p_pw:.0f} W sensitivity case). The LRS-50-5 datasheet "
+                     "gives no hiccup duty and no short-circuit current: bench item (fire the crowbar with R2 = 3.3k, "
+                     "measure the SCR current (peak and hiccup duty), SCR case temperature after 5 minutes); rule: "
+                     "machine dark and the supply ticking -> switch off at the inlet")
+        a_in = P.LRS["ac_in_typ"][0] * P.LRS["ac_in_typ"][1] / P.MAINS_V
+        notes.append(f"crowbar sensitivity, AC side: at {p_pw:.0f} W out the input current is about "
+                     f"{p_pw / (P.LRS['rated_a'] * 5.0):.1f} x its rated-load value ({a_in:.2f} A typ at "
+                     f"{P.MAINS_V} VAC -> about {a_in * p_pw / (P.LRS['rated_a'] * 5.0):.2f} A, efficiency at "
+                     f"overload not given), below the {P.FUSE_A:g} A fuse; the fuse still does not open")
         rip = 2 * (lo - P.V_SET * (1 + P.LRS["tol"]))
         notes.append(f"crowbar nuisance trip: the ripple at T0 must stay below {rip:.2f} Vp-p (2 x (lowest trip - "
                      "set point - 2 %)); the LRS-50-5 is in burst mode below 50 % load (datasheet note 7): "
@@ -303,7 +331,9 @@ def faults(per, built):
     for what, cb, why in (("R2 3.3k (the bench firing test value) left in", dict(r2=3300.0), "fires in normal use"),
                           ("R1 and R2 swapped", dict(r1=1000.0, r2=1500.0), "fires in normal use"),
                           ("R1 3.3k instead of 1.5k", dict(r1=3300.0), "trips above 7 V"),
-                          ("R5 || R6 replaced by one 1k", dict(r_g=1000.0), "gate drive too weak")):
+                          ("R5 || R6 replaced by one 1k", dict(r_g=1000.0), "gate drive too weak"),
+                          ("R3 a single 1k (one of the pair left out)", dict(r3=1000.0),
+                           "Q1 turns on below U1's Imin")):
         caught = not all(ok for _, ok, _ in crowbar_checks({**P.CROWBAR, **cb})[0])
         out.append((f"fault: crowbar {what} -> caught ({why})", caught, ""))
     return out

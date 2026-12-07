@@ -247,13 +247,14 @@ every chip between 4.5 V and 5.5 V, noise margins for every net that crosses bre
 ends), the current in each connector GND jumper, the fuse against the input current, and the supply crowbar
 (DL-033): trip window, peak at T0 in a supply fault (transient model), gate drive, SCR surge. It reports how far the
 ASSUMED resistances (breadboard contacts, terminals, rails: no datasheets) may grow before a chip falls below
-4.5 V (x1.51). Eight injected faults are caught (four of them crowbar divider and gate errors). Not covered: transients and ripple (the LRS-50-5 runs in burst mode
+4.5 V (x1.51). Nine injected faults are caught (five of them crowbar divider and gate errors). Not covered: transients and ripple (the LRS-50-5 runs in burst mode
 below half load), inrush against the fuse, the real contact resistances and module currents (bench items, DL-023).
 
 Owner rules (2026-12-07): no fuse per branch, so measure each branch VCC to GND for a short before connecting it to
 its block; the ESP32-S3 board never has USB to a PC and the T8 pigtail at the same time. The LRS-50-5 OVP (5.9-7.3 V)
 can exceed the chips' 7 V absolute maximum (risk not accepted): **supply crowbar PROPOSED (DL-033)** at T0 across the
-bars: KIA431A shunt reference on a 1.5k / 1k divider, 2N3906 gate driver, TYN610 SCR; trip 5.73-6.79 V (above the
+bars: KIA431A shunt reference on a 1.5k / 1k divider, 2N3906 gate driver (R3, R4 two 1k in parallel each,
+revision 2026-12-08), TYN610 SCR; trip 5.73-6.79 V (above the
 highest normal 5.395 V and the ADJ range top 5.65 V, below 7 V); peak at T0 6.82 V in the modelled fault. When it
 fires the LRS-50-5 hiccups until it is switched off at the inlet. Wiring, pins and the bench firing test (R2 = 3.3k)
 in `build/hw/power_wirelist.md`.
