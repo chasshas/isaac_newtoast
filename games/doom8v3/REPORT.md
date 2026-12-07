@@ -20,7 +20,7 @@ ISA·마이크로코드·CPU 의미론은 변경하지 않았고, 어셈블러�
    - 임프: 시야 판정, 플레이어 쪽 탐욕 추적(벽 슬라이드), 상태기계(걷기/공격/고통/죽음/시체).
    - 파이어볼: 실제 투사체. 매 프레임 이동하고, 벽이나 플레이어에서 폭발하며, 옆으로 비켜서 피할 수 있다. 봇이 이를 실제로 회피한다.
    - 무기: 권총(펠릿 1개)과 샷건(7펠릿 분산, 펌프 애니메이션), 무기 전환(b6).
-   - 아이템·문: 메디킷, 스팀팩, 탄창, 샷건 탄 줍기. 문은 사용(b5)으로 열린다. 청색 키카드와 잠금문이 있다.
+   - 아이템·문: 메디킷, 스팀팩, 탄창, 샷건 탄 줍기. 문은 사용(b5)으로 열린다. (2026-12-07, English: walking into a door or the exit switch uses it too; see the update under 측정 결과.) 청색 키카드와 잠금문이 있다.
    - 맵과 화면: 맵 2개(E1M1, E1M2), 인터미션(KILLS %, ITEMS %, TIME), 사망 화면.
    - 효과음: TONE 포트 이벤트(권총, 샷건, 임프 시야, 파이어볼, 고통, 문, 줍기, 임프 사망).
    - 임프 HP 12(둠 60), 권총 1~3, 샷건 펠릿 2~4로 축소했다.
@@ -29,6 +29,18 @@ ISA·마이크로코드·CPU 의미론은 변경하지 않았고, 어셈블러�
 6. **결정 문서**: 위에 적은 대로 추가했다.
 
 ## 측정 결과
+- **Update 2026-12-07 (English), owner review of DL-029 items 3 and 5:** walking forward into a door or the exit
+  switch uses it (a door opens, the exit switch ends the level; a locked door still needs the blue key and gives the
+  locked sound once per contact), so panel 1 alone finishes a map; the panel-2 use button works as before. After the
+  death screen and after the last map the game jumps to its RESET code instead of HLT and starts a new game at E1M1.
+  Bot run (`run_doom8v3.py`, PROBLEMS 0, 1,442 frames): E1M1 with panel 1 only (4 doors and the exit switch walked
+  into, 5/5 kills, 4/5 items), E1M2 with the use button (4 doors and the exit switch, 5/5 kills, 3/5 items), HP 100;
+  restart after the last map (frame 1,314); a second game with HP set to 1 by the runner ends in the death screen and
+  restarts (frame 1,411); both new games start with the game variables, map, things, doors, characters and
+  attributes of the first frame after power-on. Locked-door test (player placed in front of the E1M2 blue door): no
+  key, shut and 2 locked sounds for 2 contacts; with the key, opens. 0 contract violations, ray caster equal to the
+  reference in 2,820 columns, lockstep OK. Gameplay 89,507 clock steps avg (max 159,379), 44.7 fps at 4 MHz (slowest
+  25.1); the bot's route changed, the engine cost did not. Code + tables still end at 0x7C00.
 - **Update 2026-12-07 (English), tone on/off (DL-032):** SOUND b1 switches the tone generator on; the game sets it only in a frame with a sound event and clears it otherwise and before the intermission / death screens, so there is no 30.5 Hz idle tone. Bot run: PROBLEMS 0, tone on in 120 of 1,578 gameplay frames, 44.4 fps at 4 MHz (unchanged).
 - **Update 2026-12-06/07 (English), hardware contract (DL-029):** 20 ray columns on 40 x 19 cells of the 40 x 30 screen, font at 0x8000 with auto-increment, palette and attributes, JOY / JOY2 active low, TONE reload values, 32 KB ROM image with the call page copied to RAM. Bot run on the contract model (card write timing included): 1,584 frames, both maps 5/5 kills and 5/5 items, HP 80; gameplay 90,024 clock steps avg (max 159,379), 44.4 fps at 4 MHz (slowest 25.1); 271 port writes per frame (was 685). 0 contract violations, ray caster equal to the reference, lockstep OK. The figures below are for the 64-column version.
 - **Update 2026-12-04 (English), loop counters:** blit and fill end their rows on the pointer low byte (`AND A,#63`)
@@ -64,6 +76,6 @@ ISA·마이크로코드·CPU 의미론은 변경하지 않았고, 어셈블러�
 - 벽 높이가 정수 행 단위이고 텍스처는 8px 타일 단위라 해상도가 거칠다. 32열을 2셀씩 쓴다.
 - 임프 경로 탐색은 BFS가 아니라 탐욕 추적이라 모서리에 걸릴 수 있다. 근접(발톱) 공격은 없다.
 - 문은 올라가며 열리지 않고 텍스처만 바뀌며, 다시 닫히지 않는다. 열리는 중에는 문 너머가 보이지 않는다.
-- 임프는 한 종류이고 무기는 2종뿐이다. 전기톱·로켓·방어구가 없고 사망 후 재시작이 없다.
+- 임프는 한 종류이고 무기는 2종뿐이다. 전기톱·로켓·방어구가 없다. (2026-12-07, English: after the death screen and after the last map the game restarts at E1M1; see the update under 측정 결과.)
 - 효과음은 단일 톤 이벤트일 뿐 실제 음색이 아니다.
 - 벽 텍스처 u는 1비트(반 셀 단위 2위상)이고, 광원 보간·밝기 변화·조명이 없다.

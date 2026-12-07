@@ -63,11 +63,18 @@ logic:
         LD   [IO:ANG]
         ADD  A,#16
         CALLR trymove
-.fb:    LD   [IO:INP]
+.fb:    LDI  A,#0
+        ST   [IO:BUMPC]
+        LD   [IO:INP]
         AND  A,#1
-        BEQ  .nf
+        BEQ  .nbp
         LD   [IO:ANG]
         CALLR trymove
+        LD   [IO:BUMPC]
+        BEQ  .nbp
+        CALLR bump               ; walked into a door or the exit switch
+.nbp:   LD   [IO:BUMPC]
+        ST   [IO:BUMPP]
 .nf:    LD   [IO:INP]
         AND  A,#2
         BEQ  .nb
@@ -206,6 +213,23 @@ pellet: ADD  A,#lo(IDB)
 
 ; ---------------------------------------------------------------- douse: switch / door 0.75 cell ahead
         ALIGN 256
+; bump: this frame's forward move was blocked by map cell BUMPC: used as with the use button (a door opens, the exit
+; switch ends the level), so panel 1 alone finishes a map (DL-029 owner review 2026-12-07). A locked door without
+; the key sounds once per contact (BUMPP = last frame's cell), not every frame. Clobbers A, X, R0-R3.
+bump:   LD   [IO:BUMPC]
+        ST   [IO:T3]
+        TAR  XL
+        LDI  XH,#MAPHI
+        LD   [X]
+        CMP  A,#5
+        BNE  useact
+        LD   [IO:KEYS]
+        BNE  useact
+        LD   R0,[IO:BUMPP]
+        LD   [IO:BUMPC]
+        CMP  A,R0
+        BNE  useact
+        RET
 douse:
         LD   [IO:ANG]
         ADD  A,#lo(COST)
@@ -256,7 +280,7 @@ douse:
         ST   [IO:T3]             ; map index of the probed cell
         TAR  XL
         LDI  XH,#MAPHI
-        LD   [X]
+useact: LD   [X]                 ; X = T3 = the cell: exit switch, door, locked door (douse, bump)
         CMP  A,#3
         BNE  .n3
         LDI  A,#1                ; exit switch

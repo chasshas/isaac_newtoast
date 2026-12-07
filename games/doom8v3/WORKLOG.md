@@ -40,3 +40,17 @@ Task: games/doom8/TASK_V3.md. v2 untouched in games/doom8. (Run 2 started 2026-1
 - 2026-12-07: SOUND b1 = tone on (DL-032). The frame loop writes TONE and SOUND 0x02 only in a frame with a sound
   event, else SOUND 0; `waitkey` writes SOUND 0 first. `TONE_IDLE` removed; `dev_v3.py` models SOUND (b0, b1, reserved
   bits, tone on before TONE written). Bot run: PROBLEMS 0, tone on in 120 frames (one per sound event), 44.4 fps.
+- 2026-12-07: owner review of DL-029, items 3 and 5. (3) `trymove` keeps the map cell that blocked a move in BUMPC;
+  `logic` clears it before the forward move and calls `bump` when that move was blocked: the cell is used as with
+  the use button (`useact`, split out of `douse`): a door opens, the exit switch ends the level, a locked door
+  without the key gives the locked sound once per contact (BUMPP = last frame's cell). Only forward moves bump
+  (backing or strafing into the exit switch does nothing). (5) After the death screen and after the last map's
+  intermission `JMPF reset` instead of HLT: the RESET path (stack, call page copy, fast page clear, `sl_init`,
+  `vinit`, E1M1) makes a new game. ROM end unchanged (0x7C00, 1,024 bytes free). Runner: E1M1 played with panel 1
+  only (walk into doors and the exit switch), E1M2 with the use button; second game with HP poked to 1 (test hook)
+  until death; checks: restart after the last map and after death, fast page / map / things / doors / characters
+  and attributes at each new game's first frame equal to power-on, doors opened by walking and by use, E1M1 exit by
+  walking, a scripted locked-door test (no key: shut, 2 sounds for 2 contacts; key: opens). Fixed in the runner:
+  the ray-caster check skipped frames whose previous frame was another level (column buffers still held the old
+  render); door / exit classification uses JOY2 as the game read it (readjoy reads JOY2 before JOY, so the model's
+  panel 2 holds the previous frame's keys). Bot run: PROBLEMS 0, 1,442 frames, 44.7 fps.
