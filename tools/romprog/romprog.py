@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 FLASH_SIZE = 0x20000
 BLOCK = 256
-FW_ID = "ROMPROG 1"
+FW_ID = "ROMPROG 2"   # serial protocol revision (DL-034: erase key, resync after a bad line)
 ID_SST39SF010A = (0xBF, 0xB5)   # SST39SF010A data sheet DS20005022C, Table 4 note 5
 
 # ---------------------------------------------------------------------------------------------------- wiring
@@ -144,6 +144,9 @@ class Programmer:
         self.s.timeout = old
         self.s.reset_input_buffer()
         ans = self.cmd("V")
+        if ans.startswith("ERR"):
+            # a board that did not reset may have held a partial line: it discarded it and our V (DL-034)
+            ans = self.cmd("V")
         if ans != f"OK {FW_ID}":
             raise ProgError(f"unexpected firmware: {ans!r} (want 'OK {FW_ID}')")
 
@@ -160,11 +163,18 @@ class Programmer:
         parts = self._ok(self.cmd("I")).split()
         return int(parts[1], 16), int(parts[2], 16)
 
+    def _key(self):
+        """Erase key (DL-034): valid only for the next line, so an erase is always K then C / S."""
+        parts = self._ok(self.cmd("K")).split()
+        if len(parts) != 2:
+            raise ProgError(f"erase key: {' '.join(parts)!r}")
+        return parts[1]
+
     def chip_erase(self):
-        self._ok(self.cmd("C"))
+        self._ok(self.cmd(f"C {self._key()}"))
 
     def sector_erase(self, addr):
-        self._ok(self.cmd(f"S {addr:X}"))
+        self._ok(self.cmd(f"S {addr:X} {self._key()}"))
 
     def write_block(self, addr, data):
         self.s.write(f"W {addr:X} {len(data):X} {sum(data) & 0xFFFF:X}\n".encode("ascii") + bytes(data))
