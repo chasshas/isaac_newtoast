@@ -19,21 +19,31 @@
 // TAH 30 ns (min); TIDA 150 ns. 74HC595 (TI SCLS041J): RCLK to Q 37 ns max at 4.5 V. Every pulse and wait
 // here is 1 us or more, far above these.
 //
-// Serial protocol (115200 baud, lines end in '\n'; the board prints "READY ROMPROG 1" after a reset):
-//   V                    -> OK ROMPROG 1
+// Serial protocol (115200 baud, lines end in '\n'; the board prints "READY ROMPROG 2" after a reset):
+//   V                    -> OK ROMPROG 2
 //   I                    -> OK <manufacturer id> <device id>      (hex; SST39SF010A: BF B5)
-//   C                    -> OK | ERR erase timeout                 chip erase
-//   S <addr>             -> OK | ERR erase timeout                 erase the 4 KB sector holding addr
+//   K                    -> OK <key>                               erase key, valid for the next line only
+//   C <key>              -> OK | ERR erase timeout                 chip erase
+//   S <addr> <key>       -> OK | ERR erase timeout                 erase the 4 KB sector holding addr
 //   W <addr> <n> <sum>   then n raw bytes (n 1-256, sum = 16-bit sum of the bytes, hex)
 //                        -> OK | ERR checksum | ERR timeout <addr> | ERR verify <addr> <wanted> <read>
 //                        bytes equal to FF are not programmed (the sector must be erased) but are verified
 //   R <addr> <n>         -> OK, then n raw bytes, then <sum>\n     (n 1-256)
-// Addresses and numbers are hex.
+// Addresses and numbers are hex, at most 8 digits; nothing may follow the last argument. addr + n must not
+// pass the end of the chip. C and S erase only with the key of a K on the line just before (DL-034): a new
+// key on every K, any other line clears it. ERR line, ERR command, ERR args, ERR confirm, ERR checksum and
+// ERR data timeout mean the input may be out of step: the firmware first discards input until the line has
+// been quiet for QUIET_MS, then replies, so bytes of a block that follow a broken command line are never
+// taken as commands. The other ERR replies come with the input in step.
 
 #include <Arduino.h>
 
-#define FW_ID "ROMPROG 1"
+#define FW_ID "ROMPROG 2"
 static const uint32_t FLASH_SIZE = 0x20000UL;  // 128 KB
+// Resync after a bad line: quiet this long ends the discard. The PC sends a command and its block in one
+// write and then waits for the reply, so the gaps inside one transfer are byte times (87 us at 115200 8N1)
+// plus USB-serial packet gaps; 50 ms is assumed to be far above those (not measured on the CH340 Nano).
+static const uint32_t QUIET_MS = 50;
 
 // ----------------------------------------------------------------------------------------------- pins
 #define SER_BIT   _BV(2)  // PORTB
@@ -204,16 +214,34 @@ static bool readBytes(uint8_t *dst, uint16_t n) {
   return true;
 }
 
-static const char *hexArg(const char *p, uint32_t *v) {   // parse one hex number, NULL if none
+static const char *hexArg(const char *p, uint32_t *v) {   // one hex number (1-8 digits), NULL if none
   while (*p == ' ') p++;
   if (!isxdigit(*p)) return NULL;
   uint32_t x = 0;
-  while (isxdigit(*p)) {
+  for (uint8_t digits = 0; isxdigit(*p); digits++) {
+    if (digits == 8) return NULL;      // would not fit in 32 bits
     char c = *p++;
     x = (x << 4) | (uint32_t)(c <= '9' ? c - '0' : (c | 0x20) - 'a' + 10);
   }
   *v = x;
   return p;
+}
+
+static bool argsEnd(const char *p) {   // only spaces left on the line
+  if (!p) return false;
+  while (*p == ' ') p++;
+  return *p == 0;
+}
+
+static bool inChip(uint32_t a, uint32_t n) {   // a .. a + n - 1 inside the chip, without 32-bit wrap
+  return a < FLASH_SIZE && n <= FLASH_SIZE - a;
+}
+
+static void resync() {                 // discard input until the line has been quiet for QUIET_MS
+  uint32_t t0 = millis();
+  while (millis() - t0 < QUIET_MS) {
+    if (Serial.available()) { Serial.read(); t0 = millis(); }
+  }
 }
 
 static void printHex(uint32_t v) {
@@ -223,6 +251,22 @@ static void printHex(uint32_t v) {
 static void reply(const char *s) {
   Serial.print(s);
   Serial.print('\n');
+}
+
+static void fail(const char *s) {      // an error that may leave the input out of step
+  resync();
+  reply(s);
+}
+
+static uint32_t key_state = 1;         // xorshift32; never 0
+
+static uint32_t newKey() {
+  key_state ^= micros();
+  if (!key_state) key_state = 1;
+  key_state ^= key_state << 13;
+  key_state ^= key_state >> 17;
+  key_state ^= key_state << 5;
+  return key_state;
 }
 
 void setup() {
@@ -236,16 +280,22 @@ void setup() {
 }
 
 void loop() {
-  if (!readLine()) { reply("ERR line"); return; }
+  static bool armed = false;           // a K was the line before: key holds the erase key
+  static uint32_t key = 0;
+  bool was_armed = armed;
+  armed = false;
+  if (!readLine()) { fail("ERR line"); return; }
   if (!line[0]) return;
   PORTB |= LED_BIT;
-  uint32_t a = 0, n = 0, sum = 0;
+  uint32_t a = 0, n = 0, sum = 0, k = 0;
   const char *p = line + 1;
   switch (line[0]) {
     case 'V':
+      if (!argsEnd(p)) { fail("ERR args"); break; }
       reply("OK " FW_ID);
       break;
     case 'I': {
+      if (!argsEnd(p)) { fail("ERR args"); break; }
       uint8_t m, d;
       readId(&m, &d);
       Serial.print("OK ");
@@ -255,20 +305,31 @@ void loop() {
       Serial.print('\n');
       break;
     }
+    case 'K':
+      if (!argsEnd(p)) { fail("ERR args"); break; }
+      key = newKey();
+      armed = true;
+      Serial.print("OK ");
+      printHex(key);
+      Serial.print('\n');
+      break;
     case 'C':
+      if (!argsEnd(hexArg(p, &k))) { fail("ERR args"); break; }
+      if (!was_armed || k != key) { fail("ERR confirm"); break; }
       reply(chipErase() ? "OK" : "ERR erase timeout");
       break;
     case 'S':
-      if (!hexArg(p, &a) || a >= FLASH_SIZE) { reply("ERR args"); break; }
+      if (!(p = hexArg(p, &a)) || !argsEnd(hexArg(p, &k)) || !inChip(a, 1)) { fail("ERR args"); break; }
+      if (!was_armed || k != key) { fail("ERR confirm"); break; }
       reply(sectorErase(a) ? "OK" : "ERR erase timeout");
       break;
     case 'W': {
-      if (!(p = hexArg(p, &a)) || !(p = hexArg(p, &n)) || !hexArg(p, &sum) || n < 1 || n > 256
-          || a + n > FLASH_SIZE) { reply("ERR args"); break; }
-      if (!readBytes(buf, (uint16_t)n)) { reply("ERR data timeout"); break; }
+      if (!(p = hexArg(p, &a)) || !(p = hexArg(p, &n)) || !argsEnd(hexArg(p, &sum)) || n < 1 || n > 256
+          || sum > 0xFFFF || !inChip(a, n)) { fail("ERR args"); break; }
+      if (!readBytes(buf, (uint16_t)n)) { fail("ERR data timeout"); break; }
       uint16_t s = 0;
       for (uint16_t i = 0; i < n; i++) s += buf[i];
-      if (s != (uint16_t)sum) { reply("ERR checksum"); break; }
+      if (s != (uint16_t)sum) { fail("ERR checksum"); break; }
       bool ok = true;
       for (uint16_t i = 0; i < n && ok; i++) {
         if (buf[i] != 0xFF && !programByte(a + i, buf[i])) {
@@ -297,8 +358,8 @@ void loop() {
       break;
     }
     case 'R': {
-      if (!(p = hexArg(p, &a)) || !hexArg(p, &n) || n < 1 || n > 256 || a + n > FLASH_SIZE) {
-        reply("ERR args");
+      if (!(p = hexArg(p, &a)) || !argsEnd(hexArg(p, &n)) || n < 1 || n > 256 || !inChip(a, n)) {
+        fail("ERR args");
         break;
       }
       readMode();
@@ -311,7 +372,7 @@ void loop() {
       break;
     }
     default:
-      reply("ERR command");
+      fail("ERR command");
   }
   PORTB &= (uint8_t)~LED_BIT;
 }

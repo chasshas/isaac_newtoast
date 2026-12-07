@@ -8,6 +8,9 @@ it through a pseudo-terminal with the real PC program. Checks:
   - chip ID, chip erase, sector erase, programming and verifying a full 128 KB image, read-back, blank check;
   - write / verify of one program ROM image (--image N, DL-028) against a Python flash model (no compiler needed);
   - a write over a sector that was not erased is reported;
+  - protocol guards (DL-034): a write command whose newline is lost does not let its block run as commands
+    (the block holds "C" and "S 0" lines; the chip must not change), an erase without the key of the K just
+    before is refused, ranges that wrap around 32 bits or numbers over 8 hex digits are refused;
   - the PC program end to end from the command line;
   - injected faults are caught: a stuck data line, an erase that never ends, two address lines swapped in the
     wiring, two data lines swapped in the wiring.
@@ -145,6 +148,71 @@ def image_writes():
           and "system" not in romprog.PLAN, "burn plan: label program = packed 128 KB image (rom/pack.py)")
 
 
+def protocol_guards(exe):
+    """DL-034: resync after a bad line, erase only with the key, no 32-bit wrap in the range check."""
+    sim = Sim(exe)
+    try:
+        p = romprog.Programmer(sim.pty)
+        s = p.s
+
+        def raw(data, wait=0.3):
+            s.write(data)
+            ans = p._line()
+            old, s.timeout = s.timeout, wait          # nothing may follow the one reply
+            extra = s.read(4096)
+            s.timeout = old
+            return ans, extra
+
+        p.chip_erase()
+        p.write_block(0x100, bytes([0x12]))
+        p.write_block(0x1000, bytes([0x34]))
+        before = p.read(0x2000)
+        # the newline of the W line is lost on the wire; its block holds command lines
+        data = (bytes([0x41] * 40) + b"\nC\nS 0\nS 1000\nV\n").ljust(256, b"\0")
+        ans, extra = raw(f"W 200 {len(data):X} {sum(data) & 0xFFFF:X}".encode("ascii") + data)
+        check(ans == "ERR line" and extra == b"" and p.read(0x2000) == before,
+              f"write line without its newline: one reply ({ans}), block not run as commands, chip unchanged")
+        # the newline is lost and the line stays short: n and sum run into the block
+        data = b"\nC\n" + bytes([0x55] * 252)
+        ans, extra = raw(b"W 200 1" + data)
+        check(ans.startswith("ERR") and extra == b"" and p.read(0x2000) == before,
+              f"write line cut short: one reply ({ans}), chip unchanged")
+        check(p.cmd("V") == f"OK {romprog.FW_ID}", "in step again after a bad line")
+
+        def refused(lines, want, what):
+            got = []
+            for ln in lines:
+                got.append(p.cmd(ln))
+            check(got[-1] == want and p.read(0x2000) == before, f"refused: {what} ({got[-1]})")
+
+        key = p._ok(p.cmd("K")).split()[1]
+        refused(["C"], "ERR args", "chip erase without a key")
+        refused([f"C {key}"], "ERR confirm", "chip erase with the key of an earlier K, another line in between")
+        k2 = p._ok(p.cmd("K")).split()[1]
+        refused([f"C {(int(k2, 16) ^ 1):X}"], "ERR confirm", "chip erase with a wrong key")
+        refused(["K", "V", f"S 0 {p._ok(p.cmd('K')).split()[1]}"], "ERR confirm",
+                "sector erase with a key that is not from the line before")
+        refused(["S 0 1234"], "ERR confirm", "sector erase without a K")
+        k3 = p._ok(p.cmd("K")).split()[1]
+        check(k3 not in (key, k2), f"a new key on every K ({key} {k2} {k3})")
+        refused([f"S 20000 {k3}"], "ERR args", "sector erase past the end of the chip")
+        refused(["R FFFFFFFF 2"], "ERR args", "read FFFFFFFF + 2 (wraps to 1 in 32 bits)")
+        refused(["R 100000000 1"], "ERR args", "an address of 9 hex digits")
+        refused(["R 1FFFF 2"], "ERR args", "read past the end of the chip")
+        refused(["R 0 1 0"], "ERR args", "a read with an extra argument")
+        blk = bytes([0x00, 0x00])
+        ans, extra = raw(b"W FFFFFFFF 2 0\n" + blk)
+        check(ans == "ERR args" and extra == b"" and p.read(0x2000) == before,
+              f"refused: write at FFFFFFFF + 2, block discarded ({ans})")
+        p.sector_erase(0x1000)
+        check(p.read_block(0x1000, 1) == b"\xff" and p.read_block(0x100, 1) == b"\x12",
+              "sector erase with the key works (K then S)")
+        p.close()
+    finally:
+        err = sim.stop()
+    check("SIM ERROR" not in err, f"protocol guards: no model violation{' ' + err.strip() if err.strip() else ''}")
+
+
 def main():
     static_wiring()
     image_writes()
@@ -157,6 +225,7 @@ def main():
         check(exe is not None, "firmware builds for the host model (-Wall -Wextra -Werror)")
         if exe is None:
             return
+        protocol_guards(exe)
         rnd = random.Random(25)
         image = bytes(rnd.randrange(256) for _ in range(romprog.FLASH_SIZE))
         sim = Sim(exe)

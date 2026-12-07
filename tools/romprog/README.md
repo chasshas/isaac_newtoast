@@ -1,4 +1,4 @@
-# ROM programmer (DL-025, accepted by the owner 2026-12-07)
+# ROM programmer (DL-025, accepted by the owner 2026-12-07; serial protocol 2, DL-034 PROPOSED)
 
 Burns and verifies the SST39SF010A flash chips of exhibition 1 (four microcode ROMs, the program ROM, the video
 card's timing flash) before they go into the machine. Arduino Nano + two 74HC595 on one breadboard, the flash on
@@ -7,7 +7,7 @@ flash (`tests/romprog/test_romprog.py`, loop stage `romprog`); **not built, not 
 
 | File | What |
 |---|---|
-| `romprog.ino` | Nano firmware: open this folder in the Arduino IDE, board "Arduino Nano", upload. If the upload fails, try the processor setting "ATmega328P (Old Bootloader)" (many CH340 clones). Builds with arduino-cli 1.6.0 and Arduino AVR core 1.8.8 for `arduino:avr:nano`: 3,830 bytes of flash, 620 bytes of RAM |
+| `romprog.ino` | Nano firmware: open this folder in the Arduino IDE, board "Arduino Nano", upload. If the upload fails, try the processor setting "ATmega328P (Old Bootloader)" (many CH340 clones). The DL-025 version (protocol 1) built with arduino-cli 1.6.0 and Arduino AVR core 1.8.8 for `arduino:avr:nano`: 3,830 bytes of flash, 620 bytes of RAM; the DL-034 version (protocol 2) is not yet built for the Nano (only for the host model) |
 | `romprog.py` | PC program: `plan`, `wiring`, `id`, `burn`, `write`, `verify`, `read`, `blank` (needs `pip install pyserial`) |
 
 ## Parts (all on the 12-01 order)
@@ -122,6 +122,35 @@ drives A16, WE#, OE#, CE# and the data bus directly. Program and erase use the c
 sheet (Table 4) and wait on the toggle bit (DQ6) with the two confirming reads the data sheet asks for;
 timeouts 1 ms per byte (TBP 20 us max), 125 ms per sector (TSE 25 ms), 500 ms per chip (TSCE 100 ms). Every
 pulse is at least 1 us, far above the data sheet minimums (TWP 40 ns, TDS 40 ns, TAH 30 ns; 74HC595 RCLK to Q
-37 ns max at 4.5 V). Serial protocol: comment at the top of `romprog.ino`. A full 128 KB chip should take
+37 ns max at 4.5 V). Serial protocol: below and the comment at the top of `romprog.ino`. A full 128 KB chip should take
 under a minute at 115200 baud (estimate: about 11 s to send the image, 11 s to read it back, the
 programming in between; not measured).
+
+## Serial protocol (revision 2, DL-034)
+
+115200 baud, 8N1. Commands are lines ending in `\n`; numbers are hex, 1-8 digits, and nothing may follow the
+last argument. The firmware prints `READY ROMPROG 2` after a reset; `romprog.py` refuses any other firmware ID.
+
+| Command | Reply |
+|---|---|
+| `V` | `OK ROMPROG 2` |
+| `I` | `OK <manufacturer> <device>` (SST39SF010A: `BF B5`) |
+| `K` | `OK <key>`: a new erase key, valid only for the next line |
+| `C <key>` | chip erase: `OK` or `ERR erase timeout` |
+| `S <addr> <key>` | erase the 4 KB sector holding addr: `OK` or `ERR erase timeout` |
+| `W <addr> <n> <sum>` then n raw bytes | n 1-256, sum = 16-bit sum of the bytes: `OK`, `ERR timeout <addr>`, `ERR verify <addr> <wanted> <read>`; bytes FF are not programmed but verified |
+| `R <addr> <n>` | n 1-256: `OK`, n raw bytes, then `<sum>\n` |
+
+- **Erase needs the key** of a `K` on the line just before; any other line clears it, so a block of image
+  bytes cannot erase the chip even if it is read as command lines. A wrong or stale key gives `ERR confirm`.
+  `romprog.py` sends `K`, then `C <key>` or `S <addr> <key>`.
+- **Ranges:** `addr` and `addr + n` must lie inside the 128 KB chip; the check cannot wrap around in 32-bit
+  arithmetic (`R FFFFFFFF 2` is refused), and a number of more than 8 digits is refused.
+- **Resync after a bad line:** for `ERR line` (line over 39 characters, or 2 s without its newline),
+  `ERR command`, `ERR args`, `ERR confirm`, `ERR checksum` and `ERR data timeout` the firmware first discards
+  input until the line has been quiet for 50 ms, then replies. A write line whose newline is lost therefore
+  gives one `ERR line` and its block is thrown away instead of being run as commands. `romprog.py` waits for
+  each reply before it sends the next command, so the quiet gap always comes. 50 ms is far above the 87 us
+  byte time at 115200 baud; that USB-serial packet gaps of the CH340 Nano stay well below it is assumed, not
+  measured.
+- After an error `romprog.py` stops with the reply; run the command again.

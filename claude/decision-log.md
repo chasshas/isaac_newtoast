@@ -1722,6 +1722,42 @@ The combined order (DL-027, DL-031) is 497,156 KRW incl. VAT at the recorded pri
 
 ---
 
+## DL-034 — 2026-12-08 — ROM programmer: serial resync after a bad line, confirmed erase (change to DL-025)
+
+**Status: PROPOSED** (owner review needed). Firmware and PC program changed and tested against the host model of the circuit and the flash; the new firmware is not yet built for the Nano, not tried on a chip.
+
+**Components:** ROM programmer (function name, no alias; DL-025): firmware `tools/romprog/romprog.ino`, PC program `tools/romprog/romprog.py`, their serial protocol (an interface contract), `tools/romprog/README.md`, the test `tests/romprog/test_romprog.py` (its host model `tests/romprog/sim/` compiles `romprog.ino` itself, so it needed no change). **Not affected:** wiring, flash command sequences and timeouts, image files, burn plan, `write` / `verify --image N` (DL-028).
+
+### Context
+A review of the DL-025 firmware found that it never resynchronises after a bad line. If the newline of a `W` command is lost or corrupted on the wire, the line overflows its 40-byte buffer, the firmware answers `ERR line` and then parses the following image bytes as command lines. Reproduced in the host model: a 256-byte block holding `\nC\n` erased the whole chip (a byte programmed to 12 read FF afterwards; replies `ERR line`, `ERR command`, `OK`, then six more `ERR line`). `C` needed no argument, so any image containing the two bytes `\nC\n` (or `\nS <hex>\n`) could erase. Separately, the range check `a + n > FLASH_SIZE` wraps in 32-bit arithmetic (`R FFFFFFFF 2` passed with a + n = 1), and a number of more than 8 hex digits silently lost its high digits.
+
+### Decision
+
+| Item | Decision |
+|---|---|
+| Resync | On `ERR line`, `ERR command`, `ERR args`, `ERR confirm`, `ERR checksum` and `ERR data timeout` the firmware discards input until the line has been quiet for 50 ms (`QUIET_MS`), then replies. The PC program sends a command and its block in one write and waits for the reply, so the rest of a broken transfer is always discarded. Errors that leave the input in step (`ERR erase timeout`, `ERR timeout <addr>`, `ERR verify ...`) reply at once |
+| Confirmed erase | New command `K` -> `OK <key>` (32-bit, xorshift seeded from `micros()`, new on every `K`). `C <key>` and `S <addr> <key>` erase only with the key of a `K` on the line just before; any other line clears it; otherwise `ERR confirm` (missing key: `ERR args`). A block of image bytes cannot know the key, which the firmware sends to the PC only |
+| Ranges | `inChip(a, n)`: `a < FLASH_SIZE && n <= FLASH_SIZE - a` (no wrap) for `R`, `W` and `S`; hex numbers 1-8 digits; nothing may follow the last argument of any command; `W` sum at most FFFF |
+| Revision | Firmware ID `ROMPROG 2` (was 1) on both sides: `romprog.py` refuses a board with the old firmware, and the old `romprog.py` refuses the new firmware. `romprog.py` sends `K` before each erase and asks `V` a second time if the first answer is an `ERR` (a board that did not reset may have held a partial line) |
+
+### Rejected alternatives
+- **A fixed confirmation word (for example `C ERASE`):** a ROM image with text in it can hold the word; with the resync it would only matter if a misaligned block got past the checks, but the per-command key costs one extra line and does not depend on the image content.
+- **Resync on a sync byte or framing (length + CRC on every command):** a larger protocol change for the same effect; the quiet gap needs no new state on the PC side because the PC already waits for each reply.
+- **Discard only on `ERR line`:** a short broken line (newline lost after `W 200 1`) gives `ERR args` with the block still coming; every error that can leave the input out of step must discard.
+
+### Consequences / follow-ups
+- **Owner decisions:** review DL-034 (a change to the accepted DL-025).
+- **Bench:** build the new firmware for `arduino:avr:nano` and record flash / RAM use (the README keeps the DL-025 figures, 3,830 / 620 bytes, marked as protocol 1); on the Nano, check that a normal `burn` never hits a 50 ms gap inside a block (it would show as `ERR line` / `ERR data timeout`, not as damage). The 50 ms margin over CH340 USB packet gaps is assumed, not measured.
+- A Nano flashed with the DL-025 firmware must be re-flashed before `romprog.py` talks to it (ID check).
+- Updated: `tools/romprog/romprog.ino`, `tools/romprog/romprog.py`, `tools/romprog/README.md` (protocol section), `tests/romprog/test_romprog.py`, registry, hand-over, README.
+
+### Verified
+- `python3 tests/romprog/test_romprog.py` (2026-12-08, Linux, g++): 43 checks pass (26 before), `FAILURES: 0`. New checks: a `W` line without its newline whose block holds `C`, `S 0`, `S 1000`, `V` lines gives exactly one `ERR line` and leaves 8 KB of the chip unchanged; a `W` line cut short (`W 200 1` + block) gives one `ERR args`, chip unchanged; the next `V` answers; erase refused without a key, with a stale key, a wrong key, a key not from the line before, without `K`; a new key on every `K`; refused: `S 20000`, `R FFFFFFFF 2`, `R 100000000 1`, `R 1FFFF 2`, `R 0 1 0`, `W FFFFFFFF 2` (its block discarded); `K` then `S` erases; no model violation.
+- The same new checks run against the DL-025 firmware fail (the broken `W` line erased the chip, `C` without a key erased it).
+- The review's reproduction now prints `before: 12`, `replies: b'ERR line\n'`, `after: 12` (before the fix: `after: ff`).
+
+---
+
 ## Open items (not yet decided)
 
 - **Games vs the exhibition-1 hardware (found 2026-12-06, owner decision needed).** `games/doom8` and `games/doom8v3` were written against their own ASSUMED device models (`run_doom8.py`, `dev_v3.py`), not against the DL-007 / DL-013 / DL-020 / DL-022 contract and netlists. DL-013 lists the first two rows below; the others were not recorded before. Nothing was changed. **`games/doom8v3` is ported by DL-029 (2026-12-06);** the rows below still apply to `games/doom8` (its rows with "(doom8v3)" do not), and the TONE row to every program: still open for doom8, together with which games are shown.
