@@ -16,7 +16,7 @@ distribution.
 | `connectors.py` | Inter-board connector pinout (DL-021): clock link, clock-to-I/O link, I/O bus |
 | `power.py` | Power distribution (DL-023): AC wiring, trunk, distribution board, branches, rail jumpers, load bounds, resistor-network solve |
 | `parts.py` | Part library: DIP pinouts (each checked against the datasheet in `tests/datasheets/`) and the logic models |
-| `netlist.py` | Netlist builder: nets, chips, gate packing, unused-input tie-off, LEDs and pull resistors, static checks |
+| `netlist.py` | Netlist builder: nets, chips, gate packing, unused-input tie-off (a control pin of a used unit left unconnected is reported as a "default tie" problem), LEDs and pull resistors, static checks |
 | `sim.py` | Delta-cycle logic simulator (zero delay per part, bus contention and undefined-value checks) |
 | `check_cpu.py` | Runs the netlist from the real microcode ROM images in lockstep with `microcode.PipeCPU` |
 | `check_clock.py` | Clock module driving the CPU board netlist: panel scenarios with bouncing buttons, glitch check, lockstep |
@@ -219,7 +219,8 @@ boards' GND rails, bundled with its signals; a pin with no load on the far board
 CLK reaches the I/O board straight from the clock module. `check_connectors.py` builds the four boards into one
 netlist (gates packed per board, `Design.board`) and checks that every net on two boards is on a connector joining
 them, that each pin's driver is the only board driving it (DB0-7 three-state), that every input is driven, and that
-a driven pin without a load is a spare port strobe or select. Not covered: wiring capacitance and delay (bench items in DL-021).
+a driven pin without a load is one of the DL-021 spare strobes / selects (explicit list; SOUND moved to nPW12 is
+an injected fault the check catches). Not covered: wiring capacitance and delay (bench items in DL-021).
 
 ## Power distribution (DL-023)
 
