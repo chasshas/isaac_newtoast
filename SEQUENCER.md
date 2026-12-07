@@ -5,6 +5,8 @@ Term: in this file "word" = one 32-bit microcode word (control-ROM entry), not t
 Status: PROPOSED (R3-B2, R3-S3, R3-S5). Checked in software by the pipeline model
 `PipeCPU` in `microcode.py`, which runs from the real ROM images. Hardware leads
 may change the circuit, but the ROM image and this map must change together.
+Note 2026-12-08: the step-1 decode (DL-017, accepted 2026-12-04) and the CPU board netlist built on this map
+(DL-018, accepted 2026-12-07) are accepted; the status of the control-word map itself is for the owner to confirm.
 
 ## 1. Blocks
 
@@ -103,7 +105,8 @@ FLAG, SEQ lists; index = encoded value).
 ## 7. Interrupt entry (phase 2 hardware)
 
 - irq_row is set at an END boundary from NMI (edge latch) or the synchronized
-  IRQ level with I = 1. It selects rows 0x1000-0x1FFF; entry = 4 steps.
+  IRQ level with I = 1. It selects rows 0x1000-0x1FFF; entry = 7 steps (`INT_ENTRY` in
+  `microcode.py`: three pushes, each with a write hold step, then the vector; `INT_ENTRY_STEPS` in the emulator).
 - The VEC bus driver puts the vector low byte on the bus (0x08 IRQ, 0x10 NMI),
   PCH gets constant page 0x00.
 

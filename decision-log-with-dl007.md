@@ -1,3 +1,7 @@
+> **HISTORY (note added 2026-12-08):** superseded draft of the decision log with a proposed DL-007, kept as a
+> record only. DL-007 was written into [`claude/decision-log.md`](claude/decision-log.md) on 2026-12-04 (ISA freeze
+> sign-off); that log wins over this file.
+
 # MACROHARD Decision Log
 
 > **Status note (2026-12-03, copy only):** TBD items in older entries are kept as written. Resolved since: IO_BASE = 0xFF00 (memory map frozen with ISA rev 4); CPU/ISA name = Isaac Newtoast. Still open (not ISA): DCMD storage command codes, coprocessor protocol, component aliases.

@@ -1,3 +1,6 @@
+; HISTORY (note added 2026-12-08): superseded backup of ISA draft rev 2, kept as a record only.
+; Not read by any tool. The current ISA is isaac_newtoast.isa (rev 4, frozen 2026-12-04, DL-007);
+; claude/decision-log.md wins over this file.
 ; =====================================================================
 ; MACROHARD - first machine (exhibition 1) - ISA DRAFT rev 2
 ; File:    isaac_newtoast.isa

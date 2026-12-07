@@ -1648,6 +1648,7 @@ The tone generator (DL-006, DL-020) has no off value: f = 15625 / (2 (256 - N)) 
 - **N = 0 decoded as off:** needs an 8-input NOR on the TONE latch (no spare gates, DL-020) and loses the 30.5 Hz pitch.
 - **AND gate on the tone output with an enable bit:** no spare 74HC08 gate on the I/O board; the /CLR uses none.
 - **Keep MUTE on and play effects on the beeper (SOUND b0):** loses the tone generator.
+- *Erratum 2026-12-08:* "no spare 74HC08 gate on the I/O board" above is wrong. `hardware/ioboard.py` (`build/hw/io_netlist.csv`) leaves unused, inputs tied to GND: one AND in U2 (74HC08), three NAND in U18 (74HC00), three OR in U10 (74HC32) and four inverters in U1 (74HC04). So "no spare gates" under "N = 0 decoded as off" is also inexact; an 8-input zero decode still needs more gates than these. The chosen /CLR solution is unaffected (it needs no gate either way).
 
 ### Consequences / follow-ups
 - Closes DL-020 owner decision 6 and the DL-029 owner decision "TONE silence"; the open-items games table row "TONE 0 = silence" is fixed for doom8v3 (doom8 is not ported).

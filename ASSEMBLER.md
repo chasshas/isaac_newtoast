@@ -47,7 +47,7 @@ Example, R1:R0 >>= 1: `SHR R1` / `TAR R1` / `ROR R0` / `TAR R0` (TAR keeps C).
 
 ## I/O-page ALU operand and flag transfers (DL-012)
 - `ADD ADC SUB SBC AND OR XOR CMP A,[IO:k]` (0x70-0x77): A <- A op [IO:k], flags as `ALU A,#imm` (CMP keeps A). k < 0x20 reads a port, k >= 0x20 fast RAM. 5 steps. `TST` and `BIC` have no `[IO:k]` form.
-- `ST F,[IO:k]` (0x46): [IO:k] <- flags byte (Z b0, C b1, N b2, I b3, upper bits 0), flags unchanged, 5 steps. `LD F,[IO:k]` (0x47): flags <- [IO:k] bits 0-3, **I is loaded too** (like POPF), 4 steps. The ISA lines are named `STF` / `LDF`; the assembler and disassembler use the `ST F,...` / `LD F,...` spelling.
+- `ST F,[IO:k]` (0x46): [IO:k] <- flags byte (Z b0, C b1, N b2, I b3, upper bits 0), flags unchanged, 4 steps (DL-016). `LD F,[IO:k]` (0x47): flags <- [IO:k] bits 0-3, **I is loaded too** (like POPF), 3 steps (DL-016). The ISA lines are named `STF` / `LDF`; the assembler and disassembler use the `ST F,...` / `LD F,...` spelling.
 
 ## Warnings (stderr)
 WAI (no wake source in exhibition 1); a conditional branch with no flag-setting instruction earlier in the same straight-line block.
