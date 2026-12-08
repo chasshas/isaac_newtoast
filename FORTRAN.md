@@ -103,7 +103,7 @@ statements; ASM may clobber A, R0-R3, X, flags (not Y, not SP).
 | `CALL PUTHEX(b)` | A = byte, prints two hex digits |
 | `CALL PUTS('text')` or `CALL PUTS(addr)` | X = address of a 0-terminated string |
 | `CALL VWAIT` | waits for STATUS.BUSY = 0 |
-| `RAND()` | `BYTE` from the 8-bit LFSR (never 0) |
+| `RAND()` | `BYTE` from the 8-bit LFSR (never 0). Each value is the previous one shifted right by one bit (XOR 0xB8 when a 1 is shifted out), so consecutive values are strongly related; see `ASSEMBLER.md`, standard library |
 | `MUL8(a, b)` | `INTEGER*2` = a*b of two unsigned bytes (value above 32767 appears negative) |
 `PRINT *, 'TEXT', n, ...` writes strings with `puts` and integers as signed decimal (`INTEGER*2`; `BYTE`/`LOGICAL` extended;
 `LOGICAL` prints 0/1) with the runtime `ntf_putdec`, then moves the cursor to the next row. No separators are added between items.
