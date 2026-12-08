@@ -885,7 +885,8 @@ PALETTE:                            ; bank 0, RGB332 (b7-5 R, b4-2 G, b1-0 B), P
         DB 0x00, 0x02, 0x14, 0x16, 0xA0, 0xA2, 0xA8, 0xB6   ; black blue green cyan red magenta brown grey
         DB 0x49, 0x4B, 0x5D, 0x5F, 0xE9, 0xEB, 0xFD, 0xFF   ; dark grey, light blue .. yellow, white
 BANNER: DB "ISAAC NEWTOAST REV 4  SYSTEM ROM", 0x0D
-        DB "D aaaa  M aaaa bb..  G aaaa  C  :hex", 0x0D, 0
+        DB "D aaaa  M aaaa bb..  G aaaa  C  :hex", 0x0D
+        DB "GAMES: G 1000 SNAKE  G 1008 BLOCKS", 0x0D, 0
 MSG_WHAT: DB "?", 0x0D, 0
 MSG_OK:   DB "OK", 0x0D, 0
 MSG_ERR:  DB "ERR", 0x0D, 0
@@ -917,3 +918,15 @@ KEYMAP_S:
 
         ALIGN 256
         INCLUDE "font.inc"
+
+; =====================================================================================================
+; Games (PROPOSED, DL-037), started from the monitor: G 1000 = snake, G 1008 = falling blocks. They do
+; not return: Esc on the keyboard re-enters the monitor (g_quit: video set-up, then warm).
+        ORG  0x1000
+GAMES:  JMPF sn_start               ; 0x1000
+        ORG  0x1008
+        JMPF bk_start               ; 0x1008
+        ORG  0x1010
+        INCLUDE "../games/lib/gamelib.inc"
+        INCLUDE "../games/snake/snake.inc"
+        INCLUDE "../games/blocks/blocks.inc"

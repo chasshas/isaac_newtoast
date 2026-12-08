@@ -31,8 +31,28 @@ def _label_line(lines, i, name):
     return i
 
 
+_INCLUDE = re.compile(r'^\s*INCLUDE\s+"([^"]+)"', re.I)
+
+
+def expand_includes(text, base_dir, depth=0):
+    """Source lines with every INCLUDE replaced by the file's lines (paths relative to the including file).
+    The assembler reports every line of an included file under the INCLUDE's line number, so the page
+    padding below could not place a NOP inside one (the games, DL-037); expanded, every line has its own."""
+    if depth > 8:
+        raise RuntimeError("INCLUDE nested deeper than 8")
+    out = []
+    for line in text.splitlines():
+        m = _INCLUDE.match(line)
+        if m:
+            path = (base_dir / m.group(1)).resolve()
+            out += expand_includes(path.read_text(encoding="utf-8"), path.parent, depth + 1)
+        else:
+            out.append(line)
+    return out
+
+
 def assemble(source=None):
-    lines = (source if source is not None else SRC.read_text(encoding="utf-8")).splitlines()
+    lines = expand_includes(source if source is not None else SRC.read_text(encoding="utf-8"), HERE)
     for _ in range(4000):
         try:
             mem_d, labels, listing = d.assemble("\n".join(lines), base_dir=HERE)
@@ -66,5 +86,7 @@ def build():
 
 if __name__ == "__main__":
     img, labels = build()
+    end = max(a for a in range(len(img)) if img[a] != 0xFF) + 1
     print(f"wrote build/rom/system_rom.bin (32 KB; code 0x0000-0x{labels['PALETTE'] - 1:04X}, "
-          f"font 0x{labels['FONT']:04X}-0x{labels['FONT_END'] - 1:04X})")
+          f"font 0x{labels['FONT']:04X}-0x{labels['FONT_END'] - 1:04X}, "
+          f"games 0x{labels['GAMES']:04X}-0x{end - 1:04X})")

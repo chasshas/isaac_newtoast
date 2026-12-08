@@ -34,6 +34,7 @@ import gen_font  # noqa: E402
 
 MHZ = 4
 COLS, ROWS = 40, 30
+BANNER = "ISAAC NEWTOAST REV 4  SYSTEM ROM\rD aaaa  M aaaa bb..  G aaaa  C  :hex\rGAMES: G 1000 SNAKE  G 1008 BLOCKS\r"
 failures = []
 
 
@@ -267,7 +268,7 @@ def boot_checks(r, img, labels, name):
           "VCTRL b0 = 1 (DL-013)")
     check(m.vctrl == 1, f"{name}: VCTRL = 1 (display on, palette bank mode)")
     check(bytes(m.vmem[0x0800:0x1000]) == bytes([0x0F]) * 2048, f"{name}: all 2048 attributes = 0x0F")
-    used = {p * 64 + c for p in range(3) for c in range(COLS)}
+    used = {p * 64 + c for p in range(4) for c in range(COLS)}   # banner (3 lines) and the prompt
     check(all(m.vmem[a] == 0x20 for a in range(0x800) if a not in used), f"{name}: the rest of the character RAM is spaces")
     check(not m.violations, f"{name}: no write to ports 0-3 while BUSY ({len(m.violations)} violations"
           f"{': ' + m.violations[0] if m.violations else ''})")
@@ -366,7 +367,7 @@ def main(argv):
     writes, steps = boot_checks(r, img, labels, "boot (emulator)")
     print(f"      boot: {writes} video writes, {steps} steps = {steps / MHZ / 1000:.1f} ms at {MHZ} MHz")
     term = Term()
-    term.put("ISAAC NEWTOAST REV 4  SYSTEM ROM\rD aaaa  M aaaa bb..  G aaaa  C  :hex\r*")
+    term.put(BANNER + "*")
     screen_ok(r, term, "boot screen: banner, help line, prompt with the block cursor")
 
     # ---- keyboard: M, D, backspace, Shift (lower case), unknown command
@@ -511,7 +512,7 @@ def main(argv):
     r4 = Run(img, labels, seed=28)
     r4.run_to("getc", 3_000_000)
     term = Term()
-    term.put("ISAAC NEWTOAST REV 4  SYSTEM ROM\rD aaaa  M aaaa bb..  G aaaa  C  :hex\r*")
+    term.put(BANNER + "*")
     mem = r4.cpu.mem
     refused = [("M FEF0 " + " ".join(["A5"] * 16), 0xFEF0, 16), ("M FBFE 5A 5A 5A", 0xFBFE, 3),
                ("M FFDA 5A 5A 5A", 0xFFDA, 3), ("M FFFF 5A 5A", 0xFFFF, 1),
@@ -581,7 +582,7 @@ def main(argv):
         r3 = Run(img, labels, seed=26, cpu=mc.PipeCPU(words))
         boot_checks(r3, img, labels, "boot on the microcode model (PipeCPU, build/microcode_rom*.bin)")
         term = Term()
-        term.put("ISAAC NEWTOAST REV 4  SYSTEM ROM\rD aaaa  M aaaa bb..  G aaaa  C  :hex\r*")
+        term.put(BANNER + "*")
         screen_ok(r3, term, "microcode model: boot screen")
         r3.send("D 0000\n")
         term.put("D 0000\r" + dump_lines(r3.cpu.mem, 0) + "*")
