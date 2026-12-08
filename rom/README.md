@@ -93,7 +93,8 @@ Call with `LDP X,#entry` / `CALL X`. All keep Y and clobber A, X, R0-R3 and the 
 Memory used by the ROM: fast page 0xFFDC-0xFFEF (`[IO:0xDC-0xEF]`), line buffer 0xFC00-0xFC4F, stack from 0xFEFF
 down. `M` and Intel HEX refuse (`ERR`) to write these three areas, taking the whole stack page 0xFE00-0xFEFF
 (added 2026-12-08: before, only the start address was checked, and `M FEF0 ..` overwrote the monitor's return
-address). `lib/stdlib.asm` (fast page 0xF0-0xFF, call page 0x8000-0x80FF) is not touched, so programs can use both.
+address). They also refuse the port range 0xFF00-0xFF1F (added 2026-12-08): only `[IO:k]` reaches a port, so a store
+from `M` there would land in 32 bytes of RAM and look like a port write that did nothing (DL-016). `lib/stdlib.asm` (fast page 0xF0-0xFF, call page 0x8000-0x80FF) is not touched, so programs can use both.
 A program loaded with `G` may use any other RAM; its own stack use goes below the monitor's return address.
 
 ## Keyboard (DL-020 matrix)
