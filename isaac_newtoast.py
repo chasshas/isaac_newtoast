@@ -187,11 +187,19 @@ class _Expr:
                 raise AsmError("$ is not allowed here")
             return self.here
         if name:
-            if name.lower() in ("hi", "lo") and self.peek()[3] == "(":
+            if name.lower() in ("hi", "lo", "__a16", "__t16") and self.peek()[3] == "(":
                 self.i += 1
                 v = self.level(0)
                 if not self.op(")"):
                     raise AsmError(f"missing ) in {self.text!r}")
+                if name.lower() in ("__a16", "__t16"):
+                    # macro operands (LDP, JMPF, long branches): a 16-bit address, not silently wrapped;
+                    # a jump target must also be even (as BRA / CALL targets)
+                    if not 0 <= v <= 0xFFFF:
+                        raise AsmError(f"address {v:#x} outside 0x0000-0xFFFF")
+                    if name.lower() == "__t16" and v % 2:
+                        raise AsmError(f"jump target {v:#06x} is odd; targets must be even")
+                    return v
                 return (v >> 8) & 0xFF if name.lower() == "hi" else v & 0xFF
             if name in SYMS:
                 return SYMS[name]
@@ -574,7 +582,8 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
             # long branch: inverted short branch over a JMPF (8 bytes, clobbers X)
             skip = f"__lb{ln}_{addr:04X}"
             labels[skip] = addr + 8
-            subs = [f"{INV[head]} {skip}", f"LDI XH,#hi({rest.strip()})", f"LDI XL,#lo({rest.strip()})", "JMP X"]
+            subs = [f"{INV[head]} {skip}", f"LDI XH,#hi(__t16({rest.strip()}))", f"LDI XL,#lo({rest.strip()})",
+                    "JMP X"]
         elif head in ("BHI", "BLS"):
             # unsigned after CMP: BHI = C=1 and Z=0 (A > x), BLS = C=0 or Z=1 (A <= x). In-page targets.
             t = rest.strip()
@@ -589,7 +598,7 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
             if len(parts2) != 2 or parts2[0].upper() not in ("X", "Y"):
                 raise AsmError(f"line {ln}: LDP needs X or Y and #addr16")
             pp, val = parts2[0].upper(), parts2[1].lstrip("#")
-            subs = [f"LDI {pp}H,#hi({val})", f"LDI {pp}L,#lo({val})"]
+            subs = [f"LDI {pp}H,#hi(__a16({val}))", f"LDI {pp}L,#lo({val})"]
         elif head in ("INCR", "DECR"):
             r = rest.strip()
             if not r:
@@ -612,7 +621,7 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
         if head == "JMPF":
             # macro: LDI XH,#hi(t) / LDI XL,#lo(t) / JMP X  (6 bytes)
             tgt = rest.strip()
-            for sub in (f"LDI XH,#hi({tgt})", f"LDI XL,#lo({tgt})", "JMP X"):
+            for sub in (f"LDI XH,#hi(__t16({tgt}))", f"LDI XL,#lo({tgt})", "JMP X"):
                 items.append(("ins", addr, sub.split()[0].upper(), sub.split(None, 1)[1] if " " in sub else "", ln, raw,
                               line_addr, written))
                 addr += 2

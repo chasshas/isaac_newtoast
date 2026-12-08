@@ -1423,6 +1423,20 @@ def test_asm_macro_page_cross_names_the_macro():
     _asm_rejects("ORG 0x00FC\nCMP A,#3\nBHI 0x0010\n", "branch 0x0010 crosses page")   # user target: named as written
 
 
+def test_asm_macro_address_range_and_even_target():
+    # LDP / JMPF / long branches used hi() / lo() of their operand, which wrapped silently: JMPF 0x18000 jumped
+    # to 0x8000, LDP X,#-1 loaded 0xFFFF; and JMPF / BRAF / BxxF took an odd target (odd fetch at run time)
+    _asm_rejects("LDP X,#0x12345\n", "address 0x12345 outside 0x0000-0xFFFF")
+    _asm_rejects("LDP Y,#-1\n", "outside 0x0000-0xFFFF")
+    _asm_rejects("JMPF 0x18000\n", "outside 0x0000-0xFFFF")
+    _asm_rejects("BEQF 0x10000\n", "outside 0x0000-0xFFFF")
+    _asm_rejects("JMPF 0x1001\n", "jump target 0x1001 is odd")
+    _asm_rejects("BRAF 3\n", "jump target 0x0003 is odd")
+    _asm_rejects("BNEF 0x0101\n", "is odd")
+    assert cpu.assemble("LDP Y,#0x1001\n")[0] == {0: 0x0F, 1: 0x10, 2: 0x0E, 3: 0x01}   # a data address may be odd
+    assert cpu.assemble("JMPF 0xFFFE\n")[0] == {0: 0x0D, 1: 0xFF, 2: 0x0C, 3: 0xFE, 4: 0x18, 5: 0x00}
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

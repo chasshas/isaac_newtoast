@@ -48,7 +48,7 @@ about 100 deep; deeper is an assembler error (`nested too deeply`).
 Text inside `"strings"` and `'c'` literals is never rewritten (`DB "Hi .ok"` stays as written).
 
 ## Built-in macros (expand to ordinary instructions)
-`INC A`, `DEC A`, `NOT A`; `JMPF t` (clobbers X); `BEQF BNEF BCSF BCCF BMIF BPLF BRAF BHSF BLOF t` (long branch, clobbers X); `BHS`/`BLO` (= BCS/BCC); `BHI`/`BLS` t (unsigned >, <= after CMP, in-page); `INCR r`, `DECR r` (clobber A); `ADDP X|Y` (p += A, clobbers A); `LDP p,#addr16`; `BRK` = `BRK #0`.
+`INC A`, `DEC A`, `NOT A`; `JMPF t` (clobbers X); `BEQF BNEF BCSF BCCF BMIF BPLF BRAF BHSF BLOF t` (long branch, clobbers X); `BHS`/`BLO` (= BCS/BCC); `BHI`/`BLS` t (unsigned >, <= after CMP, in-page); `INCR r`, `DECR r` (clobber A); `ADDP X|Y` (p += A, clobbers A); `LDP p,#addr16`; `BRK` = `BRK #0`. The 16-bit operand of `LDP`, `JMPF` and the long branches must be 0x0000-0xFFFF, and a `JMPF` / long-branch target must be even (DL-038).
 When the internal skip branch of `BxxF`, `BHI` or `BLS` would cross a page, the error names the macro and its source
 line: `line N: branch BHI crosses page (from 00FC to 0100): internal skip branch of the BHI macro in 'BHI t'`
 (the `line N: branch X crosses page (from A to B)` start is what `rom/build.py`, `tests/diag/run_diag.py` and
