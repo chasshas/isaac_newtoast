@@ -92,6 +92,8 @@ WAI (no wake source in exhibition 1); a conditional branch with no flag-setting 
 
 Verified by tests (text output positions, 25 multiplications incl. 255*255, full rand period) and by emulator vs microcode lockstep.
 
+`rand` clocks the LFSR once per call, so each value is the previous one shifted right by one bit (XOR 0xB8 when the bit shifted out was 1): two calls in a row are strongly related (the same flaw in the games' first generator let a snake ball reach only 123 of 988 cells). Clock it several times, or keep a wider generator, where values must look independent (the system ROM games use a 16-bit LFSR clocked 8 times per byte, `g_rand`, DL-037). Noted in DL-039; changing `rand` is an owner decision because it changes the output of NTF programs that call `RAND()`.
+
 ## Disassembler and debugger (tools/disasm.py)
 - `python3 tools/disasm.py FILE.bin [--org ADDR]` or `--asm SOURCE.asm` (uses its labels, local ones as `global.local`).
   The image must fit in 0x0000-0xFFFF from ADDR; a missing file, a bad `--org` or an assembler error is one line

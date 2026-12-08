@@ -75,6 +75,22 @@ case. The screen is 40 x 30; at the bottom the monitor scrolls with ROWOFF and c
 Unknown command or bad number: `?`. A record of 16 data bytes is 43 characters (input lines hold 79); the echo wraps
 at column 40.
 
+**Details of line input and parsing** (checked on the emulator 2026-12-08):
+- Only the first character after leading spaces selects the command, and a number may follow it without a space:
+  `D8000` works, and so does a word: `DEAD` is `D 0EAD`. `C` ignores anything after it (`CAFE` clears the screen).
+- A number may have more than four hex digits; the last four count (`D 18000` dumps 0x8000). A byte for `M` must
+  have one or two digits (`?` otherwise).
+- `M aaaa` with no bytes stores nothing and prints nothing.
+- A line holds at most 79 characters. Further characters are ignored without an echo or a message, and the line runs
+  as it stands: `M 8000` followed by 30 bytes stores only the first 24 (the ones within 79 characters). Send
+  Intel HEX records of at most 34 data bytes (a longer one is cut and fails its checksum: `ERR`).
+- The echo wraps after column 39 (the prompt takes column 0, so after 39 typed characters). A line that ends
+  exactly at the wrap is followed by an empty row before the command's output.
+- Backspace at column 0 of a wrapped line goes back to the last column of the row above (DL-038); the line buffer
+  always matches the screen.
+- Keyboard: if two keys other than Shift are down at once, the one with the higher matrix position (row x 8 +
+  column) is taken (`kscan` keeps the last key it finds); Shift + one key gives the shifted character.
+
 **Traps:** `BRK #k` (and IRQ, vector 0x0008) prints `BRK pppp A=aa`, NMI (0x0010) prints `NMI pppp A=aa`; pppp is the
 return address (the instruction after the BRK), A the accumulator at the trap. Then the prompt, SP reset.
 
@@ -113,6 +129,34 @@ right move, up or fire turns, down drops faster). Both games start in an attract
 sound) with "PRESS FIRE TO PLAY"; fire starts a game; after GAME OVER the attract mode comes back after 4 s (fire
 skips the wait). The best score stays until the game is left. **Esc** on the keyboard (row 7, column 3 of the map
 below) goes back to the monitor: sound off, the boot's video set-up again (font, palette, empty screen), prompt.
+
+**Snake rules** (`snake.inc`):
+- The snake starts with 3 cells heading right and moves every 6 frames (10 moves/s); every 4th ball takes one frame
+  off, down to 3 frames (20 moves/s). A ball adds 3 cells and 10 points. The body holds at most 255 cells; after
+  that it stops growing (the score goes on).
+- A direction is taken at the next move. Only one turn is kept per move: the last button pressed before the move
+  counts (a button pressed in this frame beats one held down), so a quick "up, left" from heading right loses the
+  up. Turning straight back is ignored.
+- The head crashes into any body cell, including the tail cell that would be vacated in the same move (PROPOSED
+  rule, owner decision in DL-037).
+- A new ball goes to a random free cell of the playfield (rows 3-28, columns 1-38).
+
+**Falling blocks rules** (`blocks.inc`):
+- A new piece appears in rotation 0 with its 4 x 4 box at row 0, column 3; if it does not fit, the game is over.
+  The next piece is shown in the box on the right.
+- Up or fire turns the piece a quarter turn; against a wall or a block it tries one column left, then one right.
+  Left / right move once on the press, then repeat after 12 frames and every 4 frames; the button pressed last
+  moves and repeats. Down drops one row every second frame (no points for it). There is no hard drop and no hold.
+- A piece locks in the frame it cannot fall any further (no lock delay). Full rows are removed at once.
+- Frames per row for levels 1-9: 30, 26, 22, 18, 14, 11, 8, 6, 4 (`BK_SPDT`); level + 1 every 10 rows, at most 9.
+- Attract mode: `bk_ai` picks the rotation and column where the piece lands deepest (from the column heights,
+  overhangs not considered) and presses a button every 4 frames so visitors can follow.
+
+**Both games:** the random generator is a 16-bit Galois LFSR clocked 8 times per byte (`g_rand`), seeded from the
+frame counter when fire starts a game; the attract mode starts from a fixed seed. The panels are read once a frame
+without debounce: a bouncing switch can count as two presses (bench item, DL-037). The busiest frame in play uses 64 % of the
+frame time (the puzzle, rows removed and the well redrawn; snake 10 %), measured by `tests/rom/test_games.py`
+(2026-12-08); no frame is late in play.
 
 At game start glyphs 0x01 (a block with a shadow on its right and bottom edge) and 0x02 (a ball) are written into font
 page 0 (the ROM font leaves 0x01-0x1F blank); leaving a game restores the ROM font. Memory used: fast page
