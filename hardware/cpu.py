@@ -94,7 +94,7 @@ def build():
              label="ADDR pre-decode (/G = END_EFF forces all off)")
     d.and_("PD_PC0", "nEND_EFF", out="PD_PC", label="ADDR pre-decode: PC on at END_EFF (FETCH0)")
     d.nand("MC0_7", "nEND_EFF", out="PD_nDEST3", label="DEST b3 pre-inverted, 1 at END_EFF (FETCH0 DEST = IR_H)")
-    pa = d.chip("74HC574", "pipeline register 4 (pre-decoded ADDR, /DEST3)", OE="RESET", CLK="CLK_SEQ",
+    d.chip("74HC574", "pipeline register 4 (pre-decoded ADDR, /DEST3)", OE="RESET", CLK="CLK_SEQ",
                 D0="PD_PC", D1="PD_PTR", D2="PD_SP", D3="PD_IO", D4="PD_nDEST3",
                 Q0="nADDR_PC", Q1="nADDR_PTR", Q2="nADDR_SP", Q3="nADDR_IO", Q4="nDEST3")
     d.pull("nADDR_PC", "down", "PC drives the address bus during reset")

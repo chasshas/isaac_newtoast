@@ -160,7 +160,7 @@ for entry in ["vwait", "fontcopy", "addscore", "rand", "jtab"]:
     cpu = d.CPU(); cpu.load(mem)
     writes = []
     cpu.port_read = lambda k: 0x00
-    cpu.port_write = lambda k, v: writes.append((k, v))
+    cpu.port_write = lambda k, v, writes=writes: writes.append((k, v))
     # call stub at 0x7000: CALL X ; HLT
     cpu.mem[0x7000], cpu.mem[0x7001] = 0x19, 0x00          # CALL X
     cpu.mem[0x7002], cpu.mem[0x7003] = 0xFF, 0x00          # HLT

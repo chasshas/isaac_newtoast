@@ -20,7 +20,6 @@ Needs a C++ compiler (g++ or clang++ as g++) and pyserial.
 """
 import os
 import random
-import re
 import shutil
 import subprocess
 import sys

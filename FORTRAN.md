@@ -190,3 +190,5 @@ end program demo
 * `ASM` blocks inside pointer-walk loops disable the Y optimisation; ASM must not change Y or SP.
 * No interrupt handlers (IRQ/NMI vectors are `RTI`); use `ASM` and your own vectors if needed.
 * The stdlib is copied by the loader, not by the start-up code.
+* Expression depth: about 90 levels of parentheses, or about 240 terms in one sum such as `a + b + ...`;
+  beyond that the compiler stops with `nested too deeply` at that line. Split long sums into several statements.

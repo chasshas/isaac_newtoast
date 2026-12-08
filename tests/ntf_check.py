@@ -209,7 +209,6 @@ def run_fuzz(n_cases, seed=1234):
         lines += [f"  {n} = {v}" for n, (t, v) in vals.items()]
         want = []
         for fe in exprs:
-            ty = fe.ty if fe.ty != "C" else "I2"
             lines.append(f"  r = {fe.text}")
             lines.append("  call outp(1, r)")
             lines.append("  call outp(2, ishft(r, -8))")

@@ -477,8 +477,9 @@ def main(argv):
     check(not r.m.violations, f"whole session: no write to ports 0-3 while BUSY ({len(r.m.violations)})")
 
     # ---- SOUND off after a program returns or stops with BRK; the monitor's own memory (line buffer
-    #      0xFC00-0xFC4F, stack page 0xFE00-0xFEFF, variables 0xFFDC-0xFFEF): M and Intel HEX check every
-    #      byte's address and store nothing on ERR (follow-up 2026-12-08)
+    #      0xFC00-0xFC4F, stack page 0xFE00-0xFEFF, variables 0xFFDC-0xFFEF) and the port range
+    #      0xFF00-0xFF1F (RAM to a pointer store, DL-016): M and Intel HEX check every byte's address and
+    #      store nothing on ERR (follow-ups 2026-12-08)
     r5 = Run(img, labels, seed=29)
     r5.run_to("getc", 3_000_000)
     snd = d.assemble("""
@@ -511,7 +512,8 @@ def main(argv):
     term.put("ISAAC NEWTOAST REV 4  SYSTEM ROM\rD aaaa  M aaaa bb..  G aaaa  C  :hex\r*")
     mem = r4.cpu.mem
     refused = [("M FEF0 " + " ".join(["A5"] * 16), 0xFEF0, 16), ("M FBFE 5A 5A 5A", 0xFBFE, 3),
-               ("M FFDA 5A 5A 5A", 0xFFDA, 3), ("M FFFF 5A 5A", 0xFFFF, 1)]
+               ("M FFDA 5A 5A 5A", 0xFFDA, 3), ("M FFFF 5A 5A", 0xFFFF, 1),
+               ("M FF00 5A", 0xFF00, 1), ("M FF1F 5A", 0xFF1F, 1)]
     for line, a, n in refused:
         before = bytes(mem[a:a + n])
         r4.type_text(line + "\n")
@@ -520,24 +522,28 @@ def main(argv):
         v = int(line.split()[2], 16)          # the stack page changes anyway (calls): count the written value there
         same = after.count(v) <= before.count(v) if a >> 8 == 0xFE else after == before
         check(r4.idle_in_getline() and same,
-              f"M into the monitor's memory or past 0xFFFF refused, nothing stored: {line[:16]}..")
+              f"M into the monitor's memory, the port range or past 0xFFFF refused, nothing stored: {line[:16]}..")
     recs = [ihex(0xFEF8, bytes([0xA5] * 8)), ihex(0xFBF8, bytes([0x5A] * 16)), ihex(0xFFD0, bytes([0x5A] * 16)),
-            ihex(0xFC40, bytes([0x5A] * 4))]
-    befores = [bytes(mem[0xFBF8:0xFC08]), bytes(mem[0xFFD0:0xFFE0])]
+            ihex(0xFC40, bytes([0x5A] * 4)), ihex(0xFF10, bytes([0x5A] * 16)), ihex(0xFF18, bytes([0x5A] * 16))]
+    befores = [bytes(mem[0xFBF8:0xFC08]), bytes(mem[0xFFD0:0xFFE0]), bytes(mem[0xFF00:0xFF28])]
     for rec in recs:
         r4.send(rec + "\n")
         term.put(rec + "\rERR\r*")
     check(r4.idle_in_getline() and bytes(mem[0xFBF8:0xFC00]) == befores[0][:8] and
-          bytes(mem[0xFFD0:0xFFDC]) == befores[1][:12],
-          "Intel HEX records over the stack page, the line buffer or the variables: ERR, nothing stored")
+          bytes(mem[0xFFD0:0xFFDC]) == befores[1][:12] and bytes(mem[0xFF00:0xFF28]) == befores[2],
+          "Intel HEX records over the stack page, the line buffer, the variables or the port range: ERR, "
+          "nothing stored")
     r4.type_text("M FC50 11 22\n")
     term.put("M FC50 11 22\r*")
+    r4.type_text("M FF20 33 44\n")
+    term.put("M FF20 33 44\r*")
     edge = ihex(0xFDF8, bytes(range(1, 9))) + "\n" + ihex(0xFFF0, bytes(range(0x10, 0x20)))
     r4.send(edge + "\n")
     term.put(edge.replace("\n", "\r*") + "\r*")
     check(r4.idle_in_getline() and bytes(mem[0xFC50:0xFC52]) == b"\x11\x22" and
-          bytes(mem[0xFDF8:0xFE00]) == bytes(range(1, 9)) and bytes(mem[0xFFF0:0x10000]) == bytes(range(0x10, 0x20)),
-          "next to the protected areas M and Intel HEX still store (0xFC50, 0xFDF8-0xFDFF, 0xFFF0-0xFFFF)")
+          bytes(mem[0xFDF8:0xFE00]) == bytes(range(1, 9)) and bytes(mem[0xFFF0:0x10000]) == bytes(range(0x10, 0x20))
+          and bytes(mem[0xFF20:0xFF22]) == b"\x33\x44",
+          "next to the protected areas M and Intel HEX still store (0xFC50, 0xFDF8-0xFDFF, 0xFF20, 0xFFF0-0xFFFF)")
     r4.send("D FC50\n")
     term.put("D FC50\r" + dump_lines(mem, 0xFC50) + "*")
     check(r4.idle_in_getline(), "monitor idle after D FC50")

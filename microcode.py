@@ -557,7 +557,6 @@ def pipeline_check(words, rng, problems):
             if m.halted and not m.nmi_req:
                 break
         target = m.cycles
-        nmi_cycle = None
         guard = 0
         while p.cycles < target and guard < target * 2 + 100:
             guard += 1

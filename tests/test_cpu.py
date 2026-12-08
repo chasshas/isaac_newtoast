@@ -1031,7 +1031,7 @@ def test_dl012_alu_a_io():
                 src = f"{'SEC' if cin else 'CLC'}\nLDI A,#{a}\n{n} A,[IO:{k}]\nHLT\n"
                 c = cpu.CPU(); c.load(cpu.assemble(src)[0])
                 if ram: c.mem[0xFF00 | k] = b
-                else: c.port_read = lambda kk, b=b: b if kk == k else 0
+                else: c.port_read = lambda kk, b=b, k=k: b if kk == k else 0
                 c.run()
                 # reference: the same function with an immediate operand (ALU A,#imm)
                 r = cpu.CPU(); r.load(cpu.assemble(f"{'SEC' if cin else 'CLC'}\nLDI A,#{a}\n{n} A,#{b}\nHLT\n")[0]); r.run()
@@ -1354,6 +1354,38 @@ def test_asm_immediate_range_like_db():
     _asm_rejects("LDI A,#1<<-1\n", "cannot evaluate")         # was a Python ValueError
     _asm_rejects("X1 EQU 1>>-3\nHLT\n", "cannot evaluate")
     _asm_rejects("DB 1<<-1\n", "cannot evaluate")
+    # a huge shift count is refused before shifting (1<<100000000000 tried to build a 12.5 GB integer)
+    _asm_rejects("DW 1<<100000000000\n", "cannot evaluate", "shift count 100000000000 is not 0-63")
+    _asm_rejects("X2 EQU 1<<64\nHLT\n", "shift count 64 is not 0-63")
+    _asm_rejects("DB 5>>100000000000\n", "shift count")
+    mem, _, _ = cpu.assemble("DW (1<<63)>>56 | 0x1200\n")                  # 63 is the largest count
+    assert mem[0] == 0x80 and mem[1] == 0x12
+
+
+
+def test_bad_input_is_an_error_not_a_crash():
+    # 2026-12-08 probing and fuzzing: these raised IndexError, IsADirectoryError or RecursionError
+    for src, needle in (("INCR\n", "INCR needs a register"), ("DECR \n", "DECR needs a register"),
+                        ("BHI\n", "BHI needs a target"), ("BLS \n", "BLS needs a target"), ("DS\n", "DS needs a size"),
+                        ("INCLUDE\n", "INCLUDE needs a file name"), ('INCLUDE ""\n', "INCLUDE needs a file name"),
+                        ("INCLUDE tests\n", "INCLUDE file not found")):
+        _asm_rejects(src, needle)
+    _asm_rejects("DB " + "(" * 300 + "1" + ")" * 300 + "\n", "nested too deeply")
+    _asm_rejects("DB " + "-" * 2000 + "1\n", "nested too deeply")
+    mem, _, _ = cpu.assemble("DB " + "(" * 40 + "0x12" + ")" * 40 + "\n")     # ordinary nesting still works
+    assert mem[0] == 0x12
+    # debugger: a bad command is reported and the session goes on; addresses wrap at 0xFFFF like the PC
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import disasm as D
+    dbg = D.Debugger(str(Path(__file__).resolve().parent / "sample_loop.asm"))
+    import contextlib, io
+    for line, msg in (("b nosuch", "not a number or label: nosuch"), ("m", "m needs an argument"),
+                      ("w 0x12345", "outside 0x0000-0xFFFF")):
+        with contextlib.redirect_stdout(io.StringIO()):
+            ok = dbg.command(line) is True
+        assert ok and msg in dbg.out[-1], (line, dbg.out[-1:])
+    assert [s[:4] for s in D.disasm_range(dbg.cpu.mem, 0xFFFE, 2)] == ["FFFE", "0000"]
+    assert dbg.command("q") is False
 
 
 def test_asm_macro_page_cross_names_the_macro():

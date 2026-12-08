@@ -58,7 +58,7 @@ def main():
     out = ROOT / "build" / "rom" / "doom8v3.bin"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(img)
-    txt = [f"doom8v3.bin: 32 KB program ROM image (CPU 0x0000-0x7FFF), DL-028 / DL-029",
+    txt = ["doom8v3.bin: 32 KB program ROM image (CPU 0x0000-0x7FFF), DL-028 / DL-029",
            f"code + tables end   {lab['rom_end']:#06x}",
            f"call page (RAM)     0x8000-{lab['cp_end'] - 1:#06x}, ROM copy at CP_IMG {lab['CP_IMG']:#06x}",
            f"free (FF)           {0x8000 - lab['rom_end']} bytes"]

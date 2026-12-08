@@ -27,7 +27,9 @@ EQU line); in a built-in macro it is the address of the macro line, not of the i
 Operators, low to high precedence: `|`, `^`, `&`, `<< >>`, `+ -`, `* / %`, unary `- ~ +`.
 Immediates take `#`: `LDI A,#W*2+1`. Like `DB`, an 8-bit immediate is -128..255 and stored as 8 bits
 (`ADD A,#-1` = `ADD A,#0xFF`, `LDI R0,#~0x0F` = `#0xF0`). An expression that cannot be evaluated (`1<<-1`) is an
-assembler error.
+assembler error. The shift count of `<<` and `>>` must be 0-63 (`1<<64` is an error), so an expression such as
+`1<<100000000000` fails at once instead of trying to build a huge number. Parentheses and unary signs nest
+about 100 deep; deeper is an assembler error (`nested too deeply`).
 
 ## Directives
 | Directive | Meaning |
@@ -91,5 +93,8 @@ Verified by tests (text output positions, 25 multiplications incl. 255*255, full
 
 ## Disassembler and debugger (tools/disasm.py)
 - `python3 tools/disasm.py FILE.bin [--org ADDR]` or `--asm SOURCE.asm` (uses its labels, local ones as `global.local`).
+  The image must fit in 0x0000-0xFFFF from ADDR; a missing file, a bad `--org` or an assembler error is one line
+  on stderr (exit 1, or 2 for a bad option).
 - Output always assembles back to the same bytes (checked for all 65,536 words in tests/disasm_check.py). Unused opcodes, undocumented ALU_R combinations and words with reserved bits set are printed as `DB` with the nearest instruction in a comment.
-- `python3 tools/disasm.py debug SOURCE.asm [-x SCRIPT]`, commands: `b ADDR|LABEL` breakpoint, `w ADDR` stop on write, `s [N]` step, `c` continue, `r` registers, `m ADDR [N]` memory, `d [ADDR] [N]` disassemble, `q` quit. Local labels are written `global.local`.
+- `python3 tools/disasm.py debug SOURCE.asm [-x SCRIPT]`, commands: `b ADDR|LABEL` breakpoint, `w ADDR` stop on write, `s [N]` step, `c` continue, `r` registers, `m ADDR [N]` memory, `d [ADDR] [N]` disassemble, `q` quit. Local labels are written `global.local`. A bad command (unknown label,
+  missing argument, address past 0xFFFF) prints `error: ...` and the session goes on; `d` wraps at 0xFFFF like the PC.

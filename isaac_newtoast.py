@@ -6,6 +6,7 @@
   Open items (Q4 call page, Q6 IO base, flags for logic ops, byte order) are
   parameters or documented assumptions below, not decided.
 """
+import operator
 import re
 import sys
 from pathlib import Path
@@ -96,6 +97,8 @@ def _split_ops(rest):
 SYMS = {}   # EQU constants + labels, filled by assemble()
 WARNINGS = []   # assembler warnings of the last assemble() call (printed to stderr by the CLI)
 
+MAX_SHIFT = 63   # largest shift count in an expression (<< and >>)
+
 _TOK = re.compile(r"\s*(?:(0[xX][0-9a-fA-F]+|0[bB][01]+|\d+)|('(?:\\.|[^'])')|([A-Za-z_.][\w.]*)|(<<|>>|[-+*/%&|^~()$]))")
 
 
@@ -136,6 +139,9 @@ class _Expr:
         return v
 
     LEVELS = [("|",), ("^",), ("&",), ("<<", ">>"), ("+", "-"), ("*", "/", "%")]
+    BINOPS = {"|": operator.or_, "^": operator.xor, "&": operator.and_, "<<": operator.lshift,
+              ">>": operator.rshift, "+": operator.add, "-": operator.sub, "*": operator.mul,
+              "/": operator.floordiv, "%": operator.mod}
 
     def level(self, n):
         if n == len(self.LEVELS):
@@ -148,10 +154,10 @@ class _Expr:
             w = self.level(n + 1)
             if o in "/%" and w == 0:
                 raise AsmError(f"division by zero in {self.text!r}")
-            # lazy: an eager dict evaluated v // w for every operator (crash on "x + 0")
-            v = {"|": lambda: v | w, "^": lambda: v ^ w, "&": lambda: v & w, "<<": lambda: v << w,
-                 ">>": lambda: v >> w, "+": lambda: v + w, "-": lambda: v - w, "*": lambda: v * w,
-                 "/": lambda: v // w, "%": lambda: v % w}[o]()
+            # checked before shifting: 1<<100000000000 would try to build a 12.5 GB integer
+            if o in ("<<", ">>") and not 0 <= w <= MAX_SHIFT:
+                raise AsmError(f"cannot evaluate expression {self.text!r}: shift count {w} is not 0-{MAX_SHIFT}")
+            v = self.BINOPS[o](v, w)   # only the chosen operator runs (an eager dict crashed on "x + 0")
 
     def unary(self):
         o = self.op("-", "~", "+")
@@ -198,6 +204,8 @@ def _eval_expr(s, here=None):
         return _Expr(s, here).parse()
     except (ValueError, OverflowError, MemoryError) as e:   # e.g. 1<<-1: an assembler error, not a crash
         raise AsmError(f"cannot evaluate expression {s.strip()!r}: {e}") from None
+    except RecursionError:      # about 150 nested parentheses or 1000 unary signs
+        raise AsmError(f"cannot evaluate expression {s.strip()[:40]!r}..: nested too deeply") from None
 
 
 def _reg_index(names, raw):
@@ -243,8 +251,10 @@ def _preprocess(source, base_dir=None, depth=0):
         head = parts[0].upper() if parts else ""
         if head == "INCLUDE":
             name = parts[1].strip().strip('"') if len(parts) > 1 else ""
+            if not name:
+                raise AsmError(f"line {ln}: INCLUDE needs a file name")
             path = base_dir / name
-            if not path.exists():
+            if not path.is_file():
                 raise AsmError(f"line {ln}: INCLUDE file not found: {name}")
             for sub_ln, text, origin in _preprocess(path.read_text(encoding="utf-8"), path.parent, depth + 1):
                 out.append((ln, text, f"{name}:{sub_ln}"))
@@ -293,7 +303,7 @@ def _preprocess(source, base_dir=None, depth=0):
         if any(not q and _LOCAL_REF.search(s) for s, q in segs):
             if glob is None:
                 raise AsmError(f"line {ln}: local label before any global label")
-            line = "".join(s if q else _LOCAL_REF.sub(lambda mm: f"{glob}.{mm.group(1)}", s) for s, q in segs)
+            line = "".join(s if q else _LOCAL_REF.sub(lambda mm, glob=glob: f"{glob}.{mm.group(1)}", s) for s, q in segs)
             res.append((ln, line, origin, raw))
         else:
             res.append((ln, raw, origin, raw))
@@ -526,6 +536,8 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
         if head == "DS":
             # DS n [,fill]: reserve n bytes; with fill they are also written
             a2 = _split_ops(rest)
+            if not a2:
+                raise AsmError(f"line {ln}: DS needs a size")
             n = parse_number(a2[0], addr)
             if not 0 <= n <= 0x10000:
                 raise AsmError(f"line {ln}: DS size out of range")
@@ -566,6 +578,8 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
         elif head in ("BHI", "BLS"):
             # unsigned after CMP: BHI = C=1 and Z=0 (A > x), BLS = C=0 or Z=1 (A <= x). In-page targets.
             t = rest.strip()
+            if not t:
+                raise AsmError(f"line {ln}: {head} needs a target")
             skip = f"__hs{ln}_{addr:04X}"
             labels[skip] = addr + 4
             subs = ([f"BEQ {skip}", f"BCS {t}"] if head == "BHI" else [f"BEQ {t}", f"BCC {t}"])
@@ -578,6 +592,8 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
             subs = [f"LDI {pp}H,#hi({val})", f"LDI {pp}L,#lo({val})"]
         elif head in ("INCR", "DECR"):
             r = rest.strip()
+            if not r:
+                raise AsmError(f"line {ln}: {head} needs a register")
             subs = [f"TRA {r}", f"{'ADD' if head == 'INCR' else 'SUB'} A,#1", f"TAR {r}"]   # clobbers A, sets Z N C
         elif head == "ADDP":
             # p <- p + A (unsigned 8-bit offset), clobbers A
@@ -1292,4 +1308,8 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    try:
+        sys.exit(main(sys.argv))
+    except AsmError as e:
+        print(f"error: {e}", file=sys.stderr)
+        sys.exit(1)

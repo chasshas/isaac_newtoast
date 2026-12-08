@@ -17,7 +17,6 @@ import json
 import re
 import subprocess
 import sys
-from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -64,7 +63,6 @@ def main():
     history = []
     for rnd in range(1, MAX_ROUNDS + 1):
         rc, out = sh("./tools/loop.sh")
-        results = latest_results_dir()
         failing = [l.split()[1] for l in out.splitlines() if l.startswith("FAIL")]
         truth = truth_counts()
         doc_rc, doc_out = sh("python3 tests/doccheck.py")

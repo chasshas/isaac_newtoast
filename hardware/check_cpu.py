@@ -28,7 +28,6 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests" / "diag"))
 
-import isaac_newtoast as d  # noqa: E402
 import microcode as mc  # noqa: E402
 from cpu import design  # noqa: E402
 from sim import Sim, PortDevice  # noqa: E402

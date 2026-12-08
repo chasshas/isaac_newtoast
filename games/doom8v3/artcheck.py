@@ -1,4 +1,3 @@
-import sys
 from PIL import Image
 import art_v3 as A
 
