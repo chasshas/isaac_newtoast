@@ -204,6 +204,8 @@ def _eval_expr(s, here=None):
         return _Expr(s, here).parse()
     except (ValueError, OverflowError, MemoryError) as e:   # e.g. 1<<-1: an assembler error, not a crash
         raise AsmError(f"cannot evaluate expression {s.strip()!r}: {e}") from None
+    except RecursionError:      # about 150 nested parentheses or 1000 unary signs
+        raise AsmError(f"cannot evaluate expression {s.strip()[:40]!r}..: nested too deeply") from None
 
 
 def _reg_index(names, raw):
@@ -249,8 +251,10 @@ def _preprocess(source, base_dir=None, depth=0):
         head = parts[0].upper() if parts else ""
         if head == "INCLUDE":
             name = parts[1].strip().strip('"') if len(parts) > 1 else ""
+            if not name:
+                raise AsmError(f"line {ln}: INCLUDE needs a file name")
             path = base_dir / name
-            if not path.exists():
+            if not path.is_file():
                 raise AsmError(f"line {ln}: INCLUDE file not found: {name}")
             for sub_ln, text, origin in _preprocess(path.read_text(encoding="utf-8"), path.parent, depth + 1):
                 out.append((ln, text, f"{name}:{sub_ln}"))
@@ -532,6 +536,8 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
         if head == "DS":
             # DS n [,fill]: reserve n bytes; with fill they are also written
             a2 = _split_ops(rest)
+            if not a2:
+                raise AsmError(f"line {ln}: DS needs a size")
             n = parse_number(a2[0], addr)
             if not 0 <= n <= 0x10000:
                 raise AsmError(f"line {ln}: DS size out of range")
@@ -572,6 +578,8 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
         elif head in ("BHI", "BLS"):
             # unsigned after CMP: BHI = C=1 and Z=0 (A > x), BLS = C=0 or Z=1 (A <= x). In-page targets.
             t = rest.strip()
+            if not t:
+                raise AsmError(f"line {ln}: {head} needs a target")
             skip = f"__hs{ln}_{addr:04X}"
             labels[skip] = addr + 4
             subs = ([f"BEQ {skip}", f"BCS {t}"] if head == "BHI" else [f"BEQ {t}", f"BCC {t}"])
@@ -584,6 +592,8 @@ def assemble(source, origin=0, call_page=None, base_dir=None):
             subs = [f"LDI {pp}H,#hi({val})", f"LDI {pp}L,#lo({val})"]
         elif head in ("INCR", "DECR"):
             r = rest.strip()
+            if not r:
+                raise AsmError(f"line {ln}: {head} needs a register")
             subs = [f"TRA {r}", f"{'ADD' if head == 'INCR' else 'SUB'} A,#1", f"TAR {r}"]   # clobbers A, sets Z N C
         elif head == "ADDP":
             # p <- p + A (unsigned 8-bit offset), clobbers A
@@ -1298,4 +1308,8 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    try:
+        sys.exit(main(sys.argv))
+    except AsmError as e:
+        print(f"error: {e}", file=sys.stderr)
+        sys.exit(1)

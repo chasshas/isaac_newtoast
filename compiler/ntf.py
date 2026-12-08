@@ -3197,6 +3197,30 @@ MACROS = """        MACRO CALLF t
 
 
 def compile_program(src, fname="<input>", lib_dir=None, include_path=None, want_stats=False):
+    try:
+        return _compile_program(src, fname, lib_dir, include_path, want_stats)
+    except RecursionError as ex:      # e.g. 150 nested parentheses, a 1000-term sum: an error, not a crash
+        line, col = _deepest_position(ex.__traceback__)
+        raise NtfError("expression or statement nested too deeply for the compiler", line, col) from None
+
+
+def _deepest_position(tb):
+    """(line, col) of the innermost node or token held by a frame of a traceback; (1, 1) if none."""
+    frames = []
+    while tb is not None:
+        frames.append(tb.tb_frame)
+        tb = tb.tb_next
+    for f in reversed(frames):
+        for v in f.f_locals.values():
+            if isinstance(v, Node) and v.line > 0:
+                return v.line, max(v.col, 1)
+            if isinstance(v, tuple) and len(v) == 4 and v[0] in ("int", "id", "str", "op", "dot") \
+                    and isinstance(v[2], int) and v[2] > 0:
+                return v[2], max(v[3], 1)
+    return 1, 1
+
+
+def _compile_program(src, fname, lib_dir, include_path, want_stats):
     lib_dir = Path(lib_dir or ROOT / "lib")
     units = Parser(src).parse_file()
     flat = []

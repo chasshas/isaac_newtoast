@@ -122,7 +122,7 @@ def _disasm_raw(word, pc=0, labels=None):
 def disasm_range(mem, start, n, labels=None):
     out = []
     names = {v: k for k, v in (labels or {}).items() if not k.startswith("__")}
-    for pc in range(start, start + 2 * n, 2):
+    for pc in (a & 0xFFFF for a in range(start, start + 2 * n, 2)):
         w = mem[pc] << 8 | mem[(pc + 1) & 0xFFFF]
         lab = f"{names[pc]}:" if pc in names else ""
         out.append(f"{pc:04X}  {w:04X}  {lab:<14}{disasm_word(w, pc, labels)}")
@@ -149,7 +149,15 @@ class Debugger:
         cpu.wr = wr
 
     def val(self, tok):
-        return self.labels[tok] if tok in self.labels else int(tok, 0)
+        if tok in self.labels:
+            return self.labels[tok]
+        try:
+            v = int(tok, 0)
+        except ValueError:
+            raise ValueError(f"not a number or label: {tok}") from None
+        if not 0 <= v <= 0xFFFF:
+            raise ValueError(f"address {tok} outside 0x0000-0xFFFF")
+        return v
 
     def p(self, s):
         self.out.append(s)
@@ -181,6 +189,16 @@ class Debugger:
         self.regs()
 
     def command(self, line):
+        """Run one command; False on q. A bad command prints an error and the session goes on."""
+        try:
+            return self._command(line)
+        except IndexError:
+            self.p(f"error: {line.split()[0]} needs an argument")
+        except ValueError as e:
+            self.p(f"error: {e}")
+        return True
+
+    def _command(self, line):
         parts = line.split()
         if not parts:
             return True
@@ -218,10 +236,17 @@ def main(argv):
             if not dbg.command(line.strip()):
                 break
         return 0
-    if len(argv) < 2:
+    if len(argv) < 2 or argv[1] in ("-h", "--help"):
         print(__doc__)
+        return 2 if len(argv) < 2 else 0
+    try:
+        org = int(argv[argv.index("--org") + 1], 0) if "--org" in argv else 0
+    except (IndexError, ValueError):
+        print("error: --org needs an address, e.g. --org 0x8000", file=sys.stderr)
         return 2
-    org = int(argv[argv.index("--org") + 1], 0) if "--org" in argv else 0
+    if not 0 <= org <= 0xFFFF:
+        print(f"error: --org {org:#x} outside 0x0000-0xFFFF", file=sys.stderr)
+        return 2
     labels = None
     if "--asm" in argv:
         sp = Path(argv[argv.index("--asm") + 1])
@@ -234,6 +259,10 @@ def main(argv):
             print(s)
         return 0
     data = Path(argv[1]).read_bytes()
+    if org + len(data) > 0x10000:
+        print(f"error: {argv[1]}: {len(data)} bytes from {org:#06x} run past 0xFFFF (64 KB address space)",
+              file=sys.stderr)
+        return 1
     mem = bytearray(65536)
     mem[org:org + len(data)] = data
     for s in disasm_range(mem, org, (len(data) + 1) // 2):
@@ -242,4 +271,8 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv))
+    try:
+        sys.exit(main(sys.argv))
+    except (OSError, d.AsmError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        sys.exit(1)

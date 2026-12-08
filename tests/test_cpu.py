@@ -1363,6 +1363,31 @@ def test_asm_immediate_range_like_db():
 
 
 
+def test_bad_input_is_an_error_not_a_crash():
+    # 2026-12-08 probing and fuzzing: these raised IndexError, IsADirectoryError or RecursionError
+    for src, needle in (("INCR\n", "INCR needs a register"), ("DECR \n", "DECR needs a register"),
+                        ("BHI\n", "BHI needs a target"), ("BLS \n", "BLS needs a target"), ("DS\n", "DS needs a size"),
+                        ("INCLUDE\n", "INCLUDE needs a file name"), ('INCLUDE ""\n', "INCLUDE needs a file name"),
+                        ("INCLUDE tests\n", "INCLUDE file not found")):
+        _asm_rejects(src, needle)
+    _asm_rejects("DB " + "(" * 300 + "1" + ")" * 300 + "\n", "nested too deeply")
+    _asm_rejects("DB " + "-" * 2000 + "1\n", "nested too deeply")
+    mem, _, _ = cpu.assemble("DB " + "(" * 40 + "0x12" + ")" * 40 + "\n")     # ordinary nesting still works
+    assert mem[0] == 0x12
+    # debugger: a bad command is reported and the session goes on; addresses wrap at 0xFFFF like the PC
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import disasm as D
+    dbg = D.Debugger(str(Path(__file__).resolve().parent / "sample_loop.asm"))
+    import contextlib, io
+    for line, msg in (("b nosuch", "not a number or label: nosuch"), ("m", "m needs an argument"),
+                      ("w 0x12345", "outside 0x0000-0xFFFF")):
+        with contextlib.redirect_stdout(io.StringIO()):
+            ok = dbg.command(line) is True
+        assert ok and msg in dbg.out[-1], (line, dbg.out[-1:])
+    assert [s[:4] for s in D.disasm_range(dbg.cpu.mem, 0xFFFE, 2)] == ["FFFE", "0000"]
+    assert dbg.command("q") is False
+
+
 def test_asm_macro_page_cross_names_the_macro():
     e = _asm_rejects("ORG 0x00FC\nBHI 0x0104\n", "BHI macro", "'BHI 0x0104'", "branch BHI crosses page (from 00FC to 0100)")
     assert "__hs" not in e, e
