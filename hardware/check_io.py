@@ -411,7 +411,7 @@ def levels():
         if not gu and not gd:
             out.append((f"{net}: no resistor holds it with the ESP32 absent", False, ""))
             continue
-        hi = lambda vcc, ku, kd: vcc * gu * ku / (gu * ku + gd * kd)       # noqa: E731 (divider, conductances)
+        hi = lambda vcc, ku, kd, gu=gu, gd=gd: vcc * gu * ku / (gu * ku + gd * kd)       # noqa: E731 (divider, conductances)
         k_lo, k_hi = 1 / (1 + R_TOL), 1 / (1 - R_TOL)                       # conductance factors at +-5 %
         v_min = hi(VCC_RANGE[0], k_lo, k_hi) if gu else 0.0
         v_max = hi(VCC_RANGE[1], k_hi, k_lo) if gu else 0.0

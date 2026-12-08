@@ -6,6 +6,7 @@
   Open items (Q4 call page, Q6 IO base, flags for logic ops, byte order) are
   parameters or documented assumptions below, not decided.
 """
+import operator
 import re
 import sys
 from pathlib import Path
@@ -136,6 +137,9 @@ class _Expr:
         return v
 
     LEVELS = [("|",), ("^",), ("&",), ("<<", ">>"), ("+", "-"), ("*", "/", "%")]
+    BINOPS = {"|": operator.or_, "^": operator.xor, "&": operator.and_, "<<": operator.lshift,
+              ">>": operator.rshift, "+": operator.add, "-": operator.sub, "*": operator.mul,
+              "/": operator.floordiv, "%": operator.mod}
 
     def level(self, n):
         if n == len(self.LEVELS):
@@ -148,10 +152,7 @@ class _Expr:
             w = self.level(n + 1)
             if o in "/%" and w == 0:
                 raise AsmError(f"division by zero in {self.text!r}")
-            # lazy: an eager dict evaluated v // w for every operator (crash on "x + 0")
-            v = {"|": lambda: v | w, "^": lambda: v ^ w, "&": lambda: v & w, "<<": lambda: v << w,
-                 ">>": lambda: v >> w, "+": lambda: v + w, "-": lambda: v - w, "*": lambda: v * w,
-                 "/": lambda: v // w, "%": lambda: v % w}[o]()
+            v = self.BINOPS[o](v, w)   # only the chosen operator runs (an eager dict crashed on "x + 0")
 
     def unary(self):
         o = self.op("-", "~", "+")
@@ -293,7 +294,7 @@ def _preprocess(source, base_dir=None, depth=0):
         if any(not q and _LOCAL_REF.search(s) for s, q in segs):
             if glob is None:
                 raise AsmError(f"line {ln}: local label before any global label")
-            line = "".join(s if q else _LOCAL_REF.sub(lambda mm: f"{glob}.{mm.group(1)}", s) for s, q in segs)
+            line = "".join(s if q else _LOCAL_REF.sub(lambda mm, glob=glob: f"{glob}.{mm.group(1)}", s) for s, q in segs)
             res.append((ln, line, origin, raw))
         else:
             res.append((ln, raw, origin, raw))

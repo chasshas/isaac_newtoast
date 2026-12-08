@@ -16,7 +16,7 @@ hardware/clock.py, io: hardware/ioboard.py, video: hardware/video.py):
 """
 import csv
 import sys
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -84,6 +84,7 @@ def plan_breadboards(d, modules, offset=0, pack=False):
     (small boards), else each module starts a new breadboard."""
     boards = []
     cur, used = [], 0
+    m_prev = None
     for m in modules:
         chips = [c for c in d.chips if c.module == m and is_ic(c)]
         if not pack and cur:
@@ -133,7 +134,6 @@ def board(key, design, modules, title, source, bb_offset=0, pack=False):
         return d, Counter(), 0, problems, ([], {})
     OUT.mkdir(parents=True, exist_ok=True)
     boards, where = plan_breadboards(d, modules, bb_offset, pack)
-    ref_of = {id(c): c.ref for c in d.chips}
 
     # ---------------------------------------------------------------- net list
     with open(OUT / f"{key}_netlist.csv", "w", newline="", encoding="utf-8") as fh:
@@ -202,7 +202,7 @@ def board(key, design, modules, title, source, bb_offset=0, pack=False):
          f"Netlist: {ics} ICs, {len(passives)} passives, {len(boards)} breadboards (plan below). "
          "Order figures: `docs/order-2026-12-01.csv` (qty_ordered). The 74HC245 x10 of the owner's decision of "
          "2026-12-03 are already in the 12-01 list's 35 (DL-031), not a separate purchase.", "",
-         f"\"left\" below is the order minus this board only; `parts_summary.md` subtracts every netlisted "
+         "\"left\" below is the order minus this board only; `parts_summary.md` subtracts every netlisted "
          "board.", "",
          f"| part | {title} | ordered | ordered minus this board | order note |", "|---|---|---|---|---|"]
     for pt in sorted(need, key=lambda p: (not is_ic(next(c for c in d.chips if c.ptype == p)), p)):
@@ -354,7 +354,6 @@ def power_report():
     per, built = P.loads()
     res = P.solve(per, built)
     mf = P.margin_factor(per, built)
-    orders = order_lines()
     title_of = {first + k: f"{title} ({m})" for key, title, d, where, plan, first in built
                 for k, (m, _) in enumerate(plan)}
     ics_on = Counter(int(where[c.ref][2:]) for key, title, d, where, plan, first in built for c in d.chips
@@ -380,7 +379,7 @@ def power_report():
           "earth pin to the LRS case with a continuity tester before the first power-on.",
           "- The DC output is not tied to FG (floating); the VGA monitor and a USB-connected PC tie GND to their own "
           "earth through their cables.", "",
-          f"## Set point", "",
+          "## Set point", "",
           f"Turn the LRS-50-5 ADJ trimmer to **{P.V_SET:.2f} V** measured across its terminals 5 (+V) and 4 (-V) "
           "with the whole machine running. With the datasheet's +-2 % this keeps every chip between "
           f"{P.V_CHIP_MIN} V and {P.v_high_at_chip():.3f} V (limit {P.V_CHIP_MAX} V, CS18LV02565 / SST39SF010A).", "",
@@ -536,8 +535,8 @@ def power_report():
             ("terminal block BR-500C 2P", P.TERMINAL_BLOCKS, "Terminal block BR-500C 2P"),
             ("protoboard 6x8 cm (distribution board)", 1, None),
             ("100 uF on the distribution board", P.BULK_DIST, None),
-            (f"18 AWG red (m, ASSUMED lengths)", round(red, 1), "UL1007 18AWG red 10 m"),
-            (f"18 AWG black (m, ASSUMED lengths)", round(black, 1), "UL1007 18AWG black 10 m"),
+            ("18 AWG red (m, ASSUMED lengths)", round(red, 1), "UL1007 18AWG red 10 m"),
+            ("18 AWG black (m, ASSUMED lengths)", round(black, 1), "UL1007 18AWG black 10 m"),
             ("18 AWG earth wire, green (m)", 0.3, "UL1007 18AWG green 10 m"),
             ("0.6 mm solid wire for power jumpers (m, ASSUMED lengths)", round(P.solid_metres()),
              "Solid wire 0.6 mm 3-colour (1 m)"),

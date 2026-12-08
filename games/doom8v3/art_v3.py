@@ -100,8 +100,6 @@ def floor_ceil(kind, d):
     for y in range(8):
         for x in range(8):
             if kind == "floor":
-                dens = [0, 0, 1, 2, 2, 3, 3, 4][d]           # sparser = darker... near = lighter
-                lvl = {0: 9, 1: 4, 2: 3, 3: 2, 4: 1}[dens] if False else None
                 on = 0
                 if d >= 7:
                     on = 1 if (x + y) % 2 == 0 and (x % 4 != 0 or y % 4 != 0) else 0
@@ -130,7 +128,6 @@ def text_tile(ch):
     d = ImageDraw.Draw(im)
     f = ImageFont.truetype(FONT_B, 11)
     d.text((1, 0), ch, font=f, fill=255)
-    bbox = d.textbbox((1, 0), ch, font=f)
     # centre into 8x8, threshold
     crop = im.crop((0, 1, 8, 9))
     out = canvas(1, 1)

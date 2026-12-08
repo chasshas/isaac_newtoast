@@ -1031,7 +1031,7 @@ def test_dl012_alu_a_io():
                 src = f"{'SEC' if cin else 'CLC'}\nLDI A,#{a}\n{n} A,[IO:{k}]\nHLT\n"
                 c = cpu.CPU(); c.load(cpu.assemble(src)[0])
                 if ram: c.mem[0xFF00 | k] = b
-                else: c.port_read = lambda kk, b=b: b if kk == k else 0
+                else: c.port_read = lambda kk, b=b, k=k: b if kk == k else 0
                 c.run()
                 # reference: the same function with an immediate operand (ALU A,#imm)
                 r = cpu.CPU(); r.load(cpu.assemble(f"{'SEC' if cin else 'CLC'}\nLDI A,#{a}\n{n} A,#{b}\nHLT\n")[0]); r.run()
@@ -1354,6 +1354,7 @@ def test_asm_immediate_range_like_db():
     _asm_rejects("LDI A,#1<<-1\n", "cannot evaluate")         # was a Python ValueError
     _asm_rejects("X1 EQU 1>>-3\nHLT\n", "cannot evaluate")
     _asm_rejects("DB 1<<-1\n", "cannot evaluate")
+
 
 
 def test_asm_macro_page_cross_names_the_macro():

@@ -536,7 +536,7 @@ def main():
     res["ptr_flash_to_ptr"] = show("X/Y pointer read: flash table -> pointer byte", PTR_FLASH_TO_PTR, BUDGET)
     print("  RAM address path for comparison (tAA from the address, not limiting):", total(RAM_READ_TAA), "ns")
     t = total(ADDR_VALID_PTR)
-    print(f"  INFO  X/Y pointer store with an address change (ST r,[p], rows 0x52/0x53/0x58/0x59 step 2): address")
+    print("  INFO  X/Y pointer store with an address change (ST r,[p], rows 0x52/0x53/0x58/0x59 step 2): address")
     print(f"        valid at {t} ns; RAM /WE falls 4 gate levels after the half-step point (74HC08 CLKD2, 74HC32,")
     print(f"        74HC04, 74HC10). SRAM tAS = 0 needs those 4 levels to take >= {t - HALF} ns in total. TI gives no")
     print("        minimum delays, so this is not provable from the datasheets: check address vs /WE on the bench.")

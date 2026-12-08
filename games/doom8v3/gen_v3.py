@@ -10,7 +10,6 @@ import math
 from pathlib import Path
 
 import glyphs_v3 as G
-import art_v3 as A
 
 HERE = Path(__file__).resolve().parent
 NANG, NCOL = 64, 20    # 20 ray columns x 2 cells = the 40 visible columns of the video card (DL-029)

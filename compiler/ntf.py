@@ -555,7 +555,7 @@ class Parser:
         target = self.parse_primary(ts)
         if target.k not in ("ref", "var"):
             err("invalid assignment target", tk)
-        eq = ts.expect_op("=")
+        ts.expect_op("=")
         e = self.parse_expr(ts)
         ts.expect_end()
         return Node("assign", tk[2], tk[3], target=target, expr=e)
@@ -1029,7 +1029,6 @@ def analyze_unit(prog, node):
     name_u = node.name
     if not any(d.what == "IMPLICIT" for d in node.decls):
         err(f"IMPLICIT NONE is required in {node.kind} {node.name}", node)
-    pending_dummy = {}
 
     def new_sym(nm_tok, ty):
         nm = nm_tok[1]
