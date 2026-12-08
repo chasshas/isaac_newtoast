@@ -25,6 +25,7 @@ run checks that skipping changes nothing.
     python3 tests/rom/test_games.py [--quick]      (--quick: no microcode lockstep, no mutations)
 """
 import random
+import tempfile
 import sys
 from collections import deque
 from pathlib import Path
@@ -586,6 +587,20 @@ def blocks_session(r, S, img, labels, font):
     r.run_frames(8)
     check(r.fast(S["BK_DEMO"]) == 0 and bk.state() == (0, 0, 1) and not any(any(x) for x in bk.board()),
           "fire starts a game: empty board, score 0, rows 0, level 1")
+    # ---- left held, then right pressed as well: the button pressed last moves and repeats
+    x0 = bk.piece()[3]
+    r.m.p1 = joy(LEFT)
+    r.run_frames(3)
+    x1 = bk.piece()[3]
+    r.m.p1 = joy(LEFT, RIGHT)
+    r.run_frames(3)
+    x2 = bk.piece()[3]
+    r.run_frames(14)
+    x3 = bk.piece()[3]
+    r.m.p1 = 0xFF
+    r.run_frames(2)
+    check(x1 == x0 - 1 and x2 == x0 and x3 > x2,
+          f"left held, right pressed too: the piece moves right and repeats right (columns {x0}, {x1}, {x2}, {x3})")
     r.bot = bk.bot
     r.late = r.work = 0
     snd1 = len(r.m.sound_log)
@@ -649,6 +664,56 @@ def lockstep(snap, n):
 
 
 # ==================================================================================================== main
+def rand_calls(img, labels, routine, n, seed=(0x5D, 0x3B)):
+    """A from n calls of routine (g_rand or bk_rand7) on the emulator, from a stub in RAM."""
+    stub, _, _ = d.assemble(f"""
+        ORG 0x9000
+        LDP  X,#0xFEFF
+        MOV  SP,X
+        LDP  Y,#0xA000
+        LDI  R1,#{n // 256}
+        LDI  R0,#0
+lp:     LDP  X,#0x{labels[routine]:04X}
+        CALL X
+        ST   [Y+]
+        DECR R0
+        BNE  lp
+        DECR R1
+        BNE  lp
+        HLT
+""")
+    cpu = d.CPU()
+    cpu.mem[:0x8000] = img
+    for a, v in stub.items():
+        cpu.mem[a] = v
+    cpu.mem[0xFF24], cpu.mem[0xFF25] = seed
+    cpu.pc = 0x9000
+    for _ in range(400 * n):
+        if cpu.halted:
+            break
+        cpu.step()
+    if not cpu.halted or cpu.illegal:
+        raise RuntimeError(f"{routine} stub did not end at its HLT (pc {cpu.pc:04X})")
+    return list(cpu.mem[0xA000:0xA000 + n])
+
+
+def rand_quality(img, labels):
+    """g_rand gives new bytes: one LFSR clock per byte gave each byte 7 bits of the one before, so a piece had
+    only two possible successors and a ball's column followed from its row (123 of 988 cells reachable)."""
+    seq = rand_calls(img, labels, "bk_rand7", 2048)
+    succ = {}
+    for a, b in zip(seq, seq[1:]):
+        succ.setdefault(a, set()).add(b)
+    cnt = [seq.count(k) for k in range(7)]
+    check(set(seq) == set(range(7)) and all(len(succ[k]) == 7 for k in range(7))
+          and min(cnt) > 2048 / 7 * 0.8 and max(cnt) < 2048 / 7 * 1.2,
+          f"bk_rand7: 2048 pieces, every piece followed by each of the 7 (counts {cnt})")
+    by = rand_calls(img, labels, "g_rand", 8192, seed=(0xE1, 0xAC))
+    pairs = {(a & 31, b & 63) for a, b in zip(by[0::2], by[1::2])}
+    check(len(pairs) > 1650, f"g_rand: consecutive bytes independent ({len(pairs)} of the 2048 row / column "
+          "values sn_ball draws, from 4096 pairs; about 1771 for random pairs, at most 128 with one clock a byte)")
+
+
 def boot(img, labels, seed, skip=True):
     r = Run(img, labels, seed, skip=skip)
     if not r.run_to("getc", 3_000_000):
@@ -683,6 +748,22 @@ def main(argv):
             x.step()
     check(ra.cpu.mem == rb.cpu.mem and ra.m.vmem == rb.m.vmem and ra.m.vdata_writes == rb.m.vdata_writes,
           "skipping whole passes of the g_frame wait loops gives the same RAM, video memory and writes (60 frames)")
+
+    rand_quality(img, labels)
+    # ---- a build error in an included file names that file and line (not a line of the expanded source)
+    snk = (ROOT / "games" / "snake" / "snake.inc").read_text(encoding="utf-8")
+    n = snk.splitlines().index("sn_cut: LD   [IO:SN_T]") + 1
+    with tempfile.TemporaryDirectory() as tmp:
+        bad = Path(tmp) / "snake.inc"
+        bad.write_text(snk.replace("sn_cut: LD   [IO:SN_T]", "sn_cut: LDX  [IO:SN_T]"), encoding="utf-8")
+        src = rom_build.SRC.read_text(encoding="utf-8")
+        try:
+            rom_build.assemble(src.replace('INCLUDE "../games/snake/snake.inc"', f'INCLUDE "{bad.as_posix()}"'))
+            err = "no error"
+        except d.AsmError as e:
+            err = str(e)
+        check(err.startswith(f"{bad.resolve()}:{n}: no instruction LDX"),
+              f"build: an error in an included file names its file and line (snake.inc:{n}: {err[-40:]!r})")
 
     r = boot(img, labels, 37)
     banner = r.text(2, 0, 34)

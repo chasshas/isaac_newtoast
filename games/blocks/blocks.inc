@@ -52,6 +52,7 @@ BK_BEST   EQU 0x78              ; bk_ai: best value so far
 BK_DR     EQU 0x79              ; attract mode: rotation and column chosen for the piece
 BK_DX     EQU 0x7A
 BK_TT     EQU 0x7B
+BK_MDIR   EQU 0x7C              ; left / right button that moves and repeats (the one pressed last)
 BK_HGT    EQU 0x80              ; bk_ai: first filled row of each column, BK_H if empty (0x80-0x89)
 
 ; BKX: X = BK_BOARD + R2 * 16 + R3 (R2 < 32, R3 < 16). Clobbers A. A macro, not a call: CALLR clobbers X.
@@ -382,8 +383,9 @@ bk_prev:
         JMPF bk_paint
 
 ; ---- bk_ctl: one frame of play from G_JOY / G_JOYP: turn, move (auto-repeat after 12 frames, then every
-;      4), fall (every BK_SPEED frames, every second frame with down held), lock. A = 1 (Z = 0) when a
-;      locked piece leaves no room for the next one (game over), else 0.
+;      4; the left / right button pressed last wins), fall (every BK_SPEED frames, every second frame with
+;      down held), lock. A = 1 (Z = 0) when a locked piece leaves no room for the next one (game over),
+;      else 0.
 bk_ctl: LD   [IO:G_JOYP]
         AND  A,#J_UP | J_FIRE
         BEQ  .lr
@@ -409,17 +411,25 @@ bk_ctl: LD   [IO:G_JOYP]
         LD   [IO:G_JOYP]
         AND  A,#J_LEFT | J_RIGHT
         BEQ  .held
+        ST   [IO:BK_MDIR]           ; the button pressed now moves the piece (left if both)
         LDI  A,#12
         ST   [IO:BK_RPT]
         BRA  .mv
-.held:  LD   [IO:BK_RPT]
+.held:  LD   [IO:G_JOY]
+        AND  A,[IO:BK_MDIR]
+        AND  A,#J_LEFT | J_RIGHT
+        BNE  .rpt                   ; the button pressed last is still down: it repeats
+        LD   [IO:G_JOY]             ; it was let go: the other one, held from before, repeats
+        AND  A,#J_LEFT | J_RIGHT
+        ST   [IO:BK_MDIR]
+.rpt:   LD   [IO:BK_RPT]
         SUB  A,#1
         ST   [IO:BK_RPT]
         BNE  .dn
         LDI  A,#4
         ST   [IO:BK_RPT]
 .mv:    CALLR bk_cur2t
-        LD   [IO:G_JOY]
+        LD   [IO:BK_MDIR]
         AND  A,#J_LEFT
         BEQ  .right
         LD   [IO:BK_X]
