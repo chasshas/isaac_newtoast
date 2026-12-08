@@ -517,7 +517,7 @@ if not use_open:
     problems.append("no door was opened with the panel-2 use button")
 if not any(lv == 1 for _, lv in walk_exit):
     problems.append("E1M1 was not finished by walking into the exit switch (panel 1 only)")
-for nm in ("illegal", "odd_fetch"):
+for nm in ("illegal", "odd_fetch", "rom_write"):   # rom_write: a store below 0x8000 (dropped, DL-036)
     if getattr(cpu, nm):
         problems.append(f"{nm}: {getattr(cpu, nm)}")
 if bytes(cpu.mem[0:0x8000]) != rom:

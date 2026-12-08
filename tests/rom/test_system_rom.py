@@ -273,6 +273,7 @@ def boot_checks(r, img, labels, name):
           f"{': ' + m.violations[0] if m.violations else ''})")
     if hasattr(r.cpu, "port_range_ptr"):   # emulator debug aid (DL-016)
         check(r.cpu.port_range_ptr is None, f"{name}: no pointer or stack access to 0xFF00-0xFF1F")
+        check(r.cpu.rom_write is None, f"{name}: no store to the program ROM 0x0000-0x7FFF (DL-036)")
     return m.vwrites, r.cpu.cycles
 
 
@@ -442,6 +443,7 @@ def main(argv):
     check(not r.m.violations, f"session: no write to ports 0-3 while BUSY ({len(r.m.violations)})")
     check(r.cpu.port_range_ptr is None,
           "session: no pointer or stack access to 0xFF00-0xFF1F")
+    check(r.cpu.rom_write is None, "session: no store to the program ROM 0x0000-0x7FFF (DL-036)")
     render(r.m, ROOT / "tests" / "results" / "system_rom_screen.png")
     # ---- a program that uses the monitor's fast-page bytes and changes the video registers and palette
     vw = "w{n}: TSTV [IO:7]\n        BMI w{n}\n"

@@ -1819,6 +1819,40 @@ A2, A3, B2, B3 above.
 
 ---
 
+## DL-036 — 2026-12-08 — Emulator and microcode model: a store to the program ROM is dropped, as on the CPU board
+
+**Status: PROPOSED** (owner review needed). A fix to the software models so that they match the frozen memory map (DL-007) and the accepted CPU board netlist (DL-018). **No ISA, encoding, microcode ROM image or hardware change**; Isaac Newtoast stays rev 4.
+
+**Components:** Isaac Newtoast tools: emulator `isaac_newtoast.py` (`CPU.wr`, new debug aid `CPU.rom_write`), microcode model `microcode.py` (`MicroCPU.mwrite`, inherited by `PipeCPU`); the checks that read the debug aids (`tests/game_sim.py`, `tests/ntf_check.py`, `games/doom8/run_doom8.py`, `games/doom8v3/run_doom8v3.py`, `tests/diag/run_diag.py`, `tests/rom/test_system_rom.py`); `tests/test_cpu.py`; the ISA example file `tests/examples_1isa.asm` and its listing; `ASSEMBLER.md`. **Not affected:** CPU board netlist and `hardware/check_cpu.py` (its `HWPipe` already dropped these stores), microcode ROM images (`python3 microcode.py` rewrites them byte-identical), system ROM, NTF output, games' code.
+
+### Context
+The memory map (DL-007) puts the program ROM at 0x0000-0x7FFF. On the CPU board (DL-018, `hardware/cpu.py`) the SST39SF010A /WE is tied to VCC and RAM /WE = write pulse AND A15 AND NOT PORT, so a store with A15 = 0 writes nothing. The emulator (`CPU.wr`) and the microcode model (`MicroCPU.mwrite`) wrote such a store into their memory array, so a program that keeps a variable in ROM, or runs its stack below 0x8000, worked in every software check and would fail on the board. Only `hardware/check_cpu.py` modelled the board (subclass `HWPipe`); `games/doom8v3/run_doom8v3.py` compared the ROM area after the run, no other check looked. Found by an emulator / microcode / netlist review on 2026-12-08: with the fix the ISA example `addscore` (`tests/examples_1isa.asm`, requirements document 6.3) keeps SCORE in the ROM data block at 0x0702 and leaves it at 246 instead of 256 (`tests/simulate.py` fails). Two unit tests also stored into ROM (`test_store_indirect_via_X` to 0x0200; `test_uninit_sp_detected` set SP = X = 0).
+
+### Decision
+
+| Item | Decision |
+|---|---|
+| Emulator | `CPU.wr` drops a memory store to 0x0000-0x7FFF (`ROM_TOP`); `[IO:k]` stores never reach it. The first one is recorded in `CPU.rom_write` = (pc of the instruction, address); execution continues as on the board (a later read returns the ROM byte) |
+| Microcode model | `MicroCPU.mwrite` drops the same stores, so the emulator / microcode lockstep (`microcode.py`, `tools/bughunt_mc.py`, which uses random pointers and SP at 0x0000 / 0x7FFF) compares board behaviour |
+| Checks | The software checks that already fail on `illegal` / `odd_fetch` / `port_range_ptr` now also fail on `rom_write`; `run_doom8v3.py` keeps its ROM comparison and adds `rom_write` (the comparison alone can no longer fail) |
+| Example | `tests/examples_1isa.asm` 6.3: SCORE moves to RAM 0x8100 (initial value loaded with the program, like `vwait` at 0x8000); the change is marked in the file header |
+| ISA text | Unchanged. PROPOSED for the owner: one sentence in freeze note 7, "a store to 0x0000-0x7FFF has no effect", which states what DL-007 and DL-018 already imply (a wording clarification, no new revision) |
+
+### Rejected alternatives
+- **Keep the emulator writable and only report the store:** software would still read back a value the board cannot hold, so the checks after the first such store would no longer show board behaviour.
+- **Model it only in a hardware-flavoured subclass (as `HWPipe`):** every software check (games, NTF, system ROM, diag) uses the base classes; they are the ones that must match the board.
+
+### Verified (2026-12-08, Linux)
+- `python3 tests/test_cpu.py`: 85 unit tests pass (new `test_store_to_rom_is_dropped`: `ST [X]`, `ST r,[X]` to 0x0200 leave the ROM byte, `rom_write` = (0x0006, 0x0200), the microcode model matches in lockstep).
+- `python3 microcode.py`: PROBLEMS 0, ROM images unchanged (`git status build/` clean). `python3 tools/bughunt_mc.py 3000 777`: 0 problems.
+- `tools/loop.sh`: all 25 stages pass, failing_stages=0 (`game_sim`, `ntf`, `doom8`, `doom8v3`, diag and system ROM stages with `rom_write` empty).
+
+### Consequences / follow-ups
+- **Owner decisions:** review DL-036; the freeze-note sentence above.
+- Programs: none of the games, NTF programs, system ROM or diagnostic programs stores into ROM (the checks above pass with `rom_write` empty).
+
+---
+
 ## Open items (not yet decided)
 
 - **Games vs the exhibition-1 hardware (found 2026-12-06, owner decision needed).** `games/doom8` and `games/doom8v3` were written against their own ASSUMED device models (`run_doom8.py`, `dev_v3.py`), not against the DL-007 / DL-013 / DL-020 / DL-022 contract and netlists. DL-013 lists the first two rows below; the others were not recorded before. Nothing was changed. **`games/doom8v3` is ported by DL-029 (2026-12-06);** the rows below still apply to `games/doom8` (its rows with "(doom8v3)" do not), and the TONE row to every program: still open for doom8, together with which games are shown.

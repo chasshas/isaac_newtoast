@@ -206,6 +206,7 @@ def emu_flags(name, c):
     if c.odd_fetch: out.append(f"odd fetch {c.odd_fetch}")
     if c.undefined: out.append(f"undefined encoding {c.undefined}")
     if c.uninit_sp_uses: out.append(f"{c.uninit_sp_uses} stack uses before MOV SP")
+    if getattr(c, "rom_write", None): out.append(f"store to the program ROM {c.rom_write} (dropped, DL-036)")
     if c.port_range_ptr and name != "memtest":   # memtest walks 0xFF00-0xFF1F on purpose (RAM, DL-016)
         out.append(f"pointer access to the port range {c.port_range_ptr}")
     return out
@@ -238,7 +239,7 @@ class FaultyRAM(d.CPU):
         return v
 
     def wr(self, a, v, io=False):
-        if io and a - 0xFF00 < d.IO_PORT_COUNT:
+        if io and a - 0xFF00 < d.IO_PORT_COUNT or a & 0xFFFF < ROM_END:   # ports, and the ROM (store dropped, DL-036)
             return super().wr(a, v, io)
         a2 = self._map(a)
         self.mem[a2] = v & 0xFF

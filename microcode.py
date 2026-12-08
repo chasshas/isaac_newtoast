@@ -280,7 +280,7 @@ class MicroCPU:
             if a - 0xFF00 == d.IRQ_ACK_PORT:
                 self.irq_sources &= ~v & 0xFF
             self.port_write(a - 0xFF00, v)
-        else:
+        elif a > d.ROM_TOP:   # the program ROM ignores stores (flash /WE tied high, RAM /WE gated by A15)
             self.mem[a] = v
 
     def alu_ctl(self, st):

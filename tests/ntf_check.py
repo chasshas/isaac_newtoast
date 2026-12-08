@@ -87,6 +87,8 @@ def check_file(path):
         return f"{name}: illegal opcode / odd fetch / undefined encoding {cpu.illegal} {cpu.odd_fetch} {cpu.undefined}"
     if cpu.port_range_ptr is not None:
         return f"{name}: pointer or stack access to 0xFF00-0xFF1F (DL-016: RAM, not a port) {cpu.port_range_ptr}"
+    if cpu.rom_write is not None:
+        return f"{name}: store to the program ROM 0x0000-0x7FFF (dropped, DL-036) {cpu.rom_write}"
     if exp["EXPECT"] is not None:
         want = [(parse_num(a), parse_num(b) & 0xFF) for a, b in (p.split("=") for p in exp["EXPECT"].split())]
         got = [(k, v) for k, v in ports.writes if not (name.startswith("print") or k in (0, 1, 2) and exp["SCREEN"])]
