@@ -132,7 +132,7 @@ shots = sum(1 for f in dev.frames if f[2] == FIRE)
 print(f"halted={cpu.halted} state={state} HP={hp} AMMO={ammo} KILLS={kills} frames={len(dev.frames) - 1} fire inputs={shots}")
 if not (cpu.halted and state == 1):
     problems.append(f"level not completed (state {state}, pc {cpu.pc:04X}, frames {len(dev.frames)})")
-for name in ("illegal", "odd_fetch"):
+for name in ("illegal", "odd_fetch", "rom_write"):
     if getattr(cpu, name):
         problems.append(f"{name}: {getattr(cpu, name)}")
 c2 = cyc[1:] or cyc

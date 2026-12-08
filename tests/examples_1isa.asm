@@ -2,6 +2,9 @@
 ; Changes from the document, all marked:
 ;   6.5  ADD A,A is not encodable (Q7). Replaced by SHL A (the doc says SHL may
 ;        replace it, and the rev-2 notes say example 6.5 must use SHL).
+;   6.3  SCORE is a RAM variable at 0x8100 (it was in the ROM data block at 0x0702,
+;        where the store is dropped: the ROM is read-only, DL-036). Its initial value
+;        is loaded with the program, like vwait at 0x8000.
 ; Symbols below are from DL-002 / DL-006 PROPOSED maps.
 STATUS   EQU 0x07        ; b0 TXBUSY, b4 VBUSY, b7 BUSY = TXBUSY | VBUSY
 VADDR_L  EQU 0x00
@@ -46,6 +49,9 @@ addscore:
         ST   A, [X]
         RET
 
+        ORG 0x8100        ; RAM variable (DL-036: a store to 0x0000-0x7FFF is dropped)
+SCORE:  DB 0xF6, 0x00     ; 246 (+10 = 256, carry into high byte)
+
 ; ---- 6.4 8-bit Galois LFSR, state in R3 ----------------------------
         ORG 0x0400
 rand:   MOV  A, R3
@@ -75,7 +81,6 @@ farjmp: JMPF far_target
 ; ---- data ----------------------------------------------------------
         ORG 0x0700
 STATES: DB 0x10, 0x00, 0x20, 0x00      ; index 0 -> 0x0010, index 1 -> 0x0020
-SCORE:  DB 0xF6, 0x00                  ; 246 (+10 = 256, carry into high byte)
         ORG 0x3000
 far_target:
         HLT

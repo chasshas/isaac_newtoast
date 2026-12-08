@@ -148,9 +148,36 @@ def test_store_indirect_via_X():
     c = cpu.CPU()
     c.load(mem)
     c.pc = 0x0100
-    c.R[4], c.R[5] = 0x00, 0x02   # XL, XH = 0x0200
+    c.R[4], c.R[5] = 0x00, 0x82   # XL, XH = 0x8200 (RAM)
     c.run()
-    assert c.mem[0x0200] == 0x33
+    assert c.mem[0x8200] == 0x33
+
+
+def test_store_to_rom_is_dropped():
+    # memory map (DL-007) and CPU board (DL-018): the flash /WE is tied high and RAM /WE needs A15, so a store
+    # to 0x0000-0x7FFF changes nothing; the emulator and the microcode model must not write it either
+    src = """
+        LDI XL,#0x00
+        LDI XH,#0x02
+        LDI A,#0x33
+        ST [X]
+        LD A,[X]
+        ST R1,[X]
+        HLT
+    """
+    mem, _, _ = cpu.assemble(src)
+    c = cpu.CPU()
+    c.load(mem)
+    c.mem[0x0200] = 0x5A
+    c.run()
+    assert c.mem[0x0200] == 0x5A and c.A == 0x5A
+    assert c.rom_write == (0x0006, 0x0200)
+    import microcode as mc
+    img = bytearray(65536)
+    for a, v in mem.items():
+        img[a] = v
+    img[0x0200] = 0x5A
+    assert mc.lockstep(img, 20) is None   # same instructions on the microcode model: registers and memory match
 
 
 def test_wai_wakes_on_irq_with_I():
@@ -390,8 +417,8 @@ def test_uninit_sp_detected():
     # S5: a CALL before any MOV SP,X is counted
     c, _, _ = cpu.run_source("CALLP sub\nHLT\nsub: RET\n", call_page=0)
     assert c.uninit_sp_uses >= 1
-    c, _, _ = cpu.run_source("MOV SP,X\nCALLP sub\nHLT\nsub: RET\n", call_page=0)
-    assert c.uninit_sp_uses == 0
+    c, _, _ = cpu.run_source("LDI XL,#0xFF\nLDI XH,#0xFE\nMOV SP,X\nCALLP sub\nHLT\nsub: RET\n", call_page=0)
+    assert c.uninit_sp_uses == 0 and c.rom_write is None
 
 
 def test_irq_stub_callp_dispatch():

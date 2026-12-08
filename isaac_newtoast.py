@@ -948,6 +948,7 @@ class CPU:
         self.odd_fetch = None  # first odd PC fetched (JMP/CALL p or RET to an odd address); hardware runs on misaligned
         self.undefined = None  # first (pc, op, operand) of an undefined encoding (DL-014: LD XL/XH,[X+], LD YL/YH,[Y+])
         self.port_range_ptr = None  # first (pc, addr) of a pointer or stack access to 0xFF00-0xFF1F (DL-016: RAM, not a port)
+        self.rom_write = None  # first (pc, addr) of a store to the program ROM 0x0000-0x7FFF: dropped (flash /WE tied high)
         self.ipc = 0           # address of the instruction being executed
         self.sp_init = False   # S5: becomes True after MOV SP,X
         self.uninit_sp_uses = 0  # S5: stack ops done before any SP load
@@ -1011,6 +1012,12 @@ class CPU:
             return
         if not io:
             self._note_port_range(a)
+            if a <= ROM_TOP:
+                # memory map (DL-007): the program ROM is read-only; the CPU board ties the flash /WE high and
+                # gates RAM /WE with A15 (DL-018), so the store changes nothing. Debug aid: record the first one.
+                if self.rom_write is None:
+                    self.rom_write = (self.ipc, a)
+                return
         self.mem[a] = v & 0xFF
 
     def push(self, v):

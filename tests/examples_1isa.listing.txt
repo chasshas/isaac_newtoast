@@ -16,8 +16,8 @@
 0218  2F48  CMP  A, #hi(FONT)+8
 021A  1210  BNE  loop
 021C  0500  RET
-0300  0D07  LDI  XH, #hi(SCORE)
-0302  0C04  LDI  XL, #lo(SCORE)
+0300  0D81  LDI  XH, #hi(SCORE)
+0302  0C00  LDI  XL, #lo(SCORE)
 0304  5000  LD   A, [X]
 0306  280A  ADD  A, #10
 0308  5300  ST   A, [X+]
@@ -25,6 +25,7 @@
 030C  2900  ADC  A, #0
 030E  5200  ST   A, [X]
 0310  0500  RET
+8100  F6 00     SCORE:  DB 0xF6, 0x00     ; 246 (+10 = 256, carry into high byte)
 0400  4003  rand:   MOV  A, R3
 0402  3900  SHR  A
 0404  1408  BCC  noflip
@@ -45,6 +46,5 @@
 0602  0C00  farjmp: JMPF far_target
 0604  1800  farjmp: JMPF far_target
 0700  10 00 20 00  STATES: DB 0x10, 0x00, 0x20, 0x00      ; index 0 -> 0x0010, index 1 -> 0x0020
-0704  F6 00     SCORE:  DB 0xF6, 0x00                  ; 246 (+10 = 256, carry into high byte)
 3000  FF00  HLT
 4000  00        FONT:   DB 0x00                        ; placeholder (2 KB font in real image)

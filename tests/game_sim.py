@@ -62,6 +62,8 @@ if cpu.port_range_ptr is not None:
     problems.append(f"pointer or stack access to 0xFF00-0xFF1F at {cpu.port_range_ptr[0]:04X} (DL-016: RAM, not a port)")
 if cpu.odd_fetch is not None:
     problems.append(f"odd fetch at {cpu.odd_fetch:04X}")
+if cpu.rom_write is not None:
+    problems.append(f"store to the program ROM at {cpu.rom_write[0]:04X} (address {cpu.rom_write[1]:04X}; dropped, DL-036)")
 if cpu.uninit_sp_uses:
     problems.append(f"stack used before SP set: {cpu.uninit_sp_uses}")
 # expected head path: frames 1-4 right, 5-9 down, start (10,5)
