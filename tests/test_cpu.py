@@ -1354,6 +1354,12 @@ def test_asm_immediate_range_like_db():
     _asm_rejects("LDI A,#1<<-1\n", "cannot evaluate")         # was a Python ValueError
     _asm_rejects("X1 EQU 1>>-3\nHLT\n", "cannot evaluate")
     _asm_rejects("DB 1<<-1\n", "cannot evaluate")
+    # a huge shift count is refused before shifting (1<<100000000000 tried to build a 12.5 GB integer)
+    _asm_rejects("DW 1<<100000000000\n", "cannot evaluate", "shift count 100000000000 is not 0-63")
+    _asm_rejects("X2 EQU 1<<64\nHLT\n", "shift count 64 is not 0-63")
+    _asm_rejects("DB 5>>100000000000\n", "shift count")
+    mem, _, _ = cpu.assemble("DW (1<<63)>>56 | 0x1200\n")                  # 63 is the largest count
+    assert mem[0] == 0x80 and mem[1] == 0x12
 
 
 

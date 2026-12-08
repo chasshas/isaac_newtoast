@@ -27,7 +27,8 @@ EQU line); in a built-in macro it is the address of the macro line, not of the i
 Operators, low to high precedence: `|`, `^`, `&`, `<< >>`, `+ -`, `* / %`, unary `- ~ +`.
 Immediates take `#`: `LDI A,#W*2+1`. Like `DB`, an 8-bit immediate is -128..255 and stored as 8 bits
 (`ADD A,#-1` = `ADD A,#0xFF`, `LDI R0,#~0x0F` = `#0xF0`). An expression that cannot be evaluated (`1<<-1`) is an
-assembler error.
+assembler error. The shift count of `<<` and `>>` must be 0-63 (`1<<64` is an error), so an expression such as
+`1<<100000000000` fails at once instead of trying to build a huge number.
 
 ## Directives
 | Directive | Meaning |

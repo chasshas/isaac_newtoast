@@ -97,6 +97,8 @@ def _split_ops(rest):
 SYMS = {}   # EQU constants + labels, filled by assemble()
 WARNINGS = []   # assembler warnings of the last assemble() call (printed to stderr by the CLI)
 
+MAX_SHIFT = 63   # largest shift count in an expression (<< and >>)
+
 _TOK = re.compile(r"\s*(?:(0[xX][0-9a-fA-F]+|0[bB][01]+|\d+)|('(?:\\.|[^'])')|([A-Za-z_.][\w.]*)|(<<|>>|[-+*/%&|^~()$]))")
 
 
@@ -152,6 +154,9 @@ class _Expr:
             w = self.level(n + 1)
             if o in "/%" and w == 0:
                 raise AsmError(f"division by zero in {self.text!r}")
+            # checked before shifting: 1<<100000000000 would try to build a 12.5 GB integer
+            if o in ("<<", ">>") and not 0 <= w <= MAX_SHIFT:
+                raise AsmError(f"cannot evaluate expression {self.text!r}: shift count {w} is not 0-{MAX_SHIFT}")
             v = self.BINOPS[o](v, w)   # only the chosen operator runs (an eager dict crashed on "x + 0")
 
     def unary(self):
