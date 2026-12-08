@@ -42,6 +42,7 @@ G_T0      EQU 0x27
 G_T1      EQU 0x28
 G_T2      EQU 0x29
 G_CNT     EQU 0x2A
+G_RCNT    EQU 0x2B              ; g_rand: clocks left
 G_SCORE   EQU 0x30              ; score: 6 decimal digits, most significant first (0x30-0x35)
 G_HI      EQU 0x36              ; best score since the game was started from the monitor (0x36-0x3B)
 G_FAST    EQU 0xFF00            ; [IO:k] for k >= 0x20 is RAM 0xFF00 + k: pointer address of the fast page
@@ -131,18 +132,26 @@ g_quit: LDI  A,#0
         CALLR vinit
         JMPF warm
 
-; ---- g_rand: A = next random byte (16-bit Galois LFSR, taps 0xB400, period 65535). Clobbers A.
-g_rand: LD   [IO:G_RNDH]
+; ---- g_rand: A = next random byte (16-bit Galois LFSR, taps 0xB400, period 65535), clocked 8 times so
+;      that every byte is new: one clock per byte would give bytes that share 7 bits with the one before
+;      (the next piece would depend on the last one, a ball's column on its row). Clobbers A.
+g_rand: LDI  A,#8
+        ST   [IO:G_RCNT]
+.lp:    LD   [IO:G_RNDH]
         SHR
         ST   [IO:G_RNDH]
         LD   [IO:G_RNDL]
         ROR
         ST   [IO:G_RNDL]
-        BCC  .x
+        BCC  .n
         LD   [IO:G_RNDH]
         XOR  A,#0xB4
         ST   [IO:G_RNDH]
-.x:     LD   [IO:G_RNDL]
+.n:     LD   [IO:G_RCNT]
+        SUB  A,#1
+        ST   [IO:G_RCNT]
+        BNE  .lp
+        LD   [IO:G_RNDL]
         RET
 
 ; ---- g_seed: mix the frame counter into the generator when a player starts a game (DL-005); the high
