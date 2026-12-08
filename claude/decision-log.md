@@ -1934,6 +1934,33 @@ DL-005 lists Snake (first), a falling-block puzzle and Breakout or invaders as t
 
 ---
 
+## DL-039 — 2026-12-08 — NTF runtime: division by zero gives quotient -1 for a negative dividend too
+
+**Status: PROPOSED** (owner review needed). A fix so that the NTF runtime does what `FORTRAN.md` section 3 already states. **No ISA, encoding, microcode, board, contract or language change.**
+
+**Components:** NTF runtime `lib/ntf_rt.asm` (`ntf_divs16`), `tests/ntf_check.py` (fuzz model), new test program `tests/ntf/38_div_zero.f90`. **Not affected:** `compiler/ntf.py`, `lib/stdlib.asm`, `examples/snake.f90` and `build/snake.asm` (no division), the system ROM and games.
+
+### Context
+`FORTRAN.md`: "Division by zero is not trapped: quotient -1, remainder = dividend." `ntf_divs16` divides the magnitudes (a zero divisor gives a quotient of all ones, -1) and then negates the quotient when the signs of dividend and divisor differ; a zero divisor counts as positive, so a negative dividend gave **+1**. Found by a differential fuzz of operators the existing fuzz does not generate (bit intrinsics, conversions, variable shifts, division edges; 4,000 cases): `-7 / 0` = 1, `-32768 / 0` = 1; every other case matched. Constant, 8-bit and 16-bit zero divisors all go through this routine. The existing expression fuzz skipped a zero divisor (`return a`), so it never saw the case.
+
+### Decision
+`ntf_divs16` checks the divisor first: if it is 0 it returns quotient -1 (0xFFFF) and remainder = dividend at once (10 instructions, 20 bytes; the routine grows from 190 to 210 bytes). The fuzz model now applies the documented rule instead of skipping a zero divisor.
+
+### Rejected alternatives
+- **Change the documentation to "quotient -1 for n >= 0, +1 for n < 0":** an irregular rule only to keep the old result; no program relies on it (no NTF test, example or game divides by zero).
+- **Trap (HLT) on a zero divisor:** a language change; F77 leaves it undefined and the NTF rule was chosen so a program never stops on it.
+
+### Verified (2026-12-08, Linux)
+- `python3 tests/ntf_check.py`: programs: 57, failures: 0 (new `38_div_zero.f90`: -7 / 0, 7 / 0, INTEGER*1 -7 / 0, MOD(-7, 0), MOD(7, 0), -32768 / 0, MOD(-32768, 0)). With the previous `ntf_divs16` the new program fails and the comparison fuzz (450 cases, which now includes zero divisors) reports one mismatch.
+- The 4,000-case differential fuzz (seeds 5, 6, 8, 9): 0 mismatches. Also checked without finding a fault: `DO` loops ending at the type limits (trip counts for BYTE 250..255, INTEGER*1 120..127, INTEGER 32760..32767 and negative steps), `SELECT CASE` ranges at the type limits (1,080 cases), 1-D and 2-D arrays with negative lower bounds (50 programs).
+- `tools/loop.sh`: all 26 stages pass, failing_stages=0.
+
+### Consequences / follow-ups
+- **Owner decisions:** review DL-039.
+- Noted, not changed: the stdlib `rand` (8-bit Galois LFSR, one shift per call) gives a value that is the previous one shifted by one bit (or that XOR 0xB8), so two calls in a row are strongly related (the same fault as the games' `g_rand` before the DL-037 amendment; with 8 bits of state any next value follows from the last one). `RAND()` in NTF programs uses it. Changing it changes the output of NTF programs that call `RAND()`; owner decision.
+
+---
+
 ## Open items (not yet decided)
 
 - **Games vs the exhibition-1 hardware (found 2026-12-06, owner decision needed).** `games/doom8` and `games/doom8v3` were written against their own ASSUMED device models (`run_doom8.py`, `dev_v3.py`), not against the DL-007 / DL-013 / DL-020 / DL-022 contract and netlists. DL-013 lists the first two rows below; the others were not recorded before. Nothing was changed. **`games/doom8v3` is ported by DL-029 (2026-12-06);** the rows below still apply to `games/doom8` (its rows with "(doom8v3)" do not), and the TONE row to every program: still open for doom8, together with which games are shown.

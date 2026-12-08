@@ -57,7 +57,17 @@ ntf_mul16:
 ; Out: R3:A = n / d, R2:R1 = MOD(n, d) (sign of n). Division by zero: quotient -1, remainder n.
 ntf_divs16:
         ST   [IO:NT0]          ; NL (becomes the quotient)
+        TRA  R1
+        OR   A,R2
+        BNE  .dnz
+        LD   [IO:NT0]          ; d = 0: remainder n, quotient -1 (the loop below gives a quotient of all ones,
+        TAR  R1                ; which the sign fix-up turned into +1 for a negative n)
         TRA  R3
+        TAR  R2
+        LDI  A,#0xFF
+        TAR  R3
+        RET
+.dnz:   TRA  R3
         ST   [IO:NT1]          ; NH
         AND  A,#0x80
         ST   [IO:NT5]          ; remainder sign

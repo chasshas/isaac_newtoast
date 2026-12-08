@@ -178,9 +178,10 @@ def gen_expr(rng, vars_, depth):
         a = FE(vars_[0][0], vars_[0][1], vars_[0][2])
     T = common(a, b)
     if op in ("/", "MOD"):
-        if b.val == 0:
-            return a
-        r = tdiv(a.val, b.val) if op == "/" else a.val - tdiv(a.val, b.val) * b.val
+        if b.val == 0:      # documented: not trapped, quotient -1, remainder = dividend (FORTRAN.md section 3)
+            r = -1 if op == "/" else a.val
+        else:
+            r = tdiv(a.val, b.val) if op == "/" else a.val - tdiv(a.val, b.val) * b.val
         txt = f"({a.text} / {b.text})" if op == "/" else f"MOD({a.text}, {b.text})"
         return FE(txt, T, wrapv(r, T))
     if op in ("MIN", "MAX"):

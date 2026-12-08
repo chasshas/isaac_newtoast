@@ -53,7 +53,7 @@ Typing (documented rule, checked by the fuzz tests):
 * Assignment converts to the target type (truncation or extension). A constant that cannot fit the target
   (`INTEGER*1 x; x = 300`) is a compile error.
 * `/` and `MOD` truncate toward zero (`MOD` has the sign of the dividend); the operands are evaluated in 16 bit signed.
-  Division by zero is not trapped: quotient -1, remainder = dividend.
+  Division by zero is not trapped: quotient -1, remainder = dividend (for either sign of the dividend; fixed by DL-039).
 * Comparisons use the common type; `INTEGER*1` and `INTEGER*2` compare signed, `BYTE` unsigned.
 * Constant expressions are folded exactly (arbitrary precision) and must fit the type where they are used.
 
