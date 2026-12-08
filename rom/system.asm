@@ -494,7 +494,14 @@ getline:
         ST   [IO:V_LEN]
         LDI  A,#' '
         CALLR putcell
-        LDI  A,#0x08
+        LD   [IO:V_COL]
+        BNE  .bsc
+        LD   [IO:V_ROW]             ; column 0 of a wrapped line: back to the last column of the row above
+        SUB  A,#1                   ; (it holds the line's start, so it is on the screen; putc's BS stops at
+        ST   [IO:V_ROW]             ; column 0)
+        LDI  A,#COLS
+        ST   [IO:V_COL]
+.bsc:   LDI  A,#0x08
         CALLR putc
         JMPF .lp
 .end:   LD   [IO:V_LEN]

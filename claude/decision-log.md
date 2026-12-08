@@ -1903,6 +1903,37 @@ DL-005 lists Snake (first), a falling-block puzzle and Breakout or invaders as t
 
 ---
 
+## DL-038 — 2026-12-08 — Monitor: backspace over a wrapped input line; assembler: 16-bit macro operands range-checked
+
+**Status: PROPOSED** (owner review needed). Two faults found in a bug hunt after DL-037, fixed in the system ROM monitor (change to DL-026) and in the assembler. **No ISA, encoding, microcode, board, connector or port-contract change**; Isaac Newtoast stays rev 4; every existing program assembles to the same bytes.
+
+**Components:** system ROM `rom/system.asm` (`getline`), `tests/rom/test_system_rom.py` (terminal model and a new check); assembler `isaac_newtoast.py` (macros `LDP`, `JMPF`, `BRAF`, `BEQF BNEF BCSF BCCF BMIF BPLF`, `BHSF` / `BLOF`), `tests/test_cpu.py` (new `test_asm_macro_address_range_and_even_target`), `ASSEMBLER.md`. **Not affected:** the monitor's commands and entry table, `putc` (its BS still stops at column 0 for programs), program ROM layout, games.
+
+### Context
+- **Monitor:** an input line longer than 39 characters wraps to the next row. `getline` sent BS to `putc`, whose BS stops at column 0, but still removed a character from the line buffer: at column 0 of the wrapped row every BS shortened the buffer and left the screen as it was. Reproduced on the emulator: 45 characters, 8 BS, `1`: the screen showed `...KLM` then `1`, the buffer held `...K1`. The command that ran was not the one on the screen (with `M`, other bytes than those shown are stored).
+- **Assembler:** the 16-bit macros expanded to `hi(t)` / `lo(t)`, which mask to 8 bits, so an operand outside 0x0000-0xFFFF wrapped without an error (`JMPF 0x18000` jumped to 0x8000, `LDP X,#-1` loaded 0xFFFF, `LDP X,#0x12345` loaded 0x2345), while `LDI`, `DB`, `DW`, `ORG` and `[IO:k]` reject such values. `JMPF`, `BRAF` and the long branches also took an odd target, which `BRA` / `CALL` reject (an odd fetch at run time).
+
+### Decision
+
+| Item | Decision |
+|---|---|
+| `getline` BS | At column 0 of a wrapped line (V_LEN > 0, V_COL = 0) the cursor goes to the last column of the row above before the BS: the row above holds the start of the line, so it is on the screen, also after the wrap scrolled the screen. `putc` is unchanged |
+| Macro operands | `LDP`: the address must be 0x0000-0xFFFF (any value, odd allowed: data). `JMPF`, `BRAF`, `BxxF`: 0x0000-0xFFFF and even. Error text: `address 0x18000 outside 0x0000-0xFFFF`, `jump target 0x1001 is odd; targets must be even`. Implemented as internal checks `__a16(e)` / `__t16(e)` around the operand inside the expansion; listings show the source line as before |
+
+### Rejected alternatives
+- **Make `putc`'s BS go up a row:** `putc` is in the entry table (0x0020) for programs; its BS rule would change for them, and outside `getline` it does not know whether the row above belongs to the same line.
+- **Range-check `hi()` / `lo()` themselves:** `hi(-1)`, `lo(V_FONT + n)` and similar 8-bit uses are legitimate; only the macros take a whole 16-bit address.
+
+### Verified (2026-12-08, Linux)
+- `python3 tests/rom/test_system_rom.py`: FAILURES 0; new check: on the bottom row (the wrap scrolls the screen), 45 characters, 9 BS, Enter: the screen equals the line buffer and `D 8100` runs; the check fails on the previous `getline`. Boot unchanged: 6,432 video writes, 496,546 steps (124.1 ms at 4 MHz).
+- `python3 tests/test_cpu.py`: 86 unit tests pass. The system ROM source before this change assembles with the new assembler to the same image as before.
+- `tools/loop.sh`: all 26 stages pass, failing_stages=0.
+
+### Consequences / follow-ups
+- **Owner decisions:** review DL-038.
+
+---
+
 ## Open items (not yet decided)
 
 - **Games vs the exhibition-1 hardware (found 2026-12-06, owner decision needed).** `games/doom8` and `games/doom8v3` were written against their own ASSUMED device models (`run_doom8.py`, `dev_v3.py`), not against the DL-007 / DL-013 / DL-020 / DL-022 contract and netlists. DL-013 lists the first two rows below; the others were not recorded before. Nothing was changed. **`games/doom8v3` is ported by DL-029 (2026-12-06);** the rows below still apply to `games/doom8` (its rows with "(doom8v3)" do not), and the TONE row to every program: still open for doom8, together with which games are shown.

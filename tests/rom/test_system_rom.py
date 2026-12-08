@@ -160,18 +160,25 @@ class Term:
 
     def __init__(self):
         self.lines = [""]
+        self.wrapped = [False]          # the line began by a wrap after column 39 (not by CR)
 
     def put(self, s):
+        """s as getline echoes it: BS at column 0 of a wrapped line goes back to the row above."""
         for ch in s:
             if ch == "\r":
                 self.lines.append("")
+                self.wrapped.append(False)
             elif ch == "\b":
+                if not self.lines[-1] and self.wrapped[-1]:
+                    self.lines.pop()
+                    self.wrapped.pop()
                 if self.lines[-1]:
                     self.lines[-1] = self.lines[-1][:-1]
             else:
                 self.lines[-1] += ch
                 if len(self.lines[-1]) == COLS:
                     self.lines.append("")
+                    self.wrapped.append(True)
 
     def screen(self, cursor=True):
         rows = self.lines[-ROWS:] if len(self.lines) >= ROWS else self.lines + [""] * (ROWS - len(self.lines))
@@ -441,6 +448,12 @@ def main(argv):
         check(r.idle_in_getline(), f"monitor idle after D {a:04X}")
     check(r.m.vmem[0x1000] != 0, f"screen scrolled through ROWOFF (now {r.m.vmem[0x1000]})")
     screen_ok(r, term, "after scrolling the 30 visible rows are the last 30 lines of the session")
+    # ---- backspace back over a wrapped line, on the bottom row (the wrap scrolls the screen)
+    typed = "D 8100" + " " * 30 + "9" * 9           # 45 characters: the last 6 on the next row
+    r.send(typed + "\b" * 9 + "\n")
+    term.put(typed + "\b" * 9 + "\r" + dump_lines(r.cpu.mem, 0x8100) + "*")
+    check(r.idle_in_getline(), "monitor idle after a line edited back over its wrap")
+    screen_ok(r, term, "backspace at column 0 of a wrapped line goes back to the row above (screen = line buffer)")
     check(not r.m.violations, f"session: no write to ports 0-3 while BUSY ({len(r.m.violations)})")
     check(r.cpu.port_range_ptr is None,
           "session: no pointer or stack access to 0xFF00-0xFF1F")
